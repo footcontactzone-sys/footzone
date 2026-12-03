@@ -245,6 +245,9 @@ p.subtitle{color:var(--text-dim);font-size:13px;padding:0 16px 10px;}
   overflow:hidden;
 }
 .sheet.show{transform:translateY(0);}
+/* un onglet fermé n'est plus dessiné du tout (sinon iOS le réaffiche quand le clavier s'ouvre) */
+.sheet:not(.show){visibility:hidden;pointer-events:none;transition:transform .28s ease,visibility 0s linear .28s;}
+.sheet.show{visibility:visible;}
 .sheet-handle{
   width:38px;height:4px;background:var(--border);
   border-radius:4px;margin:10px auto 4px;flex-shrink:0;
@@ -5664,6 +5667,7 @@ async function renderTerrainSheet(tab){
           <div style="font-size:20px;font-weight:800;margin-top:2px;">${esc(t.nom)}</div>
           <div style="font-size:13px;color:var(--text-faint);margin-top:4px;"><i class="ic ic-pin"></i> ${esc(t.adresse)}</div>
           <div style="font-size:13px;color:var(--gold);margin-top:4px;">★ ${t.note_moyenne||'—'} <span style="color:var(--text-faint);">(${t.nb_avis} avis)</span></div>
+          <button class="pill active" style="margin-top:10px;${greenBtn}" onclick="fzRoute(${t.lat},${t.lng},'foot')"><i class="ic ic-compass"></i> Itinéraire</button>
         </div><div style="display:flex;gap:6px;align-items:center;"><button class="icon-btn" title="Partager ce terrain" aria-label="Partager ce terrain" onclick="openSendTo({type:'terrain',id:'${t.id}'},{link:APP_URL+'?terrain=${t.id}',title:'Terrain FootZone'})"><i class="ic ic-send"></i></button><button class="icon-btn" title="Affiche avec QR code" aria-label="Affiche avec QR code" onclick="openQrPoster('${t.id}')"><i class="ic ic-qr"></i></button>${closeBtn}</div>
       </div>
       <div class="segrow" style="margin-top:12px;overflow-x:auto;">
@@ -7528,6 +7532,41 @@ function dmPrepare(pieces){
 function dmItineraire(lat,lng){
   if(!isFinite(lat)||!isFinite(lng))return;
   window.open(isIOS?`https://maps.apple.com/?daddr=${lat},${lng}`:`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`,'_blank','noopener');
+}
+/* ---------- Itinéraire dessiné sur la carte FootZone (OSRM, serveurs routing.openstreetmap.de) ---------- */
+const FZR={layer:null,dest:null,mode:'foot',bar:null};
+const FZR_PROFILE={foot:'routed-foot',bike:'routed-bike',car:'routed-car'};
+function fzRouteBar(html){
+  if(!FZR.bar){FZR.bar=document.createElement('div');FZR.bar.id='fzRouteBar';
+    FZR.bar.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:60;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;background:rgba(12,15,20,.92);border:1px solid rgba(34,197,94,.5);box-shadow:0 8px 26px rgba(0,0,0,.45);color:#fff;font-weight:700;font-size:14px;max-width:94vw;white-space:nowrap;';
+    document.body.appendChild(FZR.bar);}
+  FZR.bar.innerHTML=html;
+}
+function fzRouteClear(){if(FZR.layer&&map)map.removeLayer(FZR.layer);FZR.layer=null;FZR.dest=null;FZR.bar?.remove();FZR.bar=null;}
+function fzRouteFmt(sec,m){const mn=Math.max(1,Math.round(sec/60));return (mn>=60?Math.floor(mn/60)+' h '+String(mn%60).padStart(2,'0'):mn+' min')+' · '+(m>=1000?(m/1000).toFixed(1).replace('.',',')+' km':Math.round(m)+' m');}
+async function fzRoute(lat,lng,mode){
+  if(!isFinite(lat)||!isFinite(lng))return;
+  FZR.dest=[lat,lng]; FZR.mode=mode||FZR.mode;
+  if(!navigator.geolocation){toast('Ton téléphone ne donne pas sa position');return dmItineraire(lat,lng);}
+  closeSheets(); showTab('carte');
+  fzRouteBar('<i class="ic ic-hourglass"></i> Calcul de l\'itinéraire…');
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    const a=[pos.coords.latitude,pos.coords.longitude];
+    try{
+      const url=`https://routing.openstreetmap.de/${FZR_PROFILE[FZR.mode]}/route/v1/driving/${a[1]},${a[0]};${lng},${lat}?overview=full&geometries=geojson`;
+      const r=await fetch(url); const j=await r.json(); const rt=j&&j.routes&&j.routes[0]; if(!rt)throw new Error('no route');
+      const pts=rt.geometry.coordinates.map(c=>[c[1],c[0]]);
+      if(FZR.layer&&map)map.removeLayer(FZR.layer);
+      FZR.layer=L.layerGroup([
+        L.polyline(pts,{color:'#22c55e',weight:12,opacity:.25,interactive:false}),
+        L.polyline(pts,{color:'#22c55e',weight:5,opacity:.95,interactive:false}),
+        L.circleMarker(a,{radius:8,color:'#fff',weight:3,fillColor:'#3b82f6',fillOpacity:1,interactive:false})
+      ]);
+      if(map){FZR.layer.addTo(map);map.fitBounds(L.latLngBounds(pts),{paddingTopLeft:[30,90],paddingBottomRight:[30,140]});}
+      const mb=(k,ic)=>`<button onclick="fzRoute(${lat},${lng},'${k}')" style="border:none;border-radius:999px;padding:6px 9px;font-size:15px;background:${FZR.mode===k?'#22c55e':'rgba(255,255,255,.1)'};color:#fff;">${ic}</button>`;
+      fzRouteBar(`${mb('foot','🚶')}${mb('bike','🚲')}${mb('car','🚗')}<span style="padding:0 4px;">${fzRouteFmt(rt.duration,rt.distance)}</span><button onclick="dmItineraire(${lat},${lng})" title="Ouvrir dans l'appli GPS" style="border:none;border-radius:999px;padding:6px 10px;background:rgba(255,255,255,.1);color:#fff;font-weight:700;">GPS ↗</button><button onclick="fzRouteClear()" aria-label="Fermer l'itinéraire" style="border:none;border-radius:50%;width:30px;height:30px;background:rgba(255,255,255,.1);color:#fff;">✕</button>`);
+    }catch(e){fzRouteClear();toast('Itinéraire indisponible, ouverture du GPS');dmItineraire(lat,lng);}
+  },()=>{fzRouteClear();toast('Active la localisation pour voir l\'itinéraire');},{enableHighAccuracy:true,timeout:10000,maximumAge:30000});
 }
 function dmVoirTerrain(id){closeSheets();showTab('carte');setTimeout(()=>goTerrain(id),250);}
 function dmViewImage(src){
