@@ -12,13 +12,13 @@ function toon(cx, cy, s, P, t){
   const wk = P.walk ? Math.sin(t*7) : 0;
   // ---- jambes (si visibles)
   if (!P.noLegs){
-    for (const sd of [-1, 1]){ const sw = wk*sd*.25 + (sd > 0 ? -(P.kick || 0)*1.3 : (P.kick || 0)*.15); X.save(); X.translate(sd*.55, 5.6); X.rotate(sw);
-      if (P.pants){ X.fillStyle = P.pants; X.beginPath(); X.moveTo(-.42, -.2); X.lineTo(.42, -.2); X.lineTo(.3, 2.5); X.lineTo(-.3, 2.5); X.closePath(); X.fill(); X.fillStyle = dk(P.pants, .82); X.beginPath(); X.moveTo(.08, -.2); X.lineTo(.42, -.2); X.lineTo(.3, 2.5); X.lineTo(.1, 2.5); X.fill(); rr(-.33, 2.38, .66, .3, .1, dk(P.pants, .7)); X.strokeStyle = 'rgba(255,255,255,.5)'; X.lineWidth = .06; X.beginPath(); X.moveTo(-.4, .1); X.lineTo(-.29, 2.35); X.stroke(); } else { rr(-.32, 0, .64, 1.5, .2, skin); rr(-.32, 1.15, .64, .2, .05, skD);
-      rr(-.36, 1.45, .72, 1.25, .2, P.socks || '#f8fafc'); rr(-.36, 1.45, .72, .18, .05, dk(P.socks || '#f8fafc', .85)); }
+    for (const sd of [-1, 1]){ const sw = wk*sd*.25 + (sd > 0 ? -(P.kick || 0)*1.3 : (P.kick || 0)*.15); X.save(); X.translate(sd*.52, 5.6); X.rotate(sw);
+      if (P.pants){ X.fillStyle = P.pants; X.beginPath(); X.moveTo(-.42, -.2); X.lineTo(.42, -.2); X.lineTo(.3, 2.5); X.lineTo(-.3, 2.5); X.closePath(); X.fill(); X.fillStyle = dk(P.pants, .82); X.beginPath(); X.moveTo(.08, -.2); X.lineTo(.42, -.2); X.lineTo(.3, 2.5); X.lineTo(.1, 2.5); X.fill(); rr(-.33, 2.38, .66, .3, .1, dk(P.pants, .7)); X.strokeStyle = 'rgba(255,255,255,.5)'; X.lineWidth = .06; X.beginPath(); X.moveTo(-.4, .1); X.lineTo(-.29, 2.35); X.stroke(); } else { limb(1.6, .3, .31, .23, skin, .35); X.fillStyle = skD + '55'; X.beginPath(); X.ellipse(0, .55, .16, .1, 0, 0, 7); X.fill();
+      X.save(); X.translate(0, 1.45); limb(1.3, .27, .29, .2, P.socks || '#f8fafc', .3); X.restore(); rr(-.27, 1.45, .54, .16, .05, dk(P.socks || '#f8fafc', .85)); }
       bootSide(.1*sd, 2.86, .52, P.look ? Math.sign(P.look) : sd, P.boots || BOOTS[(P.seed || 0) % BOOTS.length], !P.pants); X.restore(); }
     // short
-    X.fillStyle = P.pants || P.shorts || '#111827'; X.beginPath(); X.moveTo(-1.25, 4.3); X.lineTo(1.25, 4.3); X.lineTo(1.35, 5.9); X.lineTo(.12, 5.9); X.lineTo(0, 5.2); X.lineTo(-.12, 5.9); X.lineTo(-1.35, 5.9); X.closePath(); X.fill();
-    X.fillStyle = 'rgba(255,255,255,.08)'; X.fillRect(-1.25, 4.3, 2.5, .2); }
+    X.fillStyle = P.pants || P.shorts || '#111827'; X.beginPath(); X.moveTo(-1.02, 4.3); X.lineTo(1.02, 4.3); X.lineTo(1.18, 5.9); X.lineTo(.1, 5.9); X.lineTo(0, 5.25); X.lineTo(-.1, 5.9); X.lineTo(-1.18, 5.9); X.closePath(); X.fill();
+    X.fillStyle = 'rgba(255,255,255,.08)'; X.fillRect(-1.02, 4.3, 2.04, .2); }
   // ---- bras arrière (gauche écran = bras droit du perso)
   const arm = (sd, pose) => { X.save(); X.translate(sd*1.28, 1.55);
     let a = -.1*sd; if (pose === 'up') a = sd*-2.6 + .25*Math.sin(t*9); else if (pose === 'shrug') a = -sd*.55; else if (pose === 'hip') a = -sd*.65; else if (pose === 'point') a = sd*-1.35; else if (pose === 'phone') a = sd*.35; else a += P.walk ? -wk*sd*.3 : .03*Math.sin(t*2 + sd);
@@ -39,14 +39,14 @@ function toon(cx, cy, s, P, t){
     toonHand(sd, pose, skin, skD); if (pose === 'point'){ rr(-.08, 1.75, .16, .6, .08, skin); } if (pose === 'phone'){ X.save(); X.translate(0, 1.75); X.rotate(-fa - a + .1*sd); el(0, .62, .42, .26, skin); phoneSmall(t); rr(-.56, -.05, .16, .5, .08, skin); for (let q = 0; q < 3; q++) el(.47, -.25 + q*.22, .09, .08, skin); X.restore(); } X.restore(); };
   const AL = (P.arms && P.arms.l) || 'down', AR = (P.arms && P.arms.r) || 'down';
   // ---- torse
-  { const gt = X.createLinearGradient(-1.4, 0, 1.4, 0); gt.addColorStop(0, shade(top, 1.06)); gt.addColorStop(1, shade(top, .86)); X.fillStyle = gt; } X.beginPath(); X.moveTo(-1.35, 1.25); X.quadraticCurveTo(-1.55, 1.4, -1.45, 2.2); X.lineTo(-1.3, 4.45); X.lineTo(1.3, 4.45); X.lineTo(1.45, 2.2); X.quadraticCurveTo(1.55, 1.4, 1.35, 1.25); X.quadraticCurveTo(0, .95, -1.35, 1.25); X.fill();
-  X.fillStyle = topD; X.beginPath(); X.moveTo(.55, 1.15); X.quadraticCurveTo(1.55, 1.3, 1.45, 2.2); X.lineTo(1.3, 4.45); X.lineTo(.75, 4.45); X.quadraticCurveTo(.95, 2.8, .55, 1.15); X.fill();
-  if (P.topType === 'veste'){ rr(-1.4, 4.2, 2.8, .3, .1, topD);
+  { const gt = X.createLinearGradient(-1.4, 0, 1.4, 0); gt.addColorStop(0, shade(top, 1.06)); gt.addColorStop(1, shade(top, .86)); X.fillStyle = gt; } X.beginPath(); X.moveTo(-1.3, 1.2); X.quadraticCurveTo(-1.55, 1.35, -1.42, 2.1); X.bezierCurveTo(-1.15, 3.2, -.98, 3.9, -1.0, 4.45); X.lineTo(1.0, 4.45); X.bezierCurveTo(.98, 3.9, 1.15, 3.2, 1.42, 2.1); X.quadraticCurveTo(1.55, 1.35, 1.3, 1.2); X.quadraticCurveTo(0, .95, -1.3, 1.2); X.fill();
+  X.fillStyle = topD; X.beginPath(); X.moveTo(.55, 1.15); X.quadraticCurveTo(1.55, 1.3, 1.42, 2.1); X.bezierCurveTo(1.15, 3.2, .98, 3.9, 1.0, 4.45); X.lineTo(.6, 4.45); X.quadraticCurveTo(.85, 2.8, .55, 1.15); X.fill();
+  if (P.topType === 'veste'){ rr(-1.08, 4.2, 2.16, .3, .1, topD);
     X.strokeStyle = '#d1d5db'; X.lineWidth = .07; X.beginPath(); X.moveTo(0, 1.2); X.lineTo(0, 4.45); X.stroke(); rr(-.07, 1.45, .14, .28, .04, '#e5e7eb');
     X.fillStyle = topD; X.beginPath(); X.moveTo(-.62, .95); X.quadraticCurveTo(0, .78, .62, .95); X.lineTo(.5, 1.45); X.quadraticCurveTo(0, 1.25, -.5, 1.45); X.closePath(); X.fill();
     X.strokeStyle = shade(top, 1.35); X.lineWidth = .05; X.beginPath(); X.moveTo(-1.38, 2.0); X.lineTo(-1.3, 4.2); X.moveTo(1.38, 2.0); X.lineTo(1.3, 4.2); X.stroke();
     if (typeof IMGS !== 'undefined' && IMGS.pin && IMGS.word){ const lx = .78, ly = 1.95; X.drawImage(IMGS.pin, lx - .2, ly - .44, .4, .42); X.drawImage(IMGS.word, lx - .38, ly + .03, .76, .76*127/795); } }
-  else if (P.topType === 'sweat'){ if (P.logo && typeof IMGS !== 'undefined' && IMGS.pin) X.drawImage(IMGS.pin, .3, 2.05, .42, .44); X.strokeStyle = topD; X.lineWidth = .12; X.beginPath(); X.moveTo(-.7, 3.1); X.lineTo(.7, 3.1); X.lineTo(.85, 4.0); X.lineTo(-.85, 4.0); X.closePath(); X.stroke(); X.beginPath(); X.moveTo(-.25, 1.15); X.lineTo(-.3, 2.2); X.moveTo(.25, 1.15); X.lineTo(.3, 2.2); X.stroke(); rr(-1.4, 4.2, 2.8, .3, .1, topD); }
+  else if (P.topType === 'sweat'){ if (P.logo && typeof IMGS !== 'undefined' && IMGS.pin) X.drawImage(IMGS.pin, .3, 2.05, .42, .44); X.strokeStyle = topD; X.lineWidth = .12; X.beginPath(); X.moveTo(-.58, 3.15); X.lineTo(.58, 3.15); X.lineTo(.7, 4.0); X.lineTo(-.7, 4.0); X.closePath(); X.stroke(); X.beginPath(); X.moveTo(-.25, 1.15); X.lineTo(-.3, 2.2); X.moveTo(.25, 1.15); X.lineTo(.3, 2.2); X.stroke(); rr(-1.08, 4.2, 2.16, .3, .1, topD); }
   else if (P.topType !== 'veste'){ X.fillStyle = topL; X.beginPath(); X.moveTo(-.45, 1.1); X.lineTo(0, 1.7); X.lineTo(.45, 1.1); X.closePath(); X.fill(); X.fillStyle = skin; X.beginPath(); X.moveTo(-.32, 1.08); X.lineTo(0, 1.55); X.lineTo(.32, 1.08); X.closePath(); X.fill();
     if (P.num){ X.fillStyle = 'rgba(255,255,255,.92)'; X.font = '400 1.15px Anton'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText(P.num, -.1, 2.9); } }
   arm(-1, AL); arm(1, AR);

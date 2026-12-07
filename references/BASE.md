@@ -47,3 +47,4 @@ Références : les 4 vidéos de ce dossier. Toute nouvelle vidéo part de là, P
 - Musique : gain 0.25 (un peu plus forte) avec ducking 70 % sous la voix de Mehdi, la voix reste devant.
 - Logo du sweat de Mehdi : un peu plus bas et vers le centre, mais pas centré.
 - Vrais bras : épaule, biceps galbé, coude, avant-bras qui s'affine, poignet ; manche courte qui recouvre le haut du bras (maillot) ou manche longue avec plis et poignet (sweat).
+- Corps moins carrés, comme references/ref-corps.mov : épaules arrondies, torse en V qui s'affine à la taille, short plus étroit, mollets galbés et chevilles fines.
