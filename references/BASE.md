@@ -44,3 +44,5 @@ Références : les 4 vidéos de ce dossier. Toute nouvelle vidéo part de là, P
 - Mains à 5 doigts (pouce bien visible).
 - Mehdi : sweat à capuche vert FootZone avec juste le pin du logo (sans les lettres), petit, sur la poitrine comme un logo Nike.
 - Cheveux bouclés : boucles aérées avec du volume, pas compactes.
+- Musique : gain 0.25 (un peu plus forte) avec ducking 70 % sous la voix de Mehdi, la voix reste devant.
+- Logo du sweat de Mehdi : un peu plus bas et vers le centre, mais pas centré.

@@ -54,7 +54,7 @@ for p, d, kind in PA:
     else: put(fx, boom/np.max(np.abs(boom)), sh(p) - d, .6)   # vine boom à l'arrivée de chaque mème
 env = np.convolve(np.abs(vo), np.ones(int(.1*SR))/int(.1*SR), 'same'); duck = 1 - .55*np.clip(env/.08, 0, 1)
 duck = 1 - .7*np.clip(env/.05, 0, 1)
-mix = mus*C.get('mgain', .16)*duck + fx*.55 + vo
+mix = mus*C.get('mgain', .25)*duck + fx*.55 + vo
 mix[-int(.6*SR):] *= np.linspace(1, 0, int(.6*SR)); mix = np.tanh(mix*1.1)/np.tanh(1.1); mix = mix/np.max(np.abs(mix))*.95
 wavfile.write('son.wav', SR, (mix*32767).astype(np.int16))
 subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', 'son.wav', '-af', 'loudnorm=I=-14:TP=-1.5', '-ar', '44100', 'son_n.wav'], check=True)
