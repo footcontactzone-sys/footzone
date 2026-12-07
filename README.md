@@ -16,3 +16,9 @@ Branche de secours : scripts, réglages, mèmes et bruitages des vidéos.
 - Quand l'appli montre des messages, notifs ou joueurs qui rejoignent : ils doivent être VISIBLES à l'image (cf. anim/sc/join.js), pas seulement entendus.
 - montage/fixfilm.py : remonter la voix d'un film déjà monté + remplacer l'affiche de fin.
 - Les 3 films de lancement (match, débat-messages, roulette-actu) d'origine sont LA référence validée pour les vidéos qui montrent l'appli : faux messages, notifs et joueurs qui rejoignent visibles DANS le téléphone. Ne pas les retoucher.
+
+## anim2/ = moteur ACTUEL (07/12 soir) — c'est lui qu'on utilise
+- engine.js : décor 3D (immeubles en volume, balcons, lampadaires, snack à store rayé, arrêt C17, grillage, projecteurs, nuit sans lumière via DARK)
+- toon.js : persos détaillés façon ép. 14, distribution FIXE (CAST : yanis, karim, presentateur, ilyes, rayan, lina, sofiane)
+- ep.js : habillage ép. 14 (pastille, accroche Anton, sous-titres avec mot surligné, note en pastille, VUE APPLI, téléphone + carte dessinés, notifs, mèmes avec vine boom), affiche de fin avec le VRAI logo (logo_pin.png, logo_word.png)
+- build.py <config> <scenes.js> <out.mp4> (audio.py = son : voix devant, mots montés, boom/ahhh, musique ElevenLabs)
