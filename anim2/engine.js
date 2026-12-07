@@ -71,30 +71,19 @@ const SKIN = ['#8d5524', '#c68642', '#f1c27d', '#5a3825', '#e0ac69', '#3b2219', 
 const HAIR = ['short', 'afro', 'buzz', 'twists', 'curly', 'cap', 'fade', 'pony'];
 const ID = Array.from({length: 24}, (_, i) => { const r = rnd(100 + i*13); return {skin: SKIN[(i*5 + 3) % 8], hair: HAIR[(i*3 + 1) % 8], hc: ['#111', '#2b1a10', '#3b2416', '#111', '#5a3a1e'][i % 5],
   team: i % 2 ? '#3b82f6' : '#22c55e', num: 2 + (i*7) % 17, mood: ['smile', 'talk', 'serious', 'laugh', 'surprised', 'angry'][(i*5) % 6], h: 1.68 + r()*.18, wide: .92 + r()*.16}; });
+/* figurants = mêmes persos détaillés que les principaux (coupes de city, barbes, vraies mains) */
+const CITY_HAIR = [['tresses'], ['degrade'], ['taper'], ['taper', 1], ['casquette'], ['locs2'], ['degrade', 1], ['tresses'], ['taper']];
+const CITY_BEARD = [null, 'barbe', 'bouc', 'moustache', null, 'bouc', 'barbe', null];
+const CITY_SKIN = ['#f1c9a5', '#e0ac7e', '#c68a5a', '#9a6440', '#7a4a2c', '#5a3520', '#4a2a17', '#d9a77a'];
 function person(id, x, z, t, o = {}){
-  const I0 = ID[id % ID.length], I = o.street ? Object.assign({}, I0, {team: ['#374151', '#7c2d12', '#1e3a8a', '#4d7c0f'][id % 4], num: '', short: '#4b5563'}) : I0, p = P(x, 0, z); if (!p) return; const s = p[2]*I.h/1.75, mode = o.mode || 'idle';
-  const ph = (o.phase ?? t*(mode === 'run' ? 2.6 : 1.8))*Math.PI*2, sw = mode === 'walk' ? .45 : mode === 'run' ? .8 : 0;
-  const bob = mode === 'idle' ? .012*Math.sin(t*2 + id) : Math.abs(Math.sin(ph))*.04*(mode === 'run' ? 1.6 : 1);
-  const kick = o.kick || 0; X.save(); X.translate(p[0] + (o.dx || 0)*s, p[1] - bob*s); X.scale(s*I.wide, s);
-  X.fillStyle = 'rgba(0,0,0,.28)'; X.beginPath(); X.ellipse(0, 0, .34, .07, 0, 0, 7); X.fill();
-  X.lineCap = 'round';
-  const seg = (x0, y0, x1, y1, w, c) => { X.strokeStyle = c; X.lineWidth = w; X.beginPath(); X.moveTo(x0, y0); X.lineTo(x1, y1); X.stroke(); };
-  const leg = (side, a, lift) => { X.save(); X.translate(side*.1, -.9); X.rotate(a); X.scale(1, 1 - .45*lift);
-    if (I.short){ seg(0, .02, 0, .84, .15, I.short); } else { seg(0, .3, 0, .62, .1, I.skin); seg(0, .6, 0, .84, .115, I.team); seg(0, .02, 0, .3, .16, '#141414'); }
-    X.fillStyle = '#f8fafc'; X.beginPath(); X.ellipse(.03, .9, .1, .055, 0, 0, 7); X.fill(); X.fillStyle = '#111'; X.fillRect(-.07, .9, .2, .02); X.restore(); };
-  const side = Math.abs(o.look || 0) > .5, sn = Math.sin(ph);
-  if (side){ leg(-1, sw*sn, 0); leg(1, -sw*sn, kick); }
-  else { leg(-1, .06*sn, Math.max(0, sn)*sw*.7); leg(1, .06*sn, Math.max(kick, Math.max(0, -sn)*sw*.7)); }
-  const arm = (side, a) => { X.save(); X.translate(side*.19, -1.38); X.rotate(a); seg(0, 0, 0, .2, .13, I.team); if (I.short) seg(0, .18, 0, .46, .11, I.team); else seg(0, .18, 0, .5, .085, I.skin); X.fillStyle = I.skin; X.beginPath(); X.arc(0, .54, .055, 0, 7); X.fill(); X.restore(); };
-  const armA = o.wave ? -2.4 + .3*Math.sin(t*9) : o.shrug ? -.5 - .2*Math.sin(t*4) : sw*.8*Math.sin(ph + Math.PI);
-  arm(-1, -armA*.9 + .12); arm(1, (o.wave ? armA : -armA) - .12);
-  X.fillStyle = I.team; X.beginPath(); X.moveTo(-.25, -1.42); X.quadraticCurveTo(0, -1.52, .25, -1.42); X.lineTo(.21, -.86); X.lineTo(-.21, -.86); X.closePath(); X.fill(); X.fillStyle = 'rgba(0,0,0,.18)'; X.fillRect(-.22, -.92, .44, .07);
-  X.fillStyle = '#fff'; X.font = '900 .2px Inter'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText(I.num, 0, -1.18);
-  X.fillStyle = I.skin; X.fillRect(-.05, -1.56, .1, .1);
-  const hx = o.look || 0; X.save(); X.translate(hx*.03, -1.66);
-  hairBack(I); X.fillStyle = I.skin; X.beginPath(); X.ellipse(0, 0, .13, .15, 0, 0, 7); X.fill();
-  X.beginPath(); X.ellipse(-.13, .01, .025, .04, 0, 0, 7); X.ellipse(.13, .01, .025, .04, 0, 0, 7); X.fill();
-  face(I, o.mood || I.mood, t, hx); hairFront(I); X.restore(); X.restore(); }
+  const I = ID[id % ID.length], hr = CITY_HAIR[(id*5 + 2) % CITY_HAIR.length];
+  const moodMap = {smile: 'content', talk: 'neutre', serious: 'neutre', laugh: 'rire', surprised: 'surpris', angry: 'colere'};
+  const street = !!o.street, top = street ? ['#374151', '#7c2d12', '#1e3a8a', '#4d7c0f'][id % 4] : I.team;
+  const arms = o.wave ? {l: 'down', r: 'up'} : o.shrug ? {l: 'shrug', r: 'shrug'} : undefined;
+  const Q = {skin: CITY_SKIN[(id*3 + 1) % CITY_SKIN.length], hair: hr[0], curl: !!hr[1], hc: ['#111', '#1a120c', '#2b1a10'][id % 3], cap: ['#111827', '#7f1d1d', '#1e3a8a'][id % 3],
+    beard: CITY_BEARD[(id*7 + 1) % CITY_BEARD.length], top, num: street ? '' : String(I.num), shorts: '#111827', pants: street ? '#4b5563' : undefined, topType: street && id % 2 ? 'sweat' : undefined,
+    seed: id, h: I.h/1.75, mood: moodMap[o.mood || I.mood] || 'neutre', walk: (o.mode || 'idle') !== 'idle', look: o.look || 0, arms};
+  toon3d(x + (o.dx || 0), z, Q, t); }
 function hairBack(I){ X.fillStyle = I.hc; if (I.hair === 'afro'){ X.beginPath(); X.arc(0, -.05, .2, 0, 7); X.fill(); } if (I.hair === 'pony'){ X.beginPath(); X.ellipse(.12, .02, .05, .13, .3, 0, 7); X.fill(); }
   if (I.hair === 'twists') for (let i = -3; i <= 3; i++){ X.fillRect(i*.045 - .015, -.12, .03, .22); } }
 function hairFront(I){ X.fillStyle = I.hc; const h = I.hair;

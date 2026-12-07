@@ -31,3 +31,6 @@ Références : les 4 vidéos de ce dossier. Toute nouvelle vidéo part de là, P
 - Tête taille normale (pas plus grosse que les épaules), cou court : ne pas agrandir la tête ni allonger le cou.
 - Tête OVALE (plus haute que large), un peu grande ; oreilles hautes (au niveau des yeux) ; cou court, torse proche de la tête.
 - Quand Mehdi (voix off) parle, les persos ne bougent PAS la bouche. Seul le présentateur du JT (qui est Mehdi à l'écran) parle.
+- Coupes de city : tresses, dégradé, taper (avec ou sans frisé), casquette, locs ; pilosité : barbe, bouc, moustache.
+- Vraies mains (paume, 4 doigts, pouce), persos un peu plus grands.
+- TOUS les persos, figurants du fond compris, ont le même style détaillé.
