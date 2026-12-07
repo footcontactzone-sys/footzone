@@ -27,7 +27,7 @@ Références : les 4 vidéos de ce dossier. Toute nouvelle vidéo part de là, P
 - (07/12 19h30) Persos POSÉS dans le décor 3D (toon3d : pieds au sol, ombre, taille selon la distance) et qui ENTRENT en marchant (walkTo) — jamais d'apparition de nulle part ni de perso qui flotte.
 
 ## Visages (07/12)
-- Copier exactement references/visages/ : tête en œuf, yeux = disques noirs + reflet, sourcils épais, nez en L, cou long, épaules arrondies. Rayan = tresses, Karim = cheveux courts noirs, Sofiane = locs.
+- Copier exactement references/visages/ : tête en œuf, yeux = petits disques noirs + reflet, sourcils moyens (pas épais), nez en L, cou long, épaules arrondies. Rayan = tresses, Karim = cheveux courts noirs, Sofiane = locs.
 - Tête taille normale (pas plus grosse que les épaules), cou court : ne pas agrandir la tête ni allonger le cou.
 - Tête OVALE (plus haute que large), un peu grande ; oreilles hautes (au niveau des yeux) ; cou court, torse proche de la tête.
 - Quand Mehdi (voix off) parle, les persos ne bougent PAS la bouche. Seul le présentateur du JT (qui est Mehdi à l'écran) parle.
@@ -36,7 +36,6 @@ Références : les 4 vidéos de ce dossier. Toute nouvelle vidéo part de là, P
 - TOUS les persos, figurants du fond compris, ont le même style détaillé.
 - Pieds : vrais crampons (semelle + crampons) pour les joueurs, baskets pour ceux en jogging.
 - Téléphone en main = vrai smartphone (écran, heure, notif), tenu par les bords, jamais une « calculatrice ».
-- Sourcils un peu épais.
 - Actions avec ballon (conduite, touches, frappe) façon anime foot : contre-plongée au ras du sol, gros plan crampon + ballon, traits de vitesse, impact avec flash et onde, herbe qui vole, gros plan visage avec lignes de vitesse, puis plan large.
 - JAMAIS de jambes sans corps : dans les plans d'action, toujours le perso en entier.
 - Perso de Mehdi (présentateur) : métisse, cheveux bouclés avec un taper, bouc.
