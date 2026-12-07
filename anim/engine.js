@@ -113,3 +113,19 @@ function arrival(id, tx, tz, t, t0, dur = 3.4){ const k = cl((t - t0)/dur, 0, 1)
   const e = ease(k), x = lerp(GATE[0], tx, e), z = lerp(GATE[1], tz, e); return {id, x, z, mode: k < 1 ? 'walk' : 'idle', phase: (t - t0)*1.7, look: k < 1 ? Math.sign(tx - GATE[0]) : 0}; }
 function drawScene(t, actors, extra){ X.setTransform(1, 0, 0, 1, 0, 0); sky(t); buildings(); street(t); pitch(); fence(true);
   actors.filter(Boolean).sort((a, b) => b.z - a.z).forEach(a => a.juggle ? juggler(a.id, a.x, a.z, t) : person(a.id, a.x, a.z, t, a)); fence(false); if (extra) extra(t); }
+
+/* ---------- affiche de fin animée (une config différente par vidéo) ---------- */
+function pin(x, y, r, col){ X.fillStyle = col; X.beginPath(); X.arc(x, y, r, Math.PI, 0); X.quadraticCurveTo(x + r, y + r*.9, x, y + r*2); X.quadraticCurveTo(x - r, y + r*.9, x - r, y); X.fill();
+  X.fillStyle = '#0b1a12'; X.beginPath(); X.arc(x, y, r*.55, 0, 7); X.fill(); X.fillStyle = '#fff'; X.beginPath(); X.arc(x, y, r*.38, 0, 7); X.fill(); X.fillStyle = '#111'; for (let i = 0; i < 5; i++){ const a = i*1.257 - 1.57; X.beginPath(); X.arc(x + Math.cos(a)*r*.22, y + Math.sin(a)*r*.22, r*.08, 0, 7); X.fill(); } }
+function txt(s, x, y, size, col, w = 900, al = 1){ X.save(); X.globalAlpha = al; X.font = `${w} ${size}px Inter`; X.textAlign = 'center'; X.textBaseline = 'middle'; X.lineJoin = 'round'; X.lineWidth = size*.16; X.strokeStyle = 'rgba(0,0,0,.85)'; X.strokeText(s, x, y); X.fillStyle = col; X.fillText(s, x, y); X.restore(); }
+function endCard(t, E){ const k = cl(t/.6, 0, 1), e = ease(k);
+  CAM = Object.assign({x: 0, y: 2.4, z: 4.6, pit: .07, f: 1250, cy: 1180}, E.cam || {}); CAM.z += t*.25;
+  drawScene(t, E.actors(t));
+  X.fillStyle = `rgba(5,10,25,${.45*e})`; X.fillRect(0, 0, W, H);
+  const y0 = E.y || 520, s = .6 + .4*e;
+  X.save(); X.translate(540, y0 - 210); X.scale(s, s); pin(0, -40, 70, E.acc || '#22c55e'); X.restore();
+  X.save(); X.globalAlpha = e; X.font = '900 150px Inter'; X.textAlign = 'left'; X.textBaseline = 'middle'; const w1 = X.measureText('FOOT').width, w2 = X.measureText('ZONE').width, x0 = 540 - (w1 + w2)/2;
+  X.lineWidth = 22; X.strokeStyle = '#000'; X.lineJoin = 'round'; X.strokeText('FOOT', x0, y0); X.strokeText('ZONE', x0 + w1, y0); X.fillStyle = '#fff'; X.fillText('FOOT', x0, y0); X.fillStyle = E.acc || '#22c55e'; X.fillText('ZONE', x0 + w1, y0); X.restore();
+  txt(E.l1, 540, y0 + 125, 58, '#ffffff', 900, cl((t - .5)/.4, 0, 1));
+  txt(E.l2, 540, y0 + 205, 50, E.acc2 || '#facc15', 900, cl((t - .9)/.4, 0, 1));
+  txt('footzone.app · lien en commentaire épinglé', 540, y0 + 290, 36, '#d1fae5', 800, cl((t - 1.3)/.4, 0, 1)); }

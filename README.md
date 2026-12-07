@@ -6,3 +6,12 @@ Branche de secours : scripts, réglages, mèmes et bruitages des vidéos.
 - Les vidéos finies sont sur la branche media.
 - anim/engine.js : moteur d'animation (city de nuit, immeubles, snack, graffiti LYON, grillage fermé, projecteurs, persos à identité stable, marche depuis le portail, jongle synchronisée au pied)
 - anim/render.js : `node render.js scene.js out.mp4 durée [son.wav]` ; anim/test.js = scène de test
+
+## Règles de Kilyan (à appliquer à TOUTES les vidéos)
+- Voix de Mehdi devant : musique basse (mgain 0.16) + ducking fort sous la voix.
+- Mots qui auraient eu un « ! » : volume monté au montage (bgain 1.9) — liste `boost` dans chaque config, à remplir à chaque vidéo.
+- Vine boom à l'arrivée de chaque mème ; « ahhh » en entier dans un blanc de 2 s.
+- Animation (anim/engine.js) dans chaque vidéo, mélangée aux vrais plans.
+- Une affiche de fin DIFFÉRENTE par vidéo (anim/sc/end_*.js : texte, couleur, persos, caméra) — jamais la même.
+- Quand l'appli montre des messages, notifs ou joueurs qui rejoignent : ils doivent être VISIBLES à l'image (cf. anim/sc/join.js), pas seulement entendus.
+- montage/fixfilm.py : remonter la voix d'un film déjà monté + remplacer l'affiche de fin.

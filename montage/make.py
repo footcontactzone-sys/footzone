@@ -3,7 +3,10 @@ import json, subprocess, sys, re, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from scipy.io import wavfile
 from scipy.signal import butter, lfilter
-C = json.load(open(sys.argv[1])); SR = 44100; W, H, FPS = 1080, 1920, 30
+C = json.load(open(sys.argv[1]))
+WJ = json.load(open(C['words'])); LAST = WJ[-1]['end'] + .3
+if C.get('end'): C['shots'].append([C['end'], 0, LAST]); C['tail'] = .3 + 3.3
+SR = 44100; W, H, FPS = 1080, 1920, 30
 UP = '/mnt/user-data/uploads/'; CL = open('clips.txt').read().split('\n')
 def load(p):
     r = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-i', p, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout
@@ -17,7 +20,7 @@ parts.append(v[int(last*SR):]); voix = np.concatenate(parts); DUR = len(voix)/SR
 N = int(DUR*SR); vo = np.zeros(N); vo[:len(voix)] = voix/np.max(np.abs(voix))*.9
 words = [(w['text'], sh(w['start']), sh(w['end'])) for w in json.load(open(C['words']))]
 for w, a, b in words:
-    if re.sub(r'\W', '', w.lower()) in C['boost']: vo[int((a-.03)*SR):int((b+.05)*SR)] *= 1.7
+    if re.sub(r'\W', '', w.lower()) in C['boost']: vo[int((a-.03)*SR):int((b+.05)*SR)] *= C.get('bgain', 1.9)
 # ---- musique synthétisée (originale)
 rng = np.random.default_rng(3); tt = lambda d: np.arange(int(d*SR))/SR
 def lp(x, f): b, a = butter(2, f/(SR/2), 'low'); return lfilter(b, a, x)
@@ -48,8 +51,10 @@ boom = load(UP + '75d2fd3d-bithuh-vine-boom-392646.mp3'); ahh = load('/mnt/user-
 for t, kind in C['sfx']: put(fx, (boom if kind == 'boom' else ahh)/max(1e-6, np.max(np.abs(boom if kind == 'boom' else ahh))), sh(t) if kind == 'boom' else t, .55)
 for p, d, kind in PA:
     if kind == 'ahhh': put(fx, ahh/np.max(np.abs(ahh)), sh(p) - d + .05, .6)
+    else: put(fx, boom/np.max(np.abs(boom)), sh(p) - d, .6)   # vine boom à l'arrivée de chaque mème
 env = np.convolve(np.abs(vo), np.ones(int(.1*SR))/int(.1*SR), 'same'); duck = 1 - .55*np.clip(env/.08, 0, 1)
-mix = mus*.32*duck + fx*.6 + vo
+duck = 1 - .7*np.clip(env/.05, 0, 1)
+mix = mus*C.get('mgain', .16)*duck + fx*.55 + vo
 mix[-int(.6*SR):] *= np.linspace(1, 0, int(.6*SR)); mix = np.tanh(mix*1.1)/np.tanh(1.1); mix = mix/np.max(np.abs(mix))*.95
 wavfile.write('son.wav', SR, (mix*32767).astype(np.int16))
 subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', 'son.wav', '-af', 'loudnorm=I=-14:TP=-1.5', '-ar', '44100', 'son_n.wav'], check=True)
@@ -61,7 +66,7 @@ for i, (c, s0, a) in enumerate(SH):
 fl = []
 for i, (c, s0, A, Bt) in enumerate(segs):
     d = Bt - A; f = f'seg{i}.mp4'; fl.append(f)
-    src = UP + CL[c]; dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', src], capture_output=True, text=True).stdout)
+    src = c if isinstance(c, str) else UP + CL[c]; dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', src], capture_output=True, text=True).stdout)
     sp = min(1, (dur - s0 - .1)/d)
     vf = f'setpts=(PTS-STARTPTS)/{sp:.4f},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},eq=brightness={C.get("bright", 0)}'
     subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', str(s0), '-i', src, '-t', f'{d/1:.3f}', '-an', '-vf', vf, '-t', f'{d:.3f}', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', f], check=True)
@@ -95,10 +100,11 @@ P = subprocess.Popen(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', 'base.mp4
 for fi in range(int(DUR*FPS)):
     t = fi/FPS; fr = Image.new('RGBA', (W, H))
     m = [x for x in MEM if x[0] <= t < x[1]]
-    if m: fr = meme(m[0][2]).copy()
+    if C.get('end') and t >= sh(LAST): pass
+    elif m: fr = meme(m[0][2]).copy()
     else:
         d = ImageDraw.Draw(fr)
-        if C.get('title'):
+        if C.get('title') and not any(A_ <= t < B_ for c_, _, A_, B_ in segs if isinstance(c_, str) and 'tuto' in c_):
             d.text((60, 170), C['title'], font=fT, fill='white', stroke_width=6, stroke_fill='black')
             if C.get('live') and int(t*2) % 2 == 0: d.ellipse((62, 250, 90, 278), fill='#ef4444')
             if C.get('live'): d.text((102, 264), C['live'], font=fS, fill='white', anchor='lm', stroke_width=4, stroke_fill='black')
