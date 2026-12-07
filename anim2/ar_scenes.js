@@ -20,20 +20,24 @@ function lowCam(t, sh = 0){ CAM = {x: Math.sin(t*40)*sh, y: .32 + Math.sin(t*31)
 function bigLeg(x, y, s, ang, sockC, skin, bootC){ X.save(); X.translate(x, y); X.rotate(ang); X.scale(s, s);
   rr(-.42, -4.2, .84, 2.4, .35, skin); rr(-.46, -2.2, .92, 2.0, .3, sockC); rr(-.46, -2.2, .92, .25, .1, shade(sockC, .85)); X.restore();
   X.save(); X.translate(x, y); X.rotate(ang); bootSide(.55*s, .05*s, s*1.05, 1, bootC, true); X.restore(); }
-function shotDribble(u, t){ lowCam(t, .03); hStreaks(t, .45);
-  const ph = (u*2.6) % 1, touch = ph < .25 ? Math.sin(Math.PI*ph/.25) : 0;
-  const bx = 620 + 40*Math.sin(u*5), by = 1640 - 30*touch; X.fillStyle = 'rgba(0,0,0,.35)'; X.beginPath(); X.ellipse(bx, 1785, 170, 34, 0, 0, 7); X.fill(); soccer(bx, by, 150, -u*14);
-  bigLeg(400 - 40*touch, 1790, 150, -.35 + .5*touch, '#f8fafc', SK.clair, '#f97316');
-  bigLeg(150 + 200*Math.sin(u*8), 1820, 150, .5*Math.sin(u*8 + 1), '#f8fafc', SK.clair, '#f97316');
-  grassBits(t, 520, 1790, 14, 500, 2); }
+/* plans d'action : toujours le perso EN ENTIER (jamais des jambes seules) */
+function shotDribble(u, t){ lowCam(t, .03); hStreaks(t, .4);
+  const ph = (u*2.6) % 1, touch = ph < .25 ? Math.sin(Math.PI*ph/.25) : 0, s = 132, cx = 470, cy = 430;
+  X.fillStyle = 'rgba(0,0,0,.35)'; X.beginPath(); X.ellipse(cx, cy + 8.75*s, 2.2*s, .5*s, 0, 0, 7); X.fill();
+  toon(cx, cy, s, who('karim', {mood: 'colere', walk: true, kick: touch*.45, bob: .05*Math.sin(t*14), arms: {l: 'down', r: 'down'}}), t);
+  const bx = cx + 2.2*s + 25*touch, by = cy + 8.75*s - 85; X.fillStyle = 'rgba(0,0,0,.35)'; X.beginPath(); X.ellipse(bx, cy + 8.75*s + 8, 95, 20, 0, 0, 7); X.fill(); soccer(bx, by - 20*touch, 88, -u*14);
+  grassBits(t, bx - 40, cy + 8.75*s, 12, 450, 2); }
 function shotStrike(v, t){ const hit = .28, k = cl(v/hit, 0, 1), after = cl((v - hit)/.27, 0, 1);
-  lowCam(t, v > hit ? .08*(1 - after) : 0); speedLines(t, .35 + .4*after, 560, 1600);
-  const bx = 560 + after*900, by = 1600 - after*1100, sq = v > hit ? (1 - after)*.35 : 0;
-  if (v > hit && after < .6){ X.save(); X.globalAlpha = 1 - after/.6; const g = X.createRadialGradient(560, 1600, 0, 560, 1600, 520); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(255,255,255,0)'); X.fillStyle = g; X.fillRect(0, 0, W, H);
-    X.strokeStyle = '#fff'; X.lineWidth = 14*(1 - after); X.beginPath(); X.arc(560, 1600, 160 + after*600, 0, 7); X.stroke(); X.restore(); }
-  X.save(); X.translate(bx, by); X.scale(1 - sq, 1 + sq); soccer(0, 0, 150*(1 - after*.55), -v*30); X.restore();
-  bigLeg(260 + 120*k + 80*after, 2020 - 330*after, 175, -1.25 + 1.1*k + (v > hit ? .35*after : 0), '#f8fafc', SK.clair, '#f97316');
-  if (v > hit) grassBits(v, 560, 1690, 26, 1400, 5); }
+  lowCam(t, v > hit ? .08*(1 - after) : 0); speedLines(t, .3 + .4*after, 760, 1500);
+  const s = 132, cx = 430, cy = 430, kick = v < hit ? -.5 + 1.5*k*k : 1 - .3*after;
+  X.fillStyle = 'rgba(0,0,0,.35)'; X.beginPath(); X.ellipse(cx, cy + 8.75*s, 2.2*s, .5*s, 0, 0, 7); X.fill();
+  toon(cx, cy, s, who('karim', {mood: 'colere', kick, arms: {l: 'up', r: 'down'}, bob: 0}), t);
+  const ix = cx + 3.3*s, iy = cy + 8.0*s;
+  if (v > hit && after < .6){ X.save(); X.globalAlpha = 1 - after/.6; const g = X.createRadialGradient(ix, iy, 0, ix, iy, 480); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(255,255,255,0)'); X.fillStyle = g; X.fillRect(0, 0, W, H);
+    X.strokeStyle = '#fff'; X.lineWidth = 14*(1 - after); X.beginPath(); X.arc(ix, iy, 120 + after*600, 0, 7); X.stroke(); X.restore(); }
+  const bx = ix + after*700, by = iy - after*1300, sq = v > hit ? (1 - after)*.35 : 0;
+  X.save(); X.translate(bx, by); X.scale(1 - sq, 1 + sq); soccer(0, 0, 88*(1 - after*.5), -v*30); X.restore();
+  if (v > hit) grassBits(v, ix, iy + 60, 26, 1200, 5); }
 function shotFace(v, t){ X.fillStyle = '#1a0b0b'; X.fillRect(0, 0, W, H); const g = X.createRadialGradient(540, 760, 50, 540, 760, 1100); g.addColorStop(0, '#7f1d1d'); g.addColorStop(1, '#0b0505'); X.fillStyle = g; X.fillRect(0, 0, W, H);
   speedLines(t, .45, 540, 760); const z = 1 + v*.25; toon(540 + Math.sin(t*50)*4, 820, 155*z, who('karim', {mood: 'colere', noLegs: true}), t);
   X.fillStyle = 'rgba(0,0,0,.25)'; X.fillRect(0, 0, W, 180); X.fillRect(0, H - 180, W, 180); }

@@ -12,7 +12,7 @@ function toon(cx, cy, s, P, t){
   const wk = P.walk ? Math.sin(t*7) : 0;
   // ---- jambes (si visibles)
   if (!P.noLegs){
-    for (const sd of [-1, 1]){ const sw = wk*sd*.25; X.save(); X.translate(sd*.55, 5.6); X.rotate(sw);
+    for (const sd of [-1, 1]){ const sw = wk*sd*.25 + (sd > 0 ? -(P.kick || 0)*1.3 : (P.kick || 0)*.15); X.save(); X.translate(sd*.55, 5.6); X.rotate(sw);
       if (P.pants){ X.fillStyle = P.pants; X.beginPath(); X.moveTo(-.42, -.2); X.lineTo(.42, -.2); X.lineTo(.3, 2.5); X.lineTo(-.3, 2.5); X.closePath(); X.fill(); X.fillStyle = dk(P.pants, .82); X.beginPath(); X.moveTo(.08, -.2); X.lineTo(.42, -.2); X.lineTo(.3, 2.5); X.lineTo(.1, 2.5); X.fill(); rr(-.33, 2.38, .66, .3, .1, dk(P.pants, .7)); X.strokeStyle = 'rgba(255,255,255,.5)'; X.lineWidth = .06; X.beginPath(); X.moveTo(-.4, .1); X.lineTo(-.29, 2.35); X.stroke(); } else { rr(-.32, 0, .64, 1.5, .2, skin); rr(-.32, 1.15, .64, .2, .05, skD);
       rr(-.36, 1.45, .72, 1.25, .2, P.socks || '#f8fafc'); rr(-.36, 1.45, .72, .18, .05, dk(P.socks || '#f8fafc', .85)); }
       bootSide(.1*sd, 2.86, .52, P.look ? Math.sign(P.look) : sd, P.boots || BOOTS[(P.seed || 0) % BOOTS.length], !P.pants); X.restore(); }
@@ -110,13 +110,13 @@ function beardRef(P){ const b = P.beard; if (!b) return; const c = P.bc || P.hc 
 function faceRef(P, t, lk){ const m = P.mood || 'neutre', talk = (P.talk === 'voice' ? (typeof speaking === 'function' && speaking(t)) : P.talk) ? Math.abs(Math.sin(t*13 + (P.seed || 0)))*.22 : 0, blink = ((t + (P.seed || 0)*.37) % 3.7) < .1;
   const sk = P.skin, dark = shade(sk, .5) === sk ? '#111' : '#14100d';
   // sourcils épais arrondis
-  X.lineCap = 'round'; X.strokeStyle = '#120c09'; X.lineWidth = .24;
+  X.lineCap = 'round'; X.strokeStyle = '#120c09'; X.lineWidth = .15;
   const ang = {colere: .2, triste: -.14, surpris: -.06, neutre: 0, content: -.03, rire: -.05}[m] ?? 0, up = m === 'surpris' ? -.08 : 0;
   for (const sd of [-1, 1]){ X.beginPath(); X.moveTo(sd*.64 + lk, -.08 + up - ang*.7); X.lineTo(sd*.2 + lk, -.06 + up + ang*.7); X.stroke(); }
   // yeux : disques sombres + reflet
   for (const sd of [-1, 1]){ const ex = sd*.36 + lk*1.3, ey = .12;
     if (blink || m === 'rire'){ X.lineWidth = .08; X.beginPath(); X.arc(ex, ey + .04, .13, Math.PI*1.1, -Math.PI*.1); X.stroke(); continue; }
-    el(ex, ey + .06, .18, m === 'surpris' ? .21 : .19, '#120c09'); el(ex + .06, ey + .0, .05, .05, '#e5e7eb'); }
+    el(ex, ey + .07, .13, m === 'surpris' ? .16 : .14, '#120c09'); el(ex + .045, ey + .03, .037, .037, '#e5e7eb'); }
   // nez en L
   X.strokeStyle = shade(sk, .6); X.lineWidth = .11; X.lineJoin = 'round'; X.beginPath(); X.moveTo(lk*1.4 - .01, .3); X.lineTo(lk*1.4 - .08, .56); X.lineTo(lk*1.4 + .08, .58); X.stroke();
   beardRef(P);
@@ -146,7 +146,7 @@ function hair2(P){ const c = P.hc, h = P.hair;
 const CAST = {
   yanis: {skin: SK.brun, hair: 'casquette', hc: '#111', beard: 'bouc', cap: '#111827', top: '#374151', topType: 'sweat', pants: '#6b7280', seed: 1},
   karim: {skin: SK.clair, hair: 'degrade', boots: '#f97316', hc: '#141414', top: '#f0812f', num: '', shorts: '#111827', seed: 2},
-  presentateur: {skin: SK.fonce, hair: 'taper', hc: '#111', beard: 'barbe', top: '#1e3a8a', topType: 'sweat', pants: '#1f2937', seed: 3},
+  presentateur: {skin: '#c08a5e', hair: 'taper', curl: true, hc: '#2b1a10', beard: 'bouc', top: '#1e3a8a', topType: 'sweat', pants: '#1f2937', seed: 3},
   ilyes: {skin: SK.clair, hair: 'taper', curl: true, hc: '#3b2416', beard: 'moustache', top: '#ef4444', num: '7', seed: 4},
   rayan: {skin: '#4a2a17', hair: 'tresses', hc: '#0d0d0d', top: '#3f9a59', num: '', seed: 5},
   lina: {skin: SK.mat, hair: 'queue', hc: '#2b1a10', top: '#a855f7', num: '4', seed: 6},

@@ -38,3 +38,6 @@ Références : les 4 vidéos de ce dossier. Toute nouvelle vidéo part de là, P
 - Téléphone en main = vrai smartphone (écran, heure, notif), tenu par les bords, jamais une « calculatrice ».
 - Sourcils un peu épais.
 - Actions avec ballon (conduite, touches, frappe) façon anime foot : contre-plongée au ras du sol, gros plan crampon + ballon, traits de vitesse, impact avec flash et onde, herbe qui vole, gros plan visage avec lignes de vitesse, puis plan large.
+- JAMAIS de jambes sans corps : dans les plans d'action, toujours le perso en entier.
+- Perso de Mehdi (présentateur) : métisse, cheveux bouclés avec un taper, bouc.
+- Sourcils moins épais, yeux plus petits (remplace la règle « sourcils épais »).
