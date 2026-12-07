@@ -22,9 +22,21 @@ function toon(cx, cy, s, P, t){
   // ---- bras arrière (gauche écran = bras droit du perso)
   const arm = (sd, pose) => { X.save(); X.translate(sd*1.28, 1.55);
     let a = -.1*sd; if (pose === 'up') a = sd*-2.6 + .25*Math.sin(t*9); else if (pose === 'shrug') a = -sd*.55; else if (pose === 'hip') a = -sd*.65; else if (pose === 'point') a = sd*-1.35; else if (pose === 'phone') a = sd*.35; else a += P.walk ? -wk*sd*.3 : .03*Math.sin(t*2 + sd);
-    X.rotate(a); rr(-.46, -.25, .92, 1.35, .44, shade(top, sd > 0 ? .9 : 1.05));
-    let fa = 0; if (pose === 'shrug') fa = -sd*1.7; if (pose === 'hip') fa = sd*1.35; if (pose === 'phone') fa = -sd*2.3; X.translate(0, 1.05); X.rotate(fa);
-    if (P.topType === 'sweat' || P.topType === 'veste'){ rr(-.32, 0, .64, 1.45, .28, top); rr(.02, 0, .3, 1.4, .22, topD); rr(-.3, 1.3, .6, .2, .08, topD); } else { rr(-.27, 0, .54, 1.55, .26, skin); rr(.0, 0, .25, 1.5, .2, skD + '55'); } toonHand(sd, pose, skin, skD); if (pose === 'point'){ rr(-.08, 1.75, .16, .6, .08, skin); } if (pose === 'phone'){ X.save(); X.translate(0, 1.75); X.rotate(-fa - a + .1*sd); el(0, .62, .42, .26, skin); phoneSmall(t); rr(-.56, -.05, .16, .5, .08, skin); for (let q = 0; q < 3; q++) el(.47, -.25 + q*.22, .09, .08, skin); X.restore(); } X.restore(); };
+    X.rotate(a);
+    const longS = P.topType === 'sweat' || P.topType === 'veste', sl = shade(top, sd > 0 ? .9 : 1.04);
+    // bras (épaule -> coude) : biceps galbé qui s'affine vers le coude
+    limb(1.3, .3, .32, .21, longS ? sl : skin, .42);
+    if (!longS){ X.fillStyle = skD + '44'; X.beginPath(); X.moveTo(.05, .55); X.quadraticCurveTo(.3, .8, .18, 1.25); X.lineTo(.08, 1.25); X.quadraticCurveTo(.16, .85, .05, .55); X.fill();
+      // manche courte qui recouvre le haut du bras
+      X.fillStyle = sl; X.beginPath(); X.moveTo(-.46, -.25); X.quadraticCurveTo(0, -.55, .46, -.25); X.lineTo(.42, .62); X.quadraticCurveTo(0, .72, -.42, .62); X.closePath(); X.fill(); rr(-.42, .52, .84, .12, .05, shade(top, .78)); }
+    else { X.fillStyle = sl; X.beginPath(); X.ellipse(0, .05, .46, .42, 0, 0, 7); X.fill(); X.strokeStyle = shade(top, .72); X.lineWidth = .035; X.beginPath(); X.moveTo(-.12, .7); X.quadraticCurveTo(.05, .78, .18, .68); X.stroke(); }
+    let fa = 0; if (pose === 'shrug') fa = -sd*1.7; if (pose === 'hip') fa = sd*1.35; if (pose === 'phone') fa = -sd*2.3; X.translate(0, 1.22); X.rotate(fa);
+    // coude + avant-bras (galbe près du coude, poignet fin)
+    el(0, 0, .21, .21, longS ? sl : skin);
+    limb(1.45, .22, .25, .15, longS ? sl : skin, .3);
+    if (longS){ rr(-.24, 1.18, .48, .22, .08, shade(top, .75)); X.strokeStyle = shade(top, .72); X.lineWidth = .03; X.beginPath(); X.moveTo(-.1, .55); X.quadraticCurveTo(.05, .62, .16, .52); X.stroke(); }
+    else { X.fillStyle = skD + '40'; X.beginPath(); X.moveTo(.04, .1); X.quadraticCurveTo(.26, .35, .14, 1.4); X.lineTo(.06, 1.4); X.quadraticCurveTo(.14, .4, .04, .1); X.fill(); X.fillStyle = skin; X.beginPath(); X.ellipse(0, 1.4, .17, .1, 0, 0, 7); X.fill(); }
+    toonHand(sd, pose, skin, skD); if (pose === 'point'){ rr(-.08, 1.75, .16, .6, .08, skin); } if (pose === 'phone'){ X.save(); X.translate(0, 1.75); X.rotate(-fa - a + .1*sd); el(0, .62, .42, .26, skin); phoneSmall(t); rr(-.56, -.05, .16, .5, .08, skin); for (let q = 0; q < 3; q++) el(.47, -.25 + q*.22, .09, .08, skin); X.restore(); } X.restore(); };
   const AL = (P.arms && P.arms.l) || 'down', AR = (P.arms && P.arms.r) || 'down';
   // ---- torse
   { const gt = X.createLinearGradient(-1.4, 0, 1.4, 0); gt.addColorStop(0, shade(top, 1.06)); gt.addColorStop(1, shade(top, .86)); X.fillStyle = gt; } X.beginPath(); X.moveTo(-1.35, 1.25); X.quadraticCurveTo(-1.55, 1.4, -1.45, 2.2); X.lineTo(-1.3, 4.45); X.lineTo(1.3, 4.45); X.lineTo(1.45, 2.2); X.quadraticCurveTo(1.55, 1.4, 1.35, 1.25); X.quadraticCurveTo(0, .95, -1.35, 1.25); X.fill();
@@ -67,6 +79,8 @@ function phoneSmall(t){ X.save(); rr(-.44, -.9, .88, 1.8, .17, '#0a0a0c'); rr(-.
   X.fillStyle = 'rgba(255,255,255,.95)'; X.font = '700 .26px Inter'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('21:04', 0, -.5);
   const pop = cl(((t*.6) % 3) - .4, 0, 1); X.globalAlpha = pop; rr(-.32, -.22, .64, .24, .06, 'rgba(255,255,255,.9)'); el(-.23, -.1, .05, .05, '#22c55e'); rr(-.14, -.15, .38, .04, .02, '#334155'); rr(-.14, -.07, .28, .035, .02, '#94a3b8'); X.globalAlpha = 1;
   rr(-.13, .72, .26, .03, .015, 'rgba(255,255,255,.8)'); X.restore(); }
+/* segment de membre effilé : largeur w0 en haut, galbe wm à « at », w1 en bas */
+function limb(L, w0, wm, w1, c, at){ X.fillStyle = c; X.beginPath(); X.moveTo(-w0, 0); X.bezierCurveTo(-wm*1.08, L*at*.6, -wm, L*at*1.4, -w1, L); X.quadraticCurveTo(0, L + w1*.6, w1, L); X.bezierCurveTo(wm, L*at*1.4, wm*1.08, L*at*.6, w0, 0); X.quadraticCurveTo(0, -w0*.6, -w0, 0); X.fill(); }
 /* main dessinée : paume, 4 doigts, pouce côté corps */
 function toonHand(sd, pose, skin, skD){ if (pose === 'phone') return;
   const fist = pose === 'point' || pose === 'hip'; X.save(); X.translate(0, 1.42); X.scale(1.3, 1.3); X.translate(0, -1.42);
