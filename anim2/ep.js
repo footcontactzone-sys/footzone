@@ -63,3 +63,15 @@ function frame(t){ X.setTransform(1, 0, 0, 1, 0, 0); if (memeDraw(t)) return;
   if (SCENES[sh[0]].appli) { X.save(); X.font = '800 30px Inter, "Noto Color Emoji"'; X.fillStyle = 'rgba(15,23,42,.9)'; X.beginPath(); X.roundRect(40, 170, 250, 56, 28); X.fill(); X.fillStyle = '#86efac'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('📱 VUE APPLI', 165, 199); X.restore(); }
   const n = (DATA.NOTES || []).find(n => t >= n[0] && t < n[1]); if (n) notePill(n[2]);
   capsDraw(t); }
+
+/* ---------- parole : la bouche bouge quand Mehdi parle ---------- */
+function speaking(t){ return (DATA.W || []).some(w => t >= w[0] && t <= w[1]); }
+/* ---------- téléphone dont l'écran est remplacé au montage par la VRAIE vidéo de l'appli (zone verte #00ff00) ---------- */
+const APPRECT = {x: 270, y: 430, w: 540, h: 1150};
+function phoneKey(){ const r = APPRECT; X.fillStyle = '#0b0f19'; X.beginPath(); X.roundRect(r.x - 22, r.y - 22, r.w + 44, r.h + 44, 70); X.fill(); X.strokeStyle = '#475569'; X.lineWidth = 5; X.stroke();
+  X.fillStyle = '#00ff00'; X.beginPath(); X.roundRect(r.x, r.y, r.w, r.h, 52); X.fill(); }
+function holdHand(skin, sleeve){ X.save(); X.lineCap = 'round'; X.strokeStyle = sleeve; X.lineWidth = 230; X.beginPath(); X.moveTo(300, 2300); X.lineTo(420, 1900); X.stroke();
+  X.strokeStyle = skin; X.lineWidth = 190; X.beginPath(); X.moveTo(420, 1900); X.lineTo(500, 1640); X.stroke();
+  X.fillStyle = skin; X.beginPath(); X.ellipse(540, 1600, 240, 120, 0, 0, 7); X.fill();
+  for (let i = 0; i < 3; i++){ X.beginPath(); X.roundRect(815, 1280 + i*95, 70, 82, 35); X.fill(); X.fillStyle = shade(skin, .86); X.fillRect(815, 1318 + i*95, 30, 10); X.fillStyle = skin; }
+  X.beginPath(); X.roundRect(190, 1300, 72, 200, 36); X.fill(); X.restore(); }

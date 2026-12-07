@@ -14,16 +14,15 @@ const SCENES = {
     toon(330, 760, 68, who('ilyes', {mood: d > .5 ? 'surpris' : 'content', arms: {l: 'down', r: 'down'}}), t); toon(760, 780, 66, who('karim', {mood: d > .5 ? 'surpris' : 'rire'}), t);
     if (d > 0){ X.fillStyle = `rgba(2,4,16,${.55*d})`; X.fillRect(0, 0, W, H); } },
   frappe: (u, t) => { CAM = {x: -1, y: 2.2, z: 5, pit: .06, f: 1150, cy: 1200}; DARK = .3; drawScene(t, []); DARK = 0;
-    toon(500, 520, 118, who('karim', {mood: u < 1.2 ? 'colere' : 'content', talk: u > 1.2, arms: {l: 'hip', r: u > 1.2 ? 'point' : 'hip'}}), t);
+    toon(500, 500, 96, who('karim', {mood: u < 1.2 ? 'colere' : 'content', talk: 'voice', arms: {l: 'hip', r: u > 1.2 ? 'point' : 'hip'}}), t);
     if (u > .6){ const k = cl((u - .6)/1.4, 0, 1); X.strokeStyle = 'rgba(255,255,255,.5)'; X.lineWidth = 10; X.beginPath(); X.moveTo(980, 1600); X.quadraticCurveTo(900, 500, 820 + 200*k, 200 - 150*k); X.stroke(); if (k < 1) bigBall(820 + 200*k, 200 - 150*k + 1400*(1 - k)*(1 - k), 40*(1 - k*.8), 0, t); } },
   rien: (u, t) => { CAM = {x: 0, y: 3, z: 6, pit: -.05, f: 1200, cy: 900}; DARK = .75; drawScene(t, []); DARK = 0;
-    toon(340, 560, 115, who('ilyes', {mood: 'surpris', look: .6, noLegs: true}), t); toon(760, 610, 108, who('rayan', {mood: 'surpris', look: -.6, noLegs: true}), t); X.fillStyle = 'rgba(2,4,16,.25)'; X.fillRect(0, 0, W, H); },
+    toon(330, 560, 80, who('ilyes', {mood: 'surpris', look: .6, talk: 'voice'}), t); toon(760, 600, 76, who('rayan', {mood: 'surpris', look: -.6}), t); X.fillStyle = 'rgba(2,4,16,.25)'; X.fillRect(0, 0, W, H); },
   personne: (u, t) => { CAM = {x: .3, y: 2.2, z: 5, pit: .05, f: 1200, cy: 1180}; DARK = .6; drawScene(t, []); DARK = 0;
     toon(230, 700, 64, who('ilyes', {mood: 'colere', look: 1, arms: {l: 'hip', r: 'hip'}}), t); toon(540, 680, 66, who('rayan', {mood: 'neutre', arms: {l: 'shrug', r: 'shrug'}}), t); toon(850, 700, 64, who('karim', {mood: 'triste', look: -1, arms: {l: 'down', r: 'shrug'}}), t);
     X.fillStyle = 'rgba(2,4,16,.3)'; X.fillRect(0, 0, W, H); },
-  appli: (u, t) => { CAM = {x: 0, y: 3.4, z: 3.5, pit: .14, f: 1100, cy: 1250}; drawScene(t, []); X.fillStyle = 'rgba(5,8,20,.35)'; X.fillRect(0, 0, W, H);
-    hand(470, 1380, 1.0, SK.mat, '#f97316'); phoneFrame(560, 1010, 560, 1120, .12, (w, h) => appMap(w, h, u, {pin: (u - 1.2)/.5, zoom: u*.04})); fingers(470, 1380, 1.0, SK.mat); },
-  info: (u, t) => { CAM = {x: 0, y: 2.2, z: 6, pit: .03, f: 1200, cy: 1150}; drawScene(t, []); toon(540, 560, 128, who('karim', {mood: u < 1 ? 'neutre' : 'content', talk: u < 1.6, noLegs: true, arms: {l: 'shrug', r: 'shrug'}}), t); },
+  appli: (u, t) => { CAM = {x: 0, y: 3.4, z: 3.5, pit: .14, f: 1100, cy: 1250}; drawScene(t, []); X.fillStyle = 'rgba(5,8,20,.45)'; X.fillRect(0, 0, W, H); holdHand(SK.mat, '#f97316'); phoneKey(); },
+  info: (u, t) => { CAM = {x: 0, y: 2.2, z: 6, pit: .03, f: 1200, cy: 1150}; drawScene(t, []); toon(540, 520, 98, who('karim', {mood: u < 1 ? 'neutre' : 'content', talk: 'voice', arms: {l: 'shrug', r: 'shrug'}}), t); },
 };
 SCENES.appli.appli = true;
 const DATA_END = {l1: 'ENVOIE ÇA AU ROBERTO CARLOS', l2: 'DE TON QUARTIER', next: '🚨 AVIS DE RECHERCHE N°2 BIENTÔT 👀',

@@ -23,3 +23,4 @@ Références : les 4 vidéos de ce dossier. Toute nouvelle vidéo part de là, P
 - Ne jamais réutiliser des morceaux d'anciennes vidéos (leurs textes réapparaissent) : tout est fabriqué pour la vidéo.
 - Décor autour du terrain en 3D (perspective des références : rues, arbres, voitures, snack, grillage), persos aussi détaillés que l'ép. 14.
 - Le moteur reconstruit le 07/12 (anim/engine.js) n'est PAS au niveau : à refaire avant toute nouvelle vidéo animée.
+- (07/12 19h) Persos toujours EN PIED (jambes visibles), bouche qui bouge quand la voix parle (talk:'voice'). Écran de téléphone = VRAIE vidéo de l'appli (enregistrements d'écran de Kilyan, barre d'état coupée), jamais une copie dessinée, jamais de doigts sur l'écran.

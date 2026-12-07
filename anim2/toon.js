@@ -57,7 +57,7 @@ function hair2(P){ const c = P.hc, h = P.hair;
     if (P.capLogo){ el(-.45, -.85, .16, .16, '#22c55e'); } }
   if (h === 'queue'){ X.fillStyle = c; X.beginPath(); X.moveTo(-.98, .2); X.quadraticCurveTo(-1.05, -1.25, 0, -1.22); X.quadraticCurveTo(1.05, -1.25, .98, .2); X.quadraticCurveTo(.6, -.6, 0, -.65); X.quadraticCurveTo(-.6, -.6, -.98, .2); X.fill(); }
   if (h === 'rase'){ el(0, -.55, .93, .62, c + '55', Math.PI, 0); } }
-function face2(P, t, lk){ const m = P.mood || 'neutre', talk = P.talk ? Math.abs(Math.sin(t*12 + (P.seed || 0)))*.22 : 0, blink = ((t + (P.seed || 0)*.37) % 3.7) < .1;
+function face2(P, t, lk){ const m = P.mood || 'neutre', talk = (P.talk === 'voice' ? (typeof speaking === 'function' && speaking(t)) : P.talk) ? Math.abs(Math.sin(t*13 + (P.seed || 0)))*.24 : 0, blink = ((t + (P.seed || 0)*.37) % 3.7) < .1;
   const bc = dk(P.hc === '#f8fafc' ? '#444' : P.hc, .7);
   // sourcils
   X.strokeStyle = '#1b120d'; X.lineWidth = .14; const by = -.3;
@@ -71,7 +71,8 @@ function face2(P, t, lk){ const m = P.mood || 'neutre', talk = P.talk ? Math.abs
   X.strokeStyle = dk(P.skin, .62); X.lineWidth = .07; X.beginPath(); X.moveTo(lk + .02, .05); X.quadraticCurveTo(lk + .14, .32, lk - .02, .38); X.stroke();
   // bouche
   const my = .62; X.fillStyle = '#5b1a1a'; X.strokeStyle = '#3b1010'; X.lineWidth = .08;
-  if (m === 'colere' && !talk){ X.beginPath(); X.arc(lk, my + .14, .2, Math.PI + .5, -.5); X.stroke(); }
+  if (talk > .04 && m !== 'rire'){ el(lk, my, .2, .04 + talk*.5, '#5b1a1a'); el(lk, my + .08 + talk*.3, .1, .04, '#e05a5a'); }
+  else if (m === 'colere'){ X.beginPath(); X.arc(lk, my + .14, .2, Math.PI + .5, -.5); X.stroke(); }
   else if (m === 'triste'){ X.beginPath(); X.arc(lk, my + .18, .18, Math.PI + .6, -.6); X.stroke(); }
   else if (m === 'surpris'){ el(lk, my, .14, .2, '#5b1a1a'); }
   else if (m === 'rire'){ X.beginPath(); X.moveTo(lk - .32, my - .06); X.quadraticCurveTo(lk, my + .42, lk + .32, my - .06); X.closePath(); X.fill(); el(lk, my + .02, .22, .06, '#fff'); }
