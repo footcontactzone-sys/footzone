@@ -38,7 +38,7 @@ function toon(cx, cy, s, P, t){
     X.beginPath(); X.moveTo(-.27, .3); X.lineTo(.27, .3); X.lineTo(.27, 1.3); X.quadraticCurveTo(0, 1.6, -.27, 1.3); X.closePath(); X.fill();
     X.fillStyle = topD; X.beginPath(); X.moveTo(-.12, 1.5); X.lineTo(0, 1.68); X.lineTo(.12, 1.5); X.closePath(); X.fill(); }
   const lk = (P.look || 0)*.1;
-  X.save(); X.translate(lk*.6, -.48); X.scale(.98, .98);
+  X.save(); X.translate(lk*.6, -.36); X.scale(.98, 1.18);
   headRef(P, t, lk);
   X.restore();
   X.restore(); }
@@ -47,7 +47,7 @@ function headPath(){ X.beginPath(); X.moveTo(-.95, -.05); X.arc(0, -.05, .95, Ma
 function headRef(P, t, lk){ const skin = P.skin, h = P.hair, hc = P.hc;
   if (h === 'locs2'){ for (const sd of [-1, 1]) for (let i = 0; i < 3; i++){ const x = sd*(.78 + i*.2), y0 = -.2 + i*.08, L = 2.3 - i*.12; rr(x - .13, y0, .26, L, .13, shade(hc, 1 - i*.06)); X.strokeStyle = shade(hc, 1.45); X.lineWidth = .025; for (let k = .25; k < L; k += .2){ X.beginPath(); X.moveTo(x - .11, y0 + k); X.lineTo(x + .11, y0 + k); X.stroke(); } } }
   // oreilles
-  for (const sd of [-1, 1]){ el(sd*.97, .36, .24, .36, shade(skin, .9)); el(sd*.99, .38, .11, .2, shade(skin, .72)); }
+  for (const sd of [-1, 1]){ el(sd*.97, .08, .22, .3, shade(skin, .9)); el(sd*.99, .1, .1, .17, shade(skin, .72)); }
   // visage + dégradé
   const g = X.createRadialGradient(-.15, .35, .1, 0, .2, 1.25); g.addColorStop(0, shade(skin, 1.08)); g.addColorStop(1, shade(skin, .82)); X.fillStyle = g; headPath(); X.fill();
   X.save(); headPath(); X.clip(); const g2 = X.createLinearGradient(0, -.6, 0, .05); g2.addColorStop(0, 'rgba(40,20,10,.45)'); g2.addColorStop(1, 'rgba(40,20,10,0)'); X.fillStyle = g2; X.fillRect(-1, -1.1, 2, 1.2); X.restore();

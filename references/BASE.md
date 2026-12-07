@@ -29,3 +29,4 @@ Références : les 4 vidéos de ce dossier. Toute nouvelle vidéo part de là, P
 ## Visages (07/12)
 - Copier exactement references/visages/ : tête en œuf, yeux = disques noirs + reflet, sourcils épais, nez en L, cou long, épaules arrondies. Rayan = tresses, Karim = cheveux courts noirs, Sofiane = locs.
 - Tête taille normale (pas plus grosse que les épaules), cou court : ne pas agrandir la tête ni allonger le cou.
+- Tête OVALE (plus haute que large), un peu grande ; oreilles hautes (au niveau des yeux) ; cou court, torse proche de la tête.
