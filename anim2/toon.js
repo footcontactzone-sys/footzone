@@ -87,7 +87,7 @@ function toonHand(sd, pose, skin, skD){ if (pose === 'phone') return;
   rr(-.27, 1.42, .54, .46, .16, skin);
   if (!fist){ for (let i = 0; i < 4; i++){ const fx = -.2 + i*.133, L = [.3, .36, .34, .27][i]; rr(fx - .06, 1.76, .12, L, .06, skin); X.strokeStyle = skD; X.lineWidth = .025; X.beginPath(); X.moveTo(fx + .066, 1.8); X.lineTo(fx + .066, 1.76 + L - .05); X.stroke(); } }
   else { rr(-.26, 1.74, .52, .2, .09, skin); X.strokeStyle = skD; X.lineWidth = .025; for (let i = 1; i < 4; i++){ X.beginPath(); X.moveTo(-.26 + i*.13, 1.78); X.lineTo(-.26 + i*.13, 1.92); X.stroke(); } }
-  X.save(); X.translate(-sd*.24, 1.5); X.rotate(sd*(fist ? .35 : .8)); rr(-.08, 0, .16, .42, .08, skin); X.strokeStyle = skD; X.lineWidth = .025; X.beginPath(); X.moveTo(-.04, .3); X.lineTo(.04, .3); X.stroke(); X.restore();
+  X.save(); X.translate(-sd*.22, 1.56); X.rotate(sd*(fist ? .3 : .6)); rr(-.06, 0, .12, .28, .06, skin); X.strokeStyle = skD; X.lineWidth = .02; X.beginPath(); X.moveTo(-.03, .2); X.lineTo(.03, .2); X.stroke(); X.restore();
   X.fillStyle = skD + '55'; X.fillRect(-.22, 1.72, .44, .03); X.restore(); }
 /* tête façon références : crâne rond, joues qui descendent vers un menton arrondi, dégradé, ombre sous les cheveux */
 function headPath(){ X.beginPath(); X.moveTo(-.95, -.05); X.arc(0, -.05, .95, Math.PI, 0); X.bezierCurveTo(.95, .6, .55, 1.08, 0, 1.1); X.bezierCurveTo(-.55, 1.08, -.95, .6, -.95, -.05); X.closePath(); }
