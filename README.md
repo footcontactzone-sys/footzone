@@ -15,3 +15,4 @@ Branche de secours : scripts, réglages, mèmes et bruitages des vidéos.
 - Une affiche de fin DIFFÉRENTE par vidéo (anim/sc/end_*.js : texte, couleur, persos, caméra) — jamais la même.
 - Quand l'appli montre des messages, notifs ou joueurs qui rejoignent : ils doivent être VISIBLES à l'image (cf. anim/sc/join.js), pas seulement entendus.
 - montage/fixfilm.py : remonter la voix d'un film déjà monté + remplacer l'affiche de fin.
+- Les 3 films de lancement (match, débat-messages, roulette-actu) d'origine sont LA référence validée pour les vidéos qui montrent l'appli : faux messages, notifs et joueurs qui rejoignent visibles DANS le téléphone. Ne pas les retoucher.
