@@ -35,10 +35,10 @@ function toon(cx, cy, s, P, t){
   arm(-1, AL); arm(1, AR);
   // ---- cou long dégradé + col en V (copie des visages de référence)
   { const g = X.createLinearGradient(0, 0, 0, 1.6); g.addColorStop(0, shade(skin, .62)); g.addColorStop(1, shade(skin, .95)); X.fillStyle = g;
-    X.beginPath(); X.moveTo(-.29, -.1); X.lineTo(.29, -.1); X.lineTo(.29, 1.35); X.quadraticCurveTo(0, 1.75, -.29, 1.35); X.closePath(); X.fill();
+    X.beginPath(); X.moveTo(-.27, .3); X.lineTo(.27, .3); X.lineTo(.27, 1.3); X.quadraticCurveTo(0, 1.6, -.27, 1.3); X.closePath(); X.fill();
     X.fillStyle = topD; X.beginPath(); X.moveTo(-.12, 1.5); X.lineTo(0, 1.68); X.lineTo(.12, 1.5); X.closePath(); X.fill(); }
   const lk = (P.look || 0)*.1;
-  X.save(); X.translate(lk*.6, -.95); X.scale(1.22, 1.22);
+  X.save(); X.translate(lk*.6, -.48); X.scale(.98, .98);
   headRef(P, t, lk);
   X.restore();
   X.restore(); }
