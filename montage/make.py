@@ -41,6 +41,8 @@ while t0 < DUR:
     if st == 0: put(mus, b808(note(ch[0]-24), B*4), t0); put(mus, keys([c+12 for c in ch], B*4), t0)
     if C['style'] == 'drill' and st in (10,): put(mus, b808(note(ch[0]-22), B*1.5), t0, .8)
     k += 1; t0 += B/4
+if C.get('music'):
+    m_ = load(C['music']); m_ = np.tile(m_, int(np.ceil(N/len(m_))))[:N]; mus = m_/np.max(np.abs(m_))*.9
 fx = np.zeros(N)
 boom = load(UP + '75d2fd3d-bithuh-vine-boom-392646.mp3'); ahh = load('/mnt/user-data/outputs/ahhh-candidat-2.mp3')
 for t, kind in C['sfx']: put(fx, (boom if kind == 'boom' else ahh)/max(1e-6, np.max(np.abs(boom if kind == 'boom' else ahh))), sh(t) if kind == 'boom' else t, .55)
