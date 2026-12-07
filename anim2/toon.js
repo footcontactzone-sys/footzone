@@ -15,7 +15,7 @@ function toon(cx, cy, s, P, t){
     for (const sd of [-1, 1]){ const sw = wk*sd*.25; X.save(); X.translate(sd*.55, 5.6); X.rotate(sw);
       if (P.pants){ X.fillStyle = P.pants; X.beginPath(); X.moveTo(-.42, -.2); X.lineTo(.42, -.2); X.lineTo(.3, 2.5); X.lineTo(-.3, 2.5); X.closePath(); X.fill(); X.fillStyle = dk(P.pants, .82); X.beginPath(); X.moveTo(.08, -.2); X.lineTo(.42, -.2); X.lineTo(.3, 2.5); X.lineTo(.1, 2.5); X.fill(); rr(-.33, 2.38, .66, .3, .1, dk(P.pants, .7)); X.strokeStyle = 'rgba(255,255,255,.5)'; X.lineWidth = .06; X.beginPath(); X.moveTo(-.4, .1); X.lineTo(-.29, 2.35); X.stroke(); } else { rr(-.32, 0, .64, 1.5, .2, skin); rr(-.32, 1.15, .64, .2, .05, skD);
       rr(-.36, 1.45, .72, 1.25, .2, P.socks || '#f8fafc'); rr(-.36, 1.45, .72, .18, .05, dk(P.socks || '#f8fafc', .85)); }
-      el(.08*sd, 2.82, .55, .26, '#111827'); rr(-.45, 2.7, .95, .14, .07, '#f8fafc'); X.restore(); }
+      bootSide(.1*sd, 2.86, .52, P.look ? Math.sign(P.look) : sd, P.boots || BOOTS[(P.seed || 0) % BOOTS.length], !P.pants); X.restore(); }
     // short
     X.fillStyle = P.pants || P.shorts || '#111827'; X.beginPath(); X.moveTo(-1.25, 4.3); X.lineTo(1.25, 4.3); X.lineTo(1.35, 5.9); X.lineTo(.12, 5.9); X.lineTo(0, 5.2); X.lineTo(-.12, 5.9); X.lineTo(-1.35, 5.9); X.closePath(); X.fill();
     X.fillStyle = 'rgba(255,255,255,.08)'; X.fillRect(-1.25, 4.3, 2.5, .2); }
@@ -24,7 +24,7 @@ function toon(cx, cy, s, P, t){
     let a = -.1*sd; if (pose === 'up') a = sd*-2.6 + .25*Math.sin(t*9); else if (pose === 'shrug') a = -sd*.55; else if (pose === 'hip') a = -sd*.65; else if (pose === 'point') a = sd*-1.35; else if (pose === 'phone') a = sd*.35; else a += P.walk ? -wk*sd*.3 : .03*Math.sin(t*2 + sd);
     X.rotate(a); rr(-.46, -.25, .92, 1.35, .44, shade(top, sd > 0 ? .9 : 1.05));
     let fa = 0; if (pose === 'shrug') fa = -sd*1.7; if (pose === 'hip') fa = sd*1.35; if (pose === 'phone') fa = -sd*2.3; X.translate(0, 1.05); X.rotate(fa);
-    if (P.topType === 'sweat'){ rr(-.32, 0, .64, 1.45, .28, top); rr(.02, 0, .3, 1.4, .22, topD); rr(-.3, 1.3, .6, .2, .08, topD); } else { rr(-.27, 0, .54, 1.55, .26, skin); rr(.0, 0, .25, 1.5, .2, skD + '55'); } toonHand(sd, pose, skin, skD); if (pose === 'point'){ rr(-.08, 1.75, .16, .6, .08, skin); } if (pose === 'phone'){ X.save(); X.translate(0, 1.75); X.rotate(-fa - a + .1*sd); rr(-.38, -.72, .76, 1.36, .12, '#0f172a'); rr(-.32, -.65, .64, 1.22, .09, '#1e293b'); rr(-.32, -.65, .64, .3, .09, '#22c55e'); for (let q = 0; q < 3; q++) rr(-.26, -.25 + q*.3, .52, .2, .05, '#334155'); el(0, .15, .3, .2, skin); X.restore(); } X.restore(); };
+    if (P.topType === 'sweat'){ rr(-.32, 0, .64, 1.45, .28, top); rr(.02, 0, .3, 1.4, .22, topD); rr(-.3, 1.3, .6, .2, .08, topD); } else { rr(-.27, 0, .54, 1.55, .26, skin); rr(.0, 0, .25, 1.5, .2, skD + '55'); } toonHand(sd, pose, skin, skD); if (pose === 'point'){ rr(-.08, 1.75, .16, .6, .08, skin); } if (pose === 'phone'){ X.save(); X.translate(0, 1.75); X.rotate(-fa - a + .1*sd); el(0, .62, .42, .26, skin); phoneSmall(t); rr(-.56, -.05, .16, .5, .08, skin); for (let q = 0; q < 3; q++) el(.47, -.25 + q*.22, .09, .08, skin); X.restore(); } X.restore(); };
   const AL = (P.arms && P.arms.l) || 'down', AR = (P.arms && P.arms.r) || 'down';
   // ---- torse
   { const gt = X.createLinearGradient(-1.4, 0, 1.4, 0); gt.addColorStop(0, shade(top, 1.06)); gt.addColorStop(1, shade(top, .86)); X.fillStyle = gt; } X.beginPath(); X.moveTo(-1.35, 1.25); X.quadraticCurveTo(-1.55, 1.4, -1.45, 2.2); X.lineTo(-1.3, 4.45); X.lineTo(1.3, 4.45); X.lineTo(1.45, 2.2); X.quadraticCurveTo(1.55, 1.4, 1.35, 1.25); X.quadraticCurveTo(0, .95, -1.35, 1.25); X.fill();
@@ -42,6 +42,25 @@ function toon(cx, cy, s, P, t){
   headRef(P, t, lk);
   X.restore();
   X.restore(); }
+/* crampons / baskets vus de profil (pointe vers dir) */
+const BOOTS = ['#111827', '#1d4ed8', '#f8fafc', '#dc2626', '#16a34a', '#f59e0b', '#7c3aed'];
+function bootSide(x, y, s, dir, col, studs = true, acc){ X.save(); X.translate(x, y); X.scale(s*dir, s);
+  const light = col === '#f8fafc', dkc = shade(col, light ? .8 : .7); acc = acc || (light ? '#111827' : col === '#f59e0b' ? '#111827' : '#f8fafc');
+  if (!studs){ rr(-1.05, -.16, 2.2, .26, .12, '#f1f5f9'); X.fillStyle = '#cbd5e1'; X.fillRect(-1.0, .02, 2.1, .05); }
+  X.fillStyle = col; X.beginPath(); X.moveTo(-1, studs ? 0 : -.14); X.lineTo(-1.03, -.55); X.quadraticCurveTo(-1.0, -.9, -.68, -.9); X.lineTo(-.18, -.82); X.quadraticCurveTo(.12, -.56, .55, -.44); X.quadraticCurveTo(1.12, -.32, 1.13, -.1); X.quadraticCurveTo(1.13, studs ? 0 : -.14, 1.0, studs ? 0 : -.14); X.closePath(); X.fill();
+  X.fillStyle = dkc; X.beginPath(); X.moveTo(-1.03, -.55); X.quadraticCurveTo(-1.0, -.9, -.68, -.9); X.lineTo(-.6, -.62); X.quadraticCurveTo(-.85, -.6, -1.03, -.3); X.closePath(); X.fill();
+  X.strokeStyle = acc; X.lineWidth = .1; X.lineCap = 'round'; X.beginPath(); X.moveTo(-.65, -.22); X.quadraticCurveTo(.0, -.08, .62, -.34); X.stroke();
+  X.strokeStyle = light ? '#94a3b8' : '#e5e7eb'; X.lineWidth = .04; for (let i = 0; i < 4; i++){ const lx = -.12 + i*.16, ly = -.74 + i*.08; X.beginPath(); X.moveTo(lx - .06, ly - .02); X.lineTo(lx + .08, ly + .05); X.stroke(); }
+  if (studs){ rr(-1.04, -.07, 2.17, .12, .06, light ? '#cbd5e1' : '#0b0f19'); X.fillStyle = light ? '#94a3b8' : '#e5e7eb';
+    for (const sx of [-.85, -.55, .15, .45, .78]){ X.beginPath(); X.moveTo(sx - .08, .05); X.lineTo(sx + .08, .05); X.lineTo(sx + .05, .22); X.lineTo(sx - .05, .22); X.closePath(); X.fill(); } }
+  X.restore(); }
+/* écran de téléphone réaliste (repère : centre du tél) */
+function phoneSmall(t){ X.save(); rr(-.44, -.9, .88, 1.8, .17, '#0a0a0c'); rr(-.43, -.89, .86, 1.78, .16, '#26262b'); rr(-.39, -.84, .78, 1.68, .13, '#000');
+  const g = X.createLinearGradient(0, -.8, 0, .8); g.addColorStop(0, '#1e3a8a'); g.addColorStop(.55, '#6d28d9'); g.addColorStop(1, '#0f766e'); X.fillStyle = g; X.beginPath(); X.roundRect(-.36, -.81, .72, 1.62, .11); X.fill();
+  rr(-.12, -.76, .24, .07, .035, '#000');
+  X.fillStyle = 'rgba(255,255,255,.95)'; X.font = '700 .26px Inter'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('21:04', 0, -.5);
+  const pop = cl(((t*.6) % 3) - .4, 0, 1); X.globalAlpha = pop; rr(-.32, -.22, .64, .24, .06, 'rgba(255,255,255,.9)'); el(-.23, -.1, .05, .05, '#22c55e'); rr(-.14, -.15, .38, .04, .02, '#334155'); rr(-.14, -.07, .28, .035, .02, '#94a3b8'); X.globalAlpha = 1;
+  rr(-.13, .72, .26, .03, .015, 'rgba(255,255,255,.8)'); X.restore(); }
 /* main dessinée : paume, 4 doigts, pouce côté corps */
 function toonHand(sd, pose, skin, skD){ if (pose === 'phone') return;
   const fist = pose === 'point' || pose === 'hip'; X.save(); X.translate(0, 1.42); X.scale(1.3, 1.3); X.translate(0, -1.42);
@@ -91,7 +110,7 @@ function beardRef(P){ const b = P.beard; if (!b) return; const c = P.bc || P.hc 
 function faceRef(P, t, lk){ const m = P.mood || 'neutre', talk = (P.talk === 'voice' ? (typeof speaking === 'function' && speaking(t)) : P.talk) ? Math.abs(Math.sin(t*13 + (P.seed || 0)))*.22 : 0, blink = ((t + (P.seed || 0)*.37) % 3.7) < .1;
   const sk = P.skin, dark = shade(sk, .5) === sk ? '#111' : '#14100d';
   // sourcils épais arrondis
-  X.lineCap = 'round'; X.strokeStyle = '#120c09'; X.lineWidth = .17;
+  X.lineCap = 'round'; X.strokeStyle = '#120c09'; X.lineWidth = .24;
   const ang = {colere: .2, triste: -.14, surpris: -.06, neutre: 0, content: -.03, rire: -.05}[m] ?? 0, up = m === 'surpris' ? -.08 : 0;
   for (const sd of [-1, 1]){ X.beginPath(); X.moveTo(sd*.64 + lk, -.08 + up - ang*.7); X.lineTo(sd*.2 + lk, -.06 + up + ang*.7); X.stroke(); }
   // yeux : disques sombres + reflet
@@ -126,7 +145,7 @@ function hair2(P){ const c = P.hc, h = P.hair;
 /* ---------- distribution FIXE des persos (identité stable) ---------- */
 const CAST = {
   yanis: {skin: SK.brun, hair: 'casquette', hc: '#111', beard: 'bouc', cap: '#111827', top: '#374151', topType: 'sweat', pants: '#6b7280', seed: 1},
-  karim: {skin: SK.clair, hair: 'degrade', hc: '#141414', top: '#f0812f', num: '', shorts: '#111827', seed: 2},
+  karim: {skin: SK.clair, hair: 'degrade', boots: '#f97316', hc: '#141414', top: '#f0812f', num: '', shorts: '#111827', seed: 2},
   presentateur: {skin: SK.fonce, hair: 'taper', hc: '#111', beard: 'barbe', top: '#1e3a8a', topType: 'sweat', pants: '#1f2937', seed: 3},
   ilyes: {skin: SK.clair, hair: 'taper', curl: true, hc: '#3b2416', beard: 'moustache', top: '#ef4444', num: '7', seed: 4},
   rayan: {skin: '#4a2a17', hair: 'tresses', hc: '#0d0d0d', top: '#3f9a59', num: '', seed: 5},

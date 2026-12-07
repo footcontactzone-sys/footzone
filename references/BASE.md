@@ -34,3 +34,7 @@ Références : les 4 vidéos de ce dossier. Toute nouvelle vidéo part de là, P
 - Coupes de city : tresses, dégradé, taper (avec ou sans frisé), casquette, locs ; pilosité : barbe, bouc, moustache.
 - Vraies mains (paume, 4 doigts, pouce), persos un peu plus grands.
 - TOUS les persos, figurants du fond compris, ont le même style détaillé.
+- Pieds : vrais crampons (semelle + crampons) pour les joueurs, baskets pour ceux en jogging.
+- Téléphone en main = vrai smartphone (écran, heure, notif), tenu par les bords, jamais une « calculatrice ».
+- Sourcils un peu épais.
+- Actions avec ballon (conduite, touches, frappe) façon anime foot : contre-plongée au ras du sol, gros plan crampon + ballon, traits de vitesse, impact avec flash et onde, herbe qui vole, gros plan visage avec lignes de vitesse, puis plan large.
