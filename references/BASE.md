@@ -41,3 +41,6 @@ Références : les 4 vidéos de ce dossier. Toute nouvelle vidéo part de là, P
 - JAMAIS de jambes sans corps : dans les plans d'action, toujours le perso en entier.
 - Perso de Mehdi (présentateur) : métisse, cheveux bouclés avec un taper, bouc.
 - Sourcils moins épais, yeux plus petits (remplace la règle « sourcils épais »).
+- Mains à 5 doigts (pouce bien visible).
+- Mehdi : sweat à capuche vert FootZone avec juste le pin du logo (sans les lettres), petit, sur la poitrine comme un logo Nike.
+- Cheveux bouclés : boucles aérées avec du volume, pas compactes.
