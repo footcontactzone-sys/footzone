@@ -16,3 +16,10 @@ Références : les 4 vidéos de ce dossier. Toute nouvelle vidéo part de là, P
 
 ## Son (toujours)
 - Voix de Mehdi devant, musique basse ; mots à « ! » montés au montage ; vine boom à chaque mème ; « ahhh » entier dans un blanc de 2 s.
+
+## Image de marque (rejet du 07/12 : « mon logo c'est pas ça »)
+- Logo = marque/logo-og.png : « FOOTZONE » en Saira Stencil (FOOT blanc, ZONE vert #22c55e), pin vert avec ballon (marque/icone-pin-ballon.png). Ne JAMAIS redessiner le logo : utiliser ces fichiers.
+- Textes : reprendre exactement la DA des références (Anton, ombre douce) — pas de gros contour noir épais autour des textes.
+- Ne jamais réutiliser des morceaux d'anciennes vidéos (leurs textes réapparaissent) : tout est fabriqué pour la vidéo.
+- Décor autour du terrain en 3D (perspective des références : rues, arbres, voitures, snack, grillage), persos aussi détaillés que l'ép. 14.
+- Le moteur reconstruit le 07/12 (anim/engine.js) n'est PAS au niveau : à refaire avant toute nouvelle vidéo animée.
