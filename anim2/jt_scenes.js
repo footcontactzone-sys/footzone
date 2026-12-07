@@ -17,7 +17,7 @@ const SCENES = {
   city: (u, t) => { const k = ease(cl(u/1.4, 0, 1)); CAM = {x: lerp(14, 0, k), y: lerp(1.9, 2.6, k), z: lerp(24, 3.6, k), pit: .08, f: 1200, cy: 1200}; drawScene(t, [{id: 0, x: 0, z: 15, juggle: true}]);
     if (k > .6){ const a = cl((k - .6)/.4, 0, 1); X.save(); X.globalAlpha = a; toon(230, 760, 62, who('ilyes', {mood: 'rire', arms: {l: 'up', r: 'down'}}), t); toon(540, 700, 66, who('rayan', {mood: 'content', talk: true}), t); toon(850, 760, 62, who('lina', {mood: 'content', arms: {l: 'down', r: 'up'}}), t); X.restore(); } },
   appli: (u, t) => { CAM = {x: 0, y: 3.4, z: 3.5, pit: .14, f: 1100, cy: 1250}; drawScene(t, []); X.fillStyle = 'rgba(5,8,20,.35)'; X.fillRect(0, 0, W, H);
-    hand(560, 1450, 1.0, SK.brun); phoneFrame(560, 1010, 560, 1120, -.04, (w, h) => appMap(w, h, u, {pin: (u - 1.4)/.5, zoom: u*.05})); fingers(560, 1450, 1.0, SK.brun); },
+    hand(470, 1380, 1.0, SK.brun, '#374151'); phoneFrame(560, 1010, 560, 1120, .12, (w, h) => appMap(w, h, u, {pin: (u - 1.4)/.5, zoom: u*.05})); fingers(470, 1380, 1.0, SK.brun); },
   conclu: (u, t) => { studioBg(t); toon(540, 620, 132, who('presentateur', {mood: u > 1.2 ? 'content' : 'neutre', talk: u < 1.6, noLegs: true, arms: {l: 'down', r: 'down'}}), t); desk(); live(t); },
 };
 SCENES.appli.appli = true;

@@ -33,9 +33,12 @@ function appMap(w, h, t, o = {}){ X.fillStyle = '#0f172a'; X.fillRect(0, 0, w, h
 function notif(w, y, title, body, al){ X.save(); X.globalAlpha = al; X.fillStyle = 'rgba(30,41,59,.97)'; X.beginPath(); X.roundRect(16, y, w - 32, 104, 24); X.fill();
   X.drawImage(IMGS.pin, 34, y + 20, 44, 46); X.fillStyle = '#94a3b8'; X.font = '700 22px Inter'; X.textAlign = 'left'; X.textBaseline = 'middle'; X.fillText('FootZone · maintenant', 92, y + 32);
   X.fillStyle = '#fff'; X.font = '800 25px Inter, "Noto Color Emoji"'; X.fillText(title, 92, y + 64); X.fillStyle = '#cbd5e1'; X.font = '600 21px Inter'; X.fillText(body, 92, y + 90); X.restore(); }
-function hand(x, y, s, skin){ X.save(); X.translate(x, y); X.scale(s, s); X.fillStyle = skin; X.beginPath(); X.roundRect(-170, -40, 340, 760, 160); X.fill(); X.fillStyle = shade(skin, .85); X.beginPath(); X.roundRect(40, -40, 130, 760, 80); X.fill(); X.restore(); }
-function fingers(x, y, s, skin){ X.save(); X.translate(x, y); X.scale(s, s); for (let i = 0; i < 4; i++){ X.fillStyle = skin; X.beginPath(); X.roundRect(232, -300 + i*92, 90, 74, 37); X.fill(); X.fillStyle = shade(skin, .85); X.beginPath(); X.roundRect(232, -258 + i*92, 90, 18, 9); X.fill(); }
-  X.fillStyle = skin; X.save(); X.rotate(-.5); X.beginPath(); X.roundRect(-330, -40, 92, 230, 46); X.fill(); X.restore(); X.restore(); }
+function hand(x, y, s, skin, sleeve){ X.save(); X.translate(x, y); X.scale(s, s); X.lineCap = 'round';
+  X.strokeStyle = sleeve || '#f97316'; X.lineWidth = 260; X.beginPath(); X.moveTo(-520, 900); X.lineTo(-330, 620); X.stroke();
+  X.strokeStyle = skin; X.lineWidth = 210; X.beginPath(); X.moveTo(-330, 620); X.lineTo(-40, 160); X.stroke();
+  X.fillStyle = skin; X.beginPath(); X.ellipse(30, 40, 200, 230, -.5, 0, 7); X.fill(); X.restore(); }
+function fingers(x, y, s, skin){ X.save(); X.translate(x, y); X.scale(s, s); for (let i = 0; i < 4; i++){ X.fillStyle = skin; X.beginPath(); X.roundRect(205 - i*8, -330 + i*100, 105, 78, 39); X.fill(); X.fillStyle = shade(skin, .86); X.beginPath(); X.roundRect(215 - i*8, -280 + i*100, 85, 16, 8); X.fill(); }
+  X.fillStyle = skin; X.save(); X.translate(-215, -60); X.rotate(-.35); X.beginPath(); X.roundRect(-50, -170, 100, 260, 50); X.fill(); X.restore(); X.restore(); }
 /* ---------- affiche de fin : VRAI logo ---------- */
 function endCardEp(t, E){ E.bg(t); const e = ease(cl(t/.5, 0, 1)); X.fillStyle = `rgba(6,8,30,${.5*e})`; X.fillRect(0, 0, W, H);
   aText(E.l1, 540, 330, 96, '#ffffff', e); aText(E.l2, 540, 440, 84, '#facc15', cl((t - .3)/.4, 0, 1));

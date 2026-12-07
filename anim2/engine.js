@@ -22,6 +22,8 @@ for (let i = 0; i < 90; i++) STARS.push([R()*W, R()*700, .6 + R()*1.6]);
 function sky(t){ const g = X.createLinearGradient(0, 0, 0, H*.6); g.addColorStop(0, '#0b1030'); g.addColorStop(1, '#2a1f4d'); X.fillStyle = g; X.fillRect(0, 0, W, H);
   STARS.forEach(([x, y, r], i) => { X.fillStyle = `rgba(255,255,255,${.4 + .4*Math.sin(t*2 + i)})`; X.fillRect(x, y, r, r); });
   X.fillStyle = '#fef3c7'; X.beginPath(); X.arc(170, 300, 46, 0, 7); X.fill(); X.fillStyle = 'rgba(42,31,77,.9)'; X.beginPath(); X.arc(190, 290, 40, 0, 7); X.fill();
+  for (let i = 0; i < 9; i++){ const bx = ((i*173 + t*(45 + i % 3*12)) % (W + 300)) - 150, by = 380 + (i*67) % 260 + 14*Math.sin(t*1.3 + i), f = Math.sin(t*9 + i*1.7), s = 9 + i % 3*3;
+    X.strokeStyle = 'rgba(20,20,40,.85)'; X.lineWidth = 3; X.lineCap = 'round'; X.beginPath(); X.moveTo(bx - s, by - f*s*.6); X.quadraticCurveTo(bx - s*.4, by - s*.25, bx, by); X.quadraticCurveTo(bx + s*.4, by - s*.25, bx + s, by - f*s*.6); X.stroke(); }
   for (let i = 0; i < 4; i++){ const cx = ((i*330 + t*14) % (W + 400)) - 200, cy = 420 + i*70; X.fillStyle = 'rgba(120,110,170,.18)'; X.beginPath(); X.ellipse(cx, cy, 160, 26, 0, 0, 7); X.fill(); } }
 function shade(hex, k){ const n = parseInt(hex.slice(1), 16); const f = v => Math.max(0, Math.min(255, Math.round(v*k))); return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => f(v).toString(16).padStart(2, '0')).join(''); }
 function buildings(){ const L = BLD.slice().sort((a, b) => Math.abs(b.x + b.w/2 - CAM.x) - Math.abs(a.x + a.w/2 - CAM.x));
@@ -112,10 +114,17 @@ function face(I, mood, t, hx){ const e = hx*.02, blink = (t*1.3 + I.num) % 4 < .
   else if (mood === 'angry'){ X.arc(e, .1, .035, Math.PI + .4, -.4); X.stroke(); }
   else if (talk){ X.fillStyle = '#5b1d1d'; X.ellipse(e, .075, .03, .008 + talk, 0, 0, 7); X.fill(); }
   else { X.moveTo(-.03 + e, .075); X.lineTo(.03 + e, .075); X.stroke(); } }
+function soccer(cx, cy, r, rot){ X.save(); X.translate(cx, cy); X.rotate(rot || 0);
+  const g = X.createRadialGradient(-r*.35, -r*.4, r*.1, 0, 0, r); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#d4d8de'); X.fillStyle = g; X.beginPath(); X.arc(0, 0, r, 0, 7); X.fill();
+  X.save(); X.beginPath(); X.arc(0, 0, r, 0, 7); X.clip(); X.fillStyle = '#111827';
+  const pent = (x, y, s, a) => { X.beginPath(); for (let i = 0; i < 5; i++){ const b = a + i*1.2566 - 1.5708; X.lineTo(x + Math.cos(b)*s, y + Math.sin(b)*s); } X.closePath(); X.fill(); };
+  pent(0, 0, r*.34, 0); X.strokeStyle = 'rgba(55,65,81,.7)'; X.lineWidth = Math.max(1, r*.045);
+  for (let i = 0; i < 5; i++){ const b = i*1.2566 - 1.5708; const vx = Math.cos(b)*r*.34, vy = Math.sin(b)*r*.34; X.beginPath(); X.moveTo(vx, vy); X.lineTo(Math.cos(b)*r*.72, Math.sin(b)*r*.72); X.stroke();
+    const c = b + .6283; pent(Math.cos(c)*r*1.02, Math.sin(c)*r*1.02, r*.36, c + 3.1416); }
+  X.restore(); X.strokeStyle = 'rgba(0,0,0,.25)'; X.lineWidth = Math.max(1, r*.04); X.beginPath(); X.arc(0, 0, r, 0, 7); X.stroke(); X.restore(); }
 function ball(x, y, z, t){ const p = P(x, y, z), g = P(x, 0, z); if (!p) return; const r = .11*p[2];
   if (g){ X.fillStyle = 'rgba(0,0,0,.3)'; X.beginPath(); X.ellipse(g[0], g[1], r*1.1, r*.3, 0, 0, 7); X.fill(); }
-  X.fillStyle = '#fff'; X.beginPath(); X.arc(p[0], p[1] - r, r, 0, 7); X.fill(); X.fillStyle = '#111'; X.save(); X.translate(p[0], p[1] - r); X.rotate(t*6);
-  for (let i = 0; i < 5; i++){ const a = i*1.257; X.beginPath(); X.arc(Math.cos(a)*r*.62, Math.sin(a)*r*.62, r*.22, 0, 7); X.fill(); } X.beginPath(); X.arc(0, 0, r*.25, 0, 7); X.fill(); X.restore(); }
+  soccer(p[0], p[1] - r, r, t*6); }
 
 /* ---------- jongle synchronisée : le pied monte quand le ballon descend sur lui ---------- */
 function juggler(id, x, z, t, period = .75){ const ph = (t/period) % 1, kick = ph < .2 ? Math.sin(Math.PI*ph/.2) : 0;
