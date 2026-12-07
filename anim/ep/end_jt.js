@@ -1,0 +1,2 @@
+const E = {l1:'ENVOIE ÇA À TON POTE', l2:'QUI ATTEND ENCORE LE C17 🚏', next:'📺 JT DU CITY N°2 BIENTÔT 👀', cam:{x:-1}, actors:t=>[{id:3,x:-2.2,z:12,wave:true,mood:'laugh'},{id:6,x:1.4,z:12.5,mood:'smile'},{id:12,x:0,z:15,juggle:true}]};
+function frame(t){ endEp(t, E); }

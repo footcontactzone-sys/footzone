@@ -37,7 +37,7 @@ function street(t){ poly([[-60, 0, 30], [60, 0, 30], [60, 0, 34], [-60, 0, 34]],
   poly([[6, 0, 31.4], [14, 0, 31.4], [14, 2.6, 31.4], [6, 2.6, 31.4]], '#6b7280'); const g = P(10, 1.3, 31.3); if (g){ X.save(); X.translate(g[0], g[1]); X.rotate(-.06); X.font = `900 ${1.1*g[2]}px Inter`; X.textAlign = 'center'; X.textBaseline = 'middle';
     X.lineWidth = .12*g[2]; X.strokeStyle = '#111'; X.strokeText('LYON', 0, 0); X.fillStyle = '#22c55e'; X.fillText('LYON', 0, 0); X.restore(); }
   // arrêt de bus + voitures
-  poly([[18, 0, 31.2], [21, 0, 31.2], [21, 2.5, 31.2], [18, 2.5, 31.2]], 'rgba(147,197,253,.35)', '#9ca3af', 2);
+  poly([[18, 0, 31.2], [21, 0, 31.2], [21, 2.5, 31.2], [18, 2.5, 31.2]], 'rgba(147,197,253,.35)', '#9ca3af', 2); poly([[17.8, 2.5, 31.1], [21.2, 2.5, 31.1], [21.2, 2.7, 31.1], [17.8, 2.7, 31.1]], '#374151'); line3([22, 0, 30.8], [22, 2.9, 30.8], '#9ca3af', .07); const bs = P(22, 3.1, 30.8); if (bs){ X.fillStyle = '#dc2626'; X.beginPath(); X.arc(bs[0], bs[1], .35*bs[2], 0, 7); X.fill(); X.fillStyle = '#fff'; X.font = `900 ${.3*bs[2]}px Inter`; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('C17', bs[0], bs[1]); }
   for (const c of CARS){ poly([[c.x, .3, c.z], [c.x + 4, .3, c.z], [c.x + 4, 1.1, c.z], [c.x, 1.1, c.z]], c.col); poly([[c.x + .8, 1.1, c.z], [c.x + 3.1, 1.1, c.z], [c.x + 2.7, 1.7, c.z], [c.x + 1.2, 1.7, c.z]], c.col);
     for (const wx of [.8, 3.2]){ const w = P(c.x + wx, .3, c.z); if (w){ X.fillStyle = '#111'; X.beginPath(); X.arc(w[0], w[1], .35*w[2], 0, 7); X.fill(); } } } }
 function pitch(){ const z0 = CAM.z + .6; poly([[-60, 0, z0], [60, 0, z0], [60, 0, 30], [-60, 0, 30]], '#1c2a22');
@@ -46,12 +46,13 @@ function pitch(){ const z0 = CAM.z + .6; poly([[-60, 0, z0], [60, 0, z0], [60, 0
   const L = '#e5f5ea', zl = Math.max(4, z0); line3([-8, 0, zl], [-8, 0, 28], L, .06); line3([8, 0, zl], [8, 0, 28], L, .06); line3([-8, 0, 28], [8, 0, 28], L, .06); if (zl === 4) line3([-8, 0, 4], [8, 0, 4], L, .06);
   line3([-8, 0, 16], [8, 0, 16], L, .06); const C = []; for (let a = 0; a <= 6.3; a += .2) C.push([2.6*Math.cos(a), 0, 16 + 2.6*Math.sin(a)]); poly(C, null, L, 3);
   for (const zg of [4, 28]){ line3([-1.6, 0, zg], [-1.6, 1.4, zg], '#fff', .09); line3([1.6, 0, zg], [1.6, 1.4, zg], '#fff', .09); line3([-1.6, 1.4, zg], [1.6, 1.4, zg], '#fff', .09); } }
+let DARK = 0;
 function fence(back){ // grillage : derrière (z=29) dessiné avant les joueurs, côtés ensuite
   const col = 'rgba(160,200,180,.35)';
   if (back){ for (let x = -9; x <= 9; x += 1.5) line3([x, 0, 29], [x, 3.5, 29], col, .05); line3([-9, 3.5, 29], [9, 3.5, 29], '#7c9c8c', .08); return; }
   for (const sx of [-9, 9]) for (let z = Math.ceil(CAM.z + 2); z <= 29; z += 2){ if (sx === -9 && z >= 22 && z <= 25) continue; line3([sx, 0, z], [sx, 3.5, z], col, .05); }
   for (const sx of [-9, 9]) line3([sx, 3.5, 3], [sx, 3.5, 29], '#7c9c8c', .08);
-  for (const [x, z] of [[-9, 6], [9, 6], [-9, 27], [9, 27]]){ line3([x, 0, z], [x, 7, z], '#4b5563', .14); const p = P(x, 7, z); if (p){ const g = X.createRadialGradient(p[0], p[1], 0, p[0], p[1], 4*p[2]); g.addColorStop(0, 'rgba(255,250,220,.9)'); g.addColorStop(1, 'rgba(255,250,220,0)'); X.fillStyle = g; X.fillRect(p[0] - 4*p[2], p[1] - 4*p[2], 8*p[2], 8*p[2]); } } }
+  for (const [x, z] of [[-9, 6], [9, 6], [-9, 27], [9, 27]]){ line3([x, 0, z], [x, 7, z], '#4b5563', .14); const p = P(x, 7, z); if (p && !DARK){ const g = X.createRadialGradient(p[0], p[1], 0, p[0], p[1], 4*p[2]); g.addColorStop(0, 'rgba(255,250,220,.9)'); g.addColorStop(1, 'rgba(255,250,220,0)'); X.fillStyle = g; X.fillRect(p[0] - 4*p[2], p[1] - 4*p[2], 8*p[2], 8*p[2]); } } }
 
 /* ---------- persos : identité STABLE par id (jamais dérivée de la position) ---------- */
 const SKIN = ['#8d5524', '#c68642', '#f1c27d', '#5a3825', '#e0ac69', '#3b2219', '#ffdbac', '#a0662f'];
@@ -59,21 +60,23 @@ const HAIR = ['short', 'afro', 'buzz', 'twists', 'curly', 'cap', 'fade', 'pony']
 const ID = Array.from({length: 24}, (_, i) => { const r = rnd(100 + i*13); return {skin: SKIN[(i*5 + 3) % 8], hair: HAIR[(i*3 + 1) % 8], hc: ['#111', '#2b1a10', '#3b2416', '#111', '#5a3a1e'][i % 5],
   team: i % 2 ? '#3b82f6' : '#22c55e', num: 2 + (i*7) % 17, mood: ['smile', 'talk', 'serious', 'laugh', 'surprised', 'angry'][(i*5) % 6], h: 1.68 + r()*.18, wide: .92 + r()*.16}; });
 function person(id, x, z, t, o = {}){
-  const I = ID[id % ID.length], p = P(x, 0, z); if (!p) return; const s = p[2]*I.h/1.75, mode = o.mode || 'idle';
+  const I0 = ID[id % ID.length], I = o.street ? Object.assign({}, I0, {team: ['#374151', '#7c2d12', '#1e3a8a', '#4d7c0f'][id % 4], num: '', short: '#4b5563'}) : I0, p = P(x, 0, z); if (!p) return; const s = p[2]*I.h/1.75, mode = o.mode || 'idle';
   const ph = (o.phase ?? t*(mode === 'run' ? 2.6 : 1.8))*Math.PI*2, sw = mode === 'walk' ? .45 : mode === 'run' ? .8 : 0;
   const bob = mode === 'idle' ? .012*Math.sin(t*2 + id) : Math.abs(Math.sin(ph))*.04*(mode === 'run' ? 1.6 : 1);
   const kick = o.kick || 0; X.save(); X.translate(p[0] + (o.dx || 0)*s, p[1] - bob*s); X.scale(s*I.wide, s);
   X.fillStyle = 'rgba(0,0,0,.28)'; X.beginPath(); X.ellipse(0, 0, .34, .07, 0, 0, 7); X.fill();
-  const leg = (side, a, lift) => { X.save(); X.translate(side*.1, -.9); X.rotate(a); X.scale(1, 1 - .45*lift); const kn = 0;
-    X.fillStyle = I.skin; X.fillRect(-.055, .2, .11, .38 - kn*.1); X.fillStyle = I.team; X.fillRect(-.06, .45 - kn*.1, .12, .3); X.fillStyle = '#f8fafc'; X.beginPath(); X.ellipse(.03, .9 - kn*.1, .1, .055, 0, 0, 7); X.fill();
-    X.fillStyle = '#111'; X.fillRect(-.075, 0, .15, .24); X.restore(); };
+  X.lineCap = 'round';
+  const seg = (x0, y0, x1, y1, w, c) => { X.strokeStyle = c; X.lineWidth = w; X.beginPath(); X.moveTo(x0, y0); X.lineTo(x1, y1); X.stroke(); };
+  const leg = (side, a, lift) => { X.save(); X.translate(side*.1, -.9); X.rotate(a); X.scale(1, 1 - .45*lift);
+    if (I.short){ seg(0, .02, 0, .84, .15, I.short); } else { seg(0, .3, 0, .62, .1, I.skin); seg(0, .6, 0, .84, .115, I.team); seg(0, .02, 0, .3, .16, '#141414'); }
+    X.fillStyle = '#f8fafc'; X.beginPath(); X.ellipse(.03, .9, .1, .055, 0, 0, 7); X.fill(); X.fillStyle = '#111'; X.fillRect(-.07, .9, .2, .02); X.restore(); };
   const side = Math.abs(o.look || 0) > .5, sn = Math.sin(ph);
   if (side){ leg(-1, sw*sn, 0); leg(1, -sw*sn, kick); }
   else { leg(-1, .06*sn, Math.max(0, sn)*sw*.7); leg(1, .06*sn, Math.max(kick, Math.max(0, -sn)*sw*.7)); }
-  const arm = (side, a) => { X.save(); X.translate(side*.2, -1.4); X.rotate(a); X.fillStyle = I.team; X.fillRect(-.055, 0, .11, .16); X.fillStyle = I.skin; X.fillRect(-.045, .15, .09, .38); X.beginPath(); X.arc(0, .55, .05, 0, 7); X.fill(); X.restore(); };
-  const armA = o.wave ? -2.4 + .3*Math.sin(t*9) : sw*.8*Math.sin(ph + Math.PI);
+  const arm = (side, a) => { X.save(); X.translate(side*.19, -1.38); X.rotate(a); seg(0, 0, 0, .2, .13, I.team); if (I.short) seg(0, .18, 0, .46, .11, I.team); else seg(0, .18, 0, .5, .085, I.skin); X.fillStyle = I.skin; X.beginPath(); X.arc(0, .54, .055, 0, 7); X.fill(); X.restore(); };
+  const armA = o.wave ? -2.4 + .3*Math.sin(t*9) : o.shrug ? -.5 - .2*Math.sin(t*4) : sw*.8*Math.sin(ph + Math.PI);
   arm(-1, -armA*.9 + .12); arm(1, (o.wave ? armA : -armA) - .12);
-  X.fillStyle = I.team; X.beginPath(); X.roundRect(-.22, -1.47, .44, .62, .08); X.fill(); X.fillStyle = 'rgba(0,0,0,.18)'; X.fillRect(-.22, -.92, .44, .07);
+  X.fillStyle = I.team; X.beginPath(); X.moveTo(-.25, -1.42); X.quadraticCurveTo(0, -1.52, .25, -1.42); X.lineTo(.21, -.86); X.lineTo(-.21, -.86); X.closePath(); X.fill(); X.fillStyle = 'rgba(0,0,0,.18)'; X.fillRect(-.22, -.92, .44, .07);
   X.fillStyle = '#fff'; X.font = '900 .2px Inter'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText(I.num, 0, -1.18);
   X.fillStyle = I.skin; X.fillRect(-.05, -1.56, .1, .1);
   const hx = o.look || 0; X.save(); X.translate(hx*.03, -1.66);
@@ -112,7 +115,7 @@ const GATE = [-8.6, 23.5];
 function arrival(id, tx, tz, t, t0, dur = 3.4){ const k = cl((t - t0)/dur, 0, 1); if (t < t0) return null;
   const e = ease(k), x = lerp(GATE[0], tx, e), z = lerp(GATE[1], tz, e); return {id, x, z, mode: k < 1 ? 'walk' : 'idle', phase: (t - t0)*1.7, look: k < 1 ? Math.sign(tx - GATE[0]) : 0}; }
 function drawScene(t, actors, extra){ X.setTransform(1, 0, 0, 1, 0, 0); sky(t); buildings(); street(t); pitch(); fence(true);
-  actors.filter(Boolean).sort((a, b) => b.z - a.z).forEach(a => a.juggle ? juggler(a.id, a.x, a.z, t) : person(a.id, a.x, a.z, t, a)); fence(false); if (extra) extra(t); }
+  actors.filter(Boolean).sort((a, b) => b.z - a.z).forEach(a => a.juggle ? juggler(a.id, a.x, a.z, t) : person(a.id, a.x, a.z, t, a)); fence(false); if (DARK){ X.fillStyle = `rgba(2,4,16,${.62*DARK})`; X.fillRect(0, 0, W, H); } if (extra) extra(t); }
 
 /* ---------- affiche de fin animée (une config différente par vidéo) ---------- */
 function pin(x, y, r, col){ X.fillStyle = col; X.beginPath(); X.arc(x, y, r, Math.PI, 0); X.quadraticCurveTo(x + r, y + r*.9, x, y + r*2); X.quadraticCurveTo(x - r, y + r*.9, x - r, y); X.fill();
@@ -129,3 +132,17 @@ function endCard(t, E){ const k = cl(t/.6, 0, 1), e = ease(k);
   txt(E.l1, 540, y0 + 125, 58, '#ffffff', 900, cl((t - .5)/.4, 0, 1));
   txt(E.l2, 540, y0 + 205, 50, E.acc2 || '#facc15', 900, cl((t - .9)/.4, 0, 1));
   txt('footzone.app · lien en commentaire épinglé', 540, y0 + 290, 36, '#d1fae5', 800, cl((t - 1.3)/.4, 0, 1)); }
+
+/* ---------- fin façon « Galères du city ép. 14 » ---------- */
+function pill(s, cx, y, size, bg, fg, al = 1){ X.save(); X.globalAlpha = al; X.font = `900 ${size}px Inter`; const w = X.measureText(s).width + size*1.4, h = size*1.7;
+  X.fillStyle = bg; X.beginPath(); X.roundRect(cx - w/2, y - h/2, w, h, h/2); X.fill(); X.fillStyle = fg; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText(s, cx, y + 2); X.restore(); }
+function anton(s, x, y, size, col, al = 1){ X.save(); X.globalAlpha = al; X.font = `400 ${size}px Anton`; X.textAlign = 'center'; X.textBaseline = 'middle'; X.lineJoin = 'round'; X.lineWidth = size*.18; X.strokeStyle = '#000'; X.strokeText(s, x, y); X.fillStyle = col; X.fillText(s, x, y); X.restore(); }
+function endEp(t, E){ CAM = Object.assign({x: 0, y: 3.2, z: 3.4, pit: .13, f: 1150, cy: 1260}, E.cam || {}); drawScene(t, E.actors ? E.actors(t) : []);
+  const e = ease(cl(t/.5, 0, 1)); X.fillStyle = `rgba(6,8,30,${.35*e})`; X.fillRect(0, 0, W, H);
+  anton(E.l1, 540, 300, 92, '#ffffff', e); anton(E.l2, 540, 400, 80, '#facc15', cl((t - .3)/.4, 0, 1));
+  X.save(); X.translate(540, 640); const s = .5 + .5*ease(cl((t - .4)/.5, 0, 1)); X.scale(s, s); pin(0, -40, 80, '#22c55e'); X.restore();
+  X.save(); X.globalAlpha = cl((t - .6)/.4, 0, 1); X.font = '400 170px Anton'; X.textAlign = 'left'; X.textBaseline = 'middle'; const w1 = X.measureText('FOOT').width, w2 = X.measureText('ZONE').width, x0 = 540 - (w1 + w2)/2;
+  X.lineWidth = 24; X.strokeStyle = '#000'; X.lineJoin = 'round'; X.strokeText('FOOT', x0, 820); X.strokeText('ZONE', x0 + w1, 820); X.fillStyle = '#fff'; X.fillText('FOOT', x0, 820); X.fillStyle = '#22c55e'; X.fillText('ZONE', x0 + w1, 820); X.restore();
+  pill('FOOTZONE.APP', 540, 960, 46, '#16a34a', '#fff', cl((t - .9)/.3, 0, 1)); pill('LIEN EN COMMENTAIRE ÉPINGLÉ ↓', 540, 1060, 36, '#facc15', '#111', cl((t - 1.1)/.3, 0, 1));
+  txt("L'appli vient de sortir : sois parmi les premiers", 540, 1145, 34, '#fff', 800, cl((t - 1.3)/.3, 0, 1));
+  pill(E.next, 540, 1700, 44, 'rgba(30,27,75,.92)', '#fff', cl((t - 1.6)/.3, 0, 1)); }

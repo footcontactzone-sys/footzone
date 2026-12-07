@@ -1,0 +1,2 @@
+const E = {l1:'ENVOIE ÇA AU ROBERTO CARLOS', l2:'DE TON QUARTIER 🚀', next:'🚨 AVIS DE RECHERCHE N°2 BIENTÔT 👀', cam:{x:1}, actors:t=>[{id:5,x:-1.6,z:12,mood:'laugh',wave:true},{id:8,x:1.6,z:12.4,mood:'surprised'}]};
+function frame(t){ endEp(t, E); }

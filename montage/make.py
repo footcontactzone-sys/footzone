@@ -73,7 +73,8 @@ for i, (c, s0, A, Bt) in enumerate(segs):
 open('list.txt', 'w').write(''.join(f"file '{f}'\n" for f in fl))
 subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'concat', '-i', 'list.txt', '-c', 'copy', 'base.mp4'], check=True)
 # ---- calques : titre, sous-titres CapCut, mèmes
-F = '/usr/share/fonts/opentype/inter/'; fB = ImageFont.truetype(F + 'Inter-Black.otf', 104); fT = ImageFont.truetype(F + 'Inter-Black.otf', 54); fS = ImageFont.truetype(F + 'Inter-ExtraBold.otf', 36)
+F = '/usr/share/fonts/opentype/inter/'; import subprocess as _sp; AN = _sp.run(['fc-match', '-f', '%{file}', 'Anton'], capture_output=True, text=True).stdout
+fB = ImageFont.truetype(AN, 112) if C.get('style') == 'ep' else ImageFont.truetype(F + 'Inter-Black.otf', 104); fH = ImageFont.truetype(AN, 118); fP = ImageFont.truetype(F + 'Inter-Black.otf', 38); fT = ImageFont.truetype(F + 'Inter-Black.otf', 54); fS = ImageFont.truetype(F + 'Inter-ExtraBold.otf', 36)
 KEY = re.compile(C['key'], re.I); caps = []; cur = []
 for i, (w, a, b) in enumerate(words):
     cur.append((w, a, b)); nxt = words[i+1][1] if i+1 < len(words) else b + 1
@@ -85,7 +86,7 @@ def capimg(ws, q):
     key = (tuple(ws), round(q, 2))
     if key in cache: return cache[key]
     im = Image.new('RGBA', (W, 260)); d = ImageDraw.Draw(im); txt = ' '.join(x for x, _ in ws)
-    tw = d.textlength(txt, font=fB); s = min(1, 980/tw)*(1.15 - .15*q); f = fB.font_variant(size=int(104*s)); tw = d.textlength(txt, font=f); x = (W - tw)/2
+    tw = d.textlength(txt, font=fB); s = min(1, 980/tw)*(1.15 - .15*q); f = fB.font_variant(size=int(fB.size*s)); tw = d.textlength(txt, font=f); x = (W - tw)/2
     for x_, hl in ws:
         d.text((x, 130), x_, font=f, fill='#facc15' if hl else 'white', anchor='lm', stroke_width=10, stroke_fill='black'); x += d.textlength(x_ + ' ', font=f)
     cache[key] = im; return im
@@ -104,6 +105,15 @@ for fi in range(int(DUR*FPS)):
     elif m: fr = meme(m[0][2]).copy()
     else:
         d = ImageDraw.Draw(fr)
+        def pill(tx, cx, y, bg, fg, font=fP):
+            w = d.textlength(tx, font=font) + 56; h = font.size + 30; d.rounded_rectangle((cx - w/2, y - h/2, cx + w/2, y + h/2), radius=h//2, fill=bg); d.text((cx, y), tx, font=font, fill=fg, anchor='mm')
+        if C.get('style') == 'ep':
+            if C.get('badge'): pill(C['badge'], 540, 110, (30, 27, 75, 235), 'white')
+            if t < C.get('hook_t', 0):
+                for k_, (ln, col) in enumerate(C['hook']): d.text((540, 250 + k_*130), ln, font=fH, fill=col, anchor='mm', stroke_width=12, stroke_fill='black')
+            if any(A_ <= t < B_ for c_, _, A_, B_ in segs if isinstance(c_, str) and 'tuto' in c_): pill('VUE APPLI', 200, 250, (17, 24, 39, 230), '#86efac')
+            for a_, b_, tx in C.get('notes', []):
+                if sh(a_) <= t < sh(b_): pill(tx, 540, C.get('capy', 1150) + 330, (17, 24, 39, 235), 'white', fP.font_variant(size=54))
         if C.get('title') and not any(A_ <= t < B_ for c_, _, A_, B_ in segs if isinstance(c_, str) and 'tuto' in c_):
             d.text((60, 170), C['title'], font=fT, fill='white', stroke_width=6, stroke_fill='black')
             if C.get('live') and int(t*2) % 2 == 0: d.ellipse((62, 250, 90, 278), fill='#ef4444')
