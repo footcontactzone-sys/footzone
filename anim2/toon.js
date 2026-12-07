@@ -90,3 +90,12 @@ const CAST = {
   sofiane: {skin: SK.brun, hair: 'afro', hc: '#140d08', top: '#0ea5e9', num: '11', seed: 7},
 };
 function who(n, o){ return Object.assign({}, CAST[n], o || {}); }
+
+/* ---------- perso posé dans le décor 3D : pieds au sol, ombre, taille selon la distance ---------- */
+function toon3d(x, z, Q, t){ const p = P(x, 0, z); if (!p) return; const s = 1.75*(Q.h || 1)*p[2]/10.05;
+  X.fillStyle = 'rgba(0,0,0,.32)'; X.beginPath(); X.ellipse(p[0], p[1], 1.9*s, .45*s, 0, 0, 7); X.fill();
+  toon(p[0], p[1] - 8.75*s, s, Q, t); }
+
+/* marche d'un point à un autre (entrée par un côté, pas d'apparition) */
+function walkTo(a, b, t0, dur, t){ const k = cl((t - t0)/dur, 0, 1), e = k < 1 ? k : 1; return {x: lerp(a[0], b[0], e), z: lerp(a[1], b[1], e), walking: k > 0 && k < 1, look: k < 1 ? Math.sign(b[0] - a[0]) : 0}; }
+function toonW(x, z, Q, t){ toon3d(x, z, Q, t); }

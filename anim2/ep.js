@@ -75,3 +75,9 @@ function holdHand(skin, sleeve){ X.save(); X.lineCap = 'round'; X.strokeStyle = 
   X.fillStyle = skin; X.beginPath(); X.ellipse(540, 1600, 240, 120, 0, 0, 7); X.fill();
   for (let i = 0; i < 3; i++){ X.beginPath(); X.roundRect(815, 1280 + i*95, 70, 82, 35); X.fill(); X.fillStyle = shade(skin, .86); X.fillRect(815, 1318 + i*95, 30, 10); X.fillStyle = skin; }
   X.beginPath(); X.roundRect(190, 1300, 72, 200, 36); X.fill(); X.restore(); }
+/* ---------- perso posé dans le décor 3D : pieds au sol, ombre, taille selon la distance ; marche d'un point à un autre ---------- */
+function toonW(x, z, P, t, h = 1.78){ const p = P_(x, 0, z); if (!p) return; const s = p[2]*h/9.8, fy = p[1];
+  X.fillStyle = 'rgba(0,0,0,.32)'; X.beginPath(); X.ellipse(p[0], fy, 1.9*s, .45*s, 0, 0, 7); X.fill();
+  toon(p[0], fy - 8.66*s, s, P, t); }
+const P_ = (x, y, z) => P(x, y, z);
+function walkTo(a, b, t0, dur, t){ const k = cl((t - t0)/dur, 0, 1), e = ease(k); return {x: lerp(a[0], b[0], e), z: lerp(a[1], b[1], e), walking: k > 0 && k < 1}; }

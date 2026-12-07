@@ -24,3 +24,4 @@ Références : les 4 vidéos de ce dossier. Toute nouvelle vidéo part de là, P
 - Décor autour du terrain en 3D (perspective des références : rues, arbres, voitures, snack, grillage), persos aussi détaillés que l'ép. 14.
 - Le moteur reconstruit le 07/12 (anim/engine.js) n'est PAS au niveau : à refaire avant toute nouvelle vidéo animée.
 - (07/12 19h) Persos toujours EN PIED (jambes visibles), bouche qui bouge quand la voix parle (talk:'voice'). Écran de téléphone = VRAIE vidéo de l'appli (enregistrements d'écran de Kilyan, barre d'état coupée), jamais une copie dessinée, jamais de doigts sur l'écran.
+- (07/12 19h30) Persos POSÉS dans le décor 3D (toon3d : pieds au sol, ombre, taille selon la distance) et qui ENTRENT en marchant (walkTo) — jamais d'apparition de nulle part ni de perso qui flotte.
