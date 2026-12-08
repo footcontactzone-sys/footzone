@@ -1,4 +1,7 @@
-# Sons originaux des mèmes (extraits de la compil « Finally found the originals », 08/12)
+# Sons originaux des mèmes
+Versions PROPRES (sans musique de fond), 09/12 : let-him-cook, ahhh-original, metal-pipe (EaseUS soundboard), oof (SampleFocus, libre de droits).
+Encore extraits de la compil (avec musique de fond, à remplacer) : oiseau-cri, telephone-lumiere, brique, rire-lumiere.
+
 - let-him-cook.mp3 : « Let him cook… I said… LET HIM COOK »
 - ahhh-original.mp3 : le « Aaaaahhhh » d'origine
 - oof.mp3 : « OOF »
