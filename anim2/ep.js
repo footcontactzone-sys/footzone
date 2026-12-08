@@ -56,7 +56,7 @@ function memeDraw(t){ const m = DATA.MEMES.find(m => t >= m[0] && t < m[1]); if 
 /* ---------- image complète ---------- */
 function frame(t){ X.setTransform(1, 0, 0, 1, 0, 0); if (memeDraw(t)) return;
   const sh = DATA.SHOTS.find(s => t >= s[1] && t < s[2]) || DATA.SHOTS[DATA.SHOTS.length - 1]; const u = t - sh[1];
-  if (sh[0] === 'END'){ endCardEp(u, DATA_END); return; }
+  if (sh[0] === 'END'){ if (DATA_END.card) DATA_END.card(u); else endCardEp(u, DATA_END); return; }
   SCENES[sh[0]](u, t, sh[3] || {});
   if (DATA.BADGE) badge(DATA.BADGE);
   if (t < DATA.HOOK_T){ const a = cl(t/.25, 0, 1)*cl((DATA.HOOK_T - t)/.25, 0, 1); DATA.HOOK.forEach(([s, c], i) => aText(s, 540, 290 + i*125, 128, c, a)); }
