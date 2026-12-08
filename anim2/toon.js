@@ -12,7 +12,7 @@ function toon(cx, cy, s, P, t){
   const wk = P.walk ? Math.sin(t*7) : 0;
   // ---- jambes (si visibles)
   if (!P.noLegs){
-    for (const sd of [-1, 1]){ const sw = wk*sd*.25 + (sd > 0 ? -(P.kick || 0)*1.3 : (P.kick || 0)*.15); X.save(); X.translate(sd*.52, 5.6); X.rotate(sw);
+    for (const sd of [-1, 1]){ const sw = wk*sd*.25 + (sd > 0 ? -(P.kick || 0)*1.3 : (P.kick || 0)*.15) + (sd < 0 ? (P.kickL || 0)*1.3 : 0) + sd*(P.spread || 0); X.save(); X.translate(sd*.52, 5.6); X.rotate(sw);
       if (P.pants){ X.fillStyle = P.pants; X.beginPath(); X.moveTo(-.42, -.2); X.lineTo(.42, -.2); X.lineTo(.3, 2.5); X.lineTo(-.3, 2.5); X.closePath(); X.fill(); X.fillStyle = dk(P.pants, .82); X.beginPath(); X.moveTo(.08, -.2); X.lineTo(.42, -.2); X.lineTo(.3, 2.5); X.lineTo(.1, 2.5); X.fill(); rr(-.33, 2.38, .66, .3, .1, dk(P.pants, .7)); X.strokeStyle = 'rgba(255,255,255,.5)'; X.lineWidth = .06; X.beginPath(); X.moveTo(-.4, .1); X.lineTo(-.29, 2.35); X.stroke(); } else { limb(1.6, .3, .31, .23, skin, .35); X.fillStyle = skD + '55'; X.beginPath(); X.ellipse(0, .55, .16, .1, 0, 0, 7); X.fill();
       X.save(); X.translate(0, 1.45); limb(1.3, .27, .29, .2, P.socks || '#f8fafc', .3); X.restore(); rr(-.27, 1.45, .54, .16, .05, dk(P.socks || '#f8fafc', .85)); }
       bootSide(.1*sd, 2.86, .52, P.look ? Math.sign(P.look) : sd, P.boots || BOOTS[(P.seed || 0) % BOOTS.length], !P.pants); X.restore(); }
@@ -21,7 +21,7 @@ function toon(cx, cy, s, P, t){
     X.fillStyle = 'rgba(255,255,255,.08)'; X.fillRect(-1.02, 4.3, 2.04, .2); }
   // ---- bras arrière (gauche écran = bras droit du perso)
   const arm = (sd, pose) => { X.save(); X.translate(sd*1.28, 1.55);
-    let a = -.1*sd; if (pose === 'up') a = sd*-2.6 + .25*Math.sin(t*9); else if (pose === 'shrug') a = -sd*.55; else if (pose === 'hip') a = -sd*.65; else if (pose === 'point') a = sd*-1.35; else if (pose === 'phone') a = sd*.35; else a += P.walk ? -wk*sd*.3 : .03*Math.sin(t*2 + sd);
+    let a = -.1*sd; if (typeof pose === 'number') a = sd*pose; else if (pose === 'up') a = sd*-2.6 + .25*Math.sin(t*9); else if (pose === 'shrug') a = -sd*.55; else if (pose === 'hip') a = -sd*.65; else if (pose === 'point') a = sd*-1.35; else if (pose === 'phone') a = sd*.35; else a += P.walk ? -wk*sd*.3 : .03*Math.sin(t*2 + sd);
     X.rotate(a);
     const longS = P.topType === 'sweat' || P.topType === 'veste', sl = shade(top, sd > 0 ? .9 : 1.04);
     // bras (épaule -> coude) : biceps galbé qui s'affine vers le coude

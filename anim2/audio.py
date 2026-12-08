@@ -19,6 +19,7 @@ for p, d, _ in PA: parts += [v[int(last*SR):int(p*SR)], np.zeros(int(d*SR))]; la
 parts.append(v[int(last*SR):]); voix = np.concatenate(parts); DUR = len(voix)/SR + C.get('tail', 1.2)
 N = int(DUR*SR); vo = np.zeros(N); vo[:len(voix)] = voix/np.max(np.abs(voix))*.9
 words = [(w['text'], sh(w['start']), sh(w['end'])) for w in json.load(open(C['words']))]
+for a_, b_, g_ in C.get('segboost', []): vo[int(sh(a_)*SR):int(sh(b_)*SR)] *= g_   # blagues de Mehdi un peu plus fortes
 for w, a, b in words:
     if re.sub(r'\W', '', w.lower()) in C['boost']: vo[int((a-.03)*SR):int((b+.05)*SR)] *= C.get('bgain', 1.9)
 # ---- musique synthétisée (originale)
