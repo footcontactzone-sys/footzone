@@ -48,3 +48,6 @@ Références : les 4 vidéos de ce dossier. Toute nouvelle vidéo part de là, P
 - Vrais bras : épaule, biceps galbé, coude, avant-bras qui s'affine, poignet ; manche courte qui recouvre le haut du bras (maillot) ou manche longue avec plis et poignet (sweat).
 - Corps moins carrés, comme references/ref-corps.mov : épaules arrondies, torse en V qui s'affine à la taille, short plus étroit, mollets galbés et chevilles fines.
 - Pouce de taille proportionnelle (plus court et plus fin que les doigts).
+
+## Textes de post (08/12)
+- Descriptions et commentaires : TOUJOURS avec des blagues et les expressions validées (wesh, sah, wallah, miskine, frère, hein, « zarma » en fin de phrase après une virgule), surnoms à rallonge, stats absurdes, références manga/jeux vidéo — le public adore.
