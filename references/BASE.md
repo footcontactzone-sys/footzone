@@ -51,3 +51,4 @@ Références : les 4 vidéos de ce dossier. Toute nouvelle vidéo part de là, P
 
 ## Textes de post (08/12)
 - Descriptions et commentaires : TOUJOURS avec des blagues et les expressions validées (wesh, sah, wallah, miskine, frère, hein, « zarma » en fin de phrase après une virgule), surnoms à rallonge, stats absurdes, références manga/jeux vidéo — le public adore.
+- SCÉNARIOS + VOIX DE MEHDI : chaque script doit être blindé de blagues et d'expressions (wesh, sah, wallah, miskine, frère, hein, « zarma » en fin de phrase après une virgule), surnoms en cascade, stats absurdes, comparaisons manga/jeux vidéo, punchlines avec vine boom/ahhh. Pas un texte de pub : un sketch drôle où FootZone arrive en solution.
