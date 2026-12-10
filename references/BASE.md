@@ -59,3 +59,4 @@ Références : les 4 vidéos de ce dossier. Toute nouvelle vidéo part de là, P
 - Échauffements animés pour de vrai : jumping jacks, montées de genoux, moulinets de bras + fente.
 - Voix de Mehdi un peu plus forte pendant les blagues (segboost x1.3 dans la config).
 - Pas de coupe sèche dans la voix : vérifier qu'aucun bout de mot suivant ne reste à la fin d'une accroche.
+- Format court : 20-25 s max (vidéos de 33-43 s tombées à ~250 vues). Gros titre + plan rapproché dès la 1re seconde. Fin « Envoie ça à ton pote » écrite à l'écran plutôt que dite si besoin de gagner du temps.
