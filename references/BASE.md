@@ -50,8 +50,8 @@ Références : les 4 vidéos de ce dossier. Toute nouvelle vidéo part de là, P
 - Pouce de taille proportionnelle (plus court et plus fin que les doigts).
 
 ## Textes de post (08/12)
-- Descriptions et commentaires : TOUJOURS avec des blagues et les expressions validées (wesh, sah, wallah, miskine, frère, hein, « zarma » en fin de phrase SANS virgule avant (ex. « le Mbappé du quartier zarma »)), surnoms à rallonge, stats absurdes, références manga/jeux vidéo — le public adore.
-- SCÉNARIOS + VOIX DE MEHDI : chaque script doit être blindé de blagues et d'expressions (wesh, sah, wallah, miskine, frère, hein, « zarma » en fin de phrase SANS virgule avant (ex. « le Mbappé du quartier zarma »)), surnoms en cascade, stats absurdes, comparaisons manga/jeux vidéo, punchlines avec vine boom/ahhh. Pas un texte de pub : un sketch drôle où FootZone arrive en solution.
+- Descriptions et commentaires : TOUJOURS avec des blagues et les expressions validées (wesh, sah, wallah, miskine, frère, hein, « zarma » s'utilise comme « wesh » : pour relancer une phrase (« Zarma t'es le Mbappé du quartier ») ou la terminer (« le Mbappé du quartier zarma »), sans virgule devant en fin de phrase), surnoms à rallonge, stats absurdes, références manga/jeux vidéo — le public adore.
+- SCÉNARIOS + VOIX DE MEHDI : chaque script doit être blindé de blagues et d'expressions (wesh, sah, wallah, miskine, frère, hein, « zarma » s'utilise comme « wesh » : pour relancer une phrase (« Zarma t'es le Mbappé du quartier ») ou la terminer (« le Mbappé du quartier zarma »), sans virgule devant en fin de phrase), surnoms en cascade, stats absurdes, comparaisons manga/jeux vidéo, punchlines avec vine boom/ahhh. Pas un texte de pub : un sketch drôle où FootZone arrive en solution.
 
 ## Accroche (08/12) — OBLIGATOIRE
 - Chaque vidéo démarre par une phrase d'accroche (voix de Mehdi + gros titre à l'écran dès la 1re seconde) qui pique : une expression, un truc drôle et un peu choquant qui donne envie de rester (ex. commencer par la fin, chiffre absurde, phrase provocante). Il manquait ça dans le JT du city du 08/12 : ne plus jamais l'oublier.
