@@ -15,7 +15,9 @@ function toon(cx, cy, s, P, t){
     for (const sd of [-1, 1]){ const sw = wk*sd*.25 + (sd > 0 ? -(P.kick || 0)*1.3 : (P.kick || 0)*.15) + (sd < 0 ? (P.kickL || 0)*1.3 : 0) + sd*(P.spread || 0); X.save(); X.translate(sd*.52, 5.6); X.rotate(sw);
       if (P.pants){ X.fillStyle = P.pants; X.beginPath(); X.moveTo(-.42, -.2); X.lineTo(.42, -.2); X.lineTo(.3, 2.5); X.lineTo(-.3, 2.5); X.closePath(); X.fill(); X.fillStyle = dk(P.pants, .82); X.beginPath(); X.moveTo(.08, -.2); X.lineTo(.42, -.2); X.lineTo(.3, 2.5); X.lineTo(.1, 2.5); X.fill(); rr(-.33, 2.38, .66, .3, .1, dk(P.pants, .7)); X.strokeStyle = 'rgba(255,255,255,.5)'; X.lineWidth = .06; X.beginPath(); X.moveTo(-.4, .1); X.lineTo(-.29, 2.35); X.stroke(); } else { limb(1.6, .3, .31, .23, skin, .35); X.fillStyle = skD + '55'; X.beginPath(); X.ellipse(0, .55, .16, .1, 0, 0, 7); X.fill();
       X.save(); X.translate(0, 1.45); limb(1.3, .27, .29, .2, P.socks || '#f8fafc', .3); X.restore(); rr(-.27, 1.45, .54, .16, .05, dk(P.socks || '#f8fafc', .85)); }
-      bootSide(.1*sd, 2.86, .52, P.look ? Math.sign(P.look) : sd, P.boots || BOOTS[(P.seed || 0) % BOOTS.length], !P.pants); X.restore(); }
+      if (P.claquettes){ rr(-.29, 2.35, .58, .6, .1, '#f8fafc'); X.save(); X.translate(.1*sd, 2.86); X.scale(.52*(P.look ? Math.sign(P.look) : sd), .52);
+        rr(-1.0, -.82, 2.05, .8, .38, '#f8fafc'); X.fillStyle = '#cbd5e1'; X.fillRect(-.9, -.2, 1.9, .06); rr(-1.12, -.06, 2.32, .24, .1, '#111827'); rr(-.15, -.78, 1.05, .56, .16, '#111827'); X.restore(); }
+      else bootSide(.1*sd, 2.86, .52, P.look ? Math.sign(P.look) : sd, P.boots || BOOTS[(P.seed || 0) % BOOTS.length], !P.pants); X.restore(); }
     // short
     X.fillStyle = P.pants || P.shorts || '#111827'; X.beginPath(); X.moveTo(-1.02, 4.3); X.lineTo(1.02, 4.3); X.lineTo(1.18, 5.9); X.lineTo(.1, 5.9); X.lineTo(0, 5.25); X.lineTo(-.1, 5.9); X.lineTo(-1.18, 5.9); X.closePath(); X.fill();
     X.fillStyle = 'rgba(255,255,255,.08)'; X.fillRect(-1.02, 4.3, 2.04, .2); }
@@ -23,7 +25,7 @@ function toon(cx, cy, s, P, t){
   const arm = (sd, pose) => { X.save(); X.translate(sd*1.28, 1.55);
     let a = -.1*sd; if (typeof pose === 'number') a = sd*pose; else if (pose === 'up') a = sd*-2.6 + .25*Math.sin(t*9); else if (pose === 'shrug') a = -sd*.55; else if (pose === 'hip') a = -sd*.65; else if (pose === 'point') a = sd*-1.35; else if (pose === 'phone') a = sd*.35; else a += P.walk ? -wk*sd*.3 : .03*Math.sin(t*2 + sd);
     X.rotate(a);
-    const longS = P.topType === 'sweat' || P.topType === 'veste', sl = shade(top, sd > 0 ? .9 : 1.04);
+    const longS = P.topType === 'sweat' || P.topType === 'veste' || P.topType === 'doudoune', sl = shade(top, sd > 0 ? .9 : 1.04);
     // bras (épaule -> coude) : biceps galbé qui s'affine vers le coude
     limb(1.3, .3, .32, .21, longS ? sl : skin, .42);
     if (!longS){ X.fillStyle = skD + '44'; X.beginPath(); X.moveTo(.05, .55); X.quadraticCurveTo(.3, .8, .18, 1.25); X.lineTo(.08, 1.25); X.quadraticCurveTo(.16, .85, .05, .55); X.fill();
@@ -41,7 +43,13 @@ function toon(cx, cy, s, P, t){
   // ---- torse
   { const gt = X.createLinearGradient(-1.4, 0, 1.4, 0); gt.addColorStop(0, shade(top, 1.06)); gt.addColorStop(1, shade(top, .86)); X.fillStyle = gt; } X.beginPath(); X.moveTo(-1.3, 1.2); X.quadraticCurveTo(-1.55, 1.35, -1.42, 2.1); X.bezierCurveTo(-1.15, 3.2, -.98, 3.9, -1.0, 4.45); X.lineTo(1.0, 4.45); X.bezierCurveTo(.98, 3.9, 1.15, 3.2, 1.42, 2.1); X.quadraticCurveTo(1.55, 1.35, 1.3, 1.2); X.quadraticCurveTo(0, .95, -1.3, 1.2); X.fill();
   X.fillStyle = topD; X.beginPath(); X.moveTo(.55, 1.15); X.quadraticCurveTo(1.55, 1.3, 1.42, 2.1); X.bezierCurveTo(1.15, 3.2, .98, 3.9, 1.0, 4.45); X.lineTo(.6, 4.45); X.quadraticCurveTo(.85, 2.8, .55, 1.15); X.fill();
-  if (P.topType === 'veste'){ rr(-1.08, 4.2, 2.16, .3, .1, topD);
+  if (P.topType === 'doudoune'){ // doudoune matelassée : bourrelets, coutures, zip, gros col
+    for (const yy of [1.75, 2.45, 3.15, 3.85]){ X.strokeStyle = topD; X.lineWidth = .09; X.beginPath(); X.moveTo(-1.38, yy); X.quadraticCurveTo(0, yy + .22, 1.38, yy); X.stroke();
+      X.strokeStyle = shade(top, 1.3); X.lineWidth = .05; X.beginPath(); X.moveTo(-1.2, yy - .28); X.quadraticCurveTo(0, yy - .1, 1.2, yy - .28); X.stroke();
+      for (const sd of [-1, 1]) el(sd*1.42, yy - .32, .16, .3, sd > 0 ? topD : shade(top, 1.04)); }
+    rr(-1.12, 4.15, 2.24, .36, .14, topD); X.strokeStyle = '#d1d5db'; X.lineWidth = .06; X.beginPath(); X.moveTo(0, 1.25); X.lineTo(0, 4.45); X.stroke(); rr(-.07, 1.5, .14, .26, .04, '#e5e7eb');
+    X.fillStyle = shade(top, .9); X.beginPath(); X.ellipse(0, 1.08, 1.0, .46, 0, 0, 7); X.fill(); X.fillStyle = topD; X.beginPath(); X.ellipse(0, 1.0, .62, .26, 0, 0, 7); X.fill(); }
+  else if (P.topType === 'veste'){ rr(-1.08, 4.2, 2.16, .3, .1, topD);
     X.strokeStyle = '#d1d5db'; X.lineWidth = .07; X.beginPath(); X.moveTo(0, 1.2); X.lineTo(0, 4.45); X.stroke(); rr(-.07, 1.45, .14, .28, .04, '#e5e7eb');
     X.fillStyle = topD; X.beginPath(); X.moveTo(-.62, .95); X.quadraticCurveTo(0, .78, .62, .95); X.lineTo(.5, 1.45); X.quadraticCurveTo(0, 1.25, -.5, 1.45); X.closePath(); X.fill();
     X.strokeStyle = shade(top, 1.35); X.lineWidth = .05; X.beginPath(); X.moveTo(-1.38, 2.0); X.lineTo(-1.3, 4.2); X.moveTo(1.38, 2.0); X.lineTo(1.3, 4.2); X.stroke();
@@ -166,6 +174,10 @@ function hair2(P){ const c = P.hc, h = P.hair;
     X.fillStyle = shade(cc, 1.35); X.beginPath(); X.moveTo(-.12, -1.3); X.lineTo(.12, -1.3); X.lineTo(.08, -.42); X.lineTo(-.08, -.42); X.fill(); el(0, -1.3, .1, .06, shade(cc, 1.5));
     X.fillStyle = shade(cc, .7); X.beginPath(); X.moveTo(-1.05, -.4); X.quadraticCurveTo(0, -.62, 1.05, -.4); X.quadraticCurveTo(1.0, -.12, 0, -.2); X.quadraticCurveTo(-1.0, -.12, -1.05, -.4); X.fill();
     if (P.capLogo){ el(-.45, -.85, .16, .16, '#22c55e'); } }
+  if (h === 'bonnet'){ const bc = P.cap || '#b91c1c'; X.fillStyle = bc; X.beginPath(); X.moveTo(-1.02, -.3); X.quadraticCurveTo(-1.06, -1.42, 0, -1.42); X.quadraticCurveTo(1.06, -1.42, 1.02, -.3); X.closePath(); X.fill();
+    X.strokeStyle = shade(bc, .75); X.lineWidth = .05; for (let i = -4; i <= 4; i++){ X.beginPath(); X.moveTo(i*.2, -.5); X.quadraticCurveTo(i*.24, -1.0, i*.12, -1.36); X.stroke(); }
+    rr(-1.08, -.56, 2.16, .34, .14, shade(bc, .82)); X.strokeStyle = shade(bc, 1.25); X.lineWidth = .04; X.beginPath(); X.moveTo(-1.0, -.4); X.lineTo(1.0, -.4); X.stroke();
+    el(0, -1.5, .26, .24, '#f8fafc'); el(-.07, -1.56, .1, .08, '#ffffff'); }
   if (h === 'queue'){ X.fillStyle = c; X.beginPath(); X.moveTo(-.98, .2); X.quadraticCurveTo(-1.05, -1.25, 0, -1.22); X.quadraticCurveTo(1.05, -1.25, .98, .2); X.quadraticCurveTo(.6, -.6, 0, -.65); X.quadraticCurveTo(-.6, -.6, -.98, .2); X.fill(); }
   if (h === 'rase'){ el(0, -.55, .93, .62, c + '55', Math.PI, 0); } }
 /* ---------- distribution FIXE des persos (identité stable) ---------- */
