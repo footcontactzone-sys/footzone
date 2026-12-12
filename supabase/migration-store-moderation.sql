@@ -11,7 +11,7 @@ begin
   loop execute format('alter table public.signalements drop constraint %I', c.conname); end loop;
 end $$;
 alter table public.signalements add constraint signalements_cible_type_check
-  check (cible_type in ('post','comment','story','user','message','tchat','photo','lien'));
+  check (cible_type in ('post','comment','story','user','message','tchat','photo','lien')) not valid;
 
 -- 2) Filtre côté base : même liste que l'appli (injures graves, racistes, homophobes, menaces)
 create or replace function public.fz_norm(t text) returns text language sql immutable as $$
@@ -35,12 +35,13 @@ create or replace function public.fz_contenu_interdit(t text) returns boolean la
 $$;
 
 create or replace function public.fz_bloque_interdit() returns trigger language plpgsql as $$
-declare v text;
+declare v text := ''; k text; n jsonb := to_jsonb(new); o jsonb := case when tg_op = 'UPDATE' then to_jsonb(old) else '{}'::jsonb end;
 begin
-  v := coalesce(to_jsonb(new)->>'texte','') || ' ' || coalesce(to_jsonb(new)->>'pseudo','') || ' ' ||
-       coalesce(to_jsonb(new)->>'bio','') || ' ' || coalesce(to_jsonb(new)->>'sondage','') || ' ' ||
-       coalesce(to_jsonb(new)->>'calques','');
-  if public.fz_contenu_interdit(v) then
+  -- on ne vérifie que les champs de texte ajoutés ou modifiés
+  foreach k in array array['texte','pseudo','bio','sondage','calques'] loop
+    if n ? k and (n->k) is distinct from (o->k) then v := v || ' ' || coalesce(n->>k, ''); end if;
+  end loop;
+  if v <> '' and public.fz_contenu_interdit(v) then
     raise exception 'Contenu refusé : insultes, propos haineux ou menaces sont interdits sur FootZone.' using errcode = 'P0001';
   end if;
   return new;
