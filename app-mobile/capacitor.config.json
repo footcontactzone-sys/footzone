@@ -1,0 +1,18 @@
+{
+  "appId": "app.footzone.mobile",
+  "appName": "FootZone",
+  "webDir": "www",
+  "server": {
+    "url": "https://footzone.app",
+    "cleartext": false,
+    "allowNavigation": ["footzone.app", "*.footzone.app", "*.supabase.co", "accounts.google.com", "appleid.apple.com"],
+    "errorPath": "offline.html"
+  },
+  "ios": { "contentInset": "never", "scheme": "FootZone", "limitsNavigationsToAppBoundDomains": false },
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 1200, "backgroundColor": "#0c0f14", "showSpinner": false },
+    "StatusBar": { "style": "DARK", "backgroundColor": "#0c0f14", "overlaysWebView": false },
+    "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
+  }
+}
