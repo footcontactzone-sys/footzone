@@ -60,3 +60,7 @@ Références : les 4 vidéos de ce dossier. Toute nouvelle vidéo part de là, P
 - Voix de Mehdi un peu plus forte pendant les blagues (segboost x1.3 dans la config).
 - Pas de coupe sèche dans la voix : vérifier qu'aucun bout de mot suivant ne reste à la fin d'une accroche.
 - Format court : 20-25 s max (vidéos de 33-43 s tombées à ~250 vues). Gros titre + plan rapproché dès la 1re seconde. Fin « Envoie ça à ton pote » écrite à l'écran plutôt que dite si besoin de gagner du temps.
+
+
+## Appel à l'action (12/12)
+- Ne plus dire « installe » / « télécharge » : FootZone s'ouvre dans le navigateur. Dire « Pas besoin de télécharger : tu cliques sur le lien et t'es dedans en 10 secondes ». Sur l'affiche de fin et dans les descriptions/commentaires épinglés. (À changer quand l'appli sera sur l'App Store / Google Play.)
