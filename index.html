@@ -1548,7 +1548,7 @@ html.coach-on #consentBar,html.coach-on #installNudge,html.coach-on #momentAd,ht
     <div class="brandbar"><span class="logo"><i class="ic ic-stadium"></i></span><h1>Tribune</h1></div>
     <div class="pillrow" id="tribTabs" style="padding-top:0;"></div>
     <div class="pillrow" id="tribLigues" style="padding-top:0;"></div>
-    <div id="tribList" class="section-pad" style="display:flex;flex-direction:column;gap:10px;"></div>
+    <div id="tribList" class="section-pad" style="display:flex;flex-direction:column;gap:8px;padding-bottom:110px;"></div>
   </div>
   <!-- ============ ACTU ============ -->
   <div class="screen" id="screen-actu">
@@ -6327,9 +6327,18 @@ async function loadTribune(){
 }
 function setTribTab(k){state.tribTab=k;renderTribune();}
 function setTribLigue(i){const l=[...new Set(state.pro.map(m=>m.ligue))][i];state.tribLigue=state.tribLigue===l?null:l;renderTribune();}
-const sigle=n=>(n||'?').replace(/^(FC|AS|OGC|RC|LOSC|Stade|Olympique|AJ|SCO|ESTAC|Paris)\s+/i,'').slice(0,3).toUpperCase();
-function tribTeam(n,side){return `<div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;">
-  <span style="width:46px;height:46px;border-radius:50%;background:${side?'#1e293b':'#14532d'};display:flex;align-items:center;justify-content:center;font-family:Anton,sans-serif;font-size:16px;color:#fff;">${esc(sigle(n))}</span>
+const TRIB_CLUBS={'paris saint-germain':['PSG','#004170','#da291c'],psg:['PSG','#004170','#da291c'],'olympique lyon':['OL','#1d3f8f','#da291c'],lyon:['OL','#1d3f8f','#da291c'],marseille:['OM','#2faee0','#ffffff'],
+  monaco:['ASM','#e2001a','#ffffff'],lille:['LOSC','#c8102e','#1b2a4a'],'rc lens':['RCL','#f6c500','#d71920'],lens:['RCL','#f6c500','#d71920'],nice:['OGCN','#c8102e','#111111'],'stade rennais':['SRFC','#d21f26','#111111'],rennes:['SRFC','#d21f26','#111111'],
+  brest:['SB29','#e30613','#ffffff'],strasbourg:['RCSA','#009fe3','#ffffff'],nantes:['FCN','#fcd405','#00843d'],toulouse:['TFC','#5b2d86','#ffffff'],auxerre:['AJA','#ffffff','#0067b1'],'angers sco':['SCO','#111111','#ffffff'],angers:['SCO','#111111','#ffffff'],
+  'le havre':['HAC','#7fb3e6','#13294b'],lorient:['FCL','#f58220','#111111'],metz:['FCM','#8b1d3b','#ffffff'],'paris fc':['PFC','#1b2a4a','#a7c8ec'],'le mans':['LMFC','#e2001a','#f6c500'],troyes:['ESTAC','#0060a8','#ffffff'],
+  'saint-étienne':['ASSE','#00843d','#ffffff'],montpellier:['MHSC','#f58220','#0b2c5f'],reims:['SDR','#e2001a','#ffffff']};
+function tribClub(n){const k=(n||'').toLowerCase().trim();const c=TRIB_CLUBS[k]||TRIB_CLUBS[k.replace(/^(fc|as|ogc|rc|stade|olympique|aj|sco|estac|ac|sc|club)\s+|\s+(fc|cf|sc)$/g,'')];
+  if(c)return c;const w=(n||'?').replace(/^(FC|AS|AC|SC|SL|SS|SSC|CF|RB|1\.)\s+/i,'').split(/[\s-]+/).filter(x=>x.length>2&&!/^(de|del|der|club)$/i.test(x));
+  let h=0;for(const ch of k)h=(h*31+ch.charCodeAt(0))%360;return [(w.length>1?w.slice(0,3).map(x=>x[0]).join(''):(w[0]||n||'?').slice(0,3)).toUpperCase(),`hsl(${h} 55% 38%)`,'#ffffff'];}
+const sigle=n=>tribClub(n)[0];
+function tribBadge(n,sz=34){const [t,c1,c2]=tribClub(n);return `<span style="width:${sz}px;height:${sz}px;flex:none;border-radius:50%;background:linear-gradient(135deg,${c1} 0 58%,${c2} 58%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;">
+  <span style="background:rgba(10,14,20,.78);color:#fff;border-radius:6px;padding:1px 4px;font-family:Anton,sans-serif;font-size:${t.length>3?sz*.24:sz*.3}px;letter-spacing:.3px;line-height:1.25;">${esc(t)}</span></span>`;}
+function tribTeam(n,side){return `<div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;">${tribBadge(n,52)}
   <span style="font-weight:700;font-size:13px;text-align:center;line-height:1.2;">${esc(n)}</span></div>`;}
 function renderTribune(){
   const tab=state.tribTab, L=state.pro;
@@ -6340,13 +6349,21 @@ function renderTribune(){
   list=tab==='avant'?list.filter(m=>!TRIB_FIN.includes(m.statut)):list.filter(m=>TRIB_FIN.includes(m.statut)||TRIB_LIVE.includes(m.statut)).reverse();
   const day=d=>new Date(d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
   let last='', h='';
-  list.forEach(m=>{const dd=day(m.debut); if(dd!==last){h+=`<div style="font-weight:800;font-size:14px;margin:8px 2px 0;text-transform:capitalize;">${dd}</div>`;last=dd;}
-    const live=TRIB_LIVE.includes(m.statut), fin=TRIB_FIN.includes(m.statut);
-    const mid=fin||live?`<div style="font-family:Anton,sans-serif;font-size:30px;">${m.buts_dom??0} - ${m.buts_ext??0}</div><div style="font-size:11.5px;color:${live?'#ef4444':'var(--text-faint)'};font-weight:700;">${live?'● EN DIRECT '+(m.minute?m.minute+'\'':''):'Terminé'}</div>`
-      :`<div style="font-family:Anton,sans-serif;font-size:24px;">${new Date(m.debut).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div><div style="font-size:11.5px;color:${m.compos?'#22c55e':'var(--text-faint)'};font-weight:700;">${m.compos?'Compos dispo':'Fais ta compo ›'}</div>`;
-    h+=`<div class="card" style="padding:12px;cursor:pointer;" onclick="openProMatch(${m.id})">
-      <div style="font-size:11.5px;color:var(--text-faint);margin-bottom:8px;">${esc(m.ligue)}${m.journee?' · '+esc(m.journee):''}</div>
-      <div style="display:flex;align-items:center;gap:8px;">${tribTeam(m.dom,0)}<div style="text-align:center;min-width:92px;">${mid}</div>${tribTeam(m.ext,1)}</div></div>`;});
+  const auj=new Date().toDateString(), dem=new Date(Date.now()+864e5).toDateString(), hier=new Date(Date.now()-864e5).toDateString();
+  const jour=d=>{const x=new Date(d).toDateString();return x===auj?'Aujourd\'hui':x===dem?'Demain':x===hier?'Hier':day(d);};
+  list.forEach(m=>{const dd=jour(m.debut); if(dd!==last){h+=`<div style="font-weight:800;font-size:13px;color:var(--text-dim);margin:10px 4px 0;text-transform:capitalize;">${dd}</div>`;last=dd;}
+    const live=TRIB_LIVE.includes(m.statut), fin=TRIB_FIN.includes(m.statut), bd=m.buts_dom??0, be=m.buts_ext??0;
+    const ligne=(n,b,win)=>`<div style="display:flex;align-items:center;gap:10px;min-width:0;">${tribBadge(n)}<span style="flex:1;min-width:0;font-weight:${win?800:600};font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${fin&&!win?'color:var(--text-dim);':''}">${esc(n)}</span>${fin||live?`<span style="font-family:Anton,sans-serif;font-size:20px;min-width:18px;text-align:right;${fin&&!win?'color:var(--text-dim);':''}${live?'color:#ef4444;':''}">${b}</span>`:''}</div>`;
+    const droite=fin?`<span style="font-size:11.5px;color:var(--text-faint);font-weight:700;">Terminé</span>`
+      :live?`<span style="font-size:11.5px;color:#ef4444;font-weight:800;">● ${m.statut==='HT'?'Mi-temps':'En direct'}${m.minute?' '+m.minute+'\'':''}</span>`
+      :`<span style="font-family:Anton,sans-serif;font-size:19px;">${new Date(m.debut).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</span><span style="font-size:11.5px;font-weight:800;color:var(--accent);margin-top:2px;">Ma compo ›</span>`;
+    h+=`<div class="card" style="padding:12px 14px;cursor:pointer;display:flex;align-items:center;gap:12px;" onclick="openProMatch(${m.id})">
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:11px;color:var(--text-faint);font-weight:600;">${esc(m.ligue)}${m.journee?' · '+esc(m.journee.replace('Journée ','J')):''}</div>
+        ${ligne(m.dom,bd,!fin||bd>=be)}${ligne(m.ext,be,!fin||be>=bd)}</div>
+      ${fin||live?`<div style="width:1px;align-self:stretch;background:var(--border);"></div><div style="min-width:64px;display:flex;justify-content:center;">${droite}</div>`
+        :`<div style="width:1px;align-self:stretch;background:var(--border);"></div><div style="min-width:78px;display:flex;flex-direction:column;align-items:center;">${droite}</div>`}
+    </div>`;});
   $('#tribList').innerHTML=h||`<div style="color:var(--text-faint);text-align:center;padding:30px 0;">${tab==='avant'?'Pas de match à venir pour l\'instant.':'Pas encore de résultat cette semaine.'}</div>`;
 }
 function tribPost(id,k){const m=state.pro.find(x=>x.id===id);if(!m)return;closeSheets();const fin=TRIB_FIN.includes(m.statut);
