@@ -2484,23 +2484,54 @@ function subscribeNotifs(){
     }
   }).subscribe();
 }
+/* Notifications façon Instagram : catégories, regroupement par date, avatars, abonnés à suivre en retour */
+const NOTIF_CATS=[['tout','Tout'],['matchs','Matchs'],['abonnes','Abonnés'],['bravos','Bravos'],['footzone','FootZone']];
+const NOTIF_CAT_OF={nouveau_match:'matchs',rejoint:'matchs',complet:'matchs',resultat:'matchs',rappel:'matchs',saisir:'matchs',conteste:'matchs',arbitrage:'matchs',
+  abonne:'abonnes',demande:'abonnes',accepte:'abonnes',bravo:'bravos',pourboire:'bravos',invite:'footzone',communaute:'footzone',jouer:'footzone',moderation:'footzone'};
+function notifBucket(d){const t=new Date(d), n=new Date(), j0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime(), x=t.getTime();
+  if(x>=j0)return "Aujourd'hui"; if(x>=j0-864e5)return 'Hier'; if(x>=j0-7*864e5)return '7 derniers jours'; if(x>=j0-30*864e5)return '30 derniers jours'; return 'Plus ancien';}
 async function openNotifs(){
   if(!needAuth())return;
-  await loadNotifs();
-  const L=state.notifs;
+  await loadNotifs(); state.notifCat=state.notifCat||'tout';
+  const ids=[...new Set(state.notifs.map(n=>n.de_user).filter(Boolean))];
+  const [pr,fo]=await Promise.all([
+    ids.length?sb.from('profiles').select('id,pseudo,handle,avatar_url').in('id',ids):Promise.resolve({data:[]}),
+    sb.from('follows').select('follower,accepte').eq('followed',uid()).limit(500),
+    state.following?Promise.resolve():loadFollowing()]);
+  state.notifUsers=new Map((pr.data||[]).map(p=>[p.id,p]));
+  const fans=(fo.data||[]).filter(f=>f.accepte!==false&&f.follower!==uid()&&!(state.following||new Set()).has(f.follower)&&!(state.requested||new Set()).has(f.follower)).map(f=>f.follower).slice(0,60);
+  const {data:fp}=fans.length?await sb.from('profiles').select('id,pseudo,handle,avatar_url,is_bot').in('id',fans):{data:[]};
+  state.notifFans=(fp||[]).filter(p=>!p.is_bot&&!isBlocked(p.id)); state.notifFansAll=false;
   openSheet('sheetShare',`
     <div class="sheet-handle"></div>
-    <div class="section-pad" style="display:flex;justify-content:space-between;align-items:center;"><div style="font-weight:700;font-size:17px;">Notifications</div>${closeBtn}</div>
-    <div class="sheet-body section-pad" style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
-      ${L.map(n=>`<button class="notif-item ${n.lu?'':'unread'}" onclick="notifGo(${n.id})">
-        <span class="notif-ic"><i class="ic ic-${NOTIF_IC[n.type]||'bell'}"></i></span>
-        <span style="flex:1;min-width:0;text-align:left;"><span style="display:block;font-weight:700;font-size:14px;">${esc(n.titre)}</span>
-        <span style="display:block;font-size:12.5px;color:var(--text-dim);margin-top:2px;">${esc(n.corps||'')}</span>
-        <span style="display:block;font-size:11.5px;color:var(--text-faint);margin-top:3px;">${ago(n.created_at)}</span></span></button>`).join('')
-        ||'<div style="color:var(--text-faint);font-size:13.5px;text-align:center;padding:20px 0;">Aucune notification pour l\'instant.<br>Crée ou rejoins un match pour en recevoir.</div>'}
-      <button class="pill" style="justify-content:center;margin-top:6px;" onclick="openNotifSettings()"><i class="ic ic-settings"></i> Réglages des notifications</button>
-    </div>`);
-  if(L.some(n=>!n.lu)){await sb.from('notifications').update({lu:true}).eq('user_id',uid()).eq('lu',false);L.forEach(n=>n.lu=true);updateBells();}
+    <div class="section-pad" style="display:flex;justify-content:space-between;align-items:center;"><div style="font-weight:800;font-size:19px;">Notifications</div>${closeBtn}</div>
+    <div class="pillrow" id="notifCats" style="padding-top:6px;"></div>
+    <div class="sheet-body section-pad" id="notifBody" style="display:flex;flex-direction:column;gap:2px;margin-top:4px;"></div>`);
+  renderNotifs();
+  if(state.notifs.some(n=>!n.lu)){await sb.from('notifications').update({lu:true}).eq('user_id',uid()).eq('lu',false);updateBells();setTimeout(()=>state.notifs.forEach(n=>n.lu=true),0);}
+}
+function setNotifCat(c){state.notifCat=c;renderNotifs();}
+function renderNotifs(){
+  const cat=state.notifCat||'tout', L=state.notifs.filter(n=>cat==='tout'||(NOTIF_CAT_OF[n.type]||'footzone')===cat);
+  const cnt=k=>state.notifs.filter(n=>!n.lu&&(k==='tout'||(NOTIF_CAT_OF[n.type]||'footzone')===k)).length;
+  $('#notifCats').innerHTML=NOTIF_CATS.map(([k,l])=>`<div class="pill ${cat===k?'active':''}" onclick="setNotifCat('${k}')">${l}${cnt(k)?` <span style="background:#ef4444;color:#fff;border-radius:9px;padding:0 6px;font-size:11px;margin-left:4px;">${cnt(k)}</span>`:''}</div>`).join('');
+  const groups=[]; L.forEach(n=>{const b=notifBucket(n.created_at);let g=groups.find(x=>x.b===b);if(!g)groups.push(g={b,items:[]});g.items.push(n);});
+  const row=n=>{const u=n.de_user&&state.notifUsers.get(n.de_user), ic=NOTIF_IC[n.type]||'bell';
+    const av=u?`<div style="position:relative;flex-shrink:0;">${avatarHtml(u.avatar_url,'','width:48px;height:48px;')}<span style="position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:#22c55e;color:#06150c;display:flex;align-items:center;justify-content:center;font-size:12px;border:2px solid var(--bg);"><i class="ic ic-${ic}"></i></span></div>`
+      :`<span class="notif-ic" style="width:48px;height:48px;font-size:20px;"><i class="ic ic-${ic}"></i></span>`;
+    return `<button class="notif-item" onclick="notifGo(${n.id})" style="align-items:center;">${av}
+      <span style="flex:1;min-width:0;text-align:left;font-size:14px;line-height:1.35;"><b>${esc(n.titre)}</b>${n.corps?' <span style="color:var(--text-dim);">'+esc(n.corps)+'</span>':''} <span style="color:var(--text-faint);font-size:12.5px;white-space:nowrap;">${ago(n.created_at)}</span></span>
+      ${n.lu?'':'<span style="width:9px;height:9px;border-radius:50%;background:#3b82f6;flex-shrink:0;"></span>'}</button>`;};
+  let h=groups.map(g=>`<div style="font-weight:800;font-size:16px;margin:14px 2px 4px;">${g.b}</div>`+g.items.map(row).join('')).join('');
+  if(!L.length)h=`<div style="color:var(--text-faint);font-size:13.5px;text-align:center;padding:26px 0;">${cat==='tout'?'Aucune notification pour l\'instant.<br>Crée ou rejoins un match pour en recevoir.':'Rien dans cette catégorie pour l\'instant.'}</div>`;
+  const F=state.notifFans||[];
+  if(F.length&&(cat==='tout'||cat==='abonnes')){const show=state.notifFansAll?F:F.slice(0,5);
+    h+=`<div style="font-weight:800;font-size:16px;margin:18px 2px 6px;">Abonnés que tu ne suis pas</div>`+show.map(p=>`<div class="notif-item" style="align-items:center;cursor:pointer;" onclick="closeSheets();openUser('${p.id}')">
+      ${avatarHtml(p.avatar_url,'','width:48px;height:48px;flex-shrink:0;')}<span style="flex:1;min-width:0;text-align:left;"><b style="display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(p.pseudo||'')}</b><span style="font-size:12.5px;color:var(--text-faint);">@${esc(p.handle||'')}</span></span>
+      ${followBtn(p.id)}</div>`).join('')
+      +(F.length>5&&!state.notifFansAll?`<div style="color:#3b82f6;font-weight:700;padding:10px 6px;cursor:pointer;" onclick="state.notifFansAll=true;renderNotifs();">Voir tout (${F.length}) ›</div>`:'');}
+  h+=`<div style="text-align:center;color:var(--text-faint);font-size:13px;padding:18px 0 4px;"><i class="ic ic-check"></i> Tu es à jour</div><button class="pill" style="justify-content:center;margin-top:6px;" onclick="openNotifSettings()"><i class="ic ic-settings"></i> Réglages des notifications</button>`;
+  $('#notifBody').innerHTML=h;
 }
 async function notifGo(id){
   const n=state.notifs.find(x=>x.id===id); if(!n)return; closeSheets();
