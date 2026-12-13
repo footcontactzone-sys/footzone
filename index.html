@@ -1543,6 +1543,13 @@ html.coach-on #consentBar,html.coach-on #installNudge,html.coach-on #momentAd,ht
     <button id="scSound" class="st-round sc-sound" onclick="scSound()" aria-label="Son"><i class="ic ic-mute"></i></button>
   </div>
 
+  <!-- ============ TRIBUNE : matchs pros, avant-match (compos) + résultats ============ -->
+  <div class="screen" id="screen-tribune">
+    <div class="brandbar"><span class="logo"><i class="ic ic-stadium"></i></span><h1>Tribune</h1></div>
+    <div class="pillrow" id="tribTabs" style="padding-top:0;"></div>
+    <div class="pillrow" id="tribLigues" style="padding-top:0;"></div>
+    <div id="tribList" class="section-pad" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </div>
   <!-- ============ ACTU ============ -->
   <div class="screen" id="screen-actu">
     <div class="brandbar" style="justify-content:space-between;">
@@ -1637,6 +1644,7 @@ html.coach-on #consentBar,html.coach-on #installNudge,html.coach-on #momentAd,ht
     <button class="navbtn" data-tab="debats" aria-label="Débats" title="Débats"><span class="nav-ic"><i class="ic ic-chat"></i></span>Débats</button>
     <button class="navbtn" data-tab="scroll" aria-label="Roulette" title="Roulette"><span class="nav-ic"><i class="ic ic-film"></i></span>Roulette</button>
     <button class="navbtn" data-tab="actu" aria-label="Actu" title="Actu"><span class="nav-ic"><i class="ic ic-news"></i></span>Actu</button>
+    <button class="navbtn" data-tab="tribune" aria-label="Tribune" title="Tribune"><span class="nav-ic"><i class="ic ic-stadium"></i></span>Tribune</button>
     <button class="navbtn" data-tab="classements" aria-label="Classement" title="Classement"><span class="nav-ic"><i class="ic ic-trophy"></i></span>Classement</button>
     <button class="navbtn" data-tab="messages" aria-label="Messages" title="Messages"><span class="nav-ic"><i class="ic ic-send"></i></span>Messages</button>
     <button class="navbtn" data-tab="profil" aria-label="Profil" title="Profil"><span class="nav-ic"><i class="ic ic-user"></i></span>Profil</button>
@@ -2703,6 +2711,7 @@ const REFRESH={
   debats:()=>{loadStories();return loadFeed();},
   scroll:()=>loadScroll(),
   actu:()=>loadActu(),
+  tribune:()=>loadTribune(),
   classements:async()=>{await fillRankZone();await renderRanking();},
   messages:()=>uid()?loadConvos():null,
   profil:()=>uid()?loadProfile():null,
@@ -3047,7 +3056,7 @@ async function recropBanner(){
 /* =========================================================
    EN-TÊTES « ZONE » : un nom différent par page, centré, en îlot flottant
    ========================================================= */
-const ZONE_TITLES={debats:['ZONE','DÉBAT'],scroll:['ZONE','ROULETTE'],actu:['ZONE','ACTU'],classements:['CLASSEMENT','ZONE'],messages:['ZONE','MESSAGE'],profil:['MY','ZONE']};
+const ZONE_TITLES={debats:['ZONE','DÉBAT'],scroll:['ZONE','ROULETTE'],actu:['ZONE','ACTU'],tribune:['ZONE','TRIBUNE'],classements:['CLASSEMENT','ZONE'],messages:['ZONE','MESSAGE'],profil:['MY','ZONE']};
 const zoneWord=(a,b)=>[a,b].map(w=>{const t=w.charAt(0)+w.slice(1).toLowerCase();return (w==='ZONE'||(a!=='ZONE'&&b!=='ZONE'&&w===b))?`<span class="z">${t}</span>`:t;}).join('');
 function layoutBrandbars(){
   Object.entries(ZONE_TITLES).forEach(([t,[a,b]])=>{
@@ -3089,7 +3098,7 @@ window.addEventListener('resize',()=>setTimeout(fitNavLabels,100));
    - seulement depuis les bords sur la carte et la Roulette
    La page suit le doigt, la suivante arrive à côté.
    ========================================================= */
-const TAB_ORDER=['carte','debats','scroll','actu','classements','messages','profil'];
+const TAB_ORDER=['carte','debats','scroll','actu','tribune','classements','messages','profil'];
 function initEdgeSwipe(){
   const EDGE=32; let s=null;
   const busy=()=>$('.sheet.show')||$('#studio')||$('#sv')||$('.crop-modal')||$('.st-picker');
@@ -4901,6 +4910,7 @@ function loadTab(t){
   if(t==='carte'&&map)setTimeout(()=>map.invalidateSize(),80);
   if(t==='debats')loadFeed();
   if(t==='actu')loadActu();
+  if(t==='tribune')loadTribune();
   if(t==='classements')renderRanking();
   if(t==='messages')loadConvos();
   if(t==='profil')loadProfile();
@@ -6299,6 +6309,78 @@ function renderActu(){setTimeout(()=>injectAds('#actuList','actu',6),0);
     </div>`).join('')
     ||'<div style="color:var(--text-faint);text-align:center;padding:30px 0;">'+(state.actuCat==='resultats'?'Pas encore de résultat dans les dernières actus.':state.actuCat==='avant'?'Pas encore d\'avant-match dans les dernières actus.':'Aucun article pour l\'instant.')+' Les actus se mettent à jour toutes les 30 minutes.</div>')
     +(errors.length?`<div style="font-size:11.5px;color:var(--text-faint);padding:6px 2px;">Sources en erreur : ${errors.map(e=>esc(e.nom)).join(', ')} (détail dans la table actu_sources sur Supabase)</div>`:'');
+}
+
+/* =========================================================
+   ZONETRIBUNE : matchs pros (Ligue 1, Ligue des champions)
+   Données récupérées par Supabase (API-Football) toutes les 3 h,
+   compos officielles ~1 h avant le coup d'envoi
+   ========================================================= */
+state.tribTab='avant'; state.tribLigue=null; state.pro=[];
+const TRIB_LIVE=['1H','HT','2H','ET','BT','P','LIVE','INT'], TRIB_FIN=['FT','AET','PEN'];
+async function loadTribune(){
+  const box=$('#tribList'); if(!box)return;
+  const d0=new Date(Date.now()-5*864e5).toISOString(), d1=new Date(Date.now()+8*864e5).toISOString();
+  const {data,error}=await sb.from('pro_matchs').select('*').gte('debut',d0).lte('debut',d1).order('debut').limit(300);
+  if(error){box.innerHTML='<div class="card" style="padding:14px;font-size:13.5px;color:var(--text-dim);">La Tribune arrive bientôt : les matchs pros seront affichés ici dès que la source de données sera branchée.</div>';return;}
+  state.pro=data||[]; renderTribune();
+}
+function setTribTab(k){state.tribTab=k;renderTribune();}
+function setTribLigue(i){const l=[...new Set(state.pro.map(m=>m.ligue))][i];state.tribLigue=state.tribLigue===l?null:l;renderTribune();}
+const sigle=n=>(n||'?').replace(/^(FC|AS|OGC|RC|LOSC|Stade|Olympique|AJ|SCO|ESTAC|Paris)\s+/i,'').slice(0,3).toUpperCase();
+function tribTeam(n,side){return `<div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;">
+  <span style="width:46px;height:46px;border-radius:50%;background:${side?'#1e293b':'#14532d'};display:flex;align-items:center;justify-content:center;font-family:Anton,sans-serif;font-size:16px;color:#fff;">${esc(sigle(n))}</span>
+  <span style="font-weight:700;font-size:13px;text-align:center;line-height:1.2;">${esc(n)}</span></div>`;}
+function renderTribune(){
+  const tab=state.tribTab, L=state.pro;
+  $('#tribTabs').innerHTML=[['avant','clock','Avant-match'],['resultats','chart','Résultats']].map(([k,ic,l])=>`<div class="pill ${tab===k?'active':''}" onclick="setTribTab('${k}')"><i class="ic ic-${ic}"></i> ${l}</div>`).join('');
+  const ligues=[...new Set(L.map(m=>m.ligue))];
+  $('#tribLigues').innerHTML=ligues.length>1?ligues.map(l=>`<div class="pill ${state.tribLigue===l?'active':''}" onclick="setTribLigue(${ligues.indexOf(l)})">${esc(l)}</div>`).join(''):'';
+  let list=L.filter(m=>!state.tribLigue||m.ligue===state.tribLigue);
+  list=tab==='avant'?list.filter(m=>!TRIB_FIN.includes(m.statut)):list.filter(m=>TRIB_FIN.includes(m.statut)||TRIB_LIVE.includes(m.statut)).reverse();
+  const day=d=>new Date(d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  let last='', h='';
+  list.forEach(m=>{const dd=day(m.debut); if(dd!==last){h+=`<div style="font-weight:800;font-size:14px;margin:8px 2px 0;text-transform:capitalize;">${dd}</div>`;last=dd;}
+    const live=TRIB_LIVE.includes(m.statut), fin=TRIB_FIN.includes(m.statut);
+    const mid=fin||live?`<div style="font-family:Anton,sans-serif;font-size:30px;">${m.buts_dom??0} - ${m.buts_ext??0}</div><div style="font-size:11.5px;color:${live?'#ef4444':'var(--text-faint)'};font-weight:700;">${live?'● EN DIRECT '+(m.minute?m.minute+'\'':''):'Terminé'}</div>`
+      :`<div style="font-family:Anton,sans-serif;font-size:24px;">${new Date(m.debut).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div><div style="font-size:11.5px;color:${m.compos?'#22c55e':'var(--text-faint)'};font-weight:700;">${m.compos?'Compos dispo':'Compos ~1 h avant'}</div>`;
+    h+=`<div class="card" style="padding:12px;cursor:pointer;" onclick="openProMatch(${m.id})">
+      <div style="font-size:11.5px;color:var(--text-faint);margin-bottom:8px;">${esc(m.ligue)}${m.journee?' · '+esc(m.journee):''}</div>
+      <div style="display:flex;align-items:center;gap:8px;">${tribTeam(m.dom,0)}<div style="text-align:center;min-width:92px;">${mid}</div>${tribTeam(m.ext,1)}</div></div>`;});
+  $('#tribList').innerHTML=h||`<div style="color:var(--text-faint);text-align:center;padding:30px 0;">${tab==='avant'?'Pas de match à venir pour l\'instant.':'Pas encore de résultat cette semaine.'}</div>`;
+}
+function tribPost(id,k){const m=state.pro.find(x=>x.id===id);if(!m)return;closeSheets();const fin=TRIB_FIN.includes(m.statut);
+  openCompose(k==='prono'?`${m.dom} - ${m.ext} : mon prono … #Prono`:`${m.dom} ${fin?(m.buts_dom??0)+'-'+(m.buts_ext??0)+' ':''}${m.ext} : vous en pensez quoi ? #Débat`);}
+// fiche du match : terrain avec les deux compos (grille ligne:colonne d'API-Football)
+async function openProMatch(id){
+  const m=state.pro.find(x=>x.id===id); if(!m)return;
+  const {data:C}=await sb.from('pro_compos').select('*').eq('match_id',id);
+  const fin=TRIB_FIN.includes(m.statut), live=TRIB_LIVE.includes(m.statut);
+  const dom=(C||[]).find(c=>c.equipe_id===m.dom_id), ext=(C||[]).find(c=>c.equipe_id===m.ext_id);
+  const pts=(c,top)=>{if(!c)return '';const XI=c.titulaires||[], rows=Math.max(...XI.map(p=>+(String(p.grid||'1:1').split(':')[0])||1),1);
+    return XI.map(p=>{const [r,col]=String(p.grid||'1:1').split(':').map(Number), inRow=XI.filter(q=>+String(q.grid||'').split(':')[0]===r).length||1;
+      const y=top?6+(r-1)/(rows)*40:94-(r-1)/(rows)*40, x=(col-.5)/inRow*100;
+      return `<div style="position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;width:64px;">
+        <span style="width:26px;height:26px;border-radius:50%;background:${top?'#f8fafc':'#0f172a'};color:${top?'#0f172a':'#fff'};border:2px solid ${top?'#1e3a8a':'#22c55e'};font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;">${p.number??''}</span>
+        <span style="font-size:10px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:64px;">${esc((p.name||'').split(' ').slice(-1)[0])}</span></div>`;}).join('');};
+  const pitch=dom||ext?`<div style="position:relative;width:100%;aspect-ratio:0.66;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(0deg,#15803d 0 9%,#16a34a 9% 18%);border:2px solid rgba(255,255,255,.5);margin-top:10px;">
+      <div style="position:absolute;left:0;right:0;top:50%;border-top:2px solid rgba(255,255,255,.55);"></div><div style="position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1;border:2px solid rgba(255,255,255,.55);border-radius:50%;transform:translate(-50%,-50%);"></div>
+      <div style="position:absolute;left:30%;right:30%;top:0;height:11%;border:2px solid rgba(255,255,255,.55);border-top:none;"></div><div style="position:absolute;left:30%;right:30%;bottom:0;height:11%;border:2px solid rgba(255,255,255,.55);border-bottom:none;"></div>
+      ${pts(dom,true)}${pts(ext,false)}</div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-dim);margin-top:6px;"><span>${esc(m.dom)} · ${esc(dom?.formation||'')}</span><span>${esc(m.ext)} · ${esc(ext?.formation||'')}</span></div>`
+    :`<div class="card" style="padding:14px;margin-top:10px;font-size:13.5px;color:var(--text-dim);text-align:center;"><i class="ic ic-clock"></i> Les compos officielles sortent environ 1 h avant le coup d'envoi.<br><span style="color:var(--accent);cursor:pointer;" onclick="closeSheets();showTab('actu');setActuCat('avant');">Voir les compos probables dans ZoneActu ›</span></div>`;
+  const buts=(m.buteurs||[]).map(b=>`<div style="font-size:13px;">⚽ ${esc(b.joueur)} <span style="color:var(--text-faint);">${b.minute}' · ${esc(b.equipe)}</span></div>`).join('');
+  openSheet('sheetShare',`<div class="sheet-handle"></div>
+    <div class="section-pad" style="display:flex;justify-content:space-between;align-items:center;"><div style="font-weight:800;font-size:16px;">${esc(m.ligue)}</div>${closeBtn}</div>
+    <div class="sheet-body section-pad">
+      <div style="display:flex;align-items:center;gap:8px;">${tribTeam(m.dom,0)}<div style="text-align:center;min-width:92px;font-family:Anton,sans-serif;font-size:30px;">${fin||live?`${m.buts_dom??0} - ${m.buts_ext??0}`:new Date(m.debut).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div>${tribTeam(m.ext,1)}</div>
+      <div style="text-align:center;font-size:12px;color:var(--text-faint);margin-top:6px;">${new Date(m.debut).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}${m.stade?' · '+esc(m.stade):''}</div>
+      ${buts?`<div style="margin-top:10px;display:flex;flex-direction:column;gap:4px;">${buts}</div>`:''}
+      ${pitch}
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        ${fin?'':`<button class="pill active" style="flex:1;justify-content:center;${greenBtn}" onclick="tribPost(${m.id},'prono')"><i class="ic ic-trophy"></i> Mon prono</button>`}
+        <button class="pill" style="flex:1;justify-content:center;" onclick="tribPost(${m.id},'debat')"><i class="ic ic-chat"></i> En débattre</button>
+      </div></div>`);
 }
 
 /* =========================================================
