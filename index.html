@@ -2507,9 +2507,42 @@ async function openNotifs(){
     <div class="section-pad" style="display:flex;justify-content:space-between;align-items:center;"><div style="font-weight:800;font-size:19px;">Notifications</div>${closeBtn}</div>
     <div class="pillrow" id="notifCats" style="padding-top:6px;"></div>
     <div class="sheet-body section-pad" id="notifBody" style="display:flex;flex-direction:column;gap:2px;margin-top:4px;"></div>`);
-  renderNotifs();
+  state.notifSugg=[]; state.notifSuggAll=false; renderNotifs();
+  computeSuggestions().then(L=>{const fan=new Set((state.notifFans||[]).map(p=>p.id));state.notifSugg=L.filter(p=>!fan.has(p.id));if($('#notifBody'))renderNotifs();}).catch(()=>{});
   if(state.notifs.some(n=>!n.lu)){await sb.from('notifications').update({lu:true}).eq('user_id',uid()).eq('lu',false);updateBells();setTimeout(()=>state.notifs.forEach(n=>n.lu=true),0);}
 }
+/* Suggestions « pour toi » : amis en commun, joueurs croisés en match, même ville / département */
+async function computeSuggestions(){
+  const me=uid(); if(!me)return [];
+  if(!state.following)await loadFollowing();
+  const fol=[...(state.following||[])], skip=new Set([me,...fol,...(state.requested||[])]);
+  let hidden=[]; try{hidden=JSON.parse(lsGet('fz_sugg_hide')||'[]');}catch(e){}
+  hidden.forEach(x=>skip.add(x));
+  const sc=new Map(), add=(id,k,v,via)=>{if(!id||skip.has(id)||isBlocked(id))return;const o=sc.get(id)||{id,score:0,mutual:[],played:0,ville:false,dep:false};
+    if(k==='mutual'){o.mutual.push(via);o.score+=3;}else if(k==='played'){o.played++;o.score+=4;}else if(k==='ville'){o.ville=true;o.score+=2;}else if(k==='dep'){o.dep=true;o.score+=1;}
+    sc.set(id,o);};
+  const pf=state.profile||{};
+  const [ff,mm,fans]=await Promise.all([
+    fol.length?sb.from('follows').select('follower,followed').in('follower',fol.slice(0,200)).limit(3000):Promise.resolve({data:[]}),
+    sb.from('match_joueurs').select('match_id').eq('user_id',me).limit(200),
+    sb.from('follows').select('follower').eq('followed',me).limit(500)]);
+  (ff.data||[]).forEach(x=>{if(x.accepte!==false)add(x.followed,'mutual',0,x.follower);});
+  (fans.data||[]).forEach(x=>add(x.follower,'mutual',0,null));
+  const mids=(mm.data||[]).map(x=>x.match_id);
+  if(mids.length){const {data:co}=await sb.from('match_joueurs').select('user_id').in('match_id',mids.slice(0,100)).limit(2000);(co||[]).forEach(x=>add(x.user_id,'played'));}
+  const near=[]; if(pf.ville)near.push(sb.from('profiles').select('id').eq('ville',pf.ville).eq('is_bot',false).limit(60).then(r=>(r.data||[]).forEach(x=>add(x.id,'ville'))));
+  if(pf.departement)near.push(sb.from('profiles').select('id').eq('departement',pf.departement).eq('is_bot',false).limit(60).then(r=>(r.data||[]).forEach(x=>add(x.id,'dep'))));
+  await Promise.all(near);
+  const top=[...sc.values()].sort((a,b)=>b.score-a.score).slice(0,40); if(!top.length)return [];
+  const want=[...new Set(top.flatMap(o=>[o.id,...o.mutual.filter(Boolean).slice(0,2)]))];
+  const {data:ps}=await sb.from('profiles').select('id,pseudo,handle,avatar_url,ville,is_bot').in('id',want);
+  const P=new Map((ps||[]).map(p=>[p.id,p]));
+  return top.filter(o=>P.get(o.id)&&!P.get(o.id).is_bot).map(o=>{const p=P.get(o.id), mu=[...new Set(o.mutual.filter(Boolean))];
+    const why=mu.length?`${mu.length} ami${mu.length>1?'s':''} en commun`:o.played?`A joué ${o.played>1?o.played+' matchs':'un match'} avec toi`:o.ville?`Joue aussi à ${p.ville}`:o.dep?'Joue près de chez toi':'Te suit';
+    return {...p,why,mu:mu.slice(0,2).map(id=>P.get(id)).filter(Boolean)};});
+}
+function hideSugg(id){let h=[];try{h=JSON.parse(lsGet('fz_sugg_hide')||'[]');}catch(e){}h.push(id);try{localStorage.setItem('fz_sugg_hide',JSON.stringify(h.slice(-300)));}catch(e){}
+  state.notifSugg=(state.notifSugg||[]).filter(p=>p.id!==id);state.notifFans=(state.notifFans||[]).filter(p=>p.id!==id);renderNotifs();}
 function setNotifCat(c){state.notifCat=c;renderNotifs();}
 function renderNotifs(){
   const cat=state.notifCat||'tout', L=state.notifs.filter(n=>cat==='tout'||(NOTIF_CAT_OF[n.type]||'footzone')===cat);
@@ -2528,8 +2561,15 @@ function renderNotifs(){
   if(F.length&&(cat==='tout'||cat==='abonnes')){const show=state.notifFansAll?F:F.slice(0,5);
     h+=`<div style="font-weight:800;font-size:16px;margin:18px 2px 6px;">Abonnés que tu ne suis pas</div>`+show.map(p=>`<div class="notif-item" style="align-items:center;cursor:pointer;" onclick="closeSheets();openUser('${p.id}')">
       ${avatarHtml(p.avatar_url,'','width:48px;height:48px;flex-shrink:0;')}<span style="flex:1;min-width:0;text-align:left;"><b style="display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(p.pseudo||'')}</b><span style="font-size:12.5px;color:var(--text-faint);">@${esc(p.handle||'')}</span></span>
-      ${followBtn(p.id)}</div>`).join('')
+      ${followBtn(p.id)}<span style="padding:6px;color:var(--text-faint);cursor:pointer;" onclick="event.stopPropagation();hideSugg('${p.id}')">✕</span></div>`).join('')
       +(F.length>5&&!state.notifFansAll?`<div style="color:#3b82f6;font-weight:700;padding:10px 6px;cursor:pointer;" onclick="state.notifFansAll=true;renderNotifs();">Voir tout (${F.length}) ›</div>`:'');}
+  const S=state.notifSugg||[];
+  if(S.length&&(cat==='tout'||cat==='abonnes')){const show=state.notifSuggAll?S:S.slice(0,5);
+    h+=`<div style="font-weight:800;font-size:16px;margin:18px 2px 6px;">Suggestions pour toi</div>`+show.map(p=>`<div class="notif-item" style="align-items:center;cursor:pointer;" onclick="closeSheets();openUser('${p.id}')">
+      ${avatarHtml(p.avatar_url,'','width:48px;height:48px;flex-shrink:0;')}<span style="flex:1;min-width:0;text-align:left;"><b style="display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(p.pseudo||'')}</b>
+      <span style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-faint);">${p.mu.length?`<span style="display:flex;">${p.mu.map((m,i)=>`<span style="margin-left:${i?-8:0}px;">${avatarHtml(m.avatar_url,'','width:20px;height:20px;font-size:10px;')}</span>`).join('')}</span>`:''}${esc(p.why)}</span></span>
+      ${followBtn(p.id)}<span style="padding:6px;color:var(--text-faint);cursor:pointer;" onclick="event.stopPropagation();hideSugg('${p.id}')">✕</span></div>`).join('')
+      +(S.length>5&&!state.notifSuggAll?`<div style="color:#3b82f6;font-weight:700;padding:10px 6px;cursor:pointer;" onclick="state.notifSuggAll=true;renderNotifs();">Voir tout (${S.length}) ›</div>`:'');}
   h+=`<div style="text-align:center;color:var(--text-faint);font-size:13px;padding:18px 0 4px;"><i class="ic ic-check"></i> Tu es à jour</div><button class="pill" style="justify-content:center;margin-top:6px;" onclick="openNotifSettings()"><i class="ic ic-settings"></i> Réglages des notifications</button>`;
   $('#notifBody').innerHTML=h;
 }
