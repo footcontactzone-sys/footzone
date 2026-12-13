@@ -2462,7 +2462,7 @@ async function loadBadges(played,B,P){
    NOTIFICATIONS
    ========================================================= */
 state.notifs=[]; state.notifChannel=null;
-const NOTIF_IC={nouveau_match:'ball',rejoint:'users',complet:'check',resultat:'chart',bravo:'thumb',conteste:'alert',arbitrage:'shield',moderation:'shield',rappel:'clock',saisir:'edit',abonne:'users',pourboire:'ball',demande:'lock',accepte:'check',invite:'share'};
+const NOTIF_IC={nouveau_match:'ball',rejoint:'users',complet:'check',resultat:'chart',bravo:'thumb',conteste:'alert',arbitrage:'shield',moderation:'shield',rappel:'clock',saisir:'edit',abonne:'users',pourboire:'ball',demande:'lock',accepte:'check',invite:'share',communaute:'chat',jouer:'ball'};
 function notifBell(id){return `<button class="notif-btn" id="${id}" aria-label="Notifications" onclick="openNotifs()"><i class="ic ic-bell"></i><span class="notif-count" hidden></span></button>`;}
 function updateBells(){
   const n=state.notifs.filter(x=>!x.lu).length, guest=!uid();
@@ -2505,6 +2505,8 @@ async function openNotifs(){
 async function notifGo(id){
   const n=state.notifs.find(x=>x.id===id); if(!n)return; closeSheets();
   if(n.type==='invite')return inviterPotes();
+  if(n.type==='communaute'){showTab('debats');return openCompose('Salut tout le monde 👋 Moi c\'est … , je joue à … (ville / city). Qui est chaud pour un match ? #Présentation');}
+  if(n.type==='jouer'){showTab('carte');return toast('Choisis un city sur la carte, puis « Créer un match » ⚽');}
   if(n.type==='demande')return openFollowRequests();
   if((n.type==='abonne'||n.type==='accepte')&&n.de_user){await loadFollowing();return openUser(n.de_user);}
   if(n.match_id){
