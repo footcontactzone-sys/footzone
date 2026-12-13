@@ -1506,6 +1506,7 @@ html.coach-on #consentBar,html.coach-on #installNudge,html.coach-on #momentAd,ht
         <div class="pill" data-filter="acreer" title="Terrains gris : pas encore dans FootZone"><i class="dot" style="background:#9aa0a6"></i>À créer</div>
       </div>
     </div>
+    <div id="chaudWrap" style="position:absolute;bottom:calc(150px + var(--sab));left:70px;right:84px;z-index:20;display:flex;justify-content:center;pointer-events:none;"><div class="pill glass-pill" id="chaudBtn" style="cursor:pointer;pointer-events:auto;font-weight:800;" onclick="openChauds()">🔥 Chaud ce soir ?</div></div>
     <div id="mapHintWrap" style="position:absolute;bottom:calc(104px + var(--sab));left:70px;right:84px;z-index:20;display:flex;justify-content:center;">
       <div class="pill glass-pill" id="mapHint" style="cursor:pointer;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><i class="ic ic-search"></i> Ville, département, région</div>
     </div>
@@ -2032,6 +2033,49 @@ async function annulerMatch(id){
   const {error}=await sb.from('matchs').update({statut:'annule'}).eq('id',id);
   if(error)return fail(error,'match'); refreshMatchViews();
 }
+// ===== Chaud ce soir 🔥 : les joueurs dispo aujourd'hui dans ta ville (jamais de position GPS) =====
+function finJournee(){const d=new Date();d.setHours(23,59,0,0);return d.toISOString();}
+async function loadChauds(){
+  const v=state.profile?.ville; state.chauds=state.chauds||[];
+  if(uid()&&v){const {data}=await sb.from('chauds').select('user_id,ville,jusqu_a').ilike('ville',v).gt('jusqu_a',new Date().toISOString()).limit(300);
+    const L=data||[]; let P=[]; if(L.length)P=(await sb.from('profiles').select('id,pseudo,handle,avatar_url,is_bot').in('id',L.map(x=>x.user_id))).data||[];
+    const pm={};P.forEach(p=>pm[p.id]=p); state.chauds=L.map(x=>({...x,p:pm[x.user_id]||{}})).filter(x=>!x.p.is_bot);}
+  renderChaudBtn();
+}
+function renderChaudBtn(){const b=$('#chaudBtn');if(!b)return;const L=state.chauds||[],moi=L.some(x=>x.user_id===uid()),n=L.length;
+  const h=new Date().getHours(), quand=h<5?'cette nuit':h<12?'aujourd\'hui':'ce soir';
+  b.innerHTML=moi?`🔥 Tu es chaud ${quand} · ${n} joueur${n>1?'s':''}`:n?`🔥 ${n} chaud${n>1?'s':''} ${quand} · et toi ?`:`🔥 Chaud ${quand} ?`;
+  b.style.background=moi?'rgba(34,197,94,.9)':'';b.style.color=moi?'#08170d':'';}
+async function openChauds(){
+  if(!needAuth('Crée un compte pour dire que t\'es chaud'))return;
+  const v=state.profile?.ville; if(!v){toast('Indique ta ville pour trouver les chauds autour de toi');return openCityPrompt();}
+  await loadChauds(); const L=state.chauds||[], moi=L.some(x=>x.user_id===uid()), n=L.length;
+  const T=(state.terrains||[]).filter(t=>(t.ville||'').toLowerCase()===v.toLowerCase()&&['city','libre','universite'].includes(t.type)).slice(0,4);
+  openSheet('sheetShare',`<div class="sheet-handle"></div>
+    <div class="section-pad" style="display:flex;justify-content:space-between;align-items:center;"><div style="font-weight:800;font-size:16px;">🔥 Chaud ce soir à ${esc(v)}</div>${closeBtn}</div>
+    <div class="sheet-body section-pad" style="display:flex;flex-direction:column;gap:10px;margin-top:6px;">
+      <div style="font-size:13.5px;color:var(--text-dim);line-height:1.45;">Dis que t'es dispo pour jouer aujourd'hui. Dès que vous êtes 6 à ${esc(v)}, tout le monde reçoit une notif pour lancer le match. Ça s'efface tout seul à minuit.</div>
+      <button class="pill active" style="width:100%;justify-content:center;font-size:15px;padding:12px;${moi?'':greenBtn}" onclick="toggleChaud()">${moi?'Je ne suis plus dispo':'🔥 Je suis chaud ce soir'}</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;"><b>${n} joueur${n>1?'s':''} chaud${n>1?'s':''}</b><span style="font-size:12px;color:var(--text-faint);">${n<6?`encore ${6-n} pour la notif de groupe`:'assez pour un match ⚽'}</span></div>
+      <div style="height:8px;border-radius:5px;background:var(--bg-card-2);overflow:hidden;"><div style="height:100%;width:${Math.min(100,n/6*100)}%;background:var(--accent);"></div></div>
+      ${L.length?`<div style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto;">${L.map(x=>`<div class="card" style="padding:8px 10px;display:flex;align-items:center;gap:10px;cursor:pointer;" onclick="closeSheets();openUser('${x.user_id}')">${avatarHtml(x.p.avatar_url,'','width:34px;height:34px;flex-shrink:0;')}<b style="flex:1;min-width:0;font-size:14px;">${esc(x.p.pseudo||'Joueur')}${x.user_id===uid()?' (toi)':''}</b><span style="font-size:12px;color:var(--text-faint);">@${esc(x.p.handle||'')}</span></div>`).join('')}</div>`:''}
+      ${n>=2?`<div style="font-weight:800;margin-top:6px;">Lancer le match</div>${T.length?T.map(t=>`<div class="card" style="padding:10px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;" onclick="chaudMatch('${t.id}')"><i class="ic ic-pin"></i><span style="flex:1;font-weight:700;font-size:13.5px;">${esc(t.nom)}</span><span style="font-size:12px;color:var(--accent);font-weight:800;">Créer ›</span></div>`).join(''):`<div style="font-size:13px;color:var(--text-dim);">Choisis un city sur la carte puis « Créer un match ».</div>`}`:''}
+      <button class="pill" style="width:100%;justify-content:center;" onclick="shareChaud()"><i class="ic ic-share"></i> Chauffer mes potes</button>
+    </div>`);
+}
+async function toggleChaud(){
+  const moi=(state.chauds||[]).some(x=>x.user_id===uid());
+  const {error}=moi?await sb.from('chauds').delete().eq('user_id',uid())
+    :await sb.from('chauds').upsert({user_id:uid(),ville:state.profile.ville,departement:state.profile.departement||null,jusqu_a:finJournee()});
+  if(error)return toastErr('Impossible pour le moment');
+  if(!moi){buzz(20);toast('🔥 C\'est noté, t\'es chaud ce soir');track('chaud',{ville:state.profile.ville});suggestPush();}
+  openChauds();
+}
+function chaudMatch(tid){closeSheets();showTab('carte');goTerrain(tid);setTimeout(()=>openCreateMatch(),600);}
+async function shareChaud(){const link=APP_URL+'?chaud=1',text=`🔥 Je suis chaud pour un match ce soir à ${state.profile?.ville||'ma ville'}. T'es chaud aussi ? Clique ici 👇`;
+  if(await nativeShare({title:'Chaud ce soir',text,url:link}))return;
+  if(navigator.share){try{await navigator.share({title:'Chaud ce soir',text,url:link});return;}catch(e){if(e.name==='AbortError')return;}}
+  try{await navigator.clipboard.writeText(text+' '+link);toast('Message copié, colle-le à tes potes');}catch(e){prompt('Copie ce message :',text+' '+link);}}
 function refreshMatchViews(){
   if($('#zoneMatchs')&&state.zoneRows)loadZoneMatchs(state.zoneRows);
   else if(state.currentTerrain)renderTerrainSheet('matchs');
@@ -2073,7 +2117,7 @@ async function openTeams(id){
     <div class="sheet-body section-pad" style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
       ${ok?`<div style="display:flex;gap:6px;flex-wrap:wrap;">
         <button class="pill active" style="font-size:12px;${greenBtn}" onclick="newTeam()">＋ Équipe</button>
-        <button class="pill" style="font-size:12px;" onclick="autoSplit()"><i class="ic ic-shuffle"></i> Répartir</button>
+        <button class="pill" style="font-size:12px;" onclick="autoSplit()"><i class="ic ic-shuffle"></i> Équipes équilibrées</button>
         <button class="pill" style="font-size:12px;" onclick="openTemplates()"><i class="ic ic-clipboard"></i> Reprendre une équipe</button>
         <button class="pill" style="font-size:12px;" onclick="openAddPlayer()">＋ Joueur</button></div>`
         :`<div style="font-size:12.5px;color:var(--text-faint);">${M.statut==='ouvert'?'Rejoins le match pour gérer les équipes.':'Match terminé : les équipes ne peuvent plus changer.'}</div>`}
@@ -2131,12 +2175,18 @@ async function autoSplit(){
   toast('Répartition…');
   const teams=[...M.equipes];
   while(teams.length<n){const t=await newTeam(`Équipe ${letter(teams.length)}`,TEAM_COLORS.at(teams.length%TEAM_COLORS.length));if(!t)return;teams.push(t);state.teamMatch.equipes=teams;}
-  const shuffled=[...js].sort(()=>Math.random()-0.5);
+  // équilibré : on classe les joueurs par niveau (points par match), puis on distribue en serpent A-B-B-A…
+  const ids=js.map(j=>j.user_id); let P=[];
+  try{P=(await sb.from('profiles').select('id,points,nb_matchs').in('id',ids)).data||[];}catch(e){}
+  const lvl={};P.forEach(p=>lvl[p.id]=(p.nb_matchs?(+p.points||0)/p.nb_matchs:null));
+  const known=Object.values(lvl).filter(v=>v!=null).sort((a,b)=>a-b), med=known.length?known[Math.floor(known.length/2)]:0;
+  const shuffled=[...js].sort(()=>Math.random()-0.5).sort((a,b)=>(lvl[b.user_id]??med)-(lvl[a.user_id]??med));
+  const ordre=[];for(let r=0;ordre.length<n*size;r++){const tour=[...Array(n).keys()];(r%2?tour.reverse():tour).forEach(k=>ordre.push(k));}
   for(let i=0;i<shuffled.length;i++){
-    const team=i<n*size?teams.at(i%n).id:null;
+    const team=i<n*size?teams.at(ordre[i]).id:null;
     await sb.rpc('affecter_joueur',{m:M.id,j:shuffled[i].user_id,e:team});
   }
-  const att=shuffled.length-n*size; toast(`${n} équipes de ${size}${att>0?` · ${att} en attente`:''} `); reTeams();
+  const att=shuffled.length-n*size; toast(`${n} équipes équilibrées de ${size}${att>0?` · ${att} en attente`:''} ⚖️`); reTeams();
 }
 function openAddPlayer(){
   openSheet('sheetShare',`
@@ -2403,7 +2453,12 @@ async function inviterPotes(){
 }
 // Inviter à un match par lien
 async function shareMatch(id){
-  const link=APP_URL+'?match='+id, text='Il manque des joueurs, rejoins notre match sur FootZone';
+  const link=APP_URL+'?match='+id;
+  let m=(state.lastMatchs||[]).find(x=>x.id===id);
+  if(!m){try{m=(await sb.from('matchs').select(`id,debut,places,terrain_id,match_joueurs(user_id)`).eq('id',id).maybeSingle()).data;}catch(e){}}
+  const t=m&&(state.terrainStore?.get?.(m.terrain_id)||(state.terrains||[]).find(x=>x.id===m.terrain_id));
+  const manque=m?Math.max(0,(m.places||0)-((m.match_joueurs||[]).length)):0;
+  const text=m?`⚽ Match ${quand(m.debut).toLowerCase()}${t?.nom?' · '+t.nom:''}${manque?` · il manque ${manque} joueur${manque>1?'s':''}`:''}. T'es chaud ? Clique, t'es dans le match en 10 secondes 👇`:'Il manque des joueurs, rejoins notre match sur FootZone';
   if(await nativeShare({title:'Match FootZone',text,url:link}))return;
   if(navigator.share){try{await navigator.share({title:'Match FootZone',text,url:link});return;}catch(e){if(e.name==='AbortError')return;}}
   try{await navigator.clipboard.writeText(link);toast('Lien d\'invitation copié');}catch(e){prompt('Copie ce lien :',link);}
@@ -2412,6 +2467,7 @@ async function openDeepLink(){
   const sp=new URLSearchParams(location.search), pid=sp.get('post'), tid=sp.get('terrain');
   if(tid&&!state.deepDone){state.deepDone=true;history.replaceState(null,'',location.pathname);showTab('carte');lsSet('fz_intro_done','1');return goTerrain(tid);}
   if(pid&&!state.deepDone){state.deepDone=true;history.replaceState(null,'',location.pathname);return openPostSheet(pid);}
+  if(sp.get('chaud')&&!state.deepDone){state.deepDone=true;history.replaceState(null,'',location.pathname);showTab('carte');lsSet('fz_intro_done','1');return setTimeout(openChauds,400);}
   const jid=sp.get('joueur'); if(jid&&!state.deepDone){state.deepDone=true;history.replaceState(null,'',location.pathname);return openUser(jid);}
   const id=sp.get('match'); if(!id||state.deepDone)return; state.deepDone=true;
   const {data:m}=await sb.from('matchs').select('id,terrain_id,statut').eq('id',id).maybeSingle();
@@ -2586,6 +2642,7 @@ async function notifGo(id){
   const n=state.notifs.find(x=>x.id===id); if(!n)return; closeSheets();
   if(n.type==='invite')return inviterPotes();
   if(n.type==='communaute'){showTab('debats');return openCompose('Salut tout le monde 👋 Moi c\'est … , je joue à … (ville / city). Qui est chaud pour un match ? #Présentation');}
+  if(n.type==='jouer'&&/^🔥/.test(n.titre||'')){showTab('carte');return setTimeout(openChauds,300);}
   if(n.type==='jouer'){showTab('carte');return toast('Choisis un city sur la carte, puis « Créer un match » ⚽');}
   if(n.type==='demande')return openFollowRequests();
   if((n.type==='abonne'||n.type==='accepte')&&n.de_user){await loadFollowing();return openUser(n.de_user);}
@@ -2715,7 +2772,7 @@ const REFRESH={
   classements:async()=>{await fillRankZone();await renderRanking();},
   messages:()=>uid()?loadConvos():null,
   profil:()=>uid()?loadProfile():null,
-  carte:async()=>{await loadTerrains();if(state.zone){const z=state.zone;delete state.osmZoneIds[z.kind+':'+z.code];await openZone(z,{sheet:false});}},
+  carte:async()=>{loadChauds();await loadTerrains();if(state.zone){const z=state.zone;delete state.osmZoneIds[z.kind+':'+z.code];await openZone(z,{sheet:false});}},
 };
 async function refreshTab(tab,quiet){
   const fn=REFRESH[tab]; if(!fn)return;
@@ -4886,7 +4943,7 @@ async function bootApp(){
   await fillRankZone();
   await Promise.all([terr,loadFeed(),renderRanking(),guest?null:loadConvos()]);
   if(!guest)subscribeMessages();
-  installBells(); loadNotifs().catch(()=>{}); subscribeNotifs(); openDeepLink().catch(()=>{}); syncPush();
+  installBells(); loadNotifs().catch(()=>{}); loadChauds().catch(()=>{}); subscribeNotifs(); openDeepLink().catch(()=>{}); syncPush();
   loadAppConfig().catch(()=>{}); loadFollowing().catch(()=>{}).then(()=>loadStories().catch(()=>{}));
   if(!guest&&state.justSignedIn){state.justSignedIn=false;state.located=true;setTimeout(askLocation,500);}
   else if(!state.located){state.located=true;locateQuiet(!!$('#intro'));}
@@ -7256,6 +7313,7 @@ const COACH=[
   {tab:'carte',sel:'#mapSearch',t:'Cherche un terrain',d:'Tape un nom de terrain, une ville, un département ou une région.'},
   {tab:'carte',sel:'.map-filters',t:'Filtre par catégorie',d:'City, Five, Club, Univ., Libre service. « À créer » montre les terrains pas encore sur FootZone.'},
   {tab:'carte',sel:'#map',t:'Touche un terrain',d:'Sa fiche s\'ouvre : matchs prévus, avis, photos, stories et tchat du terrain.',pos:'center'},
+  {tab:'carte',sel:'#chaudBtn',t:'Chaud ce soir 🔥',d:'Dis que t\'es dispo pour jouer aujourd\'hui. Dès que vous êtes 6 dans ta ville, tout le monde reçoit une notif pour lancer le match.'},
   {tab:'carte',sel:'#fabBtn',t:'Ajoute ce qui manque',d:'Sur la carte, le bouton + sert à ajouter un terrain. Sur les autres pages, à publier.'},
   {tab:'carte',sel:'#bell-carte',t:'Tes notifications',d:'Un joueur rejoint ton match, un bravo, un résultat à confirmer : tout arrive ici.'},
   {tab:'carte',sel:'.navbtn[data-tab="debats"]',t:'ZoneDébat',d:'Débats, sondages, stories et les matchs qui cherchent des joueurs près de toi.'},
@@ -7335,6 +7393,7 @@ const KB_PLUS=[
   {k:['a creer','gris','libre service','categorie','five','city','universite'],a:'Les couleurs de la carte : <b>bleu</b> City stade, <b>rouge</b> Five, <b>vert</b> Club, <b>violet</b> Université, <b>turquoise</b> Libre service. Le filtre « À créer » montre les terrains pas encore sur FootZone : touche-en un pour l\'ajouter.',go:'carte'},
   {k:['bot','bots','faux compte'],a:'Les comptes marqués <b>BOT</b> sont des comptes automatiques de FootZone : ils lancent des débats et montrent comment marche le classement. Ce ne sont pas de vraies personnes.'},
   {k:['debattre actu','article'],a:'Sous chaque article de ZoneActu, touche « En débattre » : un post est préparé avec le lien de l\'article.',go:'actu'},
+  {k:['chaud','chauds','dispo','disponible','ce soir','personne pour jouer','trouver des joueurs'],a:'Touche <b>🔥 Chaud ce soir</b> sur la carte : tu dis que t\'es dispo aujourd\'hui. Dès que vous êtes 6 dans ta ville, tout le monde reçoit une notif pour lancer le match. Ça s\'efface tout seul à minuit.',act:[['Je suis chaud',"closeSheets();showTab('carte');openChauds()"]]},
   {k:['tribune','zonetribune','ligue 1','ligue des champions','classement pro','prono','pronostic','ma compo','compo des fans','match pro','matchs pros'],a:'Les matchs pros sont dans ZoneTribune (l\'icône stade en bas) : scores en direct, classements, meilleurs buteurs. Avant un match, vote 1 / N / 2 et fais ta compo : la compo des fans montre le 11 le plus choisi.',act:[['Ouvrir ZoneTribune',"closeSheets();showTab('tribune')"]]},
   {k:['tutoriel','presentation','tuto','visite','aide'],a:'Je peux te remontrer la présentation de l\'appli ou te faire la visite guidée avec des flèches.',act:[['Revoir la présentation','openIntro(true)'],['Visite guidée','closeSheets();startCoachTour()']]},
 ];
