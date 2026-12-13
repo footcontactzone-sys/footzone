@@ -7191,6 +7191,11 @@ const INTRO=[
   {t:'Partage tes plus beaux gestes',d:'Stories, débats, sondages et la Roulette : les meilleurs clips du foot amateur, à faire défiler.',
    art:`<div class="ia-phone"><div class="ia-stories">${['#22c55e','#3b82f6','#a855f7','#f97316'].map(c=>`<span style="--c:${c}"></span>`).join('')}</div>
      <div class="ia-clip"><i class="ic ic-play"></i></div><div class="ia-side"><i class="ic ic-heart-fill"></i><i class="ic ic-chat"></i><i class="ic ic-ball"></i></div></div>`},
+  {t:'Vis les matchs pros avec ta ville',d:'Dans ZoneTribune : les scores de Ligue 1, de la Ligue des champions et des grands championnats. Donne ton prono, fais ta compo et compare-toi aux autres fans.',
+   art:`<div class="ia-card"><div class="ia-card-top"><b>Ce soir · 20h45</b><span class="ia-badge">🔥 Le choc</span></div>
+     <div class="ia-card-sub">Domicile · Nul · Extérieur</div>
+     <div style="display:flex;gap:6px;margin-top:10px;">${[['DOM',48],['Nul',19],['EXT',33]].map(([l,p],i)=>`<span style="flex:1;position:relative;overflow:hidden;border-radius:9px;border:1px solid ${i?'rgba(255,255,255,.15)':'#22c55e'};padding:6px 0;text-align:center;font-weight:800;font-size:12px;"><span style="position:absolute;left:0;top:0;bottom:0;width:${p}%;background:${i?'rgba(255,255,255,.08)':'rgba(34,197,94,.3)'};"></span><span style="position:relative;">${l} · ${p} %</span></span>`).join('')}</div>
+     <div class="ia-btn">Faire ma compo</div></div>`},
   {t:'Prêt à jouer ?',d:'Crée ton compte gratuit pour rejoindre des matchs et publier. Tu peux aussi regarder sans compte.',final:true,
    art:`<div class="ia-hero">${LOGO_SVG(70)}</div>`},
 ];
@@ -7255,6 +7260,9 @@ const COACH=[
   {tab:'carte',sel:'#bell-carte',t:'Tes notifications',d:'Un joueur rejoint ton match, un bravo, un résultat à confirmer : tout arrive ici.'},
   {tab:'carte',sel:'.navbtn[data-tab="debats"]',t:'ZoneDébat',d:'Débats, sondages, stories et les matchs qui cherchent des joueurs près de toi.'},
   {tab:'carte',sel:'.navbtn[data-tab="scroll"]',t:'Roulette',d:'Les meilleurs clips du foot amateur, à faire défiler. Double-tape pour liker.'},
+  {tab:'carte',sel:'.navbtn[data-tab="actu"]',t:'ZoneActu',d:'Toute l\'actu foot des sites en un seul endroit : résultats, avant-match, compos probables.'},
+  {tab:'carte',sel:'.navbtn[data-tab="tribune"]',t:'ZoneTribune',d:'Les matchs pros (Ligue 1, Ligue des champions, grands championnats) : scores en direct, classements et buteurs.'},
+  {tab:'tribune',sel:'#tribList',t:'Prono et Ma compo',d:'Avant chaque match, vote 1 / N / 2 et place ton 11 sur le terrain. La compo des fans montre le 11 le plus choisi sur FootZone.',pos:'center'},
   {tab:'carte',sel:'.navbtn[data-tab="classements"]',t:'Classement',d:'Les meilleurs joueurs de ta ville, ton département, ta région et de France.'},
   {tab:'carte',sel:'.navbtn[data-tab="messages"]',t:'Messages',d:'Écris aux joueurs, crée ou rejoins des groupes.'},
   {tab:'carte',sel:'.navbtn[data-tab="profil"]',t:'MyZone',d:'Ton profil, tes stats, tes badges et ta série de matchs.'},
@@ -7327,6 +7335,7 @@ const KB_PLUS=[
   {k:['a creer','gris','libre service','categorie','five','city','universite'],a:'Les couleurs de la carte : <b>bleu</b> City stade, <b>rouge</b> Five, <b>vert</b> Club, <b>violet</b> Université, <b>turquoise</b> Libre service. Le filtre « À créer » montre les terrains pas encore sur FootZone : touche-en un pour l\'ajouter.',go:'carte'},
   {k:['bot','bots','faux compte'],a:'Les comptes marqués <b>BOT</b> sont des comptes automatiques de FootZone : ils lancent des débats et montrent comment marche le classement. Ce ne sont pas de vraies personnes.'},
   {k:['debattre actu','article'],a:'Sous chaque article de ZoneActu, touche « En débattre » : un post est préparé avec le lien de l\'article.',go:'actu'},
+  {k:['tribune','zonetribune','ligue 1','ligue des champions','classement pro','prono','pronostic','ma compo','compo des fans','match pro','matchs pros'],a:'Les matchs pros sont dans ZoneTribune (l\'icône stade en bas) : scores en direct, classements, meilleurs buteurs. Avant un match, vote 1 / N / 2 et fais ta compo : la compo des fans montre le 11 le plus choisi.',act:[['Ouvrir ZoneTribune',"closeSheets();showTab('tribune')"]]},
   {k:['tutoriel','presentation','tuto','visite','aide'],a:'Je peux te remontrer la présentation de l\'appli ou te faire la visite guidée avec des flèches.',act:[['Revoir la présentation','openIntro(true)'],['Visite guidée','closeSheets();startCoachTour()']]},
 ];
 KB_PLUS.push(
