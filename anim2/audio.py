@@ -48,7 +48,8 @@ while t0 < DUR:
 if C.get('music'):
     m_ = load(C['music']); m_ = np.tile(m_, int(np.ceil(N/len(m_))))[:N]; mus = m_/np.max(np.abs(m_))*.9
 fx = np.zeros(N)
-boom = load(UP + '75d2fd3d-bithuh-vine-boom-392646.mp3'); ahh = load('/mnt/user-data/outputs/ahhh-candidat-2.mp3')
+boom = load(UP + '75d2fd3d-bithuh-vine-boom-392646.mp3'); boom = boom[max(0, int(np.argmax(np.abs(boom) > .1*np.max(np.abs(boom)))) - 200):];
+ahh = load('/mnt/user-data/outputs/ahhh-candidat-2.mp3')
 for t, kind in C['sfx']: put(fx, (boom if kind == 'boom' else ahh)/max(1e-6, np.max(np.abs(boom if kind == 'boom' else ahh))), sh(t) if kind == 'boom' else t, .55)
 for p, d, kind in PA:
     if kind == 'ahhh': put(fx, ahh/np.max(np.abs(ahh)), sh(p) - d + .05, .6)
