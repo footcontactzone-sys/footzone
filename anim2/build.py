@@ -18,7 +18,7 @@ for i in range(len(SHOTS)): SHOTS[i][2] = SHOTS[i+1][1] if i+1 < len(SHOTS) else
 SHOTS.append(['END', LAST, DUR + 1])
 caps = [c for c in caps if c['a'] < LAST]
 img = lambda p: 'data:image/%s;base64,' % ('png' if p.endswith('png') else 'jpeg') + base64.b64encode(open(p, 'rb').read()).decode()
-IMG = {'pin': img('logo_pin.png'), 'word': img('logo_word.png')}; IMG.update({k: img(v) for k, v in mem.items()})
+IMG = {'pin': img('logo_pin.png'), 'word': img('logo_word.png')}; IMG.update({k: img(v) for k, v in mem.items()}); IMG.update({k: img(v) for k, v in C.get('imgs', {}).items()})
 D = dict(W=[[a, b] for _, a, b in words], DUR=DUR, CAPS=caps, MEMES=MEMES, SHOTS=SHOTS, BADGE=C['badge'], HOOK=C['hook'], HOOK_T=C['hook_t'], NOTES=[[sh(a), sh(b), s] for a, b, s in C.get('notes', [])], IMG=IMG)
 open('data.js', 'w').write('const DATA = ' + json.dumps(D, ensure_ascii=False) + ';\n')
 raw = out.replace('.mp4', '_raw.mp4') if C.get('app') else out
