@@ -1,6 +1,7 @@
 -- FOOTZONE — ZoneTribune : matchs pros (Ligue 1 + Ligue des champions), compos et résultats
--- Source : API-Football (offre gratuite, 100 requêtes/jour). À coller dans Supabase > SQL Editor > Run.
--- ⚠️ Avant de lancer : remplace COLLE_TA_CLE_ICI (tout en bas) par ta clé API-Football. Ne la partage avec personne.
+-- Source : football-data.org (offre gratuite : calendrier + scores, 10 requêtes/min). À coller dans Supabase > SQL Editor > Run.
+-- Les compos probables / avant-match / résumés viennent des articles déjà récupérés pour ZoneActu (table actus).
+-- ⚠️ Avant de lancer : remplace COLLE_TA_CLE_ICI (tout en bas) par ta clé football-data.org. Ne la partage avec personne.
 
 create extension if not exists http with schema extensions;
 create extension if not exists pg_cron;
@@ -12,7 +13,7 @@ revoke all on public.pro_secrets from anon, authenticated;
 
 -- 2) Matchs, compos, journal des appels
 create table if not exists public.pro_matchs (
-  id bigint primary key,            -- id du match chez API-Football
+  id bigint primary key,            -- id du match chez football-data.org
   ligue text, ligue_id int, journee text,
   debut timestamptz, statut text, minute int,
   dom text, ext text, dom_id int, ext_id int,
@@ -39,84 +40,62 @@ create policy "pro matchs lisibles" on public.pro_matchs for select using (true)
 create policy "pro compos lisibles" on public.pro_compos for select using (true);
 grant select on public.pro_matchs, public.pro_compos to anon, authenticated;
 
--- 3) Appel à l'API (compte chaque requête dans pro_log, refuse au-delà de 90 par jour)
+-- 3) Appel à football-data.org (compte chaque requête dans pro_log, garde-fou à 400 par jour)
+drop function if exists public.pro_refresh_details();
 create or replace function public._pro_get(path text) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 declare k text; resp record; n int;
 begin
   select api_key into k from public.pro_secrets where id = 1;
   if k is null then raise exception 'clé API manquante'; end if;
-  select count(*) into n from public.pro_log where quand > date_trunc('day', now() at time zone 'utc') at time zone 'utc';
-  if n >= 90 then raise exception 'quota du jour presque atteint (%)', n; end if;
+  select count(*) into n from public.pro_log where quand > now() - interval '1 day';
+  if n >= 400 then raise exception 'garde-fou : trop d''appels aujourd''hui (%)', n; end if;
   perform extensions.http_set_curlopt('CURLOPT_TIMEOUT', '15');
-  select * into resp from extensions.http(('GET', 'https://v3.football.api-sports.io' || path,
-    array[extensions.http_header('x-apisports-key', k)], null, null)::extensions.http_request);
+  select * into resp from extensions.http(('GET', 'https://api.football-data.org/v4' || path,
+    array[extensions.http_header('X-Auth-Token', k)], null, null)::extensions.http_request);
   insert into public.pro_log (appel, statut) values (path, resp.status::text);
-  if resp.status <> 200 then raise exception 'HTTP %', resp.status; end if;
+  if resp.status <> 200 then raise exception 'HTTP % : %', resp.status, left(resp.content, 200); end if;
   return resp.content::jsonb;
 end; $$;
 
--- 4) Calendrier + scores : Ligue 1 (61) et Ligue des champions (2), de J-3 à J+7
+-- 4) Calendrier + scores : Ligue 1 (FL1) et Ligue des champions (CL), de J-3 à J+7
 create or replace function public.pro_refresh_matchs() returns text
 language plpgsql security definer set search_path = public as $$
-declare lg int; saison int; j jsonb; f jsonb; n int := 0;
+declare lg text; j jsonb; f jsonb; n int := 0; st text;
 begin
-  saison := case when extract(month from now()) >= 7 then extract(year from now())::int else extract(year from now())::int - 1 end;
-  foreach lg in array array[61, 2] loop
-    j := public._pro_get(format('/fixtures?league=%s&season=%s&from=%s&to=%s', lg, saison,
+  foreach lg in array array['FL1', 'CL'] loop
+    j := public._pro_get(format('/competitions/%s/matches?dateFrom=%s&dateTo=%s', lg,
            to_char(now() - interval '3 days', 'YYYY-MM-DD'), to_char(now() + interval '7 days', 'YYYY-MM-DD')));
-    for f in select * from jsonb_array_elements(coalesce(j->'response', '[]'::jsonb)) loop
+    for f in select * from jsonb_array_elements(coalesce(j->'matches', '[]'::jsonb)) loop
+      st := case f->>'status' when 'IN_PLAY' then 'LIVE' when 'PAUSED' then 'HT' when 'FINISHED' then 'FT' when 'AWARDED' then 'FT'
+              when 'POSTPONED' then 'PST' when 'CANCELLED' then 'CANC' when 'SUSPENDED' then 'SUSP' else 'NS' end;
       insert into public.pro_matchs (id, ligue, ligue_id, journee, debut, statut, minute, dom, ext, dom_id, ext_id, buts_dom, buts_ext, stade, ville, maj)
-      values ((f->'fixture'->>'id')::bigint, f->'league'->>'name', (f->'league'->>'id')::int,
-              replace(replace(f->'league'->>'round', 'Regular Season - ', 'Journée '), 'League Stage - ', 'Phase de ligue · J'),
-              (f->'fixture'->>'date')::timestamptz, f->'fixture'->'status'->>'short', nullif(f->'fixture'->'status'->>'elapsed','')::int,
-              f->'teams'->'home'->>'name', f->'teams'->'away'->>'name', (f->'teams'->'home'->>'id')::int, (f->'teams'->'away'->>'id')::int,
-              nullif(f->'goals'->>'home','')::int, nullif(f->'goals'->>'away','')::int,
-              f->'fixture'->'venue'->>'name', f->'fixture'->'venue'->>'city', now())
+      values ((f->>'id')::bigint,
+              case lg when 'CL' then 'Ligue des champions' else 'Ligue 1' end, (f->'competition'->>'id')::int,
+              case when f->>'stage' = 'REGULAR_SEASON' then 'Journée ' || (f->>'matchday')
+                   when f->>'stage' = 'LEAGUE_STAGE' then 'Phase de ligue · J' || (f->>'matchday')
+                   else initcap(replace(lower(f->>'stage'), '_', ' ')) end,
+              (f->>'utcDate')::timestamptz, st, nullif(f->>'minute','')::int,
+              coalesce(f->'homeTeam'->>'shortName', f->'homeTeam'->>'name'), coalesce(f->'awayTeam'->>'shortName', f->'awayTeam'->>'name'),
+              (f->'homeTeam'->>'id')::int, (f->'awayTeam'->>'id')::int,
+              nullif(f->'score'->'fullTime'->>'home','')::int, nullif(f->'score'->'fullTime'->>'away','')::int,
+              f->>'venue', null, now())
       on conflict (id) do update set statut = excluded.statut, minute = excluded.minute, debut = excluded.debut,
-        buts_dom = excluded.buts_dom, buts_ext = excluded.buts_ext, journee = excluded.journee, maj = now();
+        buts_dom = excluded.buts_dom, buts_ext = excluded.buts_ext, journee = excluded.journee, dom = excluded.dom, ext = excluded.ext, maj = now();
       n := n + 1;
     end loop;
   end loop;
   delete from public.pro_matchs where debut < now() - interval '10 days';
   return n || ' matchs à jour';
 end; $$;
+revoke all on function public._pro_get(text), public.pro_refresh_matchs() from public, anon, authenticated;
 
--- 5) Compos (≈1 h avant) et buteurs (une fois le match terminé) : chaque match n'est demandé qu'une fois
-create or replace function public.pro_refresh_details() returns text
-language plpgsql security definer set search_path = public as $$
-declare m record; j jsonb; t jsonb; e jsonb; b jsonb; n int := 0;
-begin
-  for m in select * from public.pro_matchs where not compos and debut between now() - interval '2 hours' and now() + interval '70 minutes' order by debut limit 4 loop
-    j := public._pro_get('/fixtures/lineups?fixture=' || m.id);
-    for t in select * from jsonb_array_elements(coalesce(j->'response', '[]'::jsonb)) loop
-      insert into public.pro_compos (match_id, equipe_id, equipe, formation, coach, titulaires, remplacants)
-      values (m.id, (t->'team'->>'id')::int, t->'team'->>'name', t->>'formation', t->'coach'->>'name',
-              (select coalesce(jsonb_agg(jsonb_build_object('name', x->'player'->>'name', 'number', x->'player'->'number', 'pos', x->'player'->>'pos', 'grid', x->'player'->>'grid')), '[]') from jsonb_array_elements(t->'startXI') x),
-              (select coalesce(jsonb_agg(jsonb_build_object('name', x->'player'->>'name', 'number', x->'player'->'number', 'pos', x->'player'->>'pos')), '[]') from jsonb_array_elements(t->'substitutes') x))
-      on conflict (match_id, equipe_id) do update set formation = excluded.formation, titulaires = excluded.titulaires, remplacants = excluded.remplacants;
-    end loop;
-    if jsonb_array_length(coalesce(j->'response', '[]'::jsonb)) > 0 then update public.pro_matchs set compos = true where id = m.id; n := n + 1; end if;
-  end loop;
-  for m in select * from public.pro_matchs where statut in ('FT','AET','PEN') and buteurs is null order by debut desc limit 4 loop
-    j := public._pro_get('/fixtures/events?fixture=' || m.id);
-    select coalesce(jsonb_agg(jsonb_build_object('joueur', x->'player'->>'name', 'minute', x->'time'->>'elapsed', 'equipe', x->'team'->>'name') order by (x->'time'->>'elapsed')::int), '[]')
-      into b from jsonb_array_elements(coalesce(j->'response', '[]'::jsonb)) x where x->>'type' = 'Goal' and coalesce(x->>'detail','') <> 'Missed Penalty';
-    update public.pro_matchs set buteurs = coalesce(b, '[]'::jsonb) where id = m.id; n := n + 1;
-  end loop;
-  return n || ' matchs détaillés';
-end; $$;
-revoke execute on function public._pro_get(text) from public, anon, authenticated;
-revoke execute on function public.pro_refresh_matchs() from public, anon, authenticated;
-revoke execute on function public.pro_refresh_details() from public, anon, authenticated;
+-- 5) Mise à jour automatique toutes les 15 min (2 appels à chaque fois)
+do $$ begin perform cron.unschedule('footzone-pro-details'); exception when others then null; end $$;
+do $$ begin perform cron.unschedule('footzone-pro-matchs'); exception when others then null; end $$;
+select cron.schedule('footzone-pro-matchs', '*/15 * * * *', 'select public.pro_refresh_matchs()');
 
--- 6) Automatique : calendrier/scores toutes les 2 h (≈ 24 appels/jour), compos/buteurs toutes les 20 min (seulement s'il y a un match)
-select cron.unschedule('footzone-pro-matchs') where exists (select 1 from cron.job where jobname = 'footzone-pro-matchs');
-select cron.unschedule('footzone-pro-details') where exists (select 1 from cron.job where jobname = 'footzone-pro-details');
-select cron.schedule('footzone-pro-matchs', '5 */2 * * *', $$select public.pro_refresh_matchs()$$);
-select cron.schedule('footzone-pro-details', '*/20 * * * *', $$select public.pro_refresh_details()$$);
-
--- 7) TA CLÉ (remplace le texte entre apostrophes), puis premier remplissage
-insert into public.pro_secrets (id, api_key) values (1, 'COLLE_TA_CLE_ICI')
-on conflict (id) do update set api_key = excluded.api_key;
-select public.pro_refresh_matchs() as calendrier, public.pro_refresh_details() as details;
+-- 6) Ta clé football-data.org (remplace COLLE_TA_CLE_ICI, garde les apostrophes), puis premier remplissage
+delete from public.pro_matchs;
+insert into public.pro_secrets (id, api_key) values (1, 'COLLE_TA_CLE_ICI') on conflict (id) do update set api_key = excluded.api_key;
+select public.pro_refresh_matchs() as calendrier;

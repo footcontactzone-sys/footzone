@@ -6343,7 +6343,7 @@ function renderTribune(){
   list.forEach(m=>{const dd=day(m.debut); if(dd!==last){h+=`<div style="font-weight:800;font-size:14px;margin:8px 2px 0;text-transform:capitalize;">${dd}</div>`;last=dd;}
     const live=TRIB_LIVE.includes(m.statut), fin=TRIB_FIN.includes(m.statut);
     const mid=fin||live?`<div style="font-family:Anton,sans-serif;font-size:30px;">${m.buts_dom??0} - ${m.buts_ext??0}</div><div style="font-size:11.5px;color:${live?'#ef4444':'var(--text-faint)'};font-weight:700;">${live?'● EN DIRECT '+(m.minute?m.minute+'\'':''):'Terminé'}</div>`
-      :`<div style="font-family:Anton,sans-serif;font-size:24px;">${new Date(m.debut).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div><div style="font-size:11.5px;color:${m.compos?'#22c55e':'var(--text-faint)'};font-weight:700;">${m.compos?'Compos dispo':'Compos ~1 h avant'}</div>`;
+      :`<div style="font-family:Anton,sans-serif;font-size:24px;">${new Date(m.debut).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div><div style="font-size:11.5px;color:${m.compos?'#22c55e':'var(--text-faint)'};font-weight:700;">${m.compos?'Compos dispo':'Avant-match ›'}</div>`;
     h+=`<div class="card" style="padding:12px;cursor:pointer;" onclick="openProMatch(${m.id})">
       <div style="font-size:11.5px;color:var(--text-faint);margin-bottom:8px;">${esc(m.ligue)}${m.journee?' · '+esc(m.journee):''}</div>
       <div style="display:flex;align-items:center;gap:8px;">${tribTeam(m.dom,0)}<div style="text-align:center;min-width:92px;">${mid}</div>${tribTeam(m.ext,1)}</div></div>`;});
@@ -6351,10 +6351,22 @@ function renderTribune(){
 }
 function tribPost(id,k){const m=state.pro.find(x=>x.id===id);if(!m)return;closeSheets();const fin=TRIB_FIN.includes(m.statut);
   openCompose(k==='prono'?`${m.dom} - ${m.ext} : mon prono … #Prono`:`${m.dom} ${fin?(m.buts_dom??0)+'-'+(m.buts_ext??0)+' ':''}${m.ext} : vous en pensez quoi ? #Débat`);}
-// fiche du match : terrain avec les deux compos (grille ligne:colonne d'API-Football)
+// articles des sites (table actus de ZoneActu) qui parlent de ce match
+const TRIB_ALIAS={'paris saint-germain':['PSG','Paris SG','Paris Saint-Germain'],psg:['PSG','Paris SG','Paris Saint-Germain'],marseille:['OM','Marseille'],lyon:['OL','Lyon'],lille:['LOSC','Lille'],
+  'saint-étienne':['ASSE','Saint-Étienne','Sainte'],nice:['OGCN','Nice'],lens:['RC Lens','Lens'],'stade rennais':['Rennes'],rennes:['Rennes'],'paris fc':['Paris FC']};
+function tribMots(n){const k=(n||'').toLowerCase().replace(/^(fc|as|ogc|rc|stade|olympique|aj|sco|estac|ac|sc)\s+/,'');return TRIB_ALIAS[(n||'').toLowerCase()]||TRIB_ALIAS[k]||[n,k].filter(Boolean);}
+function tribCite(t,n){return tribMots(n).some(w=>{const e=w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return w.length<=4&&w===w.toUpperCase()?new RegExp('(^|[^A-Za-zÀ-ÿ])'+e+'([^A-Za-zÀ-ÿ]|$)').test(t):new RegExp('(^|[^a-zà-ÿ])'+e.toLowerCase()+'([^a-zà-ÿ]|$)').test(t.toLowerCase());});}
+async function tribArticles(m){
+  const d0=new Date(new Date(m.debut).getTime()-6*864e5).toISOString();
+  const {data}=await sb.from('actus').select('id,titre,lien,source,image,publie_le').gte('publie_le',d0).order('publie_le',{ascending:false}).limit(300);
+  const A=(data||[]).filter(a=>a.titre), both=A.filter(a=>tribCite(a.titre,m.dom)&&tribCite(a.titre,m.ext));
+  const one=A.filter(a=>!both.includes(a)&&(tribCite(a.titre,m.dom)||tribCite(a.titre,m.ext))&&/compo|avant-match|pronostic|résumé|notes|groupe|absent|bless/i.test(a.titre));
+  return [...both,...one].slice(0,8);
+}
+// fiche du match : terrain avec les deux compos (si un jour la source les donne) + articles des sites
 async function openProMatch(id){
   const m=state.pro.find(x=>x.id===id); if(!m)return;
-  const {data:C}=await sb.from('pro_compos').select('*').eq('match_id',id);
+  const [{data:C},arts]=await Promise.all([sb.from('pro_compos').select('*').eq('match_id',id),tribArticles(m)]);
   const fin=TRIB_FIN.includes(m.statut), live=TRIB_LIVE.includes(m.statut);
   const dom=(C||[]).find(c=>c.equipe_id===m.dom_id), ext=(C||[]).find(c=>c.equipe_id===m.ext_id);
   const pts=(c,top)=>{if(!c)return '';const XI=c.titulaires||[], rows=Math.max(...XI.map(p=>+(String(p.grid||'1:1').split(':')[0])||1),1);
@@ -6368,7 +6380,11 @@ async function openProMatch(id){
       <div style="position:absolute;left:30%;right:30%;top:0;height:11%;border:2px solid rgba(255,255,255,.55);border-top:none;"></div><div style="position:absolute;left:30%;right:30%;bottom:0;height:11%;border:2px solid rgba(255,255,255,.55);border-bottom:none;"></div>
       ${pts(dom,true)}${pts(ext,false)}</div>
       <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-dim);margin-top:6px;"><span>${esc(m.dom)} · ${esc(dom?.formation||'')}</span><span>${esc(m.ext)} · ${esc(ext?.formation||'')}</span></div>`
-    :`<div class="card" style="padding:14px;margin-top:10px;font-size:13.5px;color:var(--text-dim);text-align:center;"><i class="ic ic-clock"></i> Les compos officielles sortent environ 1 h avant le coup d'envoi.<br><span style="color:var(--accent);cursor:pointer;" onclick="closeSheets();showTab('actu');setActuCat('avant');">Voir les compos probables dans ZoneActu ›</span></div>`;
+    :'';
+  const artH=arts.length?`<div style="font-weight:800;font-size:14px;margin-top:14px;">${fin?'Résumés et réactions':'Compos probables et avant-match'}</div>`+arts.map(a=>`<a href="${esc(a.lien)}" target="_blank" rel="noopener" class="card" style="display:flex;gap:10px;align-items:center;padding:10px;margin-top:8px;text-decoration:none;color:inherit;">
+      ${a.image?`<img src="${esc(a.image)}" alt="" loading="lazy" style="width:64px;height:48px;object-fit:cover;border-radius:8px;flex:none;">`:''}
+      <div style="min-width:0;"><div style="font-weight:700;font-size:13px;line-height:1.3;">${esc(a.titre)}</div><div style="font-size:11.5px;color:var(--text-faint);margin-top:3px;">${esc(a.source||'')}</div></div></a>`).join('')
+    :`<div class="card" style="padding:14px;margin-top:12px;font-size:13.5px;color:var(--text-dim);text-align:center;">Pas encore d'article sur ce match.<br><span style="color:var(--accent);cursor:pointer;" onclick="closeSheets();showTab('actu');setActuCat('${fin?'resultats':'avant'}');">Voir ZoneActu ›</span></div>`;
   const buts=(m.buteurs||[]).map(b=>`<div style="font-size:13px;">⚽ ${esc(b.joueur)} <span style="color:var(--text-faint);">${b.minute}' · ${esc(b.equipe)}</span></div>`).join('');
   openSheet('sheetShare',`<div class="sheet-handle"></div>
     <div class="section-pad" style="display:flex;justify-content:space-between;align-items:center;"><div style="font-weight:800;font-size:16px;">${esc(m.ligue)}</div>${closeBtn}</div>
@@ -6376,7 +6392,7 @@ async function openProMatch(id){
       <div style="display:flex;align-items:center;gap:8px;">${tribTeam(m.dom,0)}<div style="text-align:center;min-width:92px;font-family:Anton,sans-serif;font-size:30px;">${fin||live?`${m.buts_dom??0} - ${m.buts_ext??0}`:new Date(m.debut).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div>${tribTeam(m.ext,1)}</div>
       <div style="text-align:center;font-size:12px;color:var(--text-faint);margin-top:6px;">${new Date(m.debut).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}${m.stade?' · '+esc(m.stade):''}</div>
       ${buts?`<div style="margin-top:10px;display:flex;flex-direction:column;gap:4px;">${buts}</div>`:''}
-      ${pitch}
+      ${pitch}${artH}
       <div style="display:flex;gap:8px;margin-top:12px;">
         ${fin?'':`<button class="pill active" style="flex:1;justify-content:center;${greenBtn}" onclick="tribPost(${m.id},'prono')"><i class="ic ic-trophy"></i> Mon prono</button>`}
         <button class="pill" style="flex:1;justify-content:center;" onclick="tribPost(${m.id},'debat')"><i class="ic ic-chat"></i> En débattre</button>
