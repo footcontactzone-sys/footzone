@@ -6208,7 +6208,7 @@ function renderActu(){setTimeout(()=>injectAds('#actuList','actu',6),0);
    CLASSEMENTS
    ========================================================= */
 $all('#screen-classements .rk-tab[data-rank]').forEach(s=>s.addEventListener('click',()=>{
-  state.rankTab=s.dataset.rank;
+  state.rankTab=s.dataset.rank; state.rankLimit=50;
   $all('#screen-classements .rk-tab[data-rank]').forEach(x=>x.classList.toggle('active',x===s));
   renderRanking();
 }));
@@ -6238,8 +6238,8 @@ function syncRankChips(){
   const pk=state.rankPoste||'', pb=$('#rkPosteBtn');
   if(pb){$('#rkPosteLbl').textContent=(RK_POSTES.find(x=>x[0]===pk)||RK_POSTES[0])[1];pb.classList.toggle('set',!!pk);pb.hidden=state.rankTab==='clips';}
 }
-async function setRankScale(v){state.rankScale=v;state.rankZoneVal=null;syncRankChips();await fillRankZone();renderRanking();}
-function setRankPeriod(v){state.rankPeriod=v;syncRankChips();renderRanking();}
+async function setRankScale(v){state.rankScale=v;state.rankLimit=50;state.rankZoneVal=null;syncRankChips();await fillRankZone();renderRanking();}
+function setRankPeriod(v){state.rankPeriod=v;state.rankLimit=50;syncRankChips();renderRanking();}
 function setZone(v,l,dep){state.rankZoneVal=v||null;state.rankZoneLbl=l||v||'';state.rankZoneDep=dep||null;}
 async function topVilles(){
   if(state._topV&&Date.now()-state._topV.t<60000)return state._topV.list;
@@ -6327,6 +6327,16 @@ function pickZone(i){
   const it=(window._zpItems||[])[i]; if(!it)return;
   setZone(it.v,it.l,it.dep); $('#rkZoneLbl').textContent=it.l; closeSheets(); renderRanking();
 }
+/* Classement : « Voir plus » quand la liste est pleine + ta place si tu n'es pas dedans */
+function rankMoreHtml(rows,s){
+  let h=''; const lim=state.rankLimit||50, me=state.me;
+  if(rows.length>=lim&&state.rankTab!=='clips'&&s!=='terrain')h+=`<button class="pill" style="margin:10px auto 0;display:flex;" onclick="state.rankLimit=(state.rankLimit||50)+50;renderRanking();"><i class="ic ic-plus"></i> Voir plus de joueurs</button>`;
+  if(me&&rows.length&&!rows.some(r=>r.id===me.id)&&state.rankTab==='joueurs'&&s!=='terrain')h+=`<div class="card" style="padding:11px 14px;display:flex;align-items:center;gap:12px;margin-top:10px;border:1px solid #22c55e;cursor:pointer;" onclick="openUser('${me.id}')">
+    <div style="font-size:11px;color:var(--text-faint);font-weight:800;">TOI</div>${avatarHtml(me.avatar_url)}
+    <div style="flex:1;min-width:0;"><div class="rk-name">${esc(me.pseudo||'')}</div><div style="font-size:12px;color:var(--text-faint);">Joue ton premier match pour grimper au classement</div></div>
+    <span class="pill" style="padding:5px 10px;font-size:12px;background:var(--bg-card-2);">${fmtPts(me.points||0)} pts</span></div>`;
+  return h;
+}
 async function renderRanking(){
   syncRankChips();
   let rows=[]; const s=state.rankScale, zv=state.rankZoneVal;
@@ -6355,10 +6365,10 @@ async function renderRanking(){
     let data,error;
     if(state.rankPeriod==='mois'){
       const d0=new Date(); d0.setDate(1); d0.setHours(0,0,0,0);
-      ({data,error}=await sb.rpc('classement_saison',{d_debut:d0.toISOString(),d_fin:new Date(Date.now()+864e5).toISOString(),z_col:col||null,z_val:col?zv:null,tri:sortCol,lim:20,...(rankPostes()?{postes:rankPostes()}:{})}));
+      ({data,error}=await sb.rpc('classement_saison',{d_debut:d0.toISOString(),d_fin:new Date(Date.now()+864e5).toISOString(),z_col:col||null,z_val:col?zv:null,tri:sortCol,lim:state.rankLimit||50,...(rankPostes()?{postes:rankPostes()}:{})}));
       if(!error&&state.cfg?.bots_classement===false)data=(data||[]).filter(p=>!p.is_bot);
     }else{
-      let q=sb.from('profiles').select('id,pseudo,handle,avatar_url,poste,points,buts,passes,ville,is_bot,pts_verifies,confiance').order(sortCol==='points'?'pts_verifies':sortCol,{ascending:false}).limit(20);
+      let q=sb.from('profiles').select('id,pseudo,handle,avatar_url,poste,points,buts,passes,ville,is_bot,pts_verifies,confiance').order(sortCol==='points'?'pts_verifies':sortCol,{ascending:false,nullsFirst:false}).order('points',{ascending:false,nullsFirst:false}).limit(state.rankLimit||50);
       if(col)q=q.eq(col,zv);
       if(rankPostes())q=q.in('poste',rankPostes());
       if(s==='ville'&&state.rankZoneDep)q=q.eq('departement',state.rankZoneDep);
@@ -6388,7 +6398,7 @@ async function renderRanking(){
     ${avatarHtml(r.a)}
     <div style="flex:1;min-width:0;"><div class="rk-name">${esc(nomAff(r.n,r.bot))}${botTag(r.bot)}</div><div style="font-size:12px;color:var(--text-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.v)}${r.role?' · '+esc(r.role):''}</div></div>
     <div style="text-align:right;"><span class="pill" style="padding:5px 10px;font-size:12px;background:var(--bg-card-2);">${esc(r.val)}</span>${r.badge?`<div style="margin-top:3px;display:flex;gap:4px;justify-content:flex-end;align-items:center;font-size:10.5px;color:var(--text-faint);">${esc(r.sub||'')} ${r.badge}</div>`:''}</div>
-  </div>`).join('')+(!rows.length&&state.rankPeriod==='mois'?'<div style="color:var(--text-faint);text-align:center;padding:24px 0;font-size:13.5px;">Pas encore de match validé ce mois-ci. Le premier à jouer prend la tête !</div>':'');
+  </div>`).join('')+rankMoreHtml(rows,s)+(!rows.length&&state.rankPeriod==='mois'?'<div style="color:var(--text-faint);text-align:center;padding:24px 0;font-size:13.5px;">Pas encore de match validé ce mois-ci. Le premier à jouer prend la tête !</div>':'');
 }
 
 /* =========================================================
