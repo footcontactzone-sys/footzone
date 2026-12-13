@@ -1,4 +1,4 @@
-// Blindé 7 : « 13 balles » — le foot en salle à 12,99 € vs le city gratuit d'à côté
+// Les galères du city ép. 15 : « 13 balles » — le foot en salle à 12,99 € vs le city gratuit d'à côté
 const CROWD = Array.from({length: 10}, (_, i) => { const r = rnd(700 + i*13); return {id: i + 1, x: -7 + r()*14, z: 14 + r()*13, ph: r()*6.28, sp: .5 + r()*.8, ax: 1.5 + r()*2.5, az: .6 + r()*1.5}; });
 function crowdActors(t){ return CROWD.map(c => ({id: c.id, x: cl(c.x + Math.sin(t*c.sp + c.ph)*c.ax, -8.3, 8.3), z: cl(c.z + Math.cos(t*c.sp*.8 + c.ph)*c.az, 4, 28.5), mode: 'run', look: Math.sign(Math.cos(t*c.sp + c.ph)) || 1, mood: ['laugh', 'talk', 'smile', 'surprised'][c.id % 4]})); }
 const KW = {topType: 'sweat', pants: '#1f2937'};
@@ -75,4 +75,4 @@ const DATA_END = { card: (t) => {
   X.save(); X.globalAlpha = cl((t - 1)/.35, 0, 1); const lw = 700, lh = lw*127/795; X.drawImage(IMGS.word, 540 - lw/2, 990, lw, lh); X.restore();
   const p = (s, y, bg, fg, a) => { X.save(); X.globalAlpha = a; X.font = '900 44px Inter'; const w = X.measureText(s).width + 70; X.fillStyle = bg; X.beginPath(); X.roundRect(540 - w/2, y - 38, w, 76, 38); X.fill(); X.fillStyle = fg; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText(s, 540, y + 2); X.restore(); };
   p('FOOTZONE.APP', 1190, '#16a34a', '#fff', cl((t - 1.2)/.3, 0, 1)); p('LIEN EN COMMENTAIRE ÉPINGLÉ ↓', 1295, '#facc15', '#111', cl((t - 1.35)/.3, 0, 1));
-  badgeAt('🏟️ BLINDÉ 8 BIENTÔT 👀', 1700, cl((t - 1.6)/.3, 0, 1)); } };
+  badgeAt('🎬 ÉP. 16 BIENTÔT 👀', 1700, cl((t - 1.6)/.3, 0, 1)); } };
