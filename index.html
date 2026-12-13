@@ -1549,6 +1549,7 @@ html.coach-on #consentBar,html.coach-on #installNudge,html.coach-on #momentAd,ht
       <div style="display:flex;align-items:center;gap:8px;"><span class="logo"><i class="ic ic-news"></i></span><h1>Actu foot</h1></div>
       <span id="actuMaj" style="font-size:11.5px;color:var(--text-faint);"></span>
     </div>
+    <div class="pillrow" id="actuCats" style="padding-top:0;"></div>
     <div class="pillrow" id="actuSources" style="padding-top:0;"></div>
     <div id="actuList" class="section-pad" style="display:flex;flex-direction:column;gap:10px;"></div>
   </div>
@@ -2384,6 +2385,13 @@ async function shareRecap(){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='footzone-recap.png';document.body.appendChild(a);a.click();a.remove();
   toast('Image téléchargée : partage-la sur tes réseaux');
 }
+// Inviter ses potes sur FootZone (suggestion envoyée chaque semaine)
+async function inviterPotes(){
+  const link=APP_URL+'?src=invite', text='Viens jouer au city avec moi sur FootZone : tous les city autour de toi sur une carte, et on cale les matchs ensemble. Gratuit. Pas besoin de télécharger : tu cliques sur le lien et t\'es dedans en 10 secondes.';
+  if(await nativeShare({title:'FootZone',text,url:link}))return;
+  if(navigator.share){try{await navigator.share({title:'FootZone',text,url:link});return;}catch(e){if(e.name==='AbortError')return;}}
+  try{await navigator.clipboard.writeText(text+' '+link);toast('Message d\'invitation copié : colle-le à tes potes');}catch(e){prompt('Copie ce message :',text+' '+link);}
+}
 // Inviter à un match par lien
 async function shareMatch(id){
   const link=APP_URL+'?match='+id, text='Il manque des joueurs, rejoins notre match sur FootZone';
@@ -2454,7 +2462,7 @@ async function loadBadges(played,B,P){
    NOTIFICATIONS
    ========================================================= */
 state.notifs=[]; state.notifChannel=null;
-const NOTIF_IC={nouveau_match:'ball',rejoint:'users',complet:'check',resultat:'chart',bravo:'thumb',conteste:'alert',arbitrage:'shield',moderation:'shield',rappel:'clock',saisir:'edit',abonne:'users',pourboire:'ball',demande:'lock',accepte:'check'};
+const NOTIF_IC={nouveau_match:'ball',rejoint:'users',complet:'check',resultat:'chart',bravo:'thumb',conteste:'alert',arbitrage:'shield',moderation:'shield',rappel:'clock',saisir:'edit',abonne:'users',pourboire:'ball',demande:'lock',accepte:'check',invite:'share'};
 function notifBell(id){return `<button class="notif-btn" id="${id}" aria-label="Notifications" onclick="openNotifs()"><i class="ic ic-bell"></i><span class="notif-count" hidden></span></button>`;}
 function updateBells(){
   const n=state.notifs.filter(x=>!x.lu).length, guest=!uid();
@@ -2496,6 +2504,7 @@ async function openNotifs(){
 }
 async function notifGo(id){
   const n=state.notifs.find(x=>x.id===id); if(!n)return; closeSheets();
+  if(n.type==='invite')return inviterPotes();
   if(n.type==='demande')return openFollowRequests();
   if((n.type==='abonne'||n.type==='accepte')&&n.de_user){await loadFollowing();return openUser(n.de_user);}
   if(n.match_id){
@@ -6159,7 +6168,7 @@ function composeTerrainOptions(){
 /* =========================================================
    ACTU FOOT (flux de sites de presse, stockés par Supabase)
    ========================================================= */
-state.actuSource=null; state.actus=[]; state.actuSrc=[]; state.actusShown=[];
+state.actuCat='tout'; state.actuSource=null; state.actus=[]; state.actuSrc=[]; state.actusShown=[];
 async function loadActu(){
   const [a,src]=await Promise.all([
     sb.from('actus').select('*').order('publie_le',{ascending:false}).limit(150),
@@ -6179,13 +6188,21 @@ function setActuSource(i){
   state.actuSource=(i===null||names[i]===state.actuSource)?null:names[i];
   renderActu();
 }
+/* Actu : tri par thème d'après le titre (résultats / avant-match) */
+const ACTU_CATS=[['tout','news','Tout'],['resultats','chart','Résultats'],['avant','clock','Avant-match']];
+const RE_RESULTAT=/\b\d{1,2}\s?[-–]\s?\d{1,2}\b|s'impose|s'imposent|victoire|défaite|battu|\bbat\b|écrase|match nul|résultat|score final|renvers|qualifi|élimin|les notes|homme du match|résumé/i;
+const RE_AVANT=/pronostic|prono\b|compos? probable|composition|avant-match|à quelle heure|quelle chaîne|sur quelle chaîne|diffusion|programme tv|présentation|ce soir|choc|groupe convoqué|forfait|incertain|j-\d/i;
+function actuCat(a){const t=a.titre||'';if(RE_RESULTAT.test(t))return 'resultats';if(RE_AVANT.test(t))return 'avant';return 'autre';}
+function setActuCat(c){state.actuCat=c;renderActu();}
+function pronoActu(i){const a=state.actusShown[i];if(a)openCompose(`${a.titre}\n${a.lien}\n\nMon prono : … #Prono`);}
 function debattreActu(i){const a=state.actusShown[i];if(a)openCompose(`${a.titre}\n${a.lien}\n\nVous en pensez quoi ? #Actu`);}
 function renderActu(){setTimeout(()=>injectAds('#actuList','actu',6),0);
+  const cats=$('#actuCats'); if(cats)cats.innerHTML=ACTU_CATS.map(([k,ic,l])=>`<div class="pill ${state.actuCat===k?'active':''}" onclick="setActuCat('${k}')"><i class="ic ic-${ic}"></i> ${l}</div>`).join('');
   const names=[...new Set(state.actus.map(a=>a.source))];
   $('#actuSources').innerHTML=`<div class="pill ${!state.actuSource?'active':''}" onclick="setActuSource(null)">Toutes</div>`
     +names.map((n,i)=>`<div class="pill ${state.actuSource===n?'active':''}" onclick="setActuSource(${i})">${esc(n)}</div>`).join('');
   const aq=state.actuQuery||'';
-  const list=state.actus.filter(a=>(!state.actuSource||a.source===state.actuSource)&&(!aq||(a.titre+' '+a.source).toLowerCase().includes(aq)));
+  const list=state.actus.filter(a=>(state.actuCat==='tout'||actuCat(a)===state.actuCat)&&(!state.actuSource||a.source===state.actuSource)&&(!aq||(a.titre+' '+a.source).toLowerCase().includes(aq)));
   state.actusShown=list;
   const errors=state.actuSrc.filter(s=>s.actif&&s.dernier_statut&&s.dernier_statut.startsWith('Erreur'));
   $('#actuList').innerHTML=(list.map((a,i)=>`<div class="card" style="padding:12px;display:flex;gap:12px;">
@@ -6195,12 +6212,12 @@ function renderActu(){setTimeout(()=>injectAds('#actuList','actu',6),0);
         <div style="font-size:12px;color:var(--text-faint);margin-top:4px;">${esc(a.source)} · ${ago(a.publie_le)}</div>
         <div style="display:flex;gap:14px;margin-top:auto;padding-top:8px;font-size:12.5px;">
           <a href="${esc(a.lien)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none;">Lire l'article ↗</a>
-          <span style="color:var(--text-dim);cursor:pointer;" onclick="debattreActu(${i})"><i class="ic ic-chat"></i> En débattre</span>
+          ${state.actuCat==='avant'?`<span style="color:var(--text-dim);cursor:pointer;" onclick="pronoActu(${i})"><i class="ic ic-trophy"></i> Mon prono</span>`:`<span style="color:var(--text-dim);cursor:pointer;" onclick="debattreActu(${i})"><i class="ic ic-chat"></i> En débattre</span>`}
           <span style="color:var(--text-dim);cursor:pointer;" onclick="envoyerActu(${i})"><i class="ic ic-send"></i> Envoyer</span>
         </div>
       </div>
     </div>`).join('')
-    ||'<div style="color:var(--text-faint);text-align:center;padding:30px 0;">Aucun article pour l\'instant. Les actus se mettent à jour toutes les 30 minutes.</div>')
+    ||'<div style="color:var(--text-faint);text-align:center;padding:30px 0;">'+(state.actuCat==='resultats'?'Pas encore de résultat dans les dernières actus.':state.actuCat==='avant'?'Pas encore d\'avant-match dans les dernières actus.':'Aucun article pour l\'instant.')+' Les actus se mettent à jour toutes les 30 minutes.</div>')
     +(errors.length?`<div style="font-size:11.5px;color:var(--text-faint);padding:6px 2px;">Sources en erreur : ${errors.map(e=>esc(e.nom)).join(', ')} (détail dans la table actu_sources sur Supabase)</div>`:'');
 }
 
