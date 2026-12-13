@@ -6354,6 +6354,15 @@ function rankMoreHtml(rows,s){
     <span class="pill" style="padding:5px 10px;font-size:12px;background:var(--bg-card-2);">${fmtPts(me.points||0)} pts</span></div>`;
   return h;
 }
+// activité des joueurs (matchs rejoints + créés), mise en cache 1 min
+async function rankActivite(){
+  if(state._rkAct&&Date.now()-state._rkAct.t<60000)return state._rkAct.m;
+  const m=new Map();
+  const [j,c]=await Promise.all([sb.from('match_joueurs').select('user_id').limit(5000),sb.from('matchs').select('created_by').limit(5000)]);
+  (j.data||[]).forEach(x=>x.user_id&&m.set(x.user_id,(m.get(x.user_id)||0)+1));
+  (c.data||[]).forEach(x=>x.created_by&&m.set(x.created_by,(m.get(x.created_by)||0)+2));
+  state._rkAct={t:Date.now(),m}; return m;
+}
 async function renderRanking(){
   syncRankChips();
   let rows=[]; const s=state.rankScale, zv=state.rankZoneVal;
@@ -6385,12 +6394,23 @@ async function renderRanking(){
       ({data,error}=await sb.rpc('classement_saison',{d_debut:d0.toISOString(),d_fin:new Date(Date.now()+864e5).toISOString(),z_col:col||null,z_val:col?zv:null,tri:sortCol,lim:state.rankLimit||50,...(rankPostes()?{postes:rankPostes()}:{})}));
       if(!error&&state.cfg?.bots_classement===false)data=(data||[]).filter(p=>!p.is_bot);
     }else{
-      let q=sb.from('profiles').select('id,pseudo,handle,avatar_url,poste,points,buts,passes,ville,is_bot,pts_verifies,confiance').order(sortCol==='points'?'pts_verifies':sortCol,{ascending:false,nullsFirst:false}).order('points',{ascending:false,nullsFirst:false}).limit(state.rankLimit||50);
-      if(col)q=q.eq(col,zv);
-      if(rankPostes())q=q.in('poste',rankPostes());
-      if(s==='ville'&&state.rankZoneDep)q=q.eq('departement',state.rankZoneDep);
-      if(state.cfg?.bots_classement===false)q=q.eq('is_bot',false);
-      ({data,error}=await q);
+      const base=()=>{let q=sb.from('profiles').select('id,pseudo,handle,avatar_url,poste,points,buts,passes,ville,is_bot,pts_verifies,confiance');
+        if(col)q=q.eq(col,zv);
+        if(rankPostes())q=q.in('poste',rankPostes());
+        if(s==='ville'&&state.rankZoneDep)q=q.eq('departement',state.rankZoneDep);
+        if(state.cfg?.bots_classement===false)q=q.eq('is_bot',false);
+        return q;};
+      const lim=state.rankLimit||50, key=sortCol==='points'?'pts_verifies':sortCol;
+      ({data,error}=await base().order(key,{ascending:false,nullsFirst:false}).order('points',{ascending:false,nullsFirst:false}).limit(lim));
+      if(!error&&data){
+        // à égalité de points : d'abord les joueurs actifs (matchs créés ou rejoints), les bots en dernier
+        const act=await rankActivite();
+        const have=new Set(data.map(p=>p.id)), miss=[...act.keys()].filter(id=>!have.has(id)).slice(0,200);
+        if(miss.length){const {data:more}=await base().in('id',miss);(more||[]).forEach(p=>data.push(p));}
+        const v=p=>+(p[key]||0), w=p=>+(p.points||0);
+        data.sort((a,b)=>v(b)-v(a)||w(b)-w(a)||(a.is_bot?1:0)-(b.is_bot?1:0)||(act.get(b.id)||0)-(act.get(a.id)||0));
+        data=data.slice(0,lim);
+      }
     }
     if(error)return fail(error,'classement');
     rows=(data||[]).filter(p=>!(state.blocked||new Set()).has(p.id)).map(p=>({id:p.id,bot:p.is_bot,a:p.avatar_url,n:p.pseudo,v:'@'+p.handle,role:p.poste,
