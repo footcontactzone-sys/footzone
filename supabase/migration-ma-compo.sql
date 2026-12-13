@@ -22,7 +22,7 @@ begin
     j := public._pro_get('/teams/' || t.id);
     insert into public.pro_effectifs (equipe_id, equipe, joueurs, maj)
     values (t.id, coalesce(j->>'shortName', j->>'name'),
-            (select coalesce(jsonb_agg(jsonb_build_object('id', x->'id', 'name', x->>'name', 'pos', x->>'position')), '[]') from jsonb_array_elements(coalesce(j->'squad','[]'::jsonb)) x),
+            (select coalesce(jsonb_agg(jsonb_build_object('id', x->'id', 'name', x->>'name', 'pos', x->>'position', 'num', x->'shirtNumber')), '[]') from jsonb_array_elements(coalesce(j->'squad','[]'::jsonb)) x),
             now())
     on conflict (equipe_id) do update set equipe = excluded.equipe, joueurs = excluded.joueurs, maj = now();
     n := n + 1;
