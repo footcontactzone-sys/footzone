@@ -6324,7 +6324,63 @@ async function loadTribune(){
   const {data,error}=await sb.from('pro_matchs').select('*').gte('debut',d0).lte('debut',d1).order('debut').limit(300);
   if(error){box.innerHTML='<div class="card" style="padding:14px;font-size:13.5px;color:var(--text-dim);">La Tribune arrive bientôt : les matchs pros seront affichés ici dès que la source de données sera branchée.</div>';return;}
   state.pro=data||[]; renderTribune();
+  const ids=state.pro.map(m=>m.id);
+  const [P,C,B]=await Promise.all([ids.length?sb.from('pronos_fans').select('match_id,choix,user_id').in('match_id',ids).limit(5000):{data:[]},
+    sb.from('pro_classement').select('*').order('pos').limit(200),sb.from('pro_buteurs').select('*').order('rang').limit(40)]);
+  state.pronos={};(P.data||[]).forEach(p=>{const o=state.pronos[p.match_id]||(state.pronos[p.match_id]={'1':0,N:0,'2':0,mine:null});o[p.choix]++;if(p.user_id===uid())o.mine=p.choix;});
+  state.classement=C.data||[];state.buteurs=B.data||[];renderTribune();
 }
+// pronos 1 / N / 2 des fans, directement sur la carte
+function tribVote(m){const fin=TRIB_FIN.includes(m.statut),live=TRIB_LIVE.includes(m.statut),o=(state.pronos||{})[m.id],tot=o?o['1']+o.N+o['2']:0;
+  if(fin||live){if(!tot)return '';const r=m.buts_dom>m.buts_ext?'1':m.buts_dom<m.buts_ext?'2':'N',pc=Math.round(o[r]/tot*100);
+    return fin?`<div style="margin-top:10px;font-size:12px;color:var(--text-dim);">🎯 ${pc} % des fans FootZone avaient vu juste${o.mine?(o.mine===r?' · <b style="color:var(--accent);">toi aussi</b>':' · pas toi cette fois'):''}</div>`:'';}
+  const L=[['1',sigle(m.dom)],['N','Nul'],['2',sigle(m.ext)]];
+  return `<div style="display:flex;gap:6px;margin-top:10px;">${L.map(([k,l])=>{const pc=tot?Math.round(o[k]/tot*100):0,mine=o&&o.mine===k;
+    return `<button onclick="event.stopPropagation();tribPari(${m.id},'${k}')" style="flex:1;position:relative;overflow:hidden;border-radius:10px;border:1px solid ${mine?'var(--accent)':'var(--border)'};background:var(--bg-card-2);color:inherit;padding:7px 4px;font-weight:800;font-size:12.5px;cursor:pointer;">
+      ${o&&o.mine?`<span style="position:absolute;left:0;top:0;bottom:0;width:${pc}%;background:${mine?'rgba(34,197,94,.28)':'rgba(255,255,255,.07)'};"></span>`:''}
+      <span style="position:relative;">${esc(l)}${o&&o.mine?` · ${pc} %`:''}</span></button>`;}).join('')}</div>
+    <div style="font-size:11px;color:var(--text-faint);margin-top:5px;">${o&&o.mine?tot+' prono'+(tot>1?'s':'')+' de fans':'Qui gagne ? Vote pour voir les pronos des fans'}</div>`;}
+async function tribPari(id,c){if(!needAuth('Connecte-toi pour donner ton prono'))return;
+  const m=state.pro.find(x=>x.id===id);if(!m||new Date(m.debut)<=new Date())return toast('Le match a commencé');
+  const o=state.pronos[id]||(state.pronos[id]={'1':0,N:0,'2':0,mine:null});if(o.mine===c)return;
+  if(o.mine)o[o.mine]--;o[c]++;o.mine=c;renderTribune();
+  const {error}=await sb.from('pronos_fans').upsert({match_id:id,user_id:uid(),choix:c,maj:new Date().toISOString()});
+  if(error){toastErr('Prono non enregistré');loadTribune();}}
+// le choc du jour : prochain match avec un gros club, sinon le prochain match
+const TRIB_GROS=['PSG','OL','OM','LOSC','ASM','RCL','RMA','BAR','FCB','MCI','LIV','ARS','INT','JUV','MIL','BVB'];
+function tribChoc(list){const a=list.filter(m=>!TRIB_LIVE.includes(m.statut)&&new Date(m.debut)>new Date());if(!a.length)return null;
+  const s=m=>(TRIB_GROS.includes(sigle(m.dom))?1:0)+(TRIB_GROS.includes(sigle(m.ext))?1:0);
+  const proche=a.filter(m=>new Date(m.debut)-Date.now()<36e5*30);return (proche.length?proche:a.slice(0,3)).sort((x,y)=>s(y)-s(x)||new Date(x.debut)-new Date(y.debut))[0];}
+const tribA=c=>/^#[0-9a-f]{6}$/i.test(c)?c+'55':'transparent';
+function tribHero(m){const ms=new Date(m.debut)-Date.now(),h=Math.floor(ms/36e5),mn=Math.floor(ms%36e5/6e4);
+  const quand=ms<864e5?`Coup d'envoi dans ${h?h+' h ':''}${String(mn).padStart(h?2:1,'0')}${h?'':' min'}`:new Date(m.debut).toLocaleDateString('fr-FR',{weekday:'long',hour:'2-digit',minute:'2-digit'});
+  const [,c1]=tribClub(m.dom),[,c2]=tribClub(m.ext);
+  return `<div class="card" style="padding:16px 14px;cursor:pointer;background:linear-gradient(120deg,${tribA(c1)},transparent 45%,transparent 55%,${tribA(c2)}),var(--bg-card);border:1px solid var(--border);" onclick="openProMatch(${m.id})">
+    <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;"><span style="color:#facc15;">🔥 Le choc ${ms<864e5?'du jour':'à venir'}</span><span style="color:var(--text-faint);">${esc(m.ligue)}</span></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:12px;">${tribTeam(m.dom,0)}<div style="text-align:center;min-width:90px;"><div style="font-family:Anton,sans-serif;font-size:28px;">${new Date(m.debut).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div>
+      <div style="font-size:11.5px;color:var(--text-dim);font-weight:700;">${esc(quand)}</div></div>${tribTeam(m.ext,1)}</div>
+    ${tribVote(m)}
+    <div style="display:flex;gap:8px;margin-top:10px;"><button class="pill" style="flex:1;justify-content:center;" onclick="event.stopPropagation();openMaCompo(${m.id},${m.dom_id})"><i class="ic ic-edit"></i> Ma compo</button>
+      <button class="pill" style="flex:1;justify-content:center;" onclick="event.stopPropagation();tribPost(${m.id},'debat')"><i class="ic ic-chat"></i> En débattre</button></div></div>`;}
+// onglet Classement
+function renderClassement(){const C=state.classement||[],B=state.buteurs||[];
+  const ligues=[...new Set(C.map(r=>r.ligue).concat(B.map(b=>b.ligue)))];const lg=ligues.includes(state.tribLigue)?state.tribLigue:ligues[0];
+  $('#tribLigues').innerHTML=ligues.length>1?ligues.map((l,i)=>`<div class="pill ${lg===l?'active':''}" onclick="state.tribLigue=${JSON.stringify(l).replace(/"/g,'&quot;')};renderTribune()">${esc(l)}</div>`).join(''):'';
+  if(!lg){$('#tribList').innerHTML='<div style="color:var(--text-faint);text-align:center;padding:30px 0;">Le classement arrive dans moins d\'une heure.</div>';return;}
+  const T=C.filter(r=>r.ligue===lg),n=T.length,forme=f=>(f||'').split(',').filter(Boolean).slice(-5).map(x=>`<span style="width:7px;height:7px;border-radius:50%;display:inline-block;background:${x==='W'?'#22c55e':x==='D'?'#9ca3af':'#ef4444'};"></span>`).join('');
+  const zone=p=>lg!=='Ligue 1'?(p<=8?'#22c55e':p<=24?'#3b82f6':'transparent'):p<=3?'#22c55e':p===4?'#3b82f6':p<=6?'#f59e0b':p>n-3?'#ef4444':'transparent';
+  const rows=T.map(r=>`<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid var(--border);">
+      <span style="width:3px;height:22px;border-radius:2px;background:${zone(r.pos)};"></span><span style="width:20px;text-align:right;font-weight:800;font-size:13px;">${r.pos}</span>${tribBadge(r.equipe,26)}
+      <span style="flex:1;min-width:0;font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.equipe)}</span>
+      <span style="display:flex;gap:3px;">${forme(r.forme)}</span><span style="width:26px;text-align:right;font-size:12px;color:var(--text-dim);">${r.joues}</span>
+      <span style="width:32px;text-align:right;font-size:12px;color:var(--text-dim);">${r.diff>0?'+':''}${r.diff}</span><span style="width:28px;text-align:right;font-family:Anton,sans-serif;font-size:16px;">${r.pts}</span></div>`).join('');
+  const leg=lg==='Ligue 1'?'<span style="color:#22c55e;">●</span> LdC <span style="color:#3b82f6;">●</span> Barrage LdC <span style="color:#f59e0b;">●</span> Europa / Conf. <span style="color:#ef4444;">●</span> Relégation':'<span style="color:#22c55e;">●</span> Huitièmes <span style="color:#3b82f6;">●</span> Barrages';
+  const Bt=B.filter(b=>b.ligue===lg);
+  $('#tribList').innerHTML=(T.length?`<div class="card" style="padding:0;overflow:hidden;"><div style="display:flex;gap:8px;padding:10px;font-size:11px;color:var(--text-faint);font-weight:700;"><span style="flex:1;">Équipe</span><span>Forme</span><span style="width:26px;text-align:right;">J</span><span style="width:32px;text-align:right;">Diff</span><span style="width:28px;text-align:right;">Pts</span></div>${rows}</div>
+    <div style="font-size:11px;color:var(--text-faint);margin:2px 4px;">${leg}</div>`:'')
+   +(Bt.length?`<div style="font-weight:800;font-size:14px;margin:12px 4px 0;">⚽ Meilleurs buteurs</div><div class="card" style="padding:0;overflow:hidden;">${Bt.map(b=>`<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;${b.rang>1?'border-top:1px solid var(--border);':''}">
+      <span style="width:18px;font-weight:800;font-size:13px;color:${b.rang<=3?'#facc15':'var(--text-dim)'};">${b.rang}</span>${tribBadge(b.equipe,24)}<div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:13.5px;">${esc(b.joueur)}</div><div style="font-size:11.5px;color:var(--text-faint);">${esc(b.equipe)}${b.passes?' · '+b.passes+' passe'+(b.passes>1?'s':'')+' déc.':''}</div></div>
+      <span style="font-family:Anton,sans-serif;font-size:20px;">${b.buts}</span></div>`).join('')}</div>`:'');}
 function setTribTab(k){state.tribTab=k;renderTribune();}
 function setTribLigue(i){const l=[...new Set(state.pro.map(m=>m.ligue))][i];state.tribLigue=state.tribLigue===l?null:l;renderTribune();}
 const TRIB_CLUBS={'paris saint-germain':['PSG','#004170','#da291c'],psg:['PSG','#004170','#da291c'],'olympique lyon':['OL','#1d3f8f','#da291c'],lyon:['OL','#1d3f8f','#da291c'],marseille:['OM','#2faee0','#ffffff'],
@@ -6342,13 +6398,15 @@ function tribTeam(n,side){return `<div style="flex:1;min-width:0;display:flex;fl
   <span style="font-weight:700;font-size:13px;text-align:center;line-height:1.2;">${esc(n)}</span></div>`;}
 function renderTribune(){
   const tab=state.tribTab, L=state.pro;
-  $('#tribTabs').innerHTML=[['avant','clock','Avant-match'],['resultats','chart','Résultats']].map(([k,ic,l])=>`<div class="pill ${tab===k?'active':''}" onclick="setTribTab('${k}')"><i class="ic ic-${ic}"></i> ${l}</div>`).join('');
+  $('#tribTabs').innerHTML=[['avant','clock','Avant-match'],['resultats','chart','Résultats'],['classement','trophy','Classement']].map(([k,ic,l])=>`<div class="pill ${tab===k?'active':''}" onclick="setTribTab('${k}')"><i class="ic ic-${ic}"></i> ${l}</div>`).join('');
+  if(tab==='classement')return renderClassement();
   const ligues=[...new Set(L.map(m=>m.ligue))];
   $('#tribLigues').innerHTML=ligues.length>1?ligues.map(l=>`<div class="pill ${state.tribLigue===l?'active':''}" onclick="setTribLigue(${ligues.indexOf(l)})">${esc(l)}</div>`).join(''):'';
   let list=L.filter(m=>!state.tribLigue||m.ligue===state.tribLigue);
   list=tab==='avant'?list.filter(m=>!TRIB_FIN.includes(m.statut)):list.filter(m=>TRIB_FIN.includes(m.statut)||TRIB_LIVE.includes(m.statut)).reverse();
   const day=d=>new Date(d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-  let last='', h='';
+  const choc=tab==='avant'?tribChoc(list):null; if(choc)list=list.filter(m=>m!==choc);
+  let last='', h=choc?tribHero(choc):'';
   const auj=new Date().toDateString(), dem=new Date(Date.now()+864e5).toDateString(), hier=new Date(Date.now()-864e5).toDateString();
   const jour=d=>{const x=new Date(d).toDateString();return x===auj?'Aujourd\'hui':x===dem?'Demain':x===hier?'Hier':day(d);};
   list.forEach(m=>{const dd=jour(m.debut); if(dd!==last){h+=`<div style="font-weight:800;font-size:13px;color:var(--text-dim);margin:10px 4px 0;text-transform:capitalize;">${dd}</div>`;last=dd;}
@@ -6357,13 +6415,13 @@ function renderTribune(){
     const droite=fin?`<span style="font-size:11.5px;color:var(--text-faint);font-weight:700;">Terminé</span>`
       :live?`<span style="font-size:11.5px;color:#ef4444;font-weight:800;">● ${m.statut==='HT'?'Mi-temps':'En direct'}${m.minute?' '+m.minute+'\'':''}</span>`
       :`<span style="font-family:Anton,sans-serif;font-size:19px;">${new Date(m.debut).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</span><span style="font-size:11.5px;font-weight:800;color:var(--accent);margin-top:2px;">Ma compo ›</span>`;
-    h+=`<div class="card" style="padding:12px 14px;cursor:pointer;display:flex;align-items:center;gap:12px;" onclick="openProMatch(${m.id})">
+    h+=`<div class="card" style="padding:12px 14px;cursor:pointer;" onclick="openProMatch(${m.id})"><div style="display:flex;align-items:center;gap:12px;">
       <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;">
         <div style="font-size:11px;color:var(--text-faint);font-weight:600;">${esc(m.ligue)}${m.journee?' · '+esc(m.journee.replace('Journée ','J')):''}</div>
         ${ligne(m.dom,bd,!fin||bd>=be)}${ligne(m.ext,be,!fin||be>=bd)}</div>
       ${fin||live?`<div style="width:1px;align-self:stretch;background:var(--border);"></div><div style="min-width:64px;display:flex;justify-content:center;">${droite}</div>`
         :`<div style="width:1px;align-self:stretch;background:var(--border);"></div><div style="min-width:78px;display:flex;flex-direction:column;align-items:center;">${droite}</div>`}
-    </div>`;});
+    </div>${tribVote(m)}</div>`;});
   $('#tribList').innerHTML=h||`<div style="color:var(--text-faint);text-align:center;padding:30px 0;">${tab==='avant'?'Pas de match à venir pour l\'instant.':'Pas encore de résultat cette semaine.'}</div>`;
 }
 function tribPost(id,k){const m=state.pro.find(x=>x.id===id);if(!m)return;closeSheets();const fin=TRIB_FIN.includes(m.statut);
