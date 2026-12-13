@@ -1798,6 +1798,7 @@ function mediaHtml(p){
 const CONTACT_EMAIL='foot.contact.zone@gmail.com';   // ← mets ici l'adresse de contact de FootZone (obligatoire pour le RGPD)
 const lsGet=k=>{try{return localStorage.getItem(k);}catch(e){return null;}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
+const BOOT_T=Date.now(); const bootPhase=()=>Date.now()-BOOT_T<12000;
 function statsAllowed(){
   if(lsGet('fz_consent')!=='oui')return false;
   if(state.profile&&state.profile.age_15plus===false)return false;   // moins de 15 ans : jamais de mesure
@@ -5025,7 +5026,9 @@ $('#fabBtn').addEventListener('click',()=>{
 let map=null,markers=[];
 function initMap(){
   try{
-    map=L.map('map',{zoomControl:false,attributionControl:true,maxBounds:WORLD,maxBoundsViscosity:1,worldCopyJump:false,minZoom:2}).setView([45.748,4.880],11);
+    const _lv=(()=>{try{return JSON.parse(lsGet('fz_view')||'null');}catch(e){return null;}})();
+    map=L.map('map',{zoomControl:false,attributionControl:true,maxBounds:WORLD,maxBoundsViscosity:1,worldCopyJump:false,minZoom:2}).setView(_lv?[_lv[0],_lv[1]]:[45.748,4.880],_lv?_lv[2]:11);
+    map.on('moveend',()=>{const c=map.getCenter();lsSet('fz_view',JSON.stringify([+c.lat.toFixed(4),+c.lng.toFixed(4),map.getZoom()]));});
     fitWorldZoom(); map.on('resize',fitWorldZoom);
     map.createPane('fzLabels'); map.getPane('fzLabels').style.zIndex=640; map.getPane('fzLabels').style.pointerEvents='none';
     map.attributionControl.setPrefix(false);
@@ -5143,6 +5146,7 @@ function zoneFilter(z,q){
   return q.eq('region',z.code);
 }
 async function flyToZone(z,rows){
+  if(rows.length&&bootPhase()){map.fitBounds(L.latLngBounds(rows.map(t=>[t.lat,t.lng])).pad(0.1),{maxZoom:14,animate:false});return;}
   if(rows.length){map.flyToBounds(L.latLngBounds(rows.map(t=>[t.lat,t.lng])).pad(0.1),{maxZoom:14});return;}
   if(z.kind==='ville'&&z.centre){map.flyTo([z.centre[1],z.centre[0]],13);return;}
   try{
@@ -5166,7 +5170,7 @@ async function openZone(z,opts={}){
   updateHint();
   const bounds=drawZone(await geomP);
   if(state.zone!==z)return;
-  if(bounds&&bounds.isValid())map.flyToBounds(bounds,{padding:[18,18],maxZoom:15});
+  if(bounds&&bounds.isValid()){if(bootPhase())map.fitBounds(bounds,{padding:[18,18],maxZoom:15,animate:false});else map.flyToBounds(bounds,{padding:[18,18],maxZoom:15});}
   else flyToZone(z,data);
   try{await loadZoneOsm(z);}catch(e){state.zoneOsmError=e.message;const el=$('#zoneOsmCount');if(el)el.innerHTML=osmCountText();}
 }
@@ -5705,8 +5709,11 @@ async function askLocation(){
     if(!lsGet('fz_geo_tip')){lsSet('fz_geo_tip','1');toast('Active la localisation de FootZone dans les réglages du navigateur pour voir les terrains autour de toi');}
     return;
   }
+  // déjà répondu : on ne redemande pas à chaque ouverture
+  if(lsGet('fz_geo_ok'))return locateUser(false);
+  if(+(lsGet('fz_geo_later')||0)>Date.now()-7*864e5)return zoneFromProfile();
   confirmBox('Te situer sur la carte ?','FootZone ouvre la carte sur ta ville pour te montrer les terrains et les matchs autour de toi. Ta position n\'est jamais enregistrée.',
-    'Me localiser','Plus tard',()=>locateUser(true),()=>zoneFromProfile());
+    'Me localiser','Plus tard',()=>{lsSet('fz_geo_ok','1');locateUser(true);},()=>{lsSet('fz_geo_later',String(Date.now()));zoneFromProfile();});
 }
 function useGeoForProfile(){
   const c=state.userCommune; if(!c)return;
