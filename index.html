@@ -2033,6 +2033,28 @@ async function annulerMatch(id){
   const {error}=await sb.from('matchs').update({statut:'annule'}).eq('id',id);
   if(error)return fail(error,'match'); refreshMatchViews();
 }
+// ===== Quoi de neuf : chaque nouveauté (table fz_nouveautes) est annoncée une fois =====
+async function checkNouveautes(){
+  if(!lsGet('fz_intro_done')||state.deepDone)return; // pas au tout premier lancement
+  const {data}=await sb.from('fz_nouveautes').select('id').order('id',{ascending:false}).limit(1);
+  const last=data?.[0]?.id; if(!last)return;
+  const vu=+(lsGet('fz_nouv_vu')||0);
+  if(!vu&&!uid()){lsSet('fz_nouv_vu',String(last));return;}
+  if(last>vu&&!$('.sheet.show'))openNouveautes();
+}
+async function openNouveautes(){
+  const {data}=await sb.from('fz_nouveautes').select('*').order('id',{ascending:false}).limit(15);
+  const L=data||[]; if(L[0])lsSet('fz_nouv_vu',String(L[0].id));
+  const vu=state.nouvVu??0;
+  openSheet('sheetShare',`<div class="sheet-handle"></div>
+    <div class="section-pad" style="display:flex;justify-content:space-between;align-items:center;"><div style="font-weight:800;font-size:16px;">🆕 Quoi de neuf sur FootZone</div>${closeBtn}</div>
+    <div class="sheet-body section-pad" style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">
+      ${L.map((n,i)=>`<div class="card" style="padding:12px 14px;${i===0?'border-color:rgba(34,197,94,.45);':''}">
+        <div style="display:flex;justify-content:space-between;gap:8px;"><b style="font-size:14.5px;">${esc(n.titre)}</b><span style="font-size:11px;color:var(--text-faint);white-space:nowrap;">${new Date(n.created_at).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</span></div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:5px;line-height:1.45;">${esc(n.corps)}</div>
+        ${n.onglet?`<button class="pill ${i===0?'active':''}" style="margin-top:9px;font-size:12.5px;${i===0?greenBtn:''}" onclick="closeSheets();showTab('${esc(n.onglet)}')">Essayer ›</button>`:''}</div>`).join('')||'<div style="color:var(--text-faint);text-align:center;padding:20px;">Rien de neuf pour l\'instant.</div>'}
+    </div>`);
+}
 // ===== Ligues de pronos entre potes (1 point par bon prono 1/N/2) =====
 async function renderLigues(){
   $('#tribLigues').innerHTML='';const box=$('#tribList');
@@ -2613,7 +2635,7 @@ async function loadBadges(played,B,P){
    NOTIFICATIONS
    ========================================================= */
 state.notifs=[]; state.notifChannel=null;
-const NOTIF_IC={nouveau_match:'ball',rejoint:'users',complet:'check',resultat:'chart',bravo:'thumb',conteste:'alert',arbitrage:'shield',moderation:'shield',rappel:'clock',saisir:'edit',abonne:'users',pourboire:'ball',demande:'lock',accepte:'check',invite:'share',communaute:'chat',jouer:'ball'};
+const NOTIF_IC={nouveau_match:'ball',rejoint:'users',complet:'check',resultat:'chart',bravo:'thumb',conteste:'alert',arbitrage:'shield',moderation:'shield',rappel:'clock',saisir:'edit',abonne:'users',pourboire:'ball',demande:'lock',accepte:'check',invite:'share',communaute:'chat',jouer:'ball',nouveaute:'gift'};
 function notifBell(id){return `<button class="notif-btn" id="${id}" aria-label="Notifications" onclick="openNotifs()"><i class="ic ic-bell"></i><span class="notif-count" hidden></span></button>`;}
 function updateBells(){
   const n=state.notifs.filter(x=>!x.lu).length, guest=!uid();
@@ -2638,7 +2660,7 @@ function subscribeNotifs(){
 /* Notifications façon Instagram : catégories, regroupement par date, avatars, abonnés à suivre en retour */
 const NOTIF_CATS=[['tout','Tout'],['matchs','Matchs'],['abonnes','Abonnés'],['bravos','Bravos'],['footzone','FootZone']];
 const NOTIF_CAT_OF={nouveau_match:'matchs',rejoint:'matchs',complet:'matchs',resultat:'matchs',rappel:'matchs',saisir:'matchs',conteste:'matchs',arbitrage:'matchs',
-  abonne:'abonnes',demande:'abonnes',accepte:'abonnes',bravo:'bravos',pourboire:'bravos',invite:'footzone',communaute:'footzone',jouer:'footzone',moderation:'footzone'};
+  abonne:'abonnes',demande:'abonnes',accepte:'abonnes',bravo:'bravos',pourboire:'bravos',invite:'footzone',communaute:'footzone',jouer:'footzone',moderation:'footzone',nouveaute:'footzone'};
 function notifBucket(d){const t=new Date(d), n=new Date(), j0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime(), x=t.getTime();
   if(x>=j0)return "Aujourd'hui"; if(x>=j0-864e5)return 'Hier'; if(x>=j0-7*864e5)return '7 derniers jours'; if(x>=j0-30*864e5)return '30 derniers jours'; return 'Plus ancien';}
 async function openNotifs(){
@@ -2727,6 +2749,7 @@ function renderNotifs(){
 async function notifGo(id){
   const n=state.notifs.find(x=>x.id===id); if(!n)return; closeSheets();
   if(n.type==='invite')return inviterPotes();
+  if(n.type==='nouveaute')return openNouveautes();
   if(n.type==='communaute'){showTab('debats');return openCompose('Salut tout le monde 👋 Moi c\'est … , je joue à … (ville / city). Qui est chaud pour un match ? #Présentation');}
   if(n.type==='jouer'&&/^🔥/.test(n.titre||'')){showTab('carte');return setTimeout(openChauds,300);}
   if(n.type==='jouer'){showTab('carte');return toast('Choisis un city sur la carte, puis « Créer un match » ⚽');}
@@ -5030,7 +5053,7 @@ async function bootApp(){
   await fillRankZone();
   await Promise.all([terr,loadFeed(),renderRanking(),guest?null:loadConvos()]);
   if(!guest)subscribeMessages();
-  installBells(); loadNotifs().catch(()=>{}); loadChauds().catch(()=>{}); subscribeNotifs(); openDeepLink().catch(()=>{}); syncPush();
+  installBells(); loadNotifs().catch(()=>{}); loadChauds().catch(()=>{}); setTimeout(()=>checkNouveautes().catch(()=>{}),2500); subscribeNotifs(); openDeepLink().catch(()=>{}); syncPush();
   loadAppConfig().catch(()=>{}); loadFollowing().catch(()=>{}).then(()=>loadStories().catch(()=>{}));
   if(!guest&&state.justSignedIn){state.justSignedIn=false;state.located=true;setTimeout(askLocation,500);}
   else if(!state.located){state.located=true;locateQuiet(!!$('#intro'));}
@@ -7488,6 +7511,7 @@ const KB_PLUS=[
   {k:['a creer','gris','libre service','categorie','five','city','universite'],a:'Les couleurs de la carte : <b>bleu</b> City stade, <b>rouge</b> Five, <b>vert</b> Club, <b>violet</b> Université, <b>turquoise</b> Libre service. Le filtre « À créer » montre les terrains pas encore sur FootZone : touche-en un pour l\'ajouter.',go:'carte'},
   {k:['bot','bots','faux compte'],a:'Les comptes marqués <b>BOT</b> sont des comptes automatiques de FootZone : ils lancent des débats et montrent comment marche le classement. Ce ne sont pas de vraies personnes.'},
   {k:['debattre actu','article'],a:'Sous chaque article de ZoneActu, touche « En débattre » : un post est préparé avec le lien de l\'article.',go:'actu'},
+  {k:['nouveau','nouveaute','nouveautes','quoi de neuf','mise a jour','nouvelle fonction'],a:'Toutes les nouveautés de FootZone sont dans « Quoi de neuf ». Tu reçois aussi une notif à chaque nouvelle fonction.',act:[['Quoi de neuf',"closeSheets();openNouveautes()"]]},
   {k:['ligue','ligues','pronos entre potes','defi','défi','classement pronos'],a:'Dans ZoneTribune, onglet <b>Ligues</b> : crée ta ligue de pronos, envoie le lien à tes potes, et chaque bon prono 1 / N / 2 rapporte 1 point. Classement de la semaine et depuis le début.',act:[['Ouvrir les ligues',"closeSheets();state.tribTab='pronos';showTab('tribune')"]]},
   {k:['carte joueur','carte fut','ma carte','note','story'],a:'Dans MyZone, touche <b>🃏 Ma carte joueur</b> : ta carte façon FUT avec ta note, tes matchs, buts, passes et victoires, prête à partager en story.',act:[['Voir ma carte',"closeSheets();showTab('profil');setTimeout(openCarteJoueur,400)"]]},
   {k:['chaud','chauds','dispo','disponible','ce soir','personne pour jouer','trouver des joueurs'],a:'Touche <b>🔥 Chaud ce soir</b> sur la carte : tu dis que t\'es dispo aujourd\'hui. Dès que vous êtes 6 dans ta ville, tout le monde reçoit une notif pour lancer le match. Ça s\'efface tout seul à minuit.',act:[['Je suis chaud',"closeSheets();showTab('carte');openChauds()"]]},
