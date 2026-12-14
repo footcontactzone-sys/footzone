@@ -50,7 +50,19 @@ if C.get('music'):
 fx = np.zeros(N)
 boom = load(UP + '75d2fd3d-bithuh-vine-boom-392646.mp3'); boom = boom[max(0, int(np.argmax(np.abs(boom) > .1*np.max(np.abs(boom)))) - 200):];
 ahh = load('/mnt/user-data/outputs/ahhh-candidat-2.mp3')
-for t, kind in C['sfx']: put(fx, (boom if kind == 'boom' else ahh)/max(1e-6, np.max(np.abs(boom if kind == 'boom' else ahh))), sh(t) if kind == 'boom' else t, .55)
+# « snipe » : tir de sniper façon mème TikTok (claquement sec + coup sourd + écho), fabriqué ici donc sans droits
+def mk_snipe():
+    rng = np.random.default_rng(7); n = int(1.1*SR); tt = np.arange(n)/SR
+    crack = rng.standard_normal(n)*np.exp(-tt/.012); crack = np.diff(crack, prepend=0)*3
+    body = np.sin(2*np.pi*(95*np.exp(-tt*6))*tt)*np.exp(-tt/.18)
+    tail = np.convolve(rng.standard_normal(n), np.ones(40)/40, 'same')*np.exp(-tt/.35)*.5
+    s = crack + body*1.2 + tail
+    for d, g in ((.11, .45), (.23, .25), (.38, .12)):
+        k = int(d*SR); s[k:] += s[:n-k]*g
+    return s/np.max(np.abs(s))
+snipe = mk_snipe()
+def sfx_of(kind): return boom if kind == 'boom' else snipe if kind == 'snipe' else ahh
+for t, kind in C['sfx']: put(fx, sfx_of(kind)/max(1e-6, np.max(np.abs(sfx_of(kind)))), sh(t) if kind in ('boom', 'snipe') else t, .6 if kind == 'snipe' else .55)
 for p, d, kind in PA:
     if kind == 'ahhh': put(fx, ahh/np.max(np.abs(ahh)), sh(p) - d + .05, .6)
     else: put(fx, boom/np.max(np.abs(boom)), sh(p) - d, .6)   # vine boom à l'arrivée de chaque mème

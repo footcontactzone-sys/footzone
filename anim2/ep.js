@@ -66,9 +66,11 @@ function frame(t){ X.setTransform(1, 0, 0, 1, 0, 0); if (memeDraw(t)) return;
   if (DATA.BADGE) badge(DATA.BADGE);
   // titre d'accroche : visible dès la 1re image (pas de fondu), qui « tape » puis se pose, taille ajustée à l'écran
   if (t < DATA.HOOK_T){ const a = cl((DATA.HOOK_T - t)/.25, 0, 1), pop = 1 + .25*Math.max(0, 1 - t/.18);
-    DATA.HOOK.forEach(([s, c], i) => { X.save(); X.font = '400 128px Anton, "Noto Color Emoji"'; const w = X.measureText(s).width, sz = Math.min(128, 128*880/Math.max(1, w)); X.restore();
+    DATA.HOOK.forEach(([s, c], i) => { X.save(); X.font = '400 128px Anton, "Noto Color Emoji"'; const w = X.measureText(s).width, sz = Math.min(128, 128*800/Math.max(1, w)); X.restore();
       X.save(); X.translate(540, 340 + i*125); X.scale(pop, pop); aText(s, 0, 0, sz, c, a); X.restore(); }); }
   footBanner();
+  // flash blanc sur chaque « snipe »
+  const fl = (DATA.FLASH || []).find(f => t >= f && t < f + .3); if (fl != null){ X.fillStyle = `rgba(255,255,255,${.85*(1 - (t - fl)/.3)})`; X.fillRect(0, 0, W, H); }
   if (SCENES[sh[0]].appli) { X.save(); X.font = '800 30px Inter, "Noto Color Emoji"'; X.fillStyle = 'rgba(15,23,42,.9)'; X.beginPath(); X.roundRect(40, 170, 250, 56, 28); X.fill(); X.fillStyle = '#86efac'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('📱 VUE APPLI', 165, 199); X.restore(); }
   const n = (DATA.NOTES || []).find(n => t >= n[0] && t < n[1]); if (n) notePill(n[2]);
   capsDraw(t); }

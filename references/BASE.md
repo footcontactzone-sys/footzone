@@ -70,3 +70,4 @@ Références : les 4 vidéos de ce dossier. Toute nouvelle vidéo part de là, P
 - 1re image = déjà l'action + le gros titre d'accroche visible dès t=0 (pas de fondu), avec un coup de zoom/secousse sur les 0,4 premières secondes (géré par ep.js).
 - Bandeau « 📍 footzone.app » visible en haut à droite pendant toute la vidéo (footBanner() dans ep.js), pour que même ceux qui partent à 4 s voient le nom.
 - FootZone cité/montré avant 8 s quand le scénario le permet.
+- Bruitage « snipe » (14/12) : tir de sniper fait maison (claquement + coup sourd + écho, sans droits) + flash blanc 0,3 s ; à utiliser comme le vine boom sur les punchlines : sfx [t, "snipe"].
