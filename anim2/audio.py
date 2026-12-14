@@ -61,8 +61,9 @@ def mk_snipe():
         k = int(d*SR); s[k:] += s[:n-k]*g
     return s/np.max(np.abs(s))
 snipe = load('/home/claude/w/anim2/snipe.wav')   # le vrai snipe du TikTok de référence (le synthé était raté)
-def sfx_of(kind): return boom if kind == 'boom' else snipe if kind == 'snipe' else ahh
-for t, kind in C['sfx']: put(fx, sfx_of(kind)/max(1e-6, np.max(np.abs(sfx_of(kind)))), sh(t) if kind in ('boom', 'snipe') else t, .6 if kind == 'snipe' else .55)
+ftg = load('/mnt/user-data/outputs/allez-ftg.mp3')   # « allez ferme ta gueule » : son à part, jamais collé au « ahhh »
+def sfx_of(kind): return boom if kind == 'boom' else snipe if kind == 'snipe' else ftg if kind == 'ftg' else ahh
+for t, kind in C['sfx']: put(fx, sfx_of(kind)/max(1e-6, np.max(np.abs(sfx_of(kind)))), sh(t) if kind in ('boom', 'snipe', 'ftg') else t, .6 if kind == 'snipe' else .55)
 for p, d, kind in PA:
     if kind == 'ahhh': put(fx, ahh/np.max(np.abs(ahh)), sh(p) - d + .05, .6)
     else: put(fx, boom/np.max(np.abs(boom)), sh(p) - d, .6)   # vine boom à l'arrivée de chaque mème
