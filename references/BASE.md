@@ -70,4 +70,5 @@ Références : les 4 vidéos de ce dossier. Toute nouvelle vidéo part de là, P
 - 1re image = déjà l'action + le gros titre d'accroche visible dès t=0 (pas de fondu), avec un coup de zoom/secousse sur les 0,4 premières secondes (géré par ep.js).
 - Bandeau « 📍 footzone.app » visible en haut à droite pendant toute la vidéo (footBanner() dans ep.js), pour que même ceux qui partent à 4 s voient le nom.
 - FootZone cité/montré avant 8 s quand le scénario le permet.
-- Bruitage « snipe » (14/12) : tir de sniper fait maison (claquement + coup sourd + écho, sans droits) + flash blanc 0,3 s ; à utiliser comme le vine boom sur les punchlines : sfx [t, "snipe"].
+- Bruitage « snipe » (14/12) : le vrai son du TikTok de référence (anim2/snipe.wav, le synthé maison était nul) + flash blanc 0,3 s ; sur les punchlines comme le vine boom : sfx [t, "snipe"].
+- « ahhh » : utiliser anim2/ahhh-seul.mp3 (le « ahhh » SEUL). Le « allez ferme ta gueule » est un autre son, ne jamais les coller ensemble.

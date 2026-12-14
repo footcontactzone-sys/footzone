@@ -49,7 +49,7 @@ if C.get('music'):
     m_ = load(C['music']); m_ = np.tile(m_, int(np.ceil(N/len(m_))))[:N]; mus = m_/np.max(np.abs(m_))*.9
 fx = np.zeros(N)
 boom = load(UP + '75d2fd3d-bithuh-vine-boom-392646.mp3'); boom = boom[max(0, int(np.argmax(np.abs(boom) > .1*np.max(np.abs(boom)))) - 200):];
-ahh = load('/mnt/user-data/outputs/ahhh-candidat-2.mp3')
+ahh = load('/mnt/user-data/outputs/ahhh-seul.mp3')   # le « ahhh » seul (sans le « allez ferme ta gueule » qui suit)
 # « snipe » : tir de sniper façon mème TikTok (claquement sec + coup sourd + écho), fabriqué ici donc sans droits
 def mk_snipe():
     rng = np.random.default_rng(7); n = int(1.1*SR); tt = np.arange(n)/SR
@@ -60,7 +60,7 @@ def mk_snipe():
     for d, g in ((.11, .45), (.23, .25), (.38, .12)):
         k = int(d*SR); s[k:] += s[:n-k]*g
     return s/np.max(np.abs(s))
-snipe = mk_snipe()
+snipe = load('/home/claude/w/anim2/snipe.wav')   # le vrai snipe du TikTok de référence (le synthé était raté)
 def sfx_of(kind): return boom if kind == 'boom' else snipe if kind == 'snipe' else ahh
 for t, kind in C['sfx']: put(fx, sfx_of(kind)/max(1e-6, np.max(np.abs(sfx_of(kind)))), sh(t) if kind in ('boom', 'snipe') else t, .6 if kind == 'snipe' else .55)
 for p, d, kind in PA:
