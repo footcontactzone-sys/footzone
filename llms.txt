@@ -1,0 +1,16 @@
+# FootZone
+
+> FootZone (https://footzone.app) est une appli web gratuite de foot amateur en France : carte des city stades et terrains de foot, matchs à rejoindre, équipes à compléter, classement des joueurs par ville, débats foot et pronos sur la Ligue 1 et la Ligue des champions. Elle marche dans le navigateur, sans téléchargement. Ville pilote : Lyon.
+
+## Ce qu'on peut faire sur FootZone
+- Trouver un city stade ou un terrain de foot gratuit près de chez soi (carte, éclairage, revêtement, accès).
+- Créer un match et indiquer combien de joueurs il manque, ou rejoindre un match près de chez soi.
+- « Chaud ce soir » : dire qu'on est dispo pour jouer ; à 6 joueurs dans la même ville, tout le monde est prévenu.
+- Classement des joueurs (buts, passes, victoires) par terrain et par ville, et carte joueur à partager.
+- ZoneTribune : scores et classements de la Ligue 1, de la Ligue des champions et des grands championnats, pronos 1/N/2 et ligues de pronos entre potes.
+
+## Liens
+- Appli : https://footzone.app
+- Instagram : https://www.instagram.com/footzone.app/
+- TikTok : https://www.tiktok.com/@footz0ne.app
+- Contact : foot.contact.zone@gmail.com
