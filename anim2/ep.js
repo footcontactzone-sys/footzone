@@ -53,13 +53,22 @@ function badgeAt(s, y, al){ X.save(); X.globalAlpha = al; X.font = '800 42px Int
 function memeDraw(t){ const m = DATA.MEMES.find(m => t >= m[0] && t < m[1]); if (!m) return false; const im = IMGS[m[2]], u = t - m[0], z = 1 + .04*Math.min(1, u/2) + .06*Math.max(0, 1 - u/.1);
   const sb = Math.max(W/im.width, H/im.height)*1.1; X.save(); X.filter = 'blur(40px) brightness(.45)'; X.drawImage(im, (W - im.width*sb)/2, (H - im.height*sb)/2, im.width*sb, im.height*sb); X.restore();
   const s = W/im.width*z; X.drawImage(im, (W - im.width*s)/2, (H - im.height*s)/2 - 60, im.width*s, im.height*s); return true; }
+// bandeau footzone.app visible pendant toute la vidéo (même ceux qui zappent à 4 s voient le nom)
+function footBanner(){ X.save(); X.font = '900 32px Inter, "Noto Color Emoji"'; const s = '📍 footzone.app', w = X.measureText(s).width + 44; X.fillStyle = 'rgba(22,163,74,.95)'; X.beginPath(); X.roundRect(1040 - w, 168, w, 60, 30); X.fill();
+  X.fillStyle = '#fff'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText(s, 1040 - w/2, 199); X.restore(); }
 /* ---------- image complète ---------- */
 function frame(t){ X.setTransform(1, 0, 0, 1, 0, 0); if (memeDraw(t)) return;
   const sh = DATA.SHOTS.find(s => t >= s[1] && t < s[2]) || DATA.SHOTS[DATA.SHOTS.length - 1]; const u = t - sh[1];
   if (sh[0] === 'END'){ if (DATA_END.card) DATA_END.card(u); else endCardEp(u, DATA_END); return; }
-  SCENES[sh[0]](u, t, sh[3] || {});
+  // 1re image : coup de zoom + secousse pour accrocher tout de suite (règle : action dès la 1re seconde)
+  const pz = Math.max(0, 1 - t/.4); if (pz > 0){ const z = 1 + .1*pz*pz; X.setTransform(z, 0, 0, z, 540*(1 - z) + Math.sin(t*90)*14*pz, 960*(1 - z) + Math.cos(t*77)*10*pz); }
+  SCENES[sh[0]](u, t, sh[3] || {}); X.setTransform(1, 0, 0, 1, 0, 0);
   if (DATA.BADGE) badge(DATA.BADGE);
-  if (t < DATA.HOOK_T){ const a = cl(t/.25, 0, 1)*cl((DATA.HOOK_T - t)/.25, 0, 1); DATA.HOOK.forEach(([s, c], i) => aText(s, 540, 290 + i*125, 128, c, a)); }
+  // titre d'accroche : visible dès la 1re image (pas de fondu), qui « tape » puis se pose, taille ajustée à l'écran
+  if (t < DATA.HOOK_T){ const a = cl((DATA.HOOK_T - t)/.25, 0, 1), pop = 1 + .25*Math.max(0, 1 - t/.18);
+    DATA.HOOK.forEach(([s, c], i) => { X.save(); X.font = '400 128px Anton, "Noto Color Emoji"'; const w = X.measureText(s).width, sz = Math.min(128, 128*880/Math.max(1, w)); X.restore();
+      X.save(); X.translate(540, 340 + i*125); X.scale(pop, pop); aText(s, 0, 0, sz, c, a); X.restore(); }); }
+  footBanner();
   if (SCENES[sh[0]].appli) { X.save(); X.font = '800 30px Inter, "Noto Color Emoji"'; X.fillStyle = 'rgba(15,23,42,.9)'; X.beginPath(); X.roundRect(40, 170, 250, 56, 28); X.fill(); X.fillStyle = '#86efac'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('📱 VUE APPLI', 165, 199); X.restore(); }
   const n = (DATA.NOTES || []).find(n => t >= n[0] && t < n[1]); if (n) notePill(n[2]);
   capsDraw(t); }

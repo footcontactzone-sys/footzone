@@ -64,3 +64,9 @@ Références : les 4 vidéos de ce dossier. Toute nouvelle vidéo part de là, P
 
 ## Appel à l'action (12/12)
 - Ne plus dire « installe » / « télécharge » : FootZone s'ouvre dans le navigateur. Dire « Pas besoin de télécharger : tu cliques sur le lien et t'es dedans en 10 secondes ». Sur l'affiche de fin et dans les descriptions/commentaires épinglés. (À changer quand l'appli sera sur l'App Store / Google Play.)
+
+## Rétention 1re seconde + nom visible (14/12) — OBLIGATOIRE pour toutes les vidéos
+- Stats TikTok du 14/12 : la plupart des spectateurs décrochent à 0:01 (temps moyen 4,5 s, 1,28 % jusqu'au bout, 29 K vues → 8 abonnés).
+- 1re image = déjà l'action + le gros titre d'accroche visible dès t=0 (pas de fondu), avec un coup de zoom/secousse sur les 0,4 premières secondes (géré par ep.js).
+- Bandeau « 📍 footzone.app » visible en haut à droite pendant toute la vidéo (footBanner() dans ep.js), pour que même ceux qui partent à 4 s voient le nom.
+- FootZone cité/montré avant 8 s quand le scénario le permet.
