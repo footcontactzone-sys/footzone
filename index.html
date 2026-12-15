@@ -21,7 +21,8 @@
 <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1320x2868.png">
 <link rel="apple-touch-startup-image" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1080x2340.png">
 <meta name="color-scheme" content="dark">
-<style>html{background:#0c0f14}</style>
+<style>html{background:#0c0f14}@keyframes spin{to{transform:rotate(360deg)}}
+</style>
 <title>FootZone · City stades et matchs de foot gratuits près de chez toi</title>
 <meta name="description" content="Trouve un city stade gratuit près de chez toi, rejoins un match ou complète ton équipe. Carte des terrains de foot, classement des joueurs, pronos Ligue 1. Gratuit, sans téléchargement.">
 <link rel="canonical" href="https://footzone.app/">
@@ -1984,11 +1985,12 @@ async function renderMatchs(t,body){
     </div>`;
   }catch(e){body.innerHTML='<div class="section-pad" style="color:var(--amber);font-size:13px;">Lance la migration 07 dans Supabase pour activer les matchs.</div>';}
 }
-function openCreateMatch(){
+function openCreateMatch(pre){
   const tc=state.terrains.find(x=>x.id===state.currentTerrain);
   if(tc&&tc.type==='club')return toast('Pas de match possible sur un terrain de club');
   if(!needAuth('Crée un compte pour organiser un match'))return;
-  const d=new Date(Date.now()+3600e3); d.setMinutes(0,0,0);
+  let d=new Date(Date.now()+3600e3); d.setMinutes(0,0,0);
+  if(pre&&pre.h!=null){const p=new Date();p.setHours(pre.h,pre.m||0,0,0);if(p>Date.now()+600e3)d=p;}
   const local=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
   openSheet('sheetCompose',`
     <div class="sheet-handle"></div>
@@ -2672,26 +2674,47 @@ const NOTIF_CAT_OF={nouveau_match:'matchs',rejoint:'matchs',complet:'matchs',res
   abonne:'abonnes',demande:'abonnes',accepte:'abonnes',bravo:'bravos',pourboire:'bravos',invite:'footzone',communaute:'footzone',jouer:'footzone',moderation:'footzone',nouveaute:'footzone'};
 function notifBucket(d){const t=new Date(d), n=new Date(), j0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime(), x=t.getTime();
   if(x>=j0)return "Aujourd'hui"; if(x>=j0-864e5)return 'Hier'; if(x>=j0-7*864e5)return '7 derniers jours'; if(x>=j0-30*864e5)return '30 derniers jours'; return 'Plus ancien';}
-async function openNotifs(){
-  if(!needAuth())return;
+// chargement des notifs + abonnés à suivre (réutilisé pour l'actualisation)
+async function notifData(){
   await loadNotifs(); state.notifCat=state.notifCat||'tout';
   const ids=[...new Set(state.notifs.map(n=>n.de_user).filter(Boolean))];
   const [pr,fo]=await Promise.all([
     ids.length?sb.from('profiles').select('id,pseudo,handle,avatar_url').in('id',ids):Promise.resolve({data:[]}),
     sb.from('follows').select('follower,accepte').eq('followed',uid()).limit(500),
-    state.following?Promise.resolve():loadFollowing()]);
+    loadFollowing()]);
   state.notifUsers=new Map((pr.data||[]).map(p=>[p.id,p]));
   const fans=(fo.data||[]).filter(f=>f.accepte!==false&&f.follower!==uid()&&!(state.following||new Set()).has(f.follower)&&!(state.requested||new Set()).has(f.follower)).map(f=>f.follower).slice(0,60);
   const {data:fp}=fans.length?await sb.from('profiles').select('id,pseudo,handle,avatar_url,is_bot').in('id',fans):{data:[]};
-  state.notifFans=(fp||[]).filter(p=>!p.is_bot&&!isBlocked(p.id)); state.notifFansAll=false;
+  state.notifFans=(fp||[]).filter(p=>!p.is_bot&&!isBlocked(p.id));
+}
+function notifSugg(){computeSuggestions().then(L=>{const fan=new Set((state.notifFans||[]).map(p=>p.id));state.notifSugg=L.filter(p=>!fan.has(p.id));if($('#notifBody'))renderNotifs();}).catch(()=>{});}
+async function notifMarkRead(){if(state.notifs.some(n=>!n.lu)){await sb.from('notifications').update({lu:true}).eq('user_id',uid()).eq('lu',false);updateBells();setTimeout(()=>state.notifs.forEach(n=>n.lu=true),0);}}
+async function openNotifs(){
+  if(!needAuth())return;
+  await notifData(); state.notifFansAll=false;
   openSheet('sheetShare',`
     <div class="sheet-handle"></div>
-    <div class="section-pad" style="display:flex;justify-content:space-between;align-items:center;"><div style="font-weight:800;font-size:19px;">Notifications</div>${closeBtn}</div>
+    <div class="section-pad" style="display:flex;justify-content:space-between;align-items:center;"><div style="font-weight:800;font-size:19px;">Notifications</div>
+      <div style="display:flex;gap:8px;align-items:center;"><button class="icon-btn" id="notifRefBtn" aria-label="Actualiser" onclick="notifRefresh()" style="width:40px;height:40px;border-radius:50%;background:var(--bg-card-2);border:none;color:inherit;display:flex;align-items:center;justify-content:center;"><i class="ic ic-refresh"></i></button>${closeBtn}</div></div>
     <div class="pillrow" id="notifCats" style="padding-top:6px;"></div>
+    <div id="notifPull" style="height:0;overflow:hidden;text-align:center;font-size:12.5px;color:var(--text-faint);transition:height .15s;"></div>
     <div class="sheet-body section-pad" id="notifBody" style="display:flex;flex-direction:column;gap:2px;margin-top:4px;"></div>`);
-  state.notifSugg=[]; state.notifSuggAll=false; renderNotifs();
-  computeSuggestions().then(L=>{const fan=new Set((state.notifFans||[]).map(p=>p.id));state.notifSugg=L.filter(p=>!fan.has(p.id));if($('#notifBody'))renderNotifs();}).catch(()=>{});
-  if(state.notifs.some(n=>!n.lu)){await sb.from('notifications').update({lu:true}).eq('user_id',uid()).eq('lu',false);updateBells();setTimeout(()=>state.notifs.forEach(n=>n.lu=true),0);}
+  state.notifSugg=[]; state.notifSuggAll=false; renderNotifs(); notifSugg(); notifMarkRead(); notifPullInit();
+  // tant que la fenêtre est ouverte, on regarde toutes les 30 s s'il y a du nouveau
+  clearInterval(state.notifTimer); state.notifTimer=setInterval(async()=>{ if(!$('#notifBody')){clearInterval(state.notifTimer);return;}
+    const avant=(state.notifs[0]||{}).id; await loadNotifs(); if((state.notifs[0]||{}).id!==avant){await notifData();renderNotifs();notifMarkRead();} },30000);
+}
+// actualiser : bouton ⟳ ou tirer la liste vers le bas
+async function notifRefresh(){
+  const b=$('#notifRefBtn'); if(state.notifBusy)return; state.notifBusy=true; if(b)b.firstChild.style.animation='spin .8s linear infinite';
+  try{ const avant=new Set((state.notifs||[]).map(n=>n.id)); await notifData(); renderNotifs(); notifSugg(); await notifMarkRead();
+    const n=(state.notifs||[]).filter(x=>!avant.has(x.id)).length; toast(n?`${n} nouvelle${n>1?'s':''} notif${n>1?'s':''} 🔔`:'Tu es à jour ✅'); buzz&&buzz(10);
+  }catch(e){toastErr('Actualisation impossible');} finally{state.notifBusy=false; if(b)b.firstChild.style.animation='';}
+}
+function notifPullInit(){ const body=$('#notifBody'), ind=$('#notifPull'); if(!body||!ind)return; let y0=null,d=0;
+  body.addEventListener('touchstart',e=>{y0=body.scrollTop<=0?e.touches[0].clientY:null;d=0;},{passive:true});
+  body.addEventListener('touchmove',e=>{if(y0==null)return;d=Math.max(0,e.touches[0].clientY-y0);const h=Math.min(46,d*.45);ind.style.height=h+'px';ind.style.lineHeight=h+'px';ind.textContent=d>90?'↻ Relâche pour actualiser':'↓ Tire pour actualiser';},{passive:true});
+  body.addEventListener('touchend',()=>{if(y0!=null&&d>90)notifRefresh();y0=null;d=0;ind.style.height='0';},{passive:true});
 }
 /* Suggestions « pour toi » : amis en commun, joueurs croisés en match, même ville / département */
 async function computeSuggestions(){
@@ -2761,7 +2784,9 @@ async function notifGo(id){
   if(n.type==='nouveaute')return openNouveautes();
   if(n.type==='communaute'){showTab('debats');return openCompose('Salut tout le monde 👋 Moi c\'est … , je joue à … (ville / city). Qui est chaud pour un match ? #Présentation');}
   if(n.type==='jouer'&&/^🔥/.test(n.titre||'')){showTab('carte');return setTimeout(openChauds,300);}
-  if(n.type==='jouer'){showTab('carte');return toast('Choisis un city sur la carte, puis « Créer un match » ⚽');}
+  if(n.type==='jouer'&&!n.match_id&&n.terrain_id){showTab('carte');await goTerrain(n.terrain_id);
+    const h=(n.titre||'').match(/(\d{1,2})h(\d{2})?/);return setTimeout(()=>openCreateMatch(h?{h:+h[1],m:+(h[2]||0)}:null),350);}
+  if(n.type==='jouer'&&!n.match_id){showTab('carte');return toast('Choisis un city sur la carte, puis « Créer un match » ⚽');}
   if(n.type==='demande')return openFollowRequests();
   if((n.type==='abonne'||n.type==='accepte')&&n.de_user){await loadFollowing();return openUser(n.de_user);}
   if(n.match_id){
@@ -2772,7 +2797,8 @@ async function notifGo(id){
 }
 function openNotifSettings(){
   const nav=lsGet('fz_notif_nav')==='oui'&&'Notification' in window&&Notification.permission==='granted';
-  const ville=state.profile?.notif_matchs_ville!==false;
+  const ville=state.profile?.notif_matchs_ville!==false, prop=state.profile?.notif_propositions!==false;
+  if(state.profile&&!('notif_propositions' in state.profile))sb.from('profiles').select('notif_propositions').eq('id',uid()).maybeSingle().then(({data})=>{if(data&&state.profile){state.profile.notif_propositions=data.notif_propositions;if(data.notif_propositions===false&&$('#sheetShare.show')&&/Réglages des notif/.test($('#sheetShare').textContent))openNotifSettings();}});
   openSheet('sheetShare',`
     <div class="sheet-handle"></div>
     <div class="section-pad" style="display:flex;justify-content:space-between;align-items:center;"><div style="font-weight:800;font-size:16px;">Réglages des notifications</div>${closeBtn}</div>
@@ -2781,9 +2807,11 @@ function openNotifSettings(){
         <button class="pill ${lsGet('fz_push')==='oui'?'active':''}" style="font-size:12px;${lsGet('fz_push')==='oui'?greenBtn:''}" onclick="togglePush()">${lsGet('fz_push')==='oui'?'Activé':'Activer'}</button></div>
       <div class="card" style="padding:13px 14px;display:flex;align-items:center;gap:12px;"><i class="ic ic-ball"></i><span style="flex:1;font-size:14px;">Nouveaux matchs dans ma ville${state.profile?.ville?` (${esc(state.profile.ville)})`:''}</span>
         <button class="pill ${ville?'active':''}" style="font-size:12px;${ville?greenBtn:''}" onclick="toggleVilleNotif()">${ville?'Activé':'Désactivé'}</button></div>
+      <div class="card" style="padding:13px 14px;display:flex;align-items:center;gap:12px;"><i class="ic ic-clock"></i><span style="flex:1;font-size:14px;">Matchs proposés pour moi<br><small style="color:var(--text-faint);">Mer. et ven. soir, sam. et dim. aprèm</small></span>
+        <button class="pill ${prop?'active':''}" style="font-size:12px;${prop?greenBtn:''}" onclick="togglePropNotif()">${prop?'Activé':'Désactivé'}</button></div>
       <div class="card" style="padding:13px 14px;display:flex;align-items:center;gap:12px;"><i class="ic ic-bell"></i><span style="flex:1;font-size:14px;">Alertes du navigateur quand l'appli est en arrière-plan</span>
         <button class="pill ${nav?'active':''}" style="font-size:12px;${nav?greenBtn:''}" onclick="toggleNavNotif()">${nav?'Activé':'Désactivé'}</button></div>
-      <div style="font-size:12px;color:var(--text-faint);line-height:1.5;">FootZone ne t'envoie que des notifications utiles : nouveau match près de chez toi, joueur qui rejoint ton match, match complet, résultat à confirmer, bravo reçu. Jamais de relance pour te faire revenir.</div>
+      <div style="font-size:12px;color:var(--text-faint);line-height:1.5;">FootZone ne t'envoie que des notifications utiles : nouveau match près de chez toi, joueur qui rejoint ton match, match complet, résultat à confirmer, bravo reçu, et des matchs proposés au city quatre jours par semaine (que tu peux couper juste au-dessus).</div>
     </div>`);
 }
 async function toggleVilleNotif(){
@@ -2791,6 +2819,12 @@ async function toggleVilleNotif(){
   const {error}=await sb.from('profiles').update({notif_matchs_ville:v}).eq('id',uid());
   if(error)return fail(error,'réglage');
   state.profile.notif_matchs_ville=v; openNotifSettings();
+}
+async function togglePropNotif(){
+  const v=state.profile?.notif_propositions===false;
+  const {error}=await sb.from('profiles').update({notif_propositions:v}).eq('id',uid());
+  if(error)return fail(error,'réglage');
+  state.profile.notif_propositions=v; openNotifSettings();
 }
 async function toggleNavNotif(){
   if(lsGet('fz_notif_nav')==='oui'){lsSet('fz_notif_nav','non');return openNotifSettings();}
