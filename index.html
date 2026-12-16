@@ -6559,7 +6559,7 @@ async function tribPari(id,c){if(!needAuth('Connecte-toi pour donner ton prono')
   if(error){toastErr('Prono non enregistré');loadTribune();}}
 // le choc du jour : prochain match avec un gros club, sinon le prochain match
 const TRIB_GROS=['PSG','OL','OM','LOSC','ASM','RCL','RMA','FCB','ATM','MCI','MUN','LIV','ARS','CHE','BAY','BVB','INT','ACM','JUV','NAP'];
-function tribChoc(list){const a=list.filter(m=>!TRIB_LIVE.includes(m.statut)&&new Date(m.debut)>new Date());if(!a.length)return null;
+function tribChoc(list){const a=list.filter(m=>!TRIB_LIVE.includes(m.statut)&&!['PST','CANC','SUSP'].includes(m.statut)&&new Date(m.debut)>new Date());if(!a.length)return null;
   const s=m=>(TRIB_GROS.includes(sigle(m.dom))?1:0)+(TRIB_GROS.includes(sigle(m.ext))?1:0);
   const proche=a.filter(m=>new Date(m.debut)-Date.now()<36e5*30);return (proche.length?proche:a.slice(0,3)).sort((x,y)=>s(y)-s(x)||new Date(x.debut)-new Date(y.debut))[0];}
 const tribA=c=>/^#[0-9a-f]{6}$/i.test(c)?c+'55':'transparent';
@@ -6577,7 +6577,7 @@ function tribHero(m){const ms=new Date(m.debut)-Date.now(),h=Math.floor(ms/36e5)
 function renderClassement(){const C=state.classement||[],B=state.buteurs||[];
   const ligues=[...new Set(C.map(r=>r.ligue).concat(B.map(b=>b.ligue)))];const lg=ligues.includes(state.tribLigue)?state.tribLigue:ligues[0];
   $('#tribLigues').innerHTML=ligues.length>1?ligues.map((l,i)=>`<div class="pill ${lg===l?'active':''}" onclick="state.tribLigue=${JSON.stringify(l).replace(/"/g,'&quot;')};renderTribune()">${esc(l)}</div>`).join(''):'';
-  if(!lg){$('#tribList').innerHTML='<div style="color:var(--text-faint);text-align:center;padding:30px 0;">Le classement arrive dans moins d\'une heure.</div>';return;}
+  if(!lg){$('#tribList').innerHTML='<div style="color:var(--text-faint);text-align:center;padding:30px 0;">Le classement n\'est pas encore disponible. Il se met à jour toutes les heures.</div>';return;}
   const T=C.filter(r=>r.ligue===lg),n=T.length,forme=f=>(f||'').split(',').filter(Boolean).slice(-5).map(x=>`<span style="width:7px;height:7px;border-radius:50%;display:inline-block;background:${x==='W'?'#22c55e':x==='D'?'#9ca3af':'#ef4444'};"></span>`).join('');
   const zone=p=>lg==='Ligue des champions'?(p<=8?'#22c55e':p<=24?'#3b82f6':'transparent'):lg==='Ligue 1'?(p<=3?'#22c55e':p===4?'#3b82f6':p<=6?'#f59e0b':p>n-3?'#ef4444':'transparent'):(p<=4?'#22c55e':p<=6?'#f59e0b':p>n-3?'#ef4444':'transparent');
   const rows=T.map(r=>`<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid var(--border);">
@@ -6624,7 +6624,7 @@ function renderTribune(){
   let list=L.filter(m=>!state.tribLigue||m.ligue===state.tribLigue);
   // un match dont l'heure est passée depuis plus de 3 h sans score final (reporté, retard de la source) ne reste pas dans Avant-match
   const passe=m=>new Date(m.debut)<Date.now()-3*36e5;
-  list=tab==='avant'?list.filter(m=>!TRIB_FIN.includes(m.statut)&&(TRIB_LIVE.includes(m.statut)||!passe(m)))
+  list=tab==='avant'?list.filter(m=>!TRIB_FIN.includes(m.statut)&&m.statut!=='CANC'&&(TRIB_LIVE.includes(m.statut)||!passe(m)))
     :list.filter(m=>TRIB_FIN.includes(m.statut)||TRIB_LIVE.includes(m.statut)||(passe(m)&&m.statut!=='CANC')).reverse();
   const day=d=>new Date(d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
   const choc=tab==='avant'?tribChoc(list):null; if(choc)list=list.filter(m=>m!==choc);
@@ -6741,7 +6741,7 @@ function renderMC(){const c=state.mc,S=mcSlots(c.form),n=Object.keys(c.picks).le
    <div class="section-pad" style="display:flex;justify-content:space-between;align-items:center;"><div style="font-weight:800;font-size:16px;">Ma compo · ${esc(c.nom)}</div>${closeBtn}</div>
    <div class="sheet-body section-pad">
     <div class="pills">${Object.keys(MC_FORMS).map(f=>`<div class="pill ${c.form===f?'active':''}" onclick="mcForm('${f}')">${f}</div>`).join('')}</div>
-    ${c.eff.length?'':`<div class="card" style="padding:12px;margin-top:8px;font-size:13px;color:var(--text-dim);">L'effectif de ${esc(c.nom)} arrive dans moins d'une heure. Reviens un peu plus tard.</div>`}
+    ${c.eff.length?'':`<div class="card" style="padding:12px;margin-top:8px;font-size:13px;color:var(--text-dim);">L'effectif de ${esc(c.nom)} n'est pas encore chargé. Reviens un peu plus tard.</div>`}
     ${mcPitch(c.form,c.picks,'mcSel')}
     <div style="font-size:12.5px;color:var(--text-dim);text-align:center;margin-top:6px;">${sel?'Choisis ton '+MC_LAB[sel.cat].toLowerCase():'Touche un poste pour choisir le joueur'} · ${n}/11</div>
     ${sel?`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;"><div style="font-weight:800;">${MC_LAB[sel.cat]}s</div><div class="pill ${c.tous?'active':''}" onclick="state.mc.tous=!state.mc.tous;renderMC()">Tous les joueurs</div></div>
@@ -7398,18 +7398,18 @@ const INTRO=[
      <span class="ia-pin" style="--c:#3b82f6;left:22%;top:30%"></span><span class="ia-pin" style="--c:#ef4444;left:62%;top:22%"></span>
      <span class="ia-pin" style="--c:#22c55e;left:44%;top:58%"></span><span class="ia-pin" style="--c:#a855f7;left:75%;top:62%"></span><span class="ia-pin" style="--c:#14b8a6;left:30%;top:72%"></span>
      <div class="ia-legend"><i style="--c:#3b82f6"></i>City <i style="--c:#ef4444"></i>Five <i style="--c:#22c55e"></i>Club <i style="--c:#a855f7"></i>Univ. <i style="--c:#14b8a6"></i>Libre</div></div>`},
-  {t:'Organise un match en 30 secondes',d:'Choisis un terrain, une heure, le nombre de joueurs. Les autres te rejoignent en un clic, même ceux que tu ne connais pas encore.',
+  {t:'Organise un match en 30 secondes',d:'Choisis un terrain, une heure, le nombre de joueurs. Les autres te rejoignent en un clic, même ceux que tu ne connais pas encore. Pas assez de monde ? Touche 🔥 Chaud ce soir.',
    art:`<div class="ia-card"><div class="ia-card-top"><b>Jeudi · 19h00</b><span class="ia-badge">Il manque 4 joueurs</span></div>
      <div class="ia-card-sub">City Stade de la Doua · 5 contre 5</div>
      <div class="ia-avs">${[1,2,3,4,5,6].map(i=>`<span style="--h:${i*50}"></span>`).join('')}<em>6/10</em></div>
      <div class="ia-btn">Rejoindre</div></div>`},
-  {t:'Joue, marque, grimpe',d:'Après le match, les joueurs valident le score : +3 pour avoir joué, +3 par victoire, +2 par but, +1 par passe. Chaque point a un pourcentage de confiance : les faux matchs ne comptent pas.',
+  {t:'Joue, marque, grimpe',d:'Après le match, les joueurs valident le score : +3 pour avoir joué, +3 par victoire, +2 par but, +1 par passe. Chaque point a un pourcentage de confiance : les faux matchs ne comptent pas. Ta carte joueur évolue avec tes stats.',
    art:`<div class="ia-podium"><div class="p2"><span>2</span></div><div class="p1"><span>1</span></div><div class="p3"><span>3</span></div></div>
      <div class="ia-pts"><b>+3</b> victoire · <b>+2</b> but · <b>+1</b> passe</div>`},
   {t:'Partage tes plus beaux gestes',d:'Stories, débats, sondages et la Roulette : les meilleurs clips du foot amateur, à faire défiler.',
    art:`<div class="ia-phone"><div class="ia-stories">${['#22c55e','#3b82f6','#a855f7','#f97316'].map(c=>`<span style="--c:${c}"></span>`).join('')}</div>
      <div class="ia-clip"><i class="ic ic-play"></i></div><div class="ia-side"><i class="ic ic-heart-fill"></i><i class="ic ic-chat"></i><i class="ic ic-ball"></i></div></div>`},
-  {t:'Vis les matchs pros avec ta ville',d:'Dans ZoneTribune : les scores de Ligue 1, de la Ligue des champions et des grands championnats. Donne ton prono, fais ta compo et compare-toi aux autres fans.',
+  {t:'Vis les matchs pros avec ta ville',d:'Dans ZoneTribune : les scores de Ligue 1, de la Ligue des champions et des grands championnats. Donne ton prono, fais ta compo et défie tes potes dans les Ligues.',
    art:`<div class="ia-card"><div class="ia-card-top"><b>Ce soir · 20h45</b><span class="ia-badge">🔥 Le choc</span></div>
      <div class="ia-card-sub">Domicile · Nul · Extérieur</div>
      <div style="display:flex;gap:6px;margin-top:10px;">${[['DOM',48],['Nul',19],['EXT',33]].map(([l,p],i)=>`<span style="flex:1;position:relative;overflow:hidden;border-radius:9px;border:1px solid ${i?'rgba(255,255,255,.15)':'#22c55e'};padding:6px 0;text-align:center;font-weight:800;font-size:12px;"><span style="position:absolute;left:0;top:0;bottom:0;width:${p}%;background:${i?'rgba(255,255,255,.08)':'rgba(34,197,94,.3)'};"></span><span style="position:relative;">${l} · ${p} %</span></span>`).join('')}</div>
@@ -7549,7 +7549,8 @@ const KB_PLUS=[
   {k:['ballon','ballons','pourboire','tip'],a:'Les <b>ballons</b> sont des félicitations gratuites (10 par jour) que tu donnes aux auteurs de clips. Ce n\'est pas de l\'argent : ils comptent pour le classement des clips.'},
   {k:['sondage','vote'],a:'Pour créer un sondage : bouton + sur ZoneDébat, puis « Sondage » : une question et 2 à 4 réponses. On peut changer son vote en touchant une autre réponse.',act:[['Créer un sondage',"closeSheets();openCompose('',null,'sondage')"]]},
   {k:['abonne','abonnes','abonnement','suivre','follow'],a:'Touche le nom ou la photo d\'un joueur pour voir son profil, puis « Suivre ». Tes abonnés et abonnements sont sur MyZone, avec une recherche.'},
-  {k:['notification','notifications','cloche','alerte'],a:'La <b>cloche</b> en haut de chaque page montre tes notifications : joueur qui rejoint ton match, match complet, résultat à confirmer, bravo, nouvel abonné. Réglages dans la cloche → « Réglages des notifications ».'},
+  {k:['notification','notifications','cloche','alerte'],a:'La <b>cloche</b> en haut de chaque page montre tes notifications : joueur qui rejoint ton match, match complet, résultat à confirmer, bravo, nouvel abonné. Touche <b><i class="ic ic-refresh"></i></b> ou tire vers le bas pour actualiser. Réglages dans la cloche → « Réglages des notifications ».'},
+  {k:['propose','proposition','propositions','match propose','matchs proposes','mercredi','week-end','weekend'],a:'Le mercredi, le vendredi, le samedi et le dimanche, FootZone te propose un match au city dans ta ville : un match ouvert à rejoindre, sinon le city le plus actif à l\'heure où tout le monde joue. Touche la notif : la création du match est déjà remplie. Tu peux couper ces propositions dans la cloche → « Réglages des notifications ».'},
   {k:['changer de page','glisser','swipe','page suivante'],a:'Glisse ton doigt depuis le bord droit ou gauche de l\'écran pour changer de page (depuis n\'importe où sur Débats, Actu, Classement, Messages et Profil).'},
   {k:['a creer','gris','libre service','categorie','five','city','universite'],a:'Les couleurs de la carte : <b>bleu</b> City stade, <b>rouge</b> Five, <b>vert</b> Club, <b>violet</b> Université, <b>turquoise</b> Libre service. Le filtre « À créer » montre les terrains pas encore sur FootZone : touche-en un pour l\'ajouter.',go:'carte'},
   {k:['bot','bots','faux compte'],a:'Les comptes marqués <b>BOT</b> sont des comptes automatiques de FootZone : ils lancent des débats et montrent comment marche le classement. Ce ne sont pas de vraies personnes.'},
