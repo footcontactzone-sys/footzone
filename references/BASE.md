@@ -76,3 +76,10 @@ Références : les 4 vidéos de ce dossier. Toute nouvelle vidéo part de là, P
 
 ## Téléphone = vraie appli (19/12)
 Dans le téléphone, toujours mettre les VRAIS enregistrements d écran / captures de FootZone (config build.py "app"), jamais des écrans redessinés. S il manque l enregistrement d une fonction, le demander à Kilyan avant de monter.
+
+## Enregistrements de la vraie appli (19/12, dans /mnt/user-data/uploads)
+- ScreenRecording_12-19-2026_15-38-13 : carte, recherche de ville (Paris), fiche terrain, **Nouveau match** (date, joueurs, niveau, répétition, Créer le match) vers 60-95 s, match créé + confirmer sa venue, onglets Médias/Avis/Classement du terrain, partage, ZoneDébat.
+- 15-41-06 : ZoneRoulette puis ZoneTribune (Avant-match, choc du jour).
+- 15-42-22 et 15-43-55 : ZoneActu + ouverture d articles.
+- 15-45-31 : ZoneTribune Ma compo (choix de formation, joueurs) et Classements des ligues.
+- 15-47-03 à 15-48-52 : ClassementZone, ZoneMessage (clip partagé), itinéraire, se désister d un match, **Chaud ce soir** (je suis chaud, chauffer mes potes), notifications (matchs proposés).
