@@ -73,3 +73,6 @@ Références : les 4 vidéos de ce dossier. Toute nouvelle vidéo part de là, P
 - Bruitage « snipe » (14/12) : le vrai son du TikTok de référence (anim2/snipe.wav, le synthé maison était nul) + flash blanc 0,3 s ; sur les punchlines comme le vine boom : sfx [t, "snipe"].
 - « ahhh » : utiliser anim2/ahhh-seul.mp3 (le « ahhh » SEUL). Le « allez ferme ta gueule » est un autre son, ne jamais les coller ensemble.
 - « allez ferme ta gueule » : anim2/allez-ftg.mp3, son à part dans la banque (sfx [t, "ftg"]) ; snipe nettoyé de la musique de fond (14/12).
+
+## Téléphone = vraie appli (19/12)
+Dans le téléphone, toujours mettre les VRAIS enregistrements d écran / captures de FootZone (config build.py "app"), jamais des écrans redessinés. S il manque l enregistrement d une fonction, le demander à Kilyan avant de monter.
