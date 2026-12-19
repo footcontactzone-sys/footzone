@@ -99,6 +99,9 @@ body{
    - clavier ouvert : on remonte l'appli au-dessus du clavier
    - iPhone installé : le bas de la fenêtre tombe 47 px trop haut */
 html.clavier #app,html.plein #app{bottom:auto;height:var(--app-h);}
+html.clavier #app{top:var(--app-top,0px);}
+/* pas de sélection de texte (poignées bleues) sur la barre du bas et les boutons */
+.navbar,.navbar *,button,.pill,.sc-tap{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
 /* ---------- top brand bar ---------- */
 .brandbar{
   display:flex;
@@ -5265,6 +5268,8 @@ function initMap(){
       L.tileLayer(esri+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{noWrap:true,bounds:WORLD,maxZoom:19,attribution:'Imagerie © Esri'}),
       L.tileLayer(esri+'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{pane:'fzLabels',className:'fz-labels-sat',noWrap:true,bounds:WORLD,maxZoom:19})
     ]);
+    // une tuile ratée (réseau coupé, appli en arrière-plan) : on la retente une fois, sinon la carte reste noire
+    [plan,sat].forEach(g=>g.eachLayer(l=>l.on('tileerror',e=>{window.fzTuilesRatees=1;const t=e.tile;if(t&&!t._fzRe){t._fzRe=1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r=1';},1500);}})));
     plan.addTo(map); window._planLayer=plan; window._satLayer=sat;
     map.on('click',onMapClick);
     map.on('moveend',()=>{clearTimeout(window._osmT);window._osmT=setTimeout(()=>{loadTerrains();loadOsmPitches();loadRefTerrains();},600);});
@@ -6323,7 +6328,7 @@ async function loadFeed(){
   renderTrends(); renderFeed();
   if(state.feed==='abos')loadFeedAbos();
 }
-const TAG_RE=/#[\p{L}\p{N}_]{2,40}/gu;
+const TAG_RE=/(?<![&\w])#[\p{L}\p{N}_]{2,40}/gu; // (?<!&) : ne pas prendre le « #39 » de l'apostrophe échappée « &#39; »
 function renderTrends(){
   // Tendances calculées à partir des vrais posts des 7 derniers jours
   const since=Date.now()-7*864e5, counts={};
@@ -7250,8 +7255,11 @@ function fitViewport(){
   const h=vv?vv.height:petit;
   const R=document.documentElement, E=R.style;
   const clavier=petit-h>90;
-  R.classList.toggle('clavier',clavier);
-  if(clavier){E.setProperty('--app-h',h+'px');R.classList.remove('plein','courte');}
+  const avant=R.classList.contains('clavier');
+  R.classList.toggle('clavier',clavier); if(!clavier)E.removeProperty('--app-top');
+  if(clavier){E.setProperty('--app-h',h+'px');E.setProperty('--app-top',Math.max(0,Math.round(vv?vv.offsetTop:0))+'px');R.classList.remove('plein','courte');
+    // le champ touché reste visible au-dessus du clavier
+    if(!avant)setTimeout(()=>{const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName))try{a.scrollIntoView({block:'center'});}catch(e){}},120);}
   else{
     // Sur iPhone, une fois l'appli installée, le petit viewport (dvh, svh,
     // innerHeight) vaut la hauteur de l'écran MOINS la barre d'état, alors que
@@ -7278,11 +7286,13 @@ function fitViewport(){
 }
 window.addEventListener('resize',fitViewport);
 window.addEventListener('orientationchange',()=>{setTimeout(fitViewport,250);setTimeout(fitViewport,800);});
-if(window.visualViewport)window.visualViewport.addEventListener('resize',fitViewport);
+if(window.visualViewport){window.visualViewport.addEventListener('resize',fitViewport);window.visualViewport.addEventListener('scroll',()=>{if(document.documentElement.classList.contains('clavier'))fitViewport();});}
 // l'iPhone peut donner une mesure trop courte au lancement, puis ne plus rien
 // signaler : on repasse quelques fois, et au retour sur l'appli
 window.addEventListener('pageshow',()=>setTimeout(fitViewport,60));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fitViewport,60);});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){setTimeout(fitViewport,60);
+  // au retour (ex. après l'itinéraire dans Plans), les tuiles ratées en arrière-plan restaient noires
+  if(map&&window.fzTuilesRatees){window.fzTuilesRatees=0;setTimeout(()=>map.eachLayer(l=>{if(l.redraw&&l._url)l.redraw();}),300);}}});
 fitViewport(); setTimeout(fitViewport,300); setTimeout(fitViewport,1200);
 /* Installer l'appli : bouton natif sur Android/PC, mode d'emploi sur iPhone */
 let installEvt=null;
