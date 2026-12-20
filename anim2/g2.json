@@ -1,0 +1,11 @@
+{"voice": "g2_voix.mp3", "words": "g2_w.json", "out": "g2.mp4", "pauses": [[19.43, 1.2, "ahhh"]],
+ "boost": ["frère", "zéro", "amis", "footzone", "publie", "rejoignent", "chauds", "braise", "zidane", "télécharger", "dix"],
+ "sfx": [[8.55, "boom"], [16.46, "snipe"], [17.9, "boom"]],
+ "key": "(deux|gars|frère|whatsapp|quatorze|zéro|amis|footzone|city|publie|rejoignent|chauds|braise|zidane|télécharger|lien|dix)",
+ "bpm": 140, "style": "drill", "kicks": [0, 3, 6, 10], "prog": [[57, 60, 64], [53, 57, 60], [55, 59, 62], [52, 55, 59]],
+ "music": "/home/claude/w/music/drill.mp3", "badge": "⏰ IL MANQUE 2 GARS",
+ "hook": [["IL MANQUE 2 GARS 😰", "#ffffff"], ["MATCH À 18H ⏰", "#facc15"]], "hook_t": 4.3, "capy": 1150,
+ "notes": [[4.44, 8.1, "💬 VU PAR 14 · 0 RÉPONSE"], [9.34, 13.8, "📱 TU CRÉES LE MATCH AU CITY"], [13.87, 17.6, "⚽ LES GARS DU COIN REJOIGNENT"], [19.67, 22.9, "⚡ RIEN À TÉLÉCHARGER"]],
+ "scenes": [["hook", 0], ["groupe", 4.44], ["appli", 9.34], ["arrivee", 13.87], ["lien", 19.67]],
+ "app": ["/mnt/user-data/uploads/ScreenRecording_12-19-2026_15-38-13_1.mp4", 83.6, 1.0],
+ "tail": 3.6, "segboost": [[8.12, 9.07, 1.25], [15.82, 19.43, 1.2]], "bgain": 1.7}
