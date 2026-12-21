@@ -84,3 +84,14 @@
 - Son et attention distraite (Thinkbox) : https://www.marketingweek.com/distraction-research-impact-audio/
 - Musique et perception des images (Journal of Advertising Research, 2024) : https://research.gold.ac.uk/id/eprint/36358
 - Histoires et mémorisation : https://www.epidemicsound.com/blog/the-power-of-sound/
+
+## Format « éloge épique » (réf. TikTok envoyée le 21/12/2026, montage hommage d'un joueur)
+- **Structure** : un faux hommage solennel, débité vite, avec de gros textes jaunes et blancs mot à mot au centre et un plan différent à chaque phrase.
+- **Surnoms en cascade** : « l'extraterrestre », « la machine », « el monstro », « Sir + prénom », « la propriété intellectuelle de… ».
+- **Le public est remis à sa place** : « Ne parlez plus de vos joueurs de… », « sit down, relax ». On garde la version polie, **sans gros mots**.
+- **Exagération de la fête** : « on va sortir les bougies hein », « je vais sortir le gâteau d'anniversaire », « tournant de l'histoire de l'homme ».
+- **Références décalées** : Isaac Newton, Léonard de Vinci, César « pleurent dans leur tombe » ; « Dites à Goku qu'il va devoir sauver… ».
+- **Faux aveu émouvant** : « sincèrement j'avais peur qu'il… ».
+- **Énumération solennelle** puis chute : « Satisfaction, fierté, honneur. Non, ce n'est pas le champ lexical de…, mais… ».
+- **Clôture datée** et dramatique (« en ce 21 décembre 2026 »).
+- **Pour FootZone** : on rend hommage à un **profil de joueur dans lequel on se reconnaît** (l'organisateur, le gardien malgré lui, le gars qui ramène le ballon…). On ne montre jamais de vrai joueur pro ni de visage. FootZone est cité dès la 1ʳᵉ phrase (« Hommage officiel FootZone »), puis on finit sur « Tague-le ».
