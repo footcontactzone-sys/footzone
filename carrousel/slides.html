@@ -1,0 +1,115 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#111;font-family:Inter,"Noto Color Emoji",sans-serif}
+.s{width:1080px;height:1350px;position:relative;overflow:hidden;color:#fff;
+ background:radial-gradient(circle at 50% 35%,#fb923c 0%,#f97316 30%,#ef4444 70%,#b91c1c 100%)}
+.s>*:not(.rays):not(.conf){z-index:1}.rays{position:absolute;inset:-400px;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.09) 0 10deg,transparent 10deg 22.5deg)}
+.conf{position:absolute;z-index:0;width:16px;height:9px;border-radius:2px}
+.top{position:absolute;top:44px;left:50%;transform:translateX(-50%);display:flex;gap:14px;align-items:center;white-space:nowrap}
+.chip{background:#1e1b4b;border:3px solid #a78bfa;color:#fff;font:800 26px Inter,"Noto Color Emoji";padding:10px 22px;border-radius:40px}
+.chip.g{background:#16a34a;border-color:#86efac}
+.num{position:absolute;top:44px;right:44px;background:rgba(0,0,0,.35);font:800 26px Inter;padding:10px 18px;border-radius:30px}
+h1{font:400 118px/1 Anton,"Noto Color Emoji";text-align:center;letter-spacing:.5px}
+h2{font:400 84px/1.02 Anton,"Noto Color Emoji";text-align:center}
+.y{color:#fde047}.w{color:#fff}
+.pill{display:inline-block;font:400 46px/1 Anton,"Noto Color Emoji";padding:18px 34px;border-radius:60px;white-space:nowrap}
+.yel{background:#fde047;color:#7f1d1d}.wh{background:#fff;color:#b91c1c}.gr{background:#16a34a;color:#fff}.dk{background:#1f1013;color:#fff}
+.center{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center}
+.burst{position:absolute;width:250px;height:250px;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#b91c1c;font:400 64px/0.95 Anton;text-align:center;
+ background:#fde047;clip-path:polygon(50% 0,59% 12%,73% 5%,76% 20%,91% 18%,86% 33%,100% 40%,89% 52%,99% 65%,84% 70%,86% 86%,70% 84%,63% 98%,50% 89%,37% 98%,30% 84%,14% 86%,16% 70%,1% 65%,11% 52%,0 40%,14% 33%,9% 18%,24% 20%,27% 5%,41% 12%)}
+.step{display:flex;align-items:center;gap:22px;background:#fff;color:#1f1013;border-radius:30px;padding:20px 26px;width:900px;box-shadow:0 10px 0 rgba(0,0,0,.18)}
+.step .n{flex:none;width:78px;height:78px;border-radius:50%;background:#ef4444;color:#fff;font:400 50px Anton;display:flex;align-items:center;justify-content:center}
+.step .t{font:800 34px/1.25 Inter,"Noto Color Emoji"}
+.step .t b{color:#dc2626}
+.arr{font:400 58px/1 Anton;color:#fde047;text-shadow:0 4px 0 rgba(0,0,0,.25);margin:6px 0}
+.shot{border-radius:34px;border:10px solid #0b0f19;box-shadow:0 20px 40px rgba(0,0,0,.35);overflow:hidden}
+.foot{position:absolute;bottom:34px;left:0;right:0;text-align:center;font:600 22px Inter;color:rgba(255,255,255,.85)}
+.card{background:#fff;color:#1f1013;border-radius:28px;padding:24px 28px;display:flex;align-items:center;gap:18px;box-shadow:0 10px 0 rgba(0,0,0,.18)}
+.card .e{font-size:62px}.card .l{font:800 36px Inter;flex:1}.card .p{font:400 70px Anton;color:#16a34a}
+.big-arrow{position:absolute;font:400 120px/1 Anton;color:#fde047;text-shadow:0 6px 0 rgba(0,0,0,.3)}
+</style></head><body>
+<!-- 1. Couverture -->
+<div class="s" id="s1"><div class="rays"></div>
+ <div class="top"><span class="chip">🎁 CONCOURS FOOTZONE</span><span class="chip g">📍 footzone.app</span></div>
+ <div class="center" style="top:150px"><h1 class="w">CONCOURS</h1><h1 class="y" style="font-size:104px">2 MAILLOTS À GAGNER</h1></div>
+ <canvas id="mj" width="1000" height="470" style="position:absolute;left:40px;top:440px"></canvas>
+ <div class="burst" style="right:20px;top:380px;transform:rotate(12deg)">100 %<span style="font-size:46px">GRATUIT</span></div>
+ <div class="center" style="top:890px;gap:20px"><span class="pill yel">LE MAILLOT DE TON CLUB PRÉFÉRÉ</span><span class="pill wh" style="font-size:52px">DU 26/12 AU 04/01</span><span class="pill dk" style="font-size:40px">SANS ACHAT · 2 GAGNANTS</span></div>
+ <div class="center" style="bottom:90px"><span style="font:400 54px Anton">SWIPE POUR LES RÈGLES 👉</span></div>
+ <div class="foot">Ni organisé ni parrainé par Instagram, Facebook ou TikTok · règlement dans l'appli</div></div>
+
+<!-- 2. Prix 1 -->
+<div class="s" id="s2"><div class="rays"></div><div class="num">1 / 5</div>
+ <div class="center" style="top:70px"><span class="pill yel" style="font-size:40px">🤝 PRIX 1</span><h2 style="margin-top:16px">LE MEILLEUR RECRUTEUR</h2></div>
+ <div class="center" style="top:300px;gap:0">
+  <div class="step"><div class="n">1</div><div class="t">Va sur <b>footzone.app</b> → onglet <b>ClassementZone</b> 🏆</div></div><div class="arr">▼</div>
+  <div class="step"><div class="n">2</div><div class="t">Touche la bannière <b>« Concours du Nouvel An »</b></div></div><div class="arr">▼</div>
+  <div class="step"><div class="n">3</div><div class="t">Touche <b>« Partager mon lien »</b> et envoie-le à tes potes 📲</div></div><div class="arr">▼</div>
+  <div class="step"><div class="n">4</div><div class="t">Ton pote <b>s'inscrit avec ton lien</b> et <b>joue 1 match validé</b> ⚽</div></div><div class="arr">▼</div>
+  <div class="step" style="background:#16a34a;color:#fff"><div class="n" style="background:#fde047;color:#7f1d1d">✓</div><div class="t" style="color:#fff">= <span style="color:#fde047">1 pote validé</span>. Le plus de potes validés gagne 👕</div></div>
+ </div>
+ <div class="foot">Ton lien perso : footzone.app/?p=tonpseudo</div></div>
+
+<!-- 3. Où cliquer (vraies captures) -->
+<div class="s" id="s3"><div class="rays"></div><div class="num">2 / 5</div>
+ <div class="center" style="top:60px"><h2>OÙ TOUCHER ? 👇</h2></div>
+ <div class="shot" style="position:absolute;left:40px;top:230px;width:490px"><img src="banner.png" style="width:100%;display:block"></div>
+ <div class="shot" style="position:absolute;left:550px;top:230px;width:490px"><img src="page.png" style="width:100%;display:block"></div>
+ <div style="position:absolute;left:57px;top:546px;width:455px;height:100px;border:8px solid #fde047;border-radius:26px;box-shadow:0 0 0 5px rgba(0,0,0,.25)"></div>
+ <div style="position:absolute;left:567px;top:745px;width:455px;height:67px;border:8px solid #fde047;border-radius:40px;box-shadow:0 0 0 5px rgba(0,0,0,.25)"></div>
+ <div class="big-arrow" style="left:495px;top:511px;font-size:110px">➜</div>
+ <div class="pill yel" style="position:absolute;left:40px;top:674px;font-size:36px">① TOUCHE LA BANNIÈRE</div>
+ <div class="big-arrow" style="left:745px;top:820px;font-size:90px;transform:rotate(-90deg)">➜</div>
+ <div class="pill yel" style="position:absolute;right:40px;top:930px;font-size:36px">② PARTAGER MON LIEN</div>
+ <div class="foot">Captures de la vraie appli FootZone</div></div>
+
+<!-- 4. Prix 2 -->
+<div class="s" id="s4"><div class="rays"></div><div class="num">3 / 5</div>
+ <div class="center" style="top:70px"><span class="pill yel" style="font-size:40px">⚽ PRIX 2</span><h2 style="margin-top:16px">LE JOUEUR LE PLUS ACTIF</h2>
+  <div style="font:800 34px Inter;margin-top:14px;text-align:center">Gagne le plus de points pendant le concours</div></div>
+ <div style="position:absolute;left:90px;right:90px;top:400px;display:grid;grid-template-columns:1fr 1fr;gap:26px">
+  <div class="card"><span class="e">🏟️</span><span class="l">Match joué</span><span class="p">+3</span></div>
+  <div class="card"><span class="e">🏆</span><span class="l">Victoire</span><span class="p">+3</span></div>
+  <div class="card"><span class="e">🥅</span><span class="l">But</span><span class="p">+2</span></div>
+  <div class="card"><span class="e">🎯</span><span class="l">Passe</span><span class="p">+1</span></div>
+ </div>
+ <div class="center" style="top:780px;gap:18px">
+  <span class="pill dk" style="font-size:38px">EXEMPLE 👇</span>
+  <div style="background:#fff;color:#1f1013;border-radius:28px;padding:26px 34px;width:900px;font:800 34px/1.45 Inter,'Noto Color Emoji';text-align:center">
+   2 matchs joués <b style="color:#16a34a">+6</b> · 1 victoire <b style="color:#16a34a">+3</b> · 3 buts <b style="color:#16a34a">+6</b><br><span style="font:400 62px Anton;color:#dc2626">= 15 POINTS</span></div>
+  <span class="pill yel" style="font-size:36px">✅ SEULS LES MATCHS VALIDÉS COMPTENT</span>
+ </div>
+ <div class="foot">Match validé = score saisi par l'organisateur et confirmé par les joueurs</div></div>
+
+<!-- 5. Calendrier -->
+<div class="s" id="s5"><div class="rays"></div><div class="num">4 / 5</div>
+ <div class="center" style="top:70px"><h2>LE CALENDRIER</h2></div>
+ <div class="center" style="top:250px;gap:0">
+  <div class="step"><div class="n">🟢</div><div class="t"><b>26 décembre, 0 h</b> : le concours démarre</div></div><div class="arr">▼</div>
+  <div class="step"><div class="n">⚽</div><div class="t">Tu invites tes potes et tu joues un max de matchs</div></div><div class="arr">▼</div>
+  <div class="step"><div class="n">🏁</div><div class="t"><b>4 janvier, 23 h 59</b> : fin du concours</div></div><div class="arr">▼</div>
+  <div class="step" style="background:#16a34a"><div class="n" style="background:#fde047">🏆</div><div class="t" style="color:#fff"><span style="color:#fde047">5 janvier</span> : les 2 gagnants annoncés dans l'appli et sur Insta</div></div>
+ </div>
+ <div class="center" style="top:1010px"><div style="background:#1f1013;border:5px solid #fde047;border-radius:28px;padding:22px 30px;width:900px;font:800 31px/1.4 Inter,'Noto Color Emoji';text-align:center">⚖️ Égalité ? Celui qui a atteint son score <span style="color:#fde047">en premier</span> gagne. La date est écrite dans le classement.</div></div></div>
+
+<!-- 6. Règles + CTA -->
+<div class="s" id="s6"><div class="rays"></div><div class="num">5 / 5</div>
+ <div class="center" style="top:60px"><h2>LES RÈGLES EN BREF</h2></div>
+ <div style="position:absolute;left:90px;right:90px;top:200px;display:flex;flex-direction:column;gap:16px">
+  <div class="card"><span class="e" style="font-size:48px">✅</span><span class="l" style="font-size:32px">100 % gratuit, sans achat</span></div>
+  <div class="card"><span class="e" style="font-size:48px">✅</span><span class="l" style="font-size:32px">Un compte FootZone suffit</span></div>
+  <div class="card"><span class="e" style="font-size:48px">✅</span><span class="l" style="font-size:32px">1 seul maillot par gagnant</span></div>
+  <div class="card"><span class="e" style="font-size:48px">❌</span><span class="l" style="font-size:32px">Faux comptes ou faux scores = exclu</span></div>
+  <div class="card"><span class="e" style="font-size:48px">👕</span><span class="l" style="font-size:32px">Réplique du maillot du club de ton choix</span></div>
+ </div>
+ <div class="center" style="top:830px;gap:18px"><div style="background:#0f172a;border-radius:34px;padding:26px 50px;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 10px 0 rgba(0,0,0,.2)"><img src="logo_pin.png" style="height:110px"><img src="logo_word.png" style="width:460px"></div>
+  <span class="pill gr" style="font-size:50px">👉 LIEN EN BIO · footzone.app</span>
+  <span style="font:800 30px Inter;text-align:center">Pas besoin de télécharger : tu cliques et t'es dedans en 10 secondes</span></div>
+ <div class="foot">Règlement complet dans l'appli · Ni organisé ni parrainé par Instagram, Facebook ou TikTok</div></div>
+<script src="maillot.js"></script>
+<script>
+// confettis
+document.querySelectorAll('.s').forEach((s,k)=>{for(let i=0;i<26;i++){const c=document.createElement('div');c.className='conf';const r=Math.sin(i*99+k*7)*.5+.5,q=Math.sin(i*37+k*3)*.5+.5;c.style.left=(r*1060)+'px';c.style.top=(q*1330)+'px';c.style.background=['#fde047','#fff','#22c55e','#fef08a'][i%4];c.style.transform=`rotate(${i*37}deg)`;s.insertBefore(c,s.children[1]);}});
+const cv=document.getElementById('mj'); X=cv.getContext('2d'); function rr(x,y,w,h,r,c){X.fillStyle=c;X.beginPath();X.roundRect(x,y,w,h,r);X.fill();}
+document.fonts.ready.then(()=>{maillot(290,240,1.75,'#b91c1c','#1e3a8a','10',-.1,1,'rayures');maillot(710,240,1.75,'#f8fafc','#dc2626','7',.1,1,'bande');window.READY=1;});
+</script></body></html>
