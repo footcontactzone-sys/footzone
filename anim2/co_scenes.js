@@ -51,6 +51,16 @@ function bureau(){ rr(110, 1230, 860, 220, 24, '#7c2d12'); rr(110, 1230, 860, 40
 function bandeau(t, txt){ rr(0, 1500, W, 90, 0, '#fde047'); rr(0, 1500, 240, 90, 0, '#b91c1c'); X.fillStyle = '#fff'; X.font = '400 46px Anton'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('🎁 GRATUIT', 120, 1547);
   X.save(); X.beginPath(); X.rect(220, 1500, W - 220, 90); X.clip(); X.textAlign = 'left'; X.fillStyle = '#7f1d1d'; X.font = '900 38px Inter, "Noto Color Emoji"'; const w = X.measureText(txt).width + 120; const off = (t*220) % w; for (let k = 0; k < 3; k++) X.fillText(txt, 260 - off + k*w, 1548); X.restore(); }
 const TICK = '100 % GRATUIT · 1 MAILLOT DÈS 10 JOUEURS, 2 DÈS 20 · SANS ACHAT · DU 26/12 AU 04/01 · ';
+// jauge des paliers : 10 joueurs → 1 maillot, 20 joueurs → 2 maillots
+function jaugePaliers(cx, y, w, p, a = 1, t = 0){ if (a <= 0) return; X.save(); X.globalAlpha = a; const x0 = cx - w/2, h = 46;
+  rr(x0 - 16, y - 120, w + 32, 272, 30, 'rgba(31,16,19,.92)');
+  X.fillStyle = '#fff'; X.font = '400 46px Anton'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('🎯 MAILLOTS DÉBLOQUÉS SELON LES JOUEURS', cx, y - 78);
+  rr(x0, y - h/2, w, h, h/2, 'rgba(255,255,255,.18)'); const f = Math.max(h, w*cl(p, 0, 1)); const g = X.createLinearGradient(x0, 0, x0 + w, 0); g.addColorStop(0, '#fde047'); g.addColorStop(1, '#ef4444'); rr(x0, y - h/2, f, h, h/2, g);
+  [[.5, '10 JOUEURS', '1 👕'], [1, '20 JOUEURS', '2 👕']].forEach(([k, a1, a2]) => { const x = x0 + w*k - (k === 1 ? 28 : 0), on = p >= k - .001;
+    X.fillStyle = on ? '#16a34a' : '#475569'; X.beginPath(); X.arc(x, y, 34, 0, 7); X.fill(); X.strokeStyle = '#fff'; X.lineWidth = 5; X.stroke();
+    X.fillStyle = '#fff'; X.font = '400 30px Anton, "Noto Color Emoji"'; X.fillText(on ? '✓' : '🔒', x, y + 2);
+    X.font = '400 34px Anton'; X.fillStyle = on ? '#fde047' : '#e5e7eb'; X.fillText(a1, x - (k === 1 ? 60 : 0), y + 66); X.font = '400 40px Anton, "Noto Color Emoji"'; X.fillStyle = '#fff'; X.fillText(a2, x - (k === 1 ? 60 : 0), y + 104 - 30 + 30); });
+  X.restore(); }
 const SCENES = {
   jt: (u, t) => { studio(t); toon(540, 1330 - 8.75*78, 78, Object.assign({}, ME, {mood: u > 1.6 ? 'rire' : 'surpris', look: 0, arms: {l: 'down', r: 'point'}}), t); bureau();
     const k = ease(cl((u - .5)/.25, 0, 1)); if (k > 0){ X.save(); X.globalAlpha = k; X.translate(250, 760); X.rotate(-.1); rr(-130, -70, 260, 140, 20, '#ffffff'); X.fillStyle = '#111'; X.font = '400 92px Anton'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('90 €', 0, 6);
@@ -64,9 +74,9 @@ const SCENES = {
     bandeau(t, TICK); },
   appli: (u, t) => { studio(t); holdHand(SK.mat, '#166534'); phoneKey(); },
   dates: (u, t) => { studio(t);
-    [['26', 'DÉC', 300, 0], ['04', 'JANV', 780, .15]].forEach(([d, m, x, dl]) => { const k = ease(cl((u - dl)/.3, 0, 1)); X.save(); X.globalAlpha = k; X.translate(x, 900); X.scale(.6 + .4*k, .6 + .4*k);
+    [['26', 'DÉC', 300, 0], ['04', 'JANV', 780, .15]].forEach(([d, m, x, dl]) => { const k = ease(cl((u - dl)/.3, 0, 1)); X.save(); X.globalAlpha = k; X.translate(x, 620); X.scale(.6 + .4*k, .6 + .4*k);
       rr(-160, -170, 320, 340, 26, '#f8fafc'); rr(-160, -170, 320, 90, 26, '#dc2626'); X.fillStyle = '#fff'; X.font = '400 56px Anton'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText(m, 0, -124); X.fillStyle = '#111'; X.font = '400 170px Anton'; X.fillText(d, 0, 50); X.restore(); });
-    X.fillStyle = '#fde047'; X.font = '400 120px Anton'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('→', 540, 900); bandeau(t, TICK); },
+    X.fillStyle = '#fde047'; X.font = '400 120px Anton'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('→', 540, 620); jaugePaliers(540, 965, 860, ease(cl((u - .25)/.9, 0, 1)), ease(cl(u/.2, 0, 1)), t); bandeau(t, TICK); },
   pote: (u, t) => { CAM = {x: 0, y: 3, z: 2.5, pit: .11, f: 1150, cy: 1150}; drawScene(t, []);
     toon(540, 1760 - 8.75*84, 84, who('yanis', {topType: 'sweat', top: '#ea580c', pants: '#1f2937', mood: u > 2.9 ? 'surpris' : 'rire', look: 0, arms: u > 2.9 ? {l: 'shrug', r: 'shrug'} : {l: 'hip', r: 'up'}}), t);
     pill('« CHAUD DEPUIS 2019 » 🔥', 540, 610, 54, '#ea580c', '#ffffff', ease(cl((u - .3)/.25, 0, 1)));
@@ -81,7 +91,7 @@ const DATA_END = { card: (t) => { studio(t + 40); X.fillStyle = `rgba(60,10,5,${
   X.strokeStyle = '#94a3b8'; X.lineWidth = 8; X.beginPath(); X.moveTo(140, 300); X.lineTo(940, 300); X.stroke();
   [[330, '#b91c1c', '#1e3a8a', '1', 0, 'rayures'], [750, '#f8fafc', '#dc2626', '2', .15, 'bande']].forEach(([x, c1, c2, n, dl, st]) => { const k = ease(cl((t - dl)/.35, 0, 1)); const sw = Math.sin(t*2.5 + x)*.05*k;
     X.save(); X.translate(x, 300); X.rotate(sw); X.strokeStyle = '#cbd5e1'; X.lineWidth = 6; X.beginPath(); X.moveTo(0, 0); X.lineTo(0, 40); X.stroke(); X.restore(); maillot(x + sw*200, 470, 1.3*k, c1, c2, n, sw, k, st, 'GAGNANT'); });
-  aText('2 MAILLOTS À GAGNER', 540, 740, 86, '#facc15', cl((t - .5)/.3, 0, 1)); pill('🎯 1 dès 10 joueurs · 2 dès 20', 540, 1002, 30, '#1f1013', '#ffffff', cl((t - .9)/.3, 0, 1), 'Inter', 900, 30); aText('DU 26/12 AU 04/01', 540, 840, 70, '#ffffff', cl((t - .6)/.3, 0, 1));
+  aText('2 MAILLOTS À GAGNER', 540, 740, 86, '#facc15', cl((t - .5)/.3, 0, 1));  aText('DU 26/12 AU 04/01', 540, 840, 70, '#ffffff', cl((t - .6)/.3, 0, 1));
   aText('TAGUE TON POTE « CHAUD » 🔥👇', 540, 935, 58, '#ffffff', cl((t - .8)/.3, 0, 1));
   const q = ease(cl((t - 1)/.45, 0, 1)); X.save(); X.globalAlpha = q; X.drawImage(IMGS.pin, 540 - 55*q, 1160 - 120*q, 110*q, 120*q); X.restore();
   X.save(); X.globalAlpha = cl((t - 1.1)/.35, 0, 1); const lw = 540, lh = lw*127/795; X.drawImage(IMGS.word, 540 - lw/2, 1175, lw, lh); X.restore();
