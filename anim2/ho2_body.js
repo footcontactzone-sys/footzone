@@ -39,7 +39,7 @@ const SCENES = {
   // accroche : city vide, le ballon roule tout seul, les potes sur leur téléphone
   seul: (u, t) => { cityCam({z: 2.6 + u*.12}); DARK = .2; drawScene(t, []); DARK = 0; voile();
     [['ilyes', -1.45, 7.6, 'triste', 1], ['sofiane', 1.55, 7.8, 'neutre', -1], ['yanis', -.7, 13, 'triste', 1], ['karim', 1.2, 13.4, 'triste', -1]].sort((a, b) => b[2] - a[2]).forEach(([n, x, z, m, l]) => toonW(x, z, Object.assign({}, who(n), {mood: m, look: l, arms: {l: 'down', r: 'phone'}}), t));
-    const bx = -1.2 + u*.62, p = P(bx, .13, 6.4); if (p) soccer(p[0], p[1], .17*p[2], bx*6); },
+    const bx = -.95 + u*.5, p = P(bx, .13, 7.1 + u*.12); if (p) soccer(p[0], p[1], .17*p[2], bx*6); },
   hook: (u, t) => { cityCam({x: Math.sin(t*.3)*.3}); drawScene(t, potes(t, 'laugh')); X.fillStyle = 'rgba(253,224,71,.12)'; X.fillRect(0, 0, W, H); voile(); toon(540, 1760 - 8.75*90, 90, K({mood: 'serieux', look: 0, arms: {l: 'hip', r: 'hip'}}), t); },
   surnoms: (u, t) => { const tt = 1.79 + u; let n = 0; NICK.forEach((q, i) => { if (tt >= q[0]) n = i; }); const [t0, s, c1, c2] = NICK[n], k = ease(cl((tt - t0)/.18, 0, 1));
     cityCam([{x: -2.5, z: 3.2}, {x: 2.5, z: 2.4, y: 2.4}, {x: 0, z: 1.6, y: 3.6, pit: .16}, {x: 0, z: 3.0}][n]); drawScene(t, potes(t, n === 3 ? 'smile' : 'laugh')); X.fillStyle = c1 + '33'; X.fillRect(0, 0, W, H); voile(); if (tt - t0 < .08){ X.fillStyle = 'rgba(255,255,255,.6)'; X.fillRect(0, 0, W, H); } toon(540 + (n % 2 ? 40 : -40), 1780 - 8.75*92, 92, K({mood: ['surpris', 'rire', 'serieux', 'content'][n], look: n % 2 ? -1 : 1, arms: [{l: 'up', r: 'up'}, {l: 'point', r: 'hip'}, {l: 'hip', r: 'hip'}, {l: 'shrug', r: 'shrug'}][n]}), t);
