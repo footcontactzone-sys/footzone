@@ -1,0 +1,95 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;height:1920px;overflow:hidden;background:#0c0f14;font-family:"Inter Display",Inter,"Noto Color Emoji";color:#fff}
+.sc{position:absolute;inset:0;opacity:0}
+.h{font-weight:900;letter-spacing:-3px;line-height:.95;font-family:"Inter Display"}
+.blk{display:inline-block;padding:4px 26px 14px;line-height:1}
+.ab{position:absolute}
+.n{width:96px;height:96px;border-radius:50%;background:#22c55e;color:#0c0f14;font:900 52px "Inter Display";display:flex;align-items:center;justify-content:center;flex:none}
+.row{display:flex;align-items:center;gap:30px;font:500 50px/1.2 Inter,"Noto Color Emoji"}
+.row b{font-weight:800}
+.chip{display:inline-block;font:800 40px Inter;padding:14px 26px;border-radius:44px;background:#1f2937;margin:8px}
+.chip i{font-style:normal;color:#22c55e}
+#banner{position:absolute;top:60px;right:40px;background:#16a34a;color:#fff;font:800 36px Inter,"Noto Color Emoji";padding:12px 24px;border-radius:40px;z-index:9}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:10}
+</style></head><body>
+<div id="banner">📍 footzone.app</div>
+<!-- 1 couverture -->
+<div class="sc" id="s1" style="background:#fff">
+ <div class="ab" id="s1bg" style="inset:0 0 auto 0;height:1250px;background:linear-gradient(160deg,#f97316,#ef4444 60%,#dc2626);clip-path:polygon(0 0,100% 0,100% 75%,0 100%)"></div>
+ <div class="ab" style="top:170px;left:0;right:0;text-align:center">
+  <div class="h" id="s1a" style="font-size:200px">À GAGNER</div>
+  <div class="h" id="s1b" style="font-size:176px;margin-top:14px"><span class="blk" style="background:#fff;color:#dc2626">2 MAILLOTS</span></div>
+  <div class="h" id="s1c" style="font-size:80px;margin-top:24px;letter-spacing:-1px">du club de ton choix 👕</div></div>
+ <canvas id="c1" width="1080" height="640" class="ab" style="left:0;top:820px"></canvas>
+ <div class="ab" id="s1d" style="left:60px;top:1500px;background:#0c0f14;font:900 60px 'Inter Display';padding:18px 34px 24px">100 % GRATUIT</div>
+ <div class="ab" id="s1e" style="right:60px;top:1640px;text-align:right;color:#0c0f14"><div class="h" style="font-size:76px;letter-spacing:-1px">26/12 → 04/01</div><div style="font:800 36px Inter;color:#dc2626">sur footzone.app</div></div>
+ <div class="ab" style="left:40px;right:40px;bottom:60px;text-align:center;font:500 28px Inter;color:#475569">*1 maillot dès 10 participants, 2 dès 20 · sans achat · règlement dans l'appli</div></div>
+<!-- 2 comment participer -->
+<div class="sc" id="s2">
+ <div class="ab" id="s2t" style="left:60px;top:220px;background:#fff;color:#0c0f14;white-space:nowrap;font:900 84px 'Inter Display';letter-spacing:-3px;padding:16px 40px 26px;box-shadow:12px 12px 0 #ef4444">Comment participer ?</div>
+ <div class="ab" style="left:80px;right:80px;top:520px;display:flex;flex-direction:column;gap:56px">
+  <div class="row" id="s2a"><div class="n">1</div><div>Va sur <b>footzone.app</b></div></div>
+  <div class="row" id="s2b"><div class="n">2</div><div>Joue des <b>matchs validés</b> ou <b>invite tes potes</b></div></div>
+  <div class="row" id="s2c"><div class="n">3</div><div>Grimpe au classement 🏆</div></div></div>
+ <div class="ab" id="s2p" style="left:250px;top:1080px;width:580px;border:16px solid #1f2937;border-radius:60px;overflow:hidden;height:760px"><img src="page.png" style="width:100%;display:block"></div></div>
+<!-- 3 deux prix -->
+<div class="sc" id="s3">
+ <div class="ab" style="top:240px;left:0;right:0;text-align:center"><div class="h" id="s3a" style="font-size:130px">2 PRIX,</div><div class="h" id="s3b" style="font-size:118px;margin-top:10px"><span class="blk" style="background:#ef4444">2 FAÇONS</span><br>DE GAGNER</div></div>
+ <div class="ab" style="left:50px;right:50px;top:760px;display:grid;grid-template-columns:1fr 1fr;gap:36px">
+  <div id="s3c" style="background:#fff;color:#0c0f14;border-radius:36px;padding:30px;text-align:center"><canvas id="c3a" width="420" height="320"></canvas><div style="font:900 38px Inter;color:#dc2626">PRIX 1</div><div class="h" style="font-size:66px;letter-spacing:-1px">Le meilleur recruteur</div></div>
+  <div id="s3d" style="background:#fff;color:#0c0f14;border-radius:36px;padding:30px;text-align:center"><canvas id="c3b" width="420" height="320"></canvas><div style="font:900 38px Inter;color:#dc2626">PRIX 2</div><div class="h" style="font-size:66px;letter-spacing:-1px">Le joueur le plus actif</div></div></div>
+ <div class="ab" id="s3e" style="left:0;right:0;top:1520px;text-align:center"><span class="chip">Match <i>+3</i></span><span class="chip">Victoire <i>+3</i></span><span class="chip">But <i>+2</i></span><span class="chip">Passe <i>+1</i></span></div></div>
+<!-- 4 paliers -->
+<div class="sc" id="s4">
+ <div class="ab" style="top:260px;left:0;right:0;text-align:center"><div class="h" id="s4a" style="font-size:130px">PLUS ON EST,</div><div class="h" id="s4b" style="font-size:130px;margin-top:10px"><span class="blk" style="background:#fde047;color:#0c0f14">PLUS ON GAGNE</span></div></div>
+ <div class="ab" style="left:90px;right:90px;top:760px;height:360px">
+  <div class="ab" style="left:0;right:0;top:90px;height:72px;border-radius:36px;background:#1f2937"></div>
+  <div class="ab" id="s4g" style="left:0;top:90px;height:72px;border-radius:36px;background:linear-gradient(90deg,#fde047,#f97316,#ef4444);width:0"></div>
+  <div class="ab" id="s4m" style="left:calc(50% - 70px);top:56px;width:140px;height:140px;border-radius:50%;background:#475569;border:10px solid #fff;display:flex;align-items:center;justify-content:center;font:900 64px 'Inter Display';color:#0c0f14">10</div>
+  <div class="ab" id="s4n" style="right:-14px;top:56px;width:140px;height:140px;border-radius:50%;background:#475569;border:10px solid #fff;display:flex;align-items:center;justify-content:center;font:900 64px 'Inter Display';color:#0c0f14">20</div>
+  <div class="ab" id="s4x" style="left:calc(50% - 200px);width:400px;text-align:center;top:230px;font:900 50px/1.15 'Inter Display';color:#fde047;opacity:0">1 MAILLOT<br>👕</div>
+  <div class="ab" id="s4y" style="right:-20px;width:380px;text-align:right;top:230px;font:900 50px/1.15 'Inter Display';color:#fde047;opacity:0;white-space:nowrap">2 MAILLOTS<br>👕👕</div></div>
+ <div class="ab" id="s4z" style="left:90px;right:90px;top:1300px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;text-align:center">
+  <div style="background:#fff;color:#0c0f14;border-radius:28px;padding:26px"><div style="font:900 38px Inter;color:#16a34a">DÉPART</div><div class="h" style="font-size:84px">26/12</div></div>
+  <div style="background:#fff;color:#0c0f14;border-radius:28px;padding:26px"><div style="font:900 38px Inter;color:#dc2626">FIN</div><div class="h" style="font-size:84px">04/01</div></div>
+  <div style="background:#22c55e;color:#0c0f14;border-radius:28px;padding:26px"><div style="font:900 38px Inter">GAGNANTS</div><div class="h" style="font-size:84px">05/01</div></div></div></div>
+<!-- 5 CTA -->
+<div class="sc" id="s5" style="background:linear-gradient(160deg,#f97316,#ef4444 60%,#dc2626)">
+ <div class="ab h" id="s5a" style="top:330px;left:0;right:0;text-align:center;font-size:124px;white-space:nowrap">TU PARTICIPES ?</div>
+ <div class="ab" style="top:600px;left:0;right:0;display:flex;justify-content:center"><div id="s5b" style="background:#fff;color:#0c0f14;font:900 150px 'Inter Display';letter-spacing:-4px;padding:24px 60px 40px;box-shadow:16px 16px 0 #0c0f14">footzone.app</div></div>
+ <div class="ab" id="s5c" style="top:930px;left:0;right:0;text-align:center;font:800 62px Inter">👉 Lien en bio</div>
+ <div class="ab" id="s5d" style="top:1060px;left:0;right:0;text-align:center;font:500 44px/1.4 Inter">Pas besoin de télécharger :<br>t'es dedans en 10 secondes</div>
+ <div class="ab" style="top:1310px;left:0;right:0;display:flex;justify-content:center"><div id="s5e" style="background:#0c0f14;border-radius:36px;padding:30px 54px;display:flex;flex-direction:column;align-items:center;gap:12px"><img src="logo_pin.png" style="height:130px"><img src="logo_word.png" style="width:500px"></div></div>
+ <div class="ab" style="left:40px;right:40px;bottom:60px;text-align:center;font:500 28px Inter;color:rgba(255,255,255,.85)">Concours gratuit, sans achat · ni organisé ni parrainé par Instagram, Facebook ou TikTok</div></div>
+<div id="flash"></div>
+<script src="maillot.js"></script>
+<script>
+function rr(x,y,w,h,r,c){X.fillStyle=c;X.beginPath();X.roundRect(x,y,w,h,r);X.fill();}
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v)), E=k=>1-Math.pow(1-cl(k,0,1),3), B=k=>{k=cl(k,0,1);const c=1.7;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);};
+const $=id=>document.getElementById(id);
+const S=[[0,3.2],[3.2,6.8],[6.8,10.2],[10.2,13.8],[13.8,17.5]];
+function pop(id,t0,t,dy=60,sc=false){const e=$(id),k=B((t-t0)/.35);e.style.opacity=cl((t-t0)/.2,0,1);e.style.transform=sc?`scale(${.6+.4*k}) rotate(${e.dataset.r||0}deg)`:`translateY(${(1-k)*dy}px) rotate(${e.dataset.r||0}deg)`;}
+function render(t){
+ S.forEach(([a,b],i)=>{const s=$('s'+(i+1)),u=t-a;s.style.opacity=(t>=a&&t<b)?1:0;s.style.transform=`translateX(${u<.25?(1-E(u/.25))*120:0}px)`;});
+ // flash sur chaque changement
+ const d=Math.min(...S.map(([a])=>t>=a?t-a:99)); $('flash').style.opacity=d<.12?.7*(1-d/.12):0;
+ // 1
+ let u=t; const z=1+.12*Math.max(0,1-u/.35); $('s1a').style.transform=`scale(${z})`; pop('s1b',.25,u,0,true); pop('s1c',.5,u); pop('s1d',1.2,u,0,true); pop('s1e',1.4,u);
+ const cv=$('c1'),c=cv.getContext('2d'); X=c; c.clearRect(0,0,1080,640); const k1=B((u-.6)/.5),k2=B((u-.8)/.5);
+ if(k1>0)maillot(330,330+(1-k1)*300,2.2,'#b91c1c','#1e3a8a','10',-.1+Math.sin(u*2)*.03,cl((u-.6)/.2,0,1),'rayures'); if(k2>0)maillot(760,330+(1-k2)*300,2.2,'#f8fafc','#dc2626','7',.1-Math.sin(u*2)*.03,cl((u-.8)/.2,0,1),'bande');
+ // 2
+ u=t-S[1][0]; $('s2t').dataset.r=-1.5; pop('s2t',.05,u,-80); pop('s2a',.5,u); pop('s2b',.9,u); pop('s2c',1.3,u); pop('s2p',1.6,u,400);
+ // 3
+ u=t-S[2][0]; pop('s3a',.05,u,0,true); pop('s3b',.3,u,0,true); $('s3c').dataset.r=-2; $('s3d').dataset.r=2; pop('s3c',.8,u,300); pop('s3d',1.0,u,300); pop('s3e',1.6,u);
+ X=$('c3a').getContext('2d'); X.clearRect(0,0,420,320); maillot(210,170,1.2,'#b91c1c','#1e3a8a','1',-.05,1,'rayures','RECRUTEUR');
+ X=$('c3b').getContext('2d'); X.clearRect(0,0,420,320); maillot(210,170,1.2,'#f8fafc','#dc2626','2',.05,1,'bande','ACTIF');
+ // 4
+ u=t-S[3][0]; pop('s4a',.05,u,0,true); pop('s4b',.3,u,0,true); const g=E((u-.7)/1.6); $('s4g').style.width=(g*100)+'%';
+ const m1=g>=.5,m2=g>=.999; $('s4m').style.background=m1?'#22c55e':'#475569'; $('s4n').style.background=m2?'#22c55e':'#475569';
+ $('s4m').style.transform=`scale(${m1?1+.25*Math.max(0,1-(u-(0.7+0.62))/.3):1})`; $('s4x').style.opacity=m1?1:0; $('s4y').style.opacity=m2?1:0; pop('s4z',2.5,u);
+ // 5
+ u=t-S[4][0]; pop('s5a',.05,u,0,true); $('s5b').dataset.r=-2; pop('s5b',.35,u,0,true); pop('s5c',.8,u); pop('s5d',1.0,u); pop('s5e',1.3,u);
+}
+document.fonts.ready.then(()=>{render(0);window.READY=1;});
+</script></body></html>
