@@ -1,0 +1,11 @@
+{"voice": "cp_voix.mp3", "words": "cp_w.json", "out": "cp.mp4", "pauses": [[15.21, 1.2, "ahhh"]],
+ "boost": ["quinze", "frère", "forme", "footzone", "chaque", "rentrée", "enfin", "canapé", "télécharger", "dix"],
+ "sfx": [[5.33, "boom"], [14.18, "snipe"]],
+ "key": "(vacances|record|quinze|frère|canapé|forme|footzone|city|répéter|semaine|rentrée|enfin|télécharger|lien|dix)",
+ "bpm": 98, "style": "trap", "kicks": [0, 3, 8, 11], "prog": [[57, 60, 64], [53, 57, 60], [55, 59, 62], [52, 55, 59]],
+ "music": "/home/claude/w/music/afrotrap.mp3", "badge": "😴 JOUR 9 DES VACANCES",
+ "hook": [["15H : TU TE RÉVEILLES 😴", "#ffffff"], ["2 SEMAINES DE VACANCES", "#facc15"]], "hook_t": 4.29, "capy": 1150,
+ "notes": [[7.65, 9.1, "📱 TU CRÉES TON MATCH"], [9.1, 11.8, "🔁 RÉPÉTER : CHAQUE SEMAINE"], [15.54, 18.7, "⚡ RIEN À TÉLÉCHARGER"]],
+ "scenes": [["hook", 0], ["forme", 4.29], ["appli", 7.65], ["sortie", 11.9], ["lien", 15.54]],
+ "app": ["/mnt/user-data/uploads/ScreenRecording_12-19-2026_15-38-13_1.mp4", 78.3, 1.0],
+ "tail": 3.6, "segboost": [[4.29, 5.62, 1.25], [11.9, 15.21, 1.2]], "bgain": 1.7}
