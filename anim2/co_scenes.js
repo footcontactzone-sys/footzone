@@ -50,7 +50,7 @@ function sticker(x, y, r, txt, sub, t, a = 1){ if (a <= 0) return; X.save(); X.g
 function bureau(){ rr(110, 1230, 860, 220, 24, '#7c2d12'); rr(110, 1230, 860, 40, 24, '#9a3412'); X.drawImage(IMGS.pin, 500, 1300, 80, 86); }
 function bandeau(t, txt){ rr(0, 1500, W, 90, 0, '#fde047'); rr(0, 1500, 240, 90, 0, '#b91c1c'); X.fillStyle = '#fff'; X.font = '400 46px Anton'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('🎁 GRATUIT', 120, 1547);
   X.save(); X.beginPath(); X.rect(220, 1500, W - 220, 90); X.clip(); X.textAlign = 'left'; X.fillStyle = '#7f1d1d'; X.font = '900 38px Inter, "Noto Color Emoji"'; const w = X.measureText(txt).width + 120; const off = (t*220) % w; for (let k = 0; k < 3; k++) X.fillText(txt, 260 - off + k*w, 1548); X.restore(); }
-const TICK = '100 % GRATUIT · 2 MAILLOTS À GAGNER · SANS ACHAT · DU 26/12 AU 04/01 · ';
+const TICK = '100 % GRATUIT · 1 MAILLOT DÈS 10 JOUEURS, 2 DÈS 20 · SANS ACHAT · DU 26/12 AU 04/01 · ';
 const SCENES = {
   jt: (u, t) => { studio(t); toon(540, 1330 - 8.75*78, 78, Object.assign({}, ME, {mood: u > 1.6 ? 'rire' : 'surpris', look: 0, arms: {l: 'down', r: 'point'}}), t); bureau();
     const k = ease(cl((u - .5)/.25, 0, 1)); if (k > 0){ X.save(); X.globalAlpha = k; X.translate(250, 760); X.rotate(-.1); rr(-130, -70, 260, 140, 20, '#ffffff'); X.fillStyle = '#111'; X.font = '400 92px Anton'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('90 €', 0, 6);
@@ -59,7 +59,7 @@ const SCENES = {
   maillots: (u, t) => { studio(t);
     const k1 = ease(cl(u/.35, 0, 1)), k2 = ease(cl((u - .2)/.35, 0, 1));
     maillot(300, 1000, 1.55*k1, '#b91c1c', '#1e3a8a', '10', -.1 + Math.sin(t*2)*.04, k1, 'rayures'); maillot(780, 1000, 1.55*k2, '#f8fafc', '#dc2626', '7', .1 - Math.sin(t*2)*.04, k2, 'bande');
-    if (u > .7){ const k = ease(cl((u - .7)/.25, 0, 1)); pill('LE MAILLOT DE TON CLUB PRÉFÉRÉ', 540, 640, 52, '#fde047', '#7f1d1d', k); pill('PSG · OM · OL · REAL · BARÇA…', 540, 750, 36, '#ffffff', '#b91c1c', k, 'Inter', 900, 36); }
+    if (u > .7){ const k = ease(cl((u - .7)/.25, 0, 1)); pill('LE MAILLOT DE TON CLUB PRÉFÉRÉ', 540, 640, 52, '#fde047', '#7f1d1d', k); pill('PSG · OM · OL · REAL · BARÇA…', 540, 750, 36, '#ffffff', '#b91c1c', k, 'Inter', 900, 36); pill('🎯 1 maillot dès 10 joueurs · 2 dès 20', 540, 1420, 34, '#1f1013', '#ffffff', k, 'Inter', 900, 34); }
     sticker(900, 1260, 110, 'GRATUIT', null, t, ease(cl((u - 1)/.2, 0, 1)));
     bandeau(t, TICK); },
   appli: (u, t) => { studio(t); holdHand(SK.mat, '#166534'); phoneKey(); },
@@ -81,8 +81,8 @@ const DATA_END = { card: (t) => { studio(t + 40); X.fillStyle = `rgba(60,10,5,${
   X.strokeStyle = '#94a3b8'; X.lineWidth = 8; X.beginPath(); X.moveTo(140, 300); X.lineTo(940, 300); X.stroke();
   [[330, '#b91c1c', '#1e3a8a', '1', 0, 'rayures'], [750, '#f8fafc', '#dc2626', '2', .15, 'bande']].forEach(([x, c1, c2, n, dl, st]) => { const k = ease(cl((t - dl)/.35, 0, 1)); const sw = Math.sin(t*2.5 + x)*.05*k;
     X.save(); X.translate(x, 300); X.rotate(sw); X.strokeStyle = '#cbd5e1'; X.lineWidth = 6; X.beginPath(); X.moveTo(0, 0); X.lineTo(0, 40); X.stroke(); X.restore(); maillot(x + sw*200, 470, 1.3*k, c1, c2, n, sw, k, st, 'GAGNANT'); });
-  aText('2 MAILLOTS À GAGNER', 540, 740, 86, '#facc15', cl((t - .5)/.3, 0, 1)); aText('DU 26/12 AU 04/01', 540, 840, 70, '#ffffff', cl((t - .6)/.3, 0, 1));
-  aText('TAGUE TON POTE « CHAUD » 🔥👇', 540, 950, 58, '#ffffff', cl((t - .8)/.3, 0, 1));
+  aText('2 MAILLOTS À GAGNER', 540, 740, 86, '#facc15', cl((t - .5)/.3, 0, 1)); pill('🎯 1 dès 10 joueurs · 2 dès 20', 540, 1002, 30, '#1f1013', '#ffffff', cl((t - .9)/.3, 0, 1), 'Inter', 900, 30); aText('DU 26/12 AU 04/01', 540, 840, 70, '#ffffff', cl((t - .6)/.3, 0, 1));
+  aText('TAGUE TON POTE « CHAUD » 🔥👇', 540, 935, 58, '#ffffff', cl((t - .8)/.3, 0, 1));
   const q = ease(cl((t - 1)/.45, 0, 1)); X.save(); X.globalAlpha = q; X.drawImage(IMGS.pin, 540 - 55*q, 1160 - 120*q, 110*q, 120*q); X.restore();
   X.save(); X.globalAlpha = cl((t - 1.1)/.35, 0, 1); const lw = 540, lh = lw*127/795; X.drawImage(IMGS.word, 540 - lw/2, 1175, lw, lh); X.restore();
   const p = (s, y, bg, fg, a) => { X.save(); X.globalAlpha = a; X.font = '900 42px Inter, "Noto Color Emoji"'; const w = X.measureText(s).width + 70; X.fillStyle = bg; X.beginPath(); X.roundRect(540 - w/2, y - 36, w, 72, 36); X.fill(); X.fillStyle = fg; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText(s, 540, y + 2); X.restore(); };
