@@ -66,6 +66,7 @@
 - Pendant les vacances, tester 3 créneaux : 13 h, 18 h et 22 h.
 
 ## Checklist avant export
+- [ ] L'accroche passe les 5 questions de `ACCROCHES.md` (compréhensible par quelqu'un qui ne connaît pas FootZone).
 - [ ] La phrase d'accroche en « tu » parle de l'intérêt du joueur.
 - [ ] Gros titre et action dès 0:00.
 - [ ] FootZone est cité avant 8 s, et footzone.app est visible tout le temps.

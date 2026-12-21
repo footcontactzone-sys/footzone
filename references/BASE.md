@@ -54,6 +54,7 @@ Références : les 4 vidéos de ce dossier. Toute nouvelle vidéo part de là, P
 - SCÉNARIOS + VOIX DE MEHDI : chaque script doit être blindé de blagues et d'expressions (wesh, sah, wallah, miskine, frère, hein, « zarma » s'utilise comme « wesh » : pour relancer une phrase (« Zarma t'es le Mbappé du quartier ») ou la terminer (« le Mbappé du quartier zarma »), sans virgule devant en fin de phrase), surnoms en cascade, stats absurdes, comparaisons manga/jeux vidéo, punchlines avec vine boom/ahhh. Pas un texte de pub : un sketch drôle où FootZone arrive en solution.
 
 ## Accroche (08/12) — OBLIGATOIRE
+- **Lire `ACCROCHES.md` avant d'écrire le script** (règle, test en 5 questions, phrases validées et refusées).
 - Chaque vidéo démarre par une phrase d'accroche (voix de Mehdi + gros titre à l'écran dès la 1re seconde) qui pique : une expression, un truc drôle et un peu choquant qui donne envie de rester (ex. commencer par la fin, chiffre absurde, phrase provocante). Il manquait ça dans le JT du city du 08/12 : ne plus jamais l'oublier.
 - Quand Mehdi cite un lieu ou un objet (bâtiment C, cage d'escalier, parking, faux Ballon d'or…), on MONTRE vraiment ce lieu et cet objet à l'écran (gag visuel, ex. le Ballon d'or en plastique qui se casse).
 - Échauffements animés pour de vrai : jumping jacks, montées de genoux, moulinets de bras + fente.
