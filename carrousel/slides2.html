@@ -1,0 +1,98 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#111;font-family:"Inter Display",Inter,"Noto Color Emoji",sans-serif}
+.s{width:1080px;height:1350px;position:relative;overflow:hidden;color:#fff;background:#0c0f14}
+.h{font-family:"Inter Display",Inter;font-weight:900;letter-spacing:-2px;line-height:.95}
+.blk{display:inline-block;padding:2px 22px 10px;line-height:1}
+.red{background:#ef4444;color:#fff}.wh{background:#fff;color:#0c0f14}.yl{background:#fde047;color:#0c0f14}.gr{background:#22c55e;color:#0c0f14}
+.tag{position:absolute;background:#fff;color:#0c0f14;font:900 74px "Inter Display";letter-spacing:-2px;padding:14px 34px 22px;transform:rotate(-1.5deg);box-shadow:8px 8px 0 #ef4444}
+.fine{position:absolute;font:500 24px Inter;color:rgba(255,255,255,.7)}
+.n{flex:none;width:74px;height:74px;border-radius:50%;background:#22c55e;color:#0c0f14;font:900 40px "Inter Display";display:flex;align-items:center;justify-content:center}
+.row{display:flex;align-items:center;gap:26px;font:500 38px/1.25 Inter,"Noto Color Emoji"}
+.row b{font-weight:800}
+.chip{display:inline-block;font:800 30px Inter;padding:12px 22px;border-radius:40px;background:#1f2937;color:#fff;margin:6px}
+.chip i{font-style:normal;color:#22c55e}
+.logo{display:flex;align-items:center;gap:14px}
+.num{position:absolute;top:44px;right:44px;background:rgba(255,255,255,.12);font:800 26px Inter;padding:10px 18px;border-radius:30px}
+</style></head><body>
+
+<!-- 1. Couverture -->
+<div class="s" id="t1" style="background:#fff">
+ <div style="position:absolute;inset:0 0 auto 0;height:900px;background:linear-gradient(160deg,#f97316,#ef4444 60%,#dc2626);clip-path:polygon(0 0,100% 0,100% 72%,0 100%)"></div>
+ <div class="logo" style="position:absolute;top:50px;left:50%;transform:translateX(-50%);background:#0c0f14;padding:12px 26px;border-radius:40px"><img src="logo_pin.png" style="height:56px"><img src="logo_word.png" style="height:40px"></div>
+ <div style="position:absolute;top:170px;left:0;right:0;text-align:center">
+  <div class="h" style="font-size:150px">À GAGNER</div>
+  <div class="h" style="font-size:132px;margin-top:10px"><span class="blk wh" style="color:#dc2626">2 MAILLOTS</span></div>
+  <div class="h" style="font-size:62px;margin-top:18px;letter-spacing:-1px">du club de ton choix 👕</div>
+ </div>
+ <canvas id="c1" width="1000" height="520" style="position:absolute;left:40px;top:640px"></canvas>
+ <div style="position:absolute;left:70px;top:1130px;background:#0c0f14;color:#fff;font:900 46px 'Inter Display';padding:14px 26px 18px;transform:rotate(-2deg)">100 % GRATUIT</div>
+ <div style="position:absolute;right:70px;top:1120px;text-align:right;color:#0c0f14"><div style="font:900 52px 'Inter Display';letter-spacing:-1px">26/12 → 04/01</div><div style="font:700 28px Inter;color:#dc2626">sur footzone.app</div></div>
+ <div class="fine" style="left:0;right:0;bottom:34px;text-align:center;color:#475569">*1 maillot débloqué dès 10 participants, 2 dès 20. Sans achat. Règlement complet dans l'appli. Ni organisé ni parrainé par Instagram, Facebook ou TikTok.</div></div>
+
+<!-- 2. Comment participer -->
+<div class="s" id="t2"><div class="num">1 / 4</div>
+ <div class="tag" style="left:70px;top:110px">Comment participer ?</div>
+ <div style="position:absolute;left:80px;right:420px;top:330px;display:flex;flex-direction:column;gap:60px">
+  <div class="row" style="font-size:42px"><div class="n">1</div><div>Va sur <b>footzone.app</b> et ouvre <b>ClassementZone</b></div></div>
+  <div class="row" style="font-size:42px"><div class="n">2</div><div>Joue des <b>matchs validés</b> ou <b>invite tes potes</b> avec ton lien perso</div></div>
+  <div class="row" style="font-size:42px"><div class="n">3</div><div>Grimpe au classement : <b>les 1ers gagnent</b> 🏆</div></div>
+ </div>
+ <div style="position:absolute;right:60px;top:300px;width:340px;border:12px solid #1f2937;border-radius:46px;overflow:hidden;transform:rotate(3deg);box-shadow:0 30px 60px rgba(0,0,0,.6)"><img src="page.png" style="width:100%;display:block"></div>
+ <div style="position:absolute;left:80px;right:80px;top:960px;display:flex;gap:26px;background:#1f2937;border-radius:28px;padding:26px 30px;align-items:flex-start">
+  <div style="font:900 120px/0.8 'Inter Display';color:#fde047">!</div>
+  <div style="font:500 32px/1.4 Inter">1 match validé ou 1 pote validé = <b style="color:#fde047">tu participes</b>.<br>Gratuit, sans achat, aucun téléchargement.</div></div>
+ <div class="fine" style="left:80px;bottom:40px">*Règlement complet dans l'appli, page « Concours du Nouvel An ».</div></div>
+
+<!-- 3. Les 2 prix -->
+<div class="s" id="t3"><div class="num">2 / 4</div>
+ <div style="position:absolute;top:110px;left:0;right:0;text-align:center"><div class="h" style="font-size:96px">2 PRIX,</div><div class="h" style="font-size:96px;margin-top:8px"><span class="blk red">2 FAÇONS</span> DE GAGNER</div></div>
+ <div style="position:absolute;left:60px;right:60px;top:420px;display:grid;grid-template-columns:1fr 1fr;gap:30px">
+  <div style="background:#fff;color:#0c0f14;border-radius:30px;padding:26px;text-align:center"><canvas id="c3a" width="400" height="300"></canvas>
+   <div style="font:900 30px Inter;color:#dc2626;margin-top:6px">PRIX 1</div><div class="h" style="font-size:54px;letter-spacing:-1px">Le meilleur recruteur</div>
+   <div style="font:500 28px/1.35 Inter;margin-top:12px">Le plus de potes inscrits avec ton lien <b>et</b> qui jouent 1 match validé</div></div>
+  <div style="background:#fff;color:#0c0f14;border-radius:30px;padding:26px;text-align:center"><canvas id="c3b" width="400" height="300"></canvas>
+   <div style="font:900 30px Inter;color:#dc2626;margin-top:6px">PRIX 2</div><div class="h" style="font-size:54px;letter-spacing:-1px">Le joueur le plus actif</div>
+   <div style="font:500 28px/1.35 Inter;margin-top:12px">Le plus de points gagnés pendant le concours</div></div>
+ </div>
+ <div style="position:absolute;left:0;right:0;top:1090px;text-align:center"><span class="chip">Match joué <i>+3</i></span><span class="chip">Victoire <i>+3</i></span><span class="chip">But <i>+2</i></span><span class="chip">Passe <i>+1</i></span></div>
+ <div class="fine" style="left:0;right:0;bottom:40px;text-align:center">Seuls les matchs validés comptent · 1 maillot max par gagnant · valeur 30 à 50 € chacun</div></div>
+
+<!-- 4. Paliers + dates -->
+<div class="s" id="t4"><div class="num">3 / 4</div>
+ <div style="position:absolute;top:110px;left:0;right:0;text-align:center"><div class="h" style="font-size:100px">PLUS ON EST,</div><div class="h" style="font-size:100px;margin-top:8px"><span class="blk yl">PLUS ON GAGNE</span></div></div>
+ <div style="position:absolute;left:90px;right:90px;top:430px;height:290px">
+   <div style="position:absolute;left:0;right:0;top:70px;height:56px;border-radius:28px;background:linear-gradient(90deg,#fde047,#f97316,#ef4444)"></div>
+   <div style="position:absolute;left:calc(50% - 55px);top:43px;width:110px;height:110px;border-radius:50%;background:#22c55e;border:8px solid #fff;display:flex;align-items:center;justify-content:center;font:900 50px 'Inter Display';color:#0c0f14">10</div>
+   <div style="position:absolute;right:-10px;top:43px;width:110px;height:110px;border-radius:50%;background:#22c55e;border:8px solid #fff;display:flex;align-items:center;justify-content:center;font:900 50px 'Inter Display';color:#0c0f14">20</div>
+   <div style="position:absolute;left:0;top:170px;font:700 28px Inter;color:#9ca3af">0 joueur</div>
+   <div style="position:absolute;left:calc(50% - 160px);width:320px;text-align:center;top:165px;font:900 42px/1.15 'Inter Display';color:#fde047">1 MAILLOT<br>👕</div>
+   <div style="position:absolute;right:-20px;width:320px;text-align:right;top:165px;font:900 42px/1.15 'Inter Display';color:#fde047">2 MAILLOTS<br>👕👕</div>
+ </div>
+ <div style="position:absolute;left:90px;right:90px;top:760px;font:500 30px/1.4 Inter;text-align:center;color:#e5e7eb">Compteur en direct sur la page du concours.<br><b style="color:#fff">Invite tes potes pour tout débloquer.</b></div>
+ <div style="position:absolute;left:90px;right:90px;top:920px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;text-align:center">
+  <div style="background:#fff;color:#0c0f14;border-radius:24px;padding:20px"><div style="font:900 30px Inter;color:#16a34a">DÉPART</div><div class="h" style="font-size:64px">26/12</div></div>
+  <div style="background:#fff;color:#0c0f14;border-radius:24px;padding:20px"><div style="font:900 30px Inter;color:#dc2626">FIN</div><div class="h" style="font-size:64px">04/01</div><div style="font:700 22px Inter">23 h 59</div></div>
+  <div style="background:#22c55e;color:#0c0f14;border-radius:24px;padding:20px"><div style="font:900 30px Inter">GAGNANTS</div><div class="h" style="font-size:64px">05/01</div></div>
+ </div>
+ <div class="fine" style="left:90px;right:90px;bottom:60px;text-align:center;font-size:26px">⚖️ Égalité : celui qui a atteint son score en premier gagne (date affichée dans le classement).</div></div>
+
+<!-- 5. CTA -->
+<div class="s" id="t5" style="background:linear-gradient(160deg,#f97316,#ef4444 60%,#dc2626)"><div class="num">4 / 4</div>
+ <div style="position:absolute;top:150px;left:0;right:0;text-align:center"><div class="h" style="font-size:130px">TU PARTICIPES ?</div></div>
+ <div style="position:absolute;top:380px;left:0;right:0;display:flex;justify-content:center"><div style="background:#fff;color:#0c0f14;font:900 120px 'Inter Display';letter-spacing:-3px;padding:20px 50px 32px;transform:rotate(-2deg);box-shadow:12px 12px 0 #0c0f14">footzone.app</div></div>
+ <div style="position:absolute;top:640px;left:0;right:0;text-align:center;font:800 46px Inter">👉 Lien en bio</div>
+ <div style="position:absolute;top:740px;left:0;right:0;text-align:center;font:500 34px/1.4 Inter">Pas besoin de télécharger :<br>tu cliques et t'es dedans en 10 secondes</div>
+ <div style="position:absolute;top:930px;left:0;right:0;display:flex;justify-content:center"><div style="background:#0c0f14;border-radius:30px;padding:26px 44px;display:flex;flex-direction:column;align-items:center;gap:10px"><img src="logo_pin.png" style="height:100px"><img src="logo_word.png" style="width:400px"></div></div>
+ <div style="position:absolute;top:1190px;left:0;right:0;text-align:center;font:900 44px 'Inter Display'">TAGUE 3 POTES 👇</div>
+ <div class="fine" style="left:0;right:0;bottom:30px;text-align:center;color:rgba(255,255,255,.85)">Concours gratuit, sans achat. Règlement complet dans l'appli. Ni organisé ni parrainé par Instagram, Facebook ou TikTok.</div></div>
+
+<script src="maillot.js"></script>
+<script>
+function rr(x,y,w,h,r,c){X.fillStyle=c;X.beginPath();X.roundRect(x,y,w,h,r);X.fill();}
+document.fonts.ready.then(()=>{
+ X=document.getElementById('c1').getContext('2d');maillot(300,270,1.9,'#b91c1c','#1e3a8a','10',-.1,1,'rayures');maillot(700,270,1.9,'#f8fafc','#dc2626','7',.1,1,'bande');
+ X=document.getElementById('c3a').getContext('2d');maillot(200,160,1.15,'#b91c1c','#1e3a8a','1',-.06,1,'rayures','RECRUTEUR');
+ X=document.getElementById('c3b').getContext('2d');maillot(200,160,1.15,'#f8fafc','#dc2626','2',.06,1,'bande','ACTIF');
+ window.READY=1;});
+</script></body></html>
