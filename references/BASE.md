@@ -90,3 +90,6 @@ Avant chaque vidéo, relire **references/MARKETING.md** (marché, sensoriel, str
 
 ## Style des images / carrousels (21/12/2026)
 Modèle validé : **references/STYLE-VISUELS.md** + carrousel/slides2.html (style promo des grandes marques, couleurs FootZone + promo). À réutiliser pour tous les futurs visuels.
+
+## Décors (21/12) — OBLIGATOIRE
+- Vrais décors dans toutes les vidéos (city, rue, snack, vestiaire, salon…). Les fonds abstraits de promo (rayons, studio coloré) sont réservés aux pubs comme le concours.
