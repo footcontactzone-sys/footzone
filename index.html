@@ -1592,6 +1592,7 @@ html.coach-on #consentBar,html.coach-on #installNudge,html.coach-on #momentAd,ht
       <button class="rk-chip" id="rkPosteBtn" onclick="openRankMenu('poste',this)"><i class="ic ic-user"></i><span id="rkPosteLbl">Tous les postes</span><i class="ic ic-chevron rk-caret"></i></button>
       <button class="rk-help" aria-label="Comment marchent les points" title="Comment marchent les points" onclick="openPointsInfo()"><i class="ic ic-help"></i></button>
     </div>
+    <div id="concoursBanner" class="section-pad" style="margin-top:8px;"></div>
     <div id="podium" class="section-pad"></div>
     <div id="rankList" class="section-pad" style="display:flex;flex-direction:column;gap:2px;margin-top:6px;"></div>
   </div>
@@ -2565,9 +2566,57 @@ async function shareRecap(){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='footzone-recap.png';document.body.appendChild(a);a.click();a.remove();
   toast('Image téléchargée : partage-la sur tes réseaux');
 }
+// ===== Concours du Nouvel An : 2 répliques de maillot à gagner (26/12 → 4/01) =====
+const CONCOURS={debut:'2026-12-26T00:00:00+01:00',fin:'2027-01-05T00:00:00+01:00'};
+function concoursVisible(){const n=Date.now();return n>=Date.parse(CONCOURS.debut)-5*864e5&&n<Date.parse(CONCOURS.fin)+4*864e5;}
+function monLienInvite(){const h=state.profile?.handle;return APP_URL+(h?'?p='+encodeURIComponent(h):'?src=invite');}
+// lien d'un pote (?p=identifiant) : gardé jusqu'à l'inscription, puis relié une seule fois côté serveur
+(()=>{try{const p=new URLSearchParams(location.search).get('p');if(p&&/^[a-z0-9_]{3,24}$/i.test(p)&&!lsGet('fz_parrain'))lsSet('fz_parrain',p.toLowerCase());}catch(e){}})();
+async function lierParrain(){const h=lsGet('fz_parrain')||state.me?.user_metadata?.parrain;if(!h||!uid()||lsGet('fz_parrain_ok')===uid())return;if(h===state.profile?.handle){lsSet('fz_parrain','');return;}
+  const {error}=await sb.rpc('fz_set_parrain',{h});if(!error||!/fz_set_parrain|Could not find/i.test(error.message||'')){lsSet('fz_parrain','');lsSet('fz_parrain_ok',uid());}}
+function majConcoursBanner(){const el=$('#concoursBanner');if(!el)return;if(!concoursVisible()){el.innerHTML='';return;}
+  const avant=Date.now()<Date.parse(CONCOURS.debut), fini=Date.now()>=Date.parse(CONCOURS.fin);
+  el.innerHTML=`<div class="card" style="padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;border:1px solid var(--accent);" onclick="openConcours()">
+    <div style="font-size:30px;">👕</div><div style="flex:1;min-width:0;"><div style="font-weight:800;font-size:14.5px;">Concours du Nouvel An</div>
+    <div style="font-size:12.5px;color:var(--text-dim);">${fini?'Terminé : résultats le 5 janvier':avant?'2 maillots à gagner · dès le 26 décembre':'2 maillots à gagner · jusqu\'au 4 janvier'}</div></div><i class="ic ic-chevron" style="transform:rotate(-90deg);"></i></div>`;}
+function lignesConcours(rows,val){if(!rows.length)return '<div style="font-size:12.5px;color:var(--text-faint);padding:8px 2px;">Personne pour l\'instant : sois le premier.</div>';
+  return rows.slice(0,10).map((r,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:7px 0;cursor:pointer;" onclick="openUser('${r.id}')"><div style="width:20px;text-align:center;font-weight:800;color:${i<1?'var(--gold)':'var(--text-faint)'};">${i+1}</div>${avatarHtml(r.avatar_url)}
+    <div style="flex:1;min-width:0;font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(r.pseudo||'')}</div><span class="pill" style="font-size:11.5px;">${val(r)}</span></div>`).join('');}
+async function openConcours(){
+  const avant=Date.now()<Date.parse(CONCOURS.debut), fini=Date.now()>=Date.parse(CONCOURS.fin);
+  const head=`<div class="sheet-handle"></div><div class="section-pad" style="display:flex;justify-content:space-between;align-items:center;"><div style="font-weight:800;font-size:16px;">👕 Concours du Nouvel An</div>${closeBtn}</div>`;
+  openSheet('sheetShare',head+'<div class="sheet-body section-pad" style="padding:30px;text-align:center;"><span class="btn-spin"></span></div>');
+  const [rec,act,mine]=await Promise.all([
+    sb.rpc('fz_concours_recruteurs'),
+    avant?Promise.resolve({data:[]}):sb.rpc('classement_saison',{d_debut:new Date(CONCOURS.debut).toISOString(),d_fin:new Date(CONCOURS.fin).toISOString(),z_col:null,z_val:null,tri:'points',lim:30}),
+    uid()?sb.rpc('fz_mes_filleuls').maybeSingle():Promise.resolve({data:null})]);
+  const R=(rec.data||[]), A=(act.data||[]).filter(p=>!p.is_bot&&+(p.points||0)>0), M=mine.data||{valides:0,en_attente:0};
+  const statut=fini?'<b>Le concours est terminé.</b> Les gagnants sont annoncés le 5 janvier sur Instagram et dans l\'appli.':avant?'<b>Ça commence le 26 décembre.</b> Partage déjà ton lien : tes potes inscrits à partir du 26 compteront.':'<b>En cours jusqu\'au 4 janvier à minuit.</b>';
+  openSheet('sheetShare',head+`<div class="sheet-body section-pad" style="display:flex;flex-direction:column;gap:12px;margin-top:6px;">
+    <div class="card" style="padding:14px;"><div style="font-size:13.5px;line-height:1.5;">2 répliques de maillot <b>du club de ton choix</b> à gagner, du <b>26 décembre au 4 janvier</b>. Gratuit, sans achat.<br>${statut}</div></div>
+    <div class="card" style="padding:14px;"><div style="font-weight:800;font-size:15px;">🤝 Le meilleur recruteur</div>
+      <div style="font-size:12.5px;color:var(--text-dim);margin:4px 0 8px;">Invite tes potes avec ton lien perso. Un pote compte quand il s'inscrit avec ton lien <b>et joue son 1er match validé</b>.</div>
+      ${uid()?`<div style="font-size:13px;margin-bottom:8px;">Toi : <b>${+M.valides||0} pote${(+M.valides||0)>1?'s':''} validé${(+M.valides||0)>1?'s':''}</b>${+M.en_attente?` · ${+M.en_attente} en attente de son 1er match`:''}</div>
+      <button class="pill active" style="width:100%;justify-content:center;${greenBtn}" onclick="inviterPotes()"><i class="ic ic-share"></i> Partager mon lien</button>`:`<button class="pill active" style="width:100%;justify-content:center;${greenBtn}" onclick="closeSheets();needAuth()">Crée ton compte pour avoir ton lien</button>`}
+      <div style="margin-top:8px;">${lignesConcours(R,r=>(+r.valides)+' validé'+(+r.valides>1?'s':''))}</div></div>
+    <div class="card" style="padding:14px;"><div style="font-weight:800;font-size:15px;">⚽ Le joueur le plus actif</div>
+      <div style="font-size:12.5px;color:var(--text-dim);margin:4px 0 8px;">Le plus de points gagnés pendant le concours : +3 par match joué, +3 par victoire, +2 par but, +1 par passe (matchs validés).</div>
+      ${avant?'<div style="font-size:12.5px;color:var(--text-faint);">Le classement démarre le 26 décembre.</div>':lignesConcours(A,r=>fmtPts(r.points)+' pts')}</div>
+    <details class="card" style="padding:14px;"><summary style="font-weight:800;font-size:14px;cursor:pointer;">📜 Règlement du concours</summary><div style="font-size:12.5px;color:var(--text-dim);line-height:1.55;margin-top:8px;">${REGLEMENT_CONCOURS}</div></details>
+  </div>`);}
+const REGLEMENT_CONCOURS=`<b>1. Organisateur.</b> Le concours est organisé par FootZone (footzone.app), édité par Kilyan Cannaké. Il n'est ni organisé, ni parrainé, ni géré par Instagram, Facebook, TikTok ou Meta.<br>
+<b>2. Dates.</b> Du 26 décembre 2026 à 0 h au 4 janvier 2027 à 23 h 59 (heure de Paris).<br>
+<b>3. Participation.</b> Gratuite et sans obligation d'achat. Ouverte à toute personne ayant un compte FootZone. Les mineurs participent avec l'accord d'un parent. Les comptes de démonstration (bots) et l'organisateur sont exclus.<br>
+<b>4. Les 2 prix.</b> <b>Meilleur recruteur</b> : le joueur qui a le plus de potes validés. Un pote est validé s'il crée son compte pendant le concours avec le lien perso du joueur, puis joue au moins un match validé (score saisi et confirmé) avant la fin du concours. <b>Joueur le plus actif</b> : le joueur qui gagne le plus de points pendant le concours (matchs validés uniquement). Un même joueur ne peut gagner qu'un seul prix : s'il est 1er des deux classements, le 2e prix revient au suivant.<br>
+<b>5. Égalité.</b> En cas d'égalité, le joueur arrivé le premier à ce score l'emporte ; à défaut, tirage au sort entre les ex æquo.<br>
+<b>6. Lot.</b> Chaque gagnant reçoit une réplique de maillot de football (version supporter) du club ou de la sélection de son choix, dans la limite des modèles disponibles, d'une valeur indicative de 30 à 50 €. Le lot ne peut pas être échangé contre de l'argent.<br>
+<b>7. Gagnants.</b> Annoncés le 5 janvier 2027 dans l'appli et sur Instagram. Ils sont contactés par message dans l'appli et ont 14 jours pour répondre et donner une adresse de livraison en France ; sinon, le lot revient au suivant du classement.<br>
+<b>8. Triche.</b> Faux comptes, matchs inventés ou scores trompeurs entraînent l'exclusion du concours. FootZone vérifie les résultats avant d'annoncer les gagnants.<br>
+<b>9. Données.</b> L'adresse de livraison sert uniquement à envoyer le lot puis est supprimée. Aucune donnée n'est vendue ni transmise à des tiers.<br>
+<b>10. Modification.</b> FootZone peut prolonger, modifier ou annuler le concours en cas de problème indépendant de sa volonté ; les joueurs sont alors prévenus dans l'appli.`;
 // Inviter ses potes sur FootZone (suggestion envoyée chaque semaine)
 async function inviterPotes(){
-  const link=APP_URL+'?src=invite', text='Viens jouer au city avec moi sur FootZone : tous les city autour de toi sur une carte, et on cale les matchs ensemble. Gratuit. Pas besoin de télécharger : tu cliques sur le lien et t\'es dedans en 10 secondes.';
+  const link=monLienInvite(), text='Viens jouer au city avec moi sur FootZone : tous les city autour de toi sur une carte, et on cale les matchs ensemble. Gratuit. Pas besoin de télécharger : tu cliques sur le lien et t\'es dedans en 10 secondes.';
   if(await nativeShare({title:'FootZone',text,url:link}))return;
   if(navigator.share){try{await navigator.share({title:'FootZone',text,url:link});return;}catch(e){if(e.name==='AbortError')return;}}
   try{await navigator.clipboard.writeText(text+' '+link);toast('Message d\'invitation copié : colle-le à tes potes');}catch(e){prompt('Copie ce message :',text+' '+link);}
@@ -2589,6 +2638,7 @@ async function openDeepLink(){
   if(tid&&!state.deepDone){state.deepDone=true;history.replaceState(null,'',location.pathname);showTab('carte');lsSet('fz_intro_done','1');return goTerrain(tid);}
   if(pid&&!state.deepDone){state.deepDone=true;history.replaceState(null,'',location.pathname);return openPostSheet(pid);}
   if(sp.get('ligue')&&!state.deepDone){state.deepDone=true;const c=sp.get('ligue');history.replaceState(null,'',location.pathname);lsSet('fz_intro_done','1');return setTimeout(()=>rejoindreLigue(c),500);}
+  if(sp.get('concours')&&!state.deepDone){state.deepDone=true;history.replaceState(null,'',location.pathname);lsSet('fz_intro_done','1');return setTimeout(openConcours,600);}
   if(sp.get('chaud')&&!state.deepDone){state.deepDone=true;history.replaceState(null,'',location.pathname);showTab('carte');lsSet('fz_intro_done','1');return setTimeout(openChauds,400);}
   const jid=sp.get('joueur'); if(jid&&!state.deepDone){state.deepDone=true;history.replaceState(null,'',location.pathname);return openUser(jid);}
   const id=sp.get('match'); if(!id||state.deepDone)return; state.deepDone=true;
@@ -2784,6 +2834,7 @@ function renderNotifs(){
 async function notifGo(id){
   const n=state.notifs.find(x=>x.id===id); if(!n)return; closeSheets();
   if(n.type==='invite')return inviterPotes();
+  if(n.type==='concours')return openConcours();
   if(n.type==='nouveaute')return openNouveautes();
   if(n.type==='communaute'){showTab('debats');return openCompose('Salut tout le monde 👋 Moi c\'est … , je joue à … (ville / city). Qui est chaud pour un match ? #Présentation');}
   if(n.type==='jouer'&&/^🔥/.test(n.titre||'')){showTab('carte');return setTimeout(openChauds,300);}
@@ -5002,7 +5053,7 @@ $('#auSubmit').onclick=async()=>{
       if(!age){msg.textContent='Indique ton âge pour continuer.';return;}
       if(!$('#auCgu').checked){msg.textContent='Accepte les conditions d\'utilisation pour continuer.';return;}
       lsSet('fz_pending_profile',JSON.stringify({age_15plus:age==='15',cgu_ok_at:new Date().toISOString(),consent_stats:age==='15'&&lsGet('fz_consent')==='oui'}));
-      const {data,error}=await sb.auth.signUp({email,password,options:{data:{pseudo,handle},emailRedirectTo:APP_URL}});
+      const {data,error}=await sb.auth.signUp({email,password,options:{data:{pseudo,handle,...(lsGet('fz_parrain')?{parrain:lsGet('fz_parrain')}:{})},emailRedirectTo:APP_URL}});
       if(error)throw error;
       if(!data.session){clearTimeout(slow);setAuthMode('login');authMsg('<b>Compte créé !</b> Ouvre l\'email de FootZone et touche le lien de confirmation, puis connecte-toi ici. <b>L\'email peut mettre quelques minutes à arriver</b> : regarde aussi dans les spams. <b class="au-link" onclick="resendConfirm()">Renvoyer l\'email</b>','ok');}
     }else{
@@ -5093,6 +5144,8 @@ async function bootApp(){
     const pend=lsGet('fz_pending_profile');
     if(pend){try{await sb.from('profiles').update(JSON.parse(pend)).eq('id',uid());await loadProfile();}catch(e){}}
   }
+  if(!guest)lierParrain().catch(()=>{});
+  majConcoursBanner();
   loadAnnonces().catch(()=>{}); showConsentBar();
   if(needsOnboarding())setTimeout(openOnboarding,900);
   else if(!guest&&state.profile&&!state.profile.departement&&!state.profile.is_bot)setTimeout(()=>{if(state.profile&&!state.profile.departement&&!$('.sheet.show'))openCityPrompt();},2600);
