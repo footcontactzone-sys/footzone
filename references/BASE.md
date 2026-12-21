@@ -86,3 +86,6 @@ Dans le téléphone, toujours mettre les VRAIS enregistrements d écran / captur
 
 ## Base marketing (21/12/2026)
 Avant chaque vidéo, relire **references/MARKETING.md** (marché, sensoriel, stratégique + checklist). Partir de ce que veulent les joueurs, accroche en « tu », couleurs selon l'émotion (promo = rouge/orange/jaune), signature sonore, histoire → solution → action, sans fausse promesse.
+
+## Style des images / carrousels (21/12/2026)
+Modèle validé : **references/STYLE-VISUELS.md** + carrousel/slides2.html (style promo des grandes marques, couleurs FootZone + promo). À réutiliser pour tous les futurs visuels.
