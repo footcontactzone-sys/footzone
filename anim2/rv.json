@@ -1,0 +1,11 @@
+{"voice": "rv_voix.mp3", "words": "rv_w.json", "out": "rv.mp4", "pauses": [[15.71, 1.2, "ahhh"]],
+ "boost": ["dixième", "copine", "gratin", "trois", "t'échapper", "footzone", "demain", "table", "télécharger", "dix"],
+ "sfx": [[3.35, "boom"], [6.54, "boom"], [8.82, "snipe"]],
+ "key": "(réveillon|tonton|dixième|copine|mamie|gratin|trois|échapper|footzone|chaud|city|demain|excuse|table|télécharger|lien|dix)",
+ "bpm": 96, "style": "trap", "kicks": [0, 3, 8, 11], "prog": [[57, 60, 64], [53, 57, 60], [55, 59, 62], [52, 55, 59]],
+ "music": "/home/claude/w/music/rap-melo.mp3", "badge": "✨ SPÉCIAL RÉVEILLON",
+ "hook": [["LE RÉVEILLON 🎄", "#ffffff"], ["« ET LA COPINE ALORS ? »", "#facc15"]], "hook_t": 3.0, "capy": 1150,
+ "notes": [[9.66, 12.5, "📍 QUI EST CHAUD AU CITY"], [12.5, 14.0, "📱 TU CRÉES LE MATCH DE DEMAIN"], [16.01, 19.4, "⚡ RIEN À TÉLÉCHARGER"]],
+ "scenes": [["hook", 0], ["mamie", 4.4], ["envie", 7.37], ["appli", 9.66], ["excuse", 14.02], ["lien", 16.01]],
+ "app": ["/mnt/user-data/uploads/ScreenRecording_12-19-2026_15-38-13_1.mp4", 55.4, 1.0],
+ "tail": 3.6, "segboost": [[1.0, 7.01, 1.2], [14.02, 15.71, 1.2]], "bgain": 1.7}

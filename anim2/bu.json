@@ -1,0 +1,11 @@
+{"voice": "bu_voix.mp3", "words": "bu_w.json", "out": "bu.mp4", "pauses": [[14.76, 1.2, "ahhh"]],
+ "boost": ["trois", "bûches", "entière", "buffet", "footzone", "chaque", "rentrée", "cours", "part", "télécharger", "dix"],
+ "sfx": [[1.2, "boom"], [5.09, "boom"], [14.4, "snipe"]],
+ "key": "(trois|bûches?|dinde|frère|corps|buffet|footzone|city|répéter|semaine|rentrée|cours|part|télécharger|lien|dix)",
+ "bpm": 104, "style": "afro", "kicks": [0, 3, 8, 11], "prog": [[57, 60, 64], [53, 57, 60], [55, 59, 62], [52, 55, 59]],
+ "music": "/home/claude/w/music/drill.mp3", "badge": "🎄 SPÉCIAL NOËL",
+ "hook": [["3 BÛCHES + LA DINDE 🍗", "#ffffff"], ["TON CORPS = UN BUFFET", "#facc15"]], "hook_t": 3.4, "capy": 1150,
+ "notes": [[7.49, 9.0, "📱 TU CRÉES TON MATCH"], [9.0, 11.6, "🔁 RÉPÉTER : CHAQUE SEMAINE"], [15.05, 18.3, "⚡ RIEN À TÉLÉCHARGER"]],
+ "scenes": [["hook", 0], ["buffet", 3.4], ["appli", 5.83], ["course", 11.71], ["lien", 15.05]],
+ "app": ["/mnt/user-data/uploads/ScreenRecording_12-19-2026_15-38-13_1.mp4", 76.6, 1.0],
+ "tail": 3.6, "segboost": [[3.4, 5.42, 1.25], [13.07, 14.76, 1.2]], "bgain": 1.7}
