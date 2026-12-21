@@ -83,3 +83,6 @@ Dans le téléphone, toujours mettre les VRAIS enregistrements d écran / captur
 - 15-42-22 et 15-43-55 : ZoneActu + ouverture d articles.
 - 15-45-31 : ZoneTribune Ma compo (choix de formation, joueurs) et Classements des ligues.
 - 15-47-03 à 15-48-52 : ClassementZone, ZoneMessage (clip partagé), itinéraire, se désister d un match, **Chaud ce soir** (je suis chaud, chauffer mes potes), notifications (matchs proposés).
+
+## Base marketing (21/12/2026)
+Avant chaque vidéo, relire **references/MARKETING.md** (marché, sensoriel, stratégique + checklist). Partir de ce que veulent les joueurs, accroche en « tu », couleurs selon l'émotion (promo = rouge/orange/jaune), signature sonore, histoire → solution → action, sans fausse promesse.
