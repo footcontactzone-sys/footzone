@@ -2,7 +2,7 @@ import json,sys
 def run(segs,out):
   W=[]
   for a,b,t in segs:
-    ws=t.split(); L=sum(len(w)+1 for w in ws); x=a
+    ws=[x.rstrip(':') for x in t.split()]; L=sum(len(w)+1 for w in ws); x=a
     for w in ws:
       d=(b-a)*(len(w)+1)/L; W.append(dict(text=w,start=round(x,3),end=round(x+d,3))); x+=d
   json.dump(W,open(out,'w'),ensure_ascii=False); return W

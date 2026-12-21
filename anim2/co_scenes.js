@@ -37,39 +37,47 @@ function maillot(x, y, s, c1, c2, num, rot = 0, a = 1, style = 'uni', nom = 'TON
   X.font = '400 24px Anton'; const L = nom.split(''); L.forEach((ch, i) => { const k = i - (L.length - 1)/2; X.save(); X.translate(k*15, -52 + Math.abs(k)*k*.0 + k*k*.9); X.rotate(k*.05); X.strokeText(ch, 0, 0); X.fillText(ch, 0, 0); X.restore(); });
   X.font = '400 100px Anton'; X.strokeText(num, 0, 30); X.fillText(num, 0, 30);
   X.restore(); }
-function studio(t){ const g = X.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b1e3a'); g.addColorStop(1, '#112a4f'); X.fillStyle = g; X.fillRect(0, 0, W, H);
-  // écrans du plateau
-  for (let i = 0; i < 3; i++){ rr(60 + i*330, 520, 300, 190, 14, '#0f172a'); X.fillStyle = ['#16a34a', '#2563eb', '#dc2626'][i]; X.globalAlpha = .35 + .15*Math.sin(t*2 + i); X.fillRect(72 + i*330, 532, 276, 166); X.globalAlpha = 1; }
-  X.font = '400 54px Anton'; X.fillStyle = '#fff'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('⚽', 210, 615); X.fillText('👕', 540, 615); X.fillText('🏆', 870, 615);
-  X.fillStyle = '#0a1628'; X.fillRect(0, 1420, W, 500); }
-function bureau(){ rr(110, 1230, 860, 220, 24, '#1e293b'); rr(110, 1230, 860, 40, 24, '#334155'); X.drawImage(IMGS.pin, 500, 1300, 80, 86); }
-function bandeau(t, txt){ rr(0, 1500, W, 90, 0, '#dc2626'); rr(0, 1500, 220, 90, 0, '#7f1d1d'); X.fillStyle = '#fff'; X.font = '400 46px Anton'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('🔴 DIRECT', 110, 1547);
-  X.save(); X.beginPath(); X.rect(220, 1500, W - 220, 90); X.clip(); X.textAlign = 'left'; X.font = '800 38px Inter, "Noto Color Emoji"'; const w = X.measureText(txt).width + 120; const off = (t*220) % w; for (let k = 0; k < 3; k++) X.fillText(txt, 240 - off + k*w, 1548); X.restore(); }
-const TICK = 'CONCOURS FOOTZONE · 2 MAILLOTS À GAGNER · DU 26/12 AU 04/01 · ';
+// décor « promo » : rouge → orange vif, rayons qui tournent, confettis, stickers GRATUIT / 0 €
+function studio(t){ const g = X.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#ef4444'); g.addColorStop(.55, '#f97316'); g.addColorStop(1, '#c2410c'); X.fillStyle = g; X.fillRect(0, 0, W, H);
+  X.save(); X.translate(540, 900); X.rotate(t*.15); X.fillStyle = 'rgba(255,255,255,.10)'; for (let i = 0; i < 16; i++){ X.rotate(Math.PI/8); X.beginPath(); X.moveTo(0, 0); X.lineTo(-90, -1600); X.lineTo(90, -1600); X.closePath(); X.fill(); } X.restore();
+  for (let i = 0; i < 40; i++){ const r = rnd(500 + i), x = r()*W, y = ((r()*H) + t*(90 + r()*80)) % H; X.save(); X.translate(x, y); X.rotate(t*3 + i); X.fillStyle = ['#fde047', '#ffffff', '#22c55e', '#fef08a'][i % 4]; X.fillRect(-7, -4, 14, 8); X.restore(); }
+  X.fillStyle = 'rgba(124,45,18,.55)'; X.fillRect(0, 1420, W, 500); }
+function pill(s, x, y, size, bg, fg, a = 1, font = 'Anton', w8 = 400, pad = 46){ if (a <= 0) return; X.save(); X.globalAlpha = a; X.font = `${w8} ${size}px ${font}, "Noto Color Emoji"`; const w = X.measureText(s).width + pad*2, h = size*1.55;
+  X.fillStyle = bg; X.beginPath(); X.roundRect(x - w/2, y - h/2, w, h, h/2); X.fill(); X.fillStyle = fg; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText(s, x, y + size*.05); X.restore(); }
+function sticker(x, y, r, txt, sub, t, a = 1){ if (a <= 0) return; X.save(); X.globalAlpha = a; X.translate(x, y); X.rotate(-.12 + Math.sin(t*3)*.04); X.scale(1 + .04*Math.sin(t*6), 1 + .04*Math.sin(t*6));
+  X.fillStyle = '#fde047'; X.beginPath(); for (let i = 0; i < 32; i++){ const an = i*Math.PI/16, rr2 = i % 2 ? r*.86 : r; X.lineTo(Math.cos(an)*rr2, Math.sin(an)*rr2); } X.closePath(); X.fill();
+  X.fillStyle = '#b91c1c'; X.font = `400 ${r*.48}px Anton`; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText(txt, 0, sub ? -r*.12 : 0); if (sub){ X.font = `400 ${r*.22}px Anton`; X.fillText(sub, 0, r*.34); } X.restore(); }
+function bureau(){ rr(110, 1230, 860, 220, 24, '#7c2d12'); rr(110, 1230, 860, 40, 24, '#9a3412'); X.drawImage(IMGS.pin, 500, 1300, 80, 86); }
+function bandeau(t, txt){ rr(0, 1500, W, 90, 0, '#fde047'); rr(0, 1500, 240, 90, 0, '#b91c1c'); X.fillStyle = '#fff'; X.font = '400 46px Anton'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('🎁 GRATUIT', 120, 1547);
+  X.save(); X.beginPath(); X.rect(220, 1500, W - 220, 90); X.clip(); X.textAlign = 'left'; X.fillStyle = '#7f1d1d'; X.font = '900 38px Inter, "Noto Color Emoji"'; const w = X.measureText(txt).width + 120; const off = (t*220) % w; for (let k = 0; k < 3; k++) X.fillText(txt, 260 - off + k*w, 1548); X.restore(); }
+const TICK = '100 % GRATUIT · 2 MAILLOTS À GAGNER · SANS ACHAT · DU 26/12 AU 04/01 · ';
 const SCENES = {
-  jt: (u, t) => { studio(t); toon(540, 1330 - 8.75*78, 78, Object.assign({}, ME, {mood: u > 2 ? 'rire' : 'serieux', look: 0, arms: {l: 'down', r: 'point'}}), t); bureau(); bandeau(t, TICK); },
-  maillots: (u, t) => { studio(t); X.fillStyle = 'rgba(5,8,20,.5)'; X.fillRect(0, 0, W, H);
+  jt: (u, t) => { studio(t); toon(540, 1330 - 8.75*78, 78, Object.assign({}, ME, {mood: u > 1.6 ? 'rire' : 'surpris', look: 0, arms: {l: 'down', r: 'point'}}), t); bureau();
+    const k = ease(cl((u - .5)/.25, 0, 1)); if (k > 0){ X.save(); X.globalAlpha = k; X.translate(250, 760); X.rotate(-.1); rr(-130, -70, 260, 140, 20, '#ffffff'); X.fillStyle = '#111'; X.font = '400 92px Anton'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('90 €', 0, 6);
+      X.strokeStyle = '#dc2626'; X.lineWidth = 12; X.beginPath(); X.moveTo(-110, 40); X.lineTo(110, -30); X.stroke(); X.restore(); }
+    sticker(830, 760, 150, '0 €', 'GRATUIT', t, ease(cl((u - 1.75)/.2, 0, 1))); bandeau(t, TICK); },
+  maillots: (u, t) => { studio(t);
     const k1 = ease(cl(u/.35, 0, 1)), k2 = ease(cl((u - .2)/.35, 0, 1));
     maillot(300, 1000, 1.55*k1, '#b91c1c', '#1e3a8a', '10', -.1 + Math.sin(t*2)*.04, k1, 'rayures'); maillot(780, 1000, 1.55*k2, '#f8fafc', '#dc2626', '7', .1 - Math.sin(t*2)*.04, k2, 'bande');
-    if (u > .7){ const k = ease(cl((u - .7)/.25, 0, 1)); X.save(); X.globalAlpha = k; rr(170, 600, 740, 100, 50, '#facc15'); X.fillStyle = '#111'; X.font = '400 54px Anton'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('LE MAILLOT DE TON CLUB PRÉFÉRÉ', 540, 652);
-      X.fillStyle = '#fff'; X.font = '800 38px Inter'; X.fillText('PSG · OM · OL · REAL · BARÇA…', 540, 755); X.restore(); }
+    if (u > .7){ const k = ease(cl((u - .7)/.25, 0, 1)); pill('LE MAILLOT DE TON CLUB PRÉFÉRÉ', 540, 640, 52, '#fde047', '#7f1d1d', k); pill('PSG · OM · OL · REAL · BARÇA…', 540, 750, 36, '#ffffff', '#b91c1c', k, 'Inter', 900, 36); }
+    sticker(900, 1260, 110, 'GRATUIT', null, t, ease(cl((u - 1)/.2, 0, 1)));
     bandeau(t, TICK); },
-  appli: (u, t) => { studio(t); X.fillStyle = 'rgba(5,8,20,.5)'; X.fillRect(0, 0, W, H); holdHand(SK.mat, '#166534'); phoneKey(); },
-  dates: (u, t) => { studio(t); X.fillStyle = 'rgba(5,8,20,.5)'; X.fillRect(0, 0, W, H);
+  appli: (u, t) => { studio(t); holdHand(SK.mat, '#166534'); phoneKey(); },
+  dates: (u, t) => { studio(t);
     [['26', 'DÉC', 300, 0], ['04', 'JANV', 780, .15]].forEach(([d, m, x, dl]) => { const k = ease(cl((u - dl)/.3, 0, 1)); X.save(); X.globalAlpha = k; X.translate(x, 900); X.scale(.6 + .4*k, .6 + .4*k);
       rr(-160, -170, 320, 340, 26, '#f8fafc'); rr(-160, -170, 320, 90, 26, '#dc2626'); X.fillStyle = '#fff'; X.font = '400 56px Anton'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText(m, 0, -124); X.fillStyle = '#111'; X.font = '400 170px Anton'; X.fillText(d, 0, 50); X.restore(); });
-    X.fillStyle = '#facc15'; X.font = '400 120px Anton'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('→', 540, 900); bandeau(t, TICK); },
+    X.fillStyle = '#fde047'; X.font = '400 120px Anton'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('→', 540, 900); bandeau(t, TICK); },
   pote: (u, t) => { CAM = {x: 0, y: 3, z: 2.5, pit: .11, f: 1150, cy: 1150}; drawScene(t, []);
     toon(540, 1760 - 8.75*84, 84, who('yanis', {topType: 'sweat', top: '#ea580c', pants: '#1f2937', mood: u > 2.9 ? 'surpris' : 'rire', look: 0, arms: u > 2.9 ? {l: 'shrug', r: 'shrug'} : {l: 'hip', r: 'up'}}), t);
-    const k = ease(cl((u - .3)/.25, 0, 1)); X.save(); X.globalAlpha = k; rr(260, 560, 560, 100, 50, '#ea580c'); X.fillStyle = '#fff'; X.font = '400 56px Anton, "Noto Color Emoji"'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('« CHAUD DEPUIS 2019 » 🔥', 540, 612); X.restore();
-    if (u > 2.9){ const s = ease(cl((u - 2.9)/.2, 0, 1)); X.save(); X.translate(540, 820); X.rotate(-.15); X.scale(2 - s, 2 - s); X.globalAlpha = s; X.strokeStyle = '#facc15'; X.lineWidth = 12; X.strokeRect(-230, -60, 460, 120); X.fillStyle = '#facc15'; X.font = '400 84px Anton'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('PROUVE-LE', 0, 6); X.restore(); } },
-  lien: (u, t) => { studio(t); X.fillStyle = 'rgba(5,8,20,.55)'; X.fillRect(0, 0, W, H);
+    pill('« CHAUD DEPUIS 2019 » 🔥', 540, 610, 54, '#ea580c', '#ffffff', ease(cl((u - .3)/.25, 0, 1)));
+    if (u > 2.9){ const s = ease(cl((u - 2.9)/.2, 0, 1)); X.save(); X.translate(540, 820); X.rotate(-.15); X.scale(2 - s, 2 - s); X.globalAlpha = s; X.font = '400 84px Anton'; const tw = X.measureText('PROUVE-LE').width + 70; X.strokeStyle = '#dc2626'; X.lineWidth = 12; X.strokeRect(-tw/2, -62, tw, 124); X.fillStyle = '#dc2626'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('PROUVE-LE', 0, 6); X.restore(); } },
+  lien: (u, t) => { studio(t); X.fillStyle = 'rgba(15,23,42,.72)'; X.fillRect(0, 0, W, H);
     const k = ease(cl(u/.3, 0, 1)); X.save(); X.globalAlpha = k; X.drawImage(IMGS.pin, 540 - 90, 520, 180, 192); const lw = 620, lh = lw*127/795; X.drawImage(IMGS.word, 540 - lw/2, 740, lw, lh); X.restore();
     chrono(540, 1045, 110, cl(u/2.75, 0, 1), u, k); },
 };
 SCENES.appli.appli = true;
 // affiche de fin inédite : 2 maillots sur cintres + dates + mentions légales du concours
-const DATA_END = { card: (t) => { studio(t + 40); X.fillStyle = `rgba(5,10,25,${.6*ease(cl(t/.4, 0, 1))})`; X.fillRect(0, 0, W, H);
+const DATA_END = { card: (t) => { studio(t + 40); X.fillStyle = `rgba(60,10,5,${.35*ease(cl(t/.4, 0, 1))})`; X.fillRect(0, 0, W, H);
   X.strokeStyle = '#94a3b8'; X.lineWidth = 8; X.beginPath(); X.moveTo(140, 300); X.lineTo(940, 300); X.stroke();
   [[330, '#b91c1c', '#1e3a8a', '1', 0, 'rayures'], [750, '#f8fafc', '#dc2626', '2', .15, 'bande']].forEach(([x, c1, c2, n, dl, st]) => { const k = ease(cl((t - dl)/.35, 0, 1)); const sw = Math.sin(t*2.5 + x)*.05*k;
     X.save(); X.translate(x, 300); X.rotate(sw); X.strokeStyle = '#cbd5e1'; X.lineWidth = 6; X.beginPath(); X.moveTo(0, 0); X.lineTo(0, 40); X.stroke(); X.restore(); maillot(x + sw*200, 470, 1.3*k, c1, c2, n, sw, k, st, 'GAGNANT'); });

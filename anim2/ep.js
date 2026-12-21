@@ -7,13 +7,13 @@ function aText(s, x, y, size, col, al = 1, align = 'center'){ X.save(); X.global
 function badge(s){ X.save(); X.font = '800 34px Inter, "Noto Color Emoji"'; const w = X.measureText(s).width + 56;
   X.fillStyle = 'rgba(30,20,70,.88)'; X.strokeStyle = 'rgba(168,85,247,.85)'; X.lineWidth = 4; X.beginPath(); X.roundRect(540 - w/2, 82, w, 62, 31); X.fill(); X.stroke();
   X.fillStyle = '#fff'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText(s, 540, 114); X.restore(); }
-function capsDraw(t){ const c = DATA.CAPS.find(c => t >= c.a && t < c.b); if (!c) return; const q = cl((t - c.a)/.1, 0, 1), sc = 1.12 - .12*q;
-  X.save(); X.translate(540, 1250); X.scale(sc, sc); X.font = '400 116px Anton'; X.textBaseline = 'middle'; X.textAlign = 'left';
+function capsDraw(t, y = 1250, k = 1){ const c = DATA.CAPS.find(c => t >= c.a && t < c.b); if (!c) return; const q = cl((t - c.a)/.1, 0, 1), sc = (1.12 - .12*q)*k;
+  X.save(); X.translate(540, y); X.scale(sc, sc); X.font = '400 116px Anton'; X.textBaseline = 'middle'; X.textAlign = 'left';
   const sp = 30, ws = c.w, wd = ws.map(w => X.measureText(w[0]).width), tot = wd.reduce((a, b) => a + b, 0) + sp*(ws.length - 1); let x = -tot/2;
   ws.forEach((w, i) => { if (w[1]){ X.fillStyle = '#14b8a6'; X.beginPath(); X.roundRect(x - 16, -66, wd[i] + 32, 132, 14); X.fill(); }
     X.shadowColor = 'rgba(0,0,0,.6)'; X.shadowBlur = 14; X.shadowOffsetY = 5; X.fillStyle = '#fff'; X.fillText(w[0], x, 4); X.shadowColor = 'transparent'; x += wd[i] + sp; }); X.restore(); }
-function notePill(s){ X.save(); X.font = '400 64px Anton, "Noto Color Emoji"'; const w = X.measureText(s).width + 80; X.fillStyle = 'rgba(15,10,20,.9)'; X.strokeStyle = '#dc2626'; X.lineWidth = 6;
-  X.beginPath(); X.roundRect(540 - w/2, 1400, w, 100, 50); X.fill(); X.stroke(); X.fillStyle = '#fff'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText(s, 540, 1452); X.restore(); }
+function notePill(s, y = 1400){ X.save(); let fs = 64; X.font = `400 ${fs}px Anton, "Noto Color Emoji"`; while (X.measureText(s).width + 90 > 1020 && fs > 36){ fs -= 2; X.font = `400 ${fs}px Anton, "Noto Color Emoji"`; } const w = X.measureText(s).width + 90; X.fillStyle = 'rgba(15,10,20,.9)'; X.strokeStyle = '#dc2626'; X.lineWidth = 6;
+  X.beginPath(); X.roundRect(540 - w/2, y, w, 100, 50); X.fill(); X.stroke(); X.fillStyle = '#fff'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText(s, 540, y + 52); X.restore(); }
 /* ---------- téléphone + écrans de l'appli (dessinés, pas repris d'une vidéo) ---------- */
 function phoneFrame(x, y, w, h, rot, inner){ X.save(); X.translate(x, y); X.rotate(rot); X.fillStyle = '#0b0f19'; X.beginPath(); X.roundRect(-w/2, -h/2, w, h, w*.13); X.fill();
   X.strokeStyle = '#334155'; X.lineWidth = 6; X.stroke(); X.save(); X.beginPath(); X.roundRect(-w/2 + 14, -h/2 + 14, w - 28, h - 28, w*.11); X.clip(); X.translate(-w/2 + 14, -h/2 + 14); inner(w - 28, h - 28); X.restore();
@@ -72,8 +72,9 @@ function frame(t){ X.setTransform(1, 0, 0, 1, 0, 0); if (memeDraw(t)) return;
   // flash blanc sur chaque « snipe »
   const fl = (DATA.FLASH || []).find(f => t >= f && t < f + .3); if (fl != null){ X.fillStyle = `rgba(255,255,255,${.85*(1 - (t - fl)/.3)})`; X.fillRect(0, 0, W, H); }
   if (SCENES[sh[0]].appli) { X.save(); X.font = '800 30px Inter, "Noto Color Emoji"'; X.fillStyle = 'rgba(15,23,42,.9)'; X.beginPath(); X.roundRect(40, 170, 250, 56, 28); X.fill(); X.fillStyle = '#86efac'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('📱 VUE APPLI', 165, 199); X.restore(); }
-  const n = (DATA.NOTES || []).find(n => t >= n[0] && t < n[1]); if (n) notePill(n[2]);
-  capsDraw(t); }
+  // pendant la vraie vidéo de l'appli : textes au-dessus et en dessous du téléphone, jamais sur l'écran
+  const ap = !!SCENES[sh[0]].appli; const n = (DATA.NOTES || []).find(n => t >= n[0] && t < n[1]); if (n) notePill(n[2], ap ? 1640 : 1400);
+  capsDraw(t, ap ? 335 : 1250, ap ? .72 : 1); }
 
 /* ---------- parole : la bouche bouge quand Mehdi parle ---------- */
 function speaking(t){ return (DATA.W || []).some(w => t >= w[0] && t <= w[1]); }
