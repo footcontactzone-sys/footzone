@@ -40,3 +40,6 @@ Les posts promo de Decathlon et Intersport : **un seul message par image**, peu 
 - Aucune fausse promesse ; conditions écrites (astérisque et règlement).
 - Pas de logo de club, pas de visage de pro, pas de noms de proches.
 - Pas de thème de Noël en dehors du 24 et du 25/12.
+
+## Usage (21/12/2026)
+Testé en vidéo motion design (motion/m.html) : **on préfère ce style en photo** (posts, carrousels). Les vidéos restent sur le format animé avec Mehdi et des galères.
