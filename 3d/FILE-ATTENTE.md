@@ -45,3 +45,45 @@ python3 assemble5.py hd pretes/dribble-4s-hd.mp4
 - **Notes** : cette scène ouvre la vidéo « IL T'A HUMILIÉ » (20 à 25 s) en cours de préparation. Garder les 48 dessins et les masques `m*.png` : le montage s'en sert pour poser le gros titre sans couvrir un visage. La vidéo de 4 s n'est pas à publier seule.
 - **Date et heure de sortie prévues** : mercredi 23/12 à 18 h, dans la vidéo « Il t'a humilié » (calcul le 22/12 à 14 h 41).
 - **Avancement** : 0/48
+
+---
+
+## 2. humilie-plans-2-4
+- **Statut** : À RENDRE
+- **À prendre après `dribble-4s-hd`** (passage de 3 h 41). Si `dribble-4s-hd` est encore EN COURS à 3 h 41 : la finir d'abord, puis enchaîner avec cette fiche dans le même passage si la session le permet. Les deux sont nécessaires pour la même sortie.
+- **Validé par Kilyan** (22/12, 14 h 26) : script, visage dégoûté et cri de Rayan, affiche « Match retour » dans le city de nuit.
+- **Qualité** : HD, règle B.3 : calcul en 720×1280, style en 1080×1920, 12 dessins par seconde, caméra fixe, un seul décor par plan.
+- **Durée** : 80 dessins. Plan 2 `d0` à `d41` (3,5 s, Rayan dégoûté), plan 4 `r0` à `r25` (2,17 s, Rayan demande la revanche), affiche `m0` à `m11` (1 s, Mehdi).
+- **Temps estimé** : 60 à 75 min (mesuré en 540p : 24 s par dessin et 54 s par décor ; en 720 compter environ 40 s par dessin, 1 min 40 par décor, 3 décors, puis 3 à 4 s de style par dessin). À remplacer par la mesure des 2 premiers dessins.
+
+### Commandes exactes (à lancer dans `3d/`, au premier plan, une par une)
+```bash
+# 0. installation (Python 3.13)
+pip install --break-system-packages bpy scikit-image opencv-python-headless OpenEXR scipy pillow
+mkdir -p hd_humilie pretes/humilie
+
+# 1. reprise : remettre les dessins déjà faits (rien à faire la première fois)
+git fetch -q --depth 1 origin rendus-3d && git -C .. archive FETCH_HEAD humilie-plans-2-4 | tar x --strip-components=1 -C hd_humilie || echo "rien à reprendre"
+
+# 2. chronométrer 2 dessins
+python3 humilie5.py hd_humilie 720 d0,d1 --minutes 8
+
+# 3. calculer le reste : relancer LA MÊME commande jusqu'à lire « FINI »
+#    elle s'arrête seule avant 9 min et saute les dessins déjà faits
+python3 humilie5.py hd_humilie 720 --minutes 8
+
+# 4. après chaque passage : style en 1080p, JPEG qualité 95
+python3 humilie5.py hd_humilie style --jpg
+#    puis enregistrer hd_humilie/d*.jpg, r*.jpg et m*.jpg dans le dossier humilie-plans-2-4/ de la branche rendus-3d
+
+# 5. quand les 80 dessins sont là : les 3 clips sans son + la planche de contrôle
+python3 humilie5.py hd_humilie clips pretes/humilie
+#    regarder hd_humilie/controle.jpg avant de passer la fiche en PRÊTE
+```
+- **Contrôles à faire à la place de verif_anim.py et sauts.py** : la planche `controle.jpg`. Pas d'image noire, bouche de Rayan fermée dans tout le plan 2, bouche ouverte et immobile à partir de `r6`, poing entier, visage jamais coupé.
+- **Son** : aucun ici. La voix et les bruitages sont ajoutés au montage. Pas de crédit ElevenLabs.
+- **« footzone.app »** : absent de ces clips, c'est normal. Il est posé au montage (`humilie/montage.py`), visible du début à la fin.
+- **À livrer** : `3d/pretes/humilie/plan2.mp4`, `plan4.mp4`, `mehdi.mp4`. Ce sont des morceaux, pas une vidéo à publier : ne pas ajouter de son ni de texte.
+- **Ne pas toucher** : persos, expressions, cadrages, durées. Ils sont calés sur la voix (`humilie/hu_w.json`).
+- **Date et heure de sortie prévues** : mercredi 23/12 à 18 h (vidéo « Il t'a humilié », montage le matin du 23/12). Si ce n'est pas prêt : 27/12, en refaisant la capture de l'appli (`humilie/app.js`), car le bandeau du concours change le 26/12.
+- **Avancement** : 0/80
