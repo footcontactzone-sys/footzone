@@ -8,6 +8,20 @@ def styler(st,chemin,cc,filles=(1,),ep=4.2,melange=False,n=3):
         s=st.grade({q:v.copy() for q,v in p.items()},dict(cc,lisse=0.),n); s2=st.grade(p,dict(cc,lisse=1.),n); m=cv2.GaussianBlur(cv2.resize(g.astype(np.float32),(st.W,st.H)),(0,0),1.)[...,None]; s=s*(1-m)+s2*m
     else: s=st.grade(p,dict(cc,lisse=1.),n)
     e=lambda r:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r+1,)*2); M=(cv2.resize(Q,(st.W,st.H),interpolation=cv2.INTER_LINEAR)>.5).astype(np.uint8); u=max(1,int(round(ep*1.5))); M=cv2.morphologyEx(cv2.morphologyEx(M,cv2.MORPH_CLOSE,e(u)),cv2.MORPH_OPEN,e(int(u*1.5))); nb,lb,sta,_=cv2.connectedComponentsWithStats(M); M=np.isin(lb,[i for i in range(1,nb) if sta[i,4]>max(.12*sta[1:,4].max(),60*ep*ep)]).astype(np.uint8) if nb>1 else M; M=(cv2.GaussianBlur(M.astype(np.float32),(0,0),ep*.8)>.5).astype(np.uint8)
+    F_=(cv2.morphologyEx(M,cv2.MORPH_CLOSE,e(int(ep*3)))>0)&(M==0); nb,lb,sta,_=cv2.connectedComponentsWithStats(F_.astype(np.uint8)); M=np.where(np.isin(lb,[i for i in range(1,nb) if sta[i,4]<60*ep*ep])&F_,1,M).astype(np.uint8); nb,lb,sta,_=cv2.connectedComponentsWithStats(1-M); pt=[i for i in range(1,nb) if sta[i,4]<90*ep*ep]; trou=np.isin(lb,pt)&(M==0); M=np.where(trou,1,M).astype(np.uint8); s=np.where(cv2.dilate(trou.astype(np.uint8),e(2))[...,None]>0,st.hexc('#2b1712'),s)      # petits trous entre les boucles : ombre brune
     fo=cv2.resize((idx>=90).astype(np.float32)+(idx<10),(st.W,st.H)); tr=cv2.GaussianBlur(((fo>.25)&(cv2.erode(M,e(1))>0)).astype(np.float32),(0,0),1.)[...,None]; s=s*(1-tr)+st.hexc('#54301f')*tr       # jamais de décor visible entre les mèches
     vt=((s[...,1]>s[...,0]*.98)&(cv2.erode(M,e(2))>0)).astype(np.float32); vt=np.clip(cv2.GaussianBlur(cv2.dilate(vt,e(1)),(0,0),1.)*1.3,0,1)[...,None]; s=s*(1-vt)+st.hexc('#54301f')*vt       # ni reflet vert
+    s=meches(st,s,p,Q>0,M,ep)
     d=np.where(M>0,cv2.distanceTransform(M,cv2.DIST_L2,5),-cv2.distanceTransform(1-M,cv2.DIST_L2,5)); lg=np.clip(ep*(.5+.10*st.BRUSH)+.6-np.abs(d),0,1); lg=cv2.GaussianBlur(lg.astype(np.float32),(0,0),.7)[...,None]*.93; return st.cl(s*(1-lg)+st.hexc('#0a0626')*lg)
+def meches(st,s,p,Q,M,ep):
+    """encre entre les mèches bouclées : une ligne par frontière de mèche, plus fine là où une boucle passe devant elle-même"""
+    from scipy.ndimage import distance_transform_edt as edt
+    if not Q.any(): return s
+    y0,x0=[max(0,q.min()-4) for q in np.where(Q)]; y1,x1=[q.max()+5 for q in np.where(Q)]; q=Q[y0:y1,x0:x1]; lab=np.where(q,np.round((p['cou'][y0:y1,x0:x1]-.80)/.01),-1).astype(int); net=np.full(q.shape,-1)
+    for i in np.unique(lab[lab>=0]): m=cv2.morphologyEx((lab==i).astype(np.uint8),cv2.MORPH_OPEN,np.ones((3,3),np.uint8)); net[m>0]=i
+    if not (net>=0).any(): return s
+    j=edt(net<0,return_distances=False,return_indices=True); net=net[j[0],j[1]]; H,W=Q.shape; fx,fy=st.W/W,st.H/H; sz=(int(round((x1-x0)*fx)),int(round((y1-y0)*fy))); ox,oy=int(round(x0*fx)),int(round(y0*fy)); L=np.zeros((sz[1],sz[0]),np.float32)
+    for i in np.unique(net): m=(cv2.GaussianBlur(cv2.resize((net==i).astype(np.float32),sz,interpolation=cv2.INTER_LINEAR),(0,0),ep*.42)>.5).astype(np.uint8); d=np.minimum(cv2.distanceTransform(m,cv2.DIST_L2,5)+(m==0)*99,99); L=np.maximum(L,np.clip(ep*.34+.5-d+.5,0,1))
+    z=p['Depth'][y0:y1,x0:x1]; e=np.zeros_like(z)
+    for ax in(0,1): dz=np.abs(z-np.roll(z,1,ax)); e=np.maximum(e,((dz>.038)&q&np.roll(q,1,ax)).astype(np.float32))
+    e=cv2.GaussianBlur(cv2.resize(e,sz,interpolation=cv2.INTER_LINEAR),(0,0),ep*.30); L=np.maximum(L,st.sst(.22,.55,e)*.8); G=np.zeros((st.H,st.W),np.float32); h,w=min(sz[1],st.H-oy),min(sz[0],st.W-ox); G[oy:oy+h,ox:ox+w]=L[:h,:w]; G=(cv2.GaussianBlur(G,(0,0),.6)*(M>0))[...,None]*.90; return s*(1-G)+st.hexc('#0a0626')*G

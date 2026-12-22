@@ -14,7 +14,7 @@ DEF=dict(
     wz=(-1.15,-1.10,-1.0,-.85,-.66,-.42,-.20,.0,.30),wx=(.10,.305,.465,.606,.724,.814,.854,.885,.900),
     bz=(-1.15,-1.0,-.85,-.66,-.42,0.,.3),by=(-.56,-.36,-.16,.06,.24,.45,.5),
     joue=(.465,-.60,-.38,.285,.250,.235),menton=(0.,-.765,-1.020,.215,.108,.108),
-    ex=.390,el=.390,ez=0.,hu=.100,hb=.080,tilt=.045,er=.290,ey=-.800,rx=.060,ir=.106,irz=.012,
+    ex=.390,el=.390,ez=0.,hu=.100,hb=.080,tilt=.045,er=.290,ey=-.800,rx=.060,ir=.106,irz=.012,fron=0.,
     nez=dict(p=0.,l=0.,w=1.,r=1.,c=.014,dos=1.05),
     lz=-.655,lw=.185,lh=.054,lb=.064,lp=1.,sourire=.014,teinte=.64,
     bz0=.235,barc=.062,bfin=.245,bep=.025,bx=(.185,.66),oreille=.80,taches=0,grain_b=0,
@@ -28,7 +28,7 @@ class Oeil:
     def __init__(s,q,sd): s.q,s.sd=q,sd; s.c=np.array([sd*(q['ex']-q['rx']),q['ey']+q['er'],q['ez']])
     def u(s,x): return (np.abs(x)-s.q['ex'])/(s.q['el']/2)
     def base(s,u): return s.q['ez']-.012+s.q['tilt']*.5*u
-    def haut(s,u): v=np.clip(np.abs(u+.10)/np.where(u<-.10,.90,1.10),0,1); return s.base(u)+s.q['hu']*(1-v**2.3)**.80
+    def haut(s,u): v=np.clip(np.abs(u+.10)/np.where(u<-.10,.90,1.10),0,1); return s.base(u)+s.q['hu']*(1-v**2.3)**.80*(1-s.q['fron']*(.5-.5*u))
     def bas(s,u): v=np.clip(np.abs(u-.12)/np.where(u<.12,1.12,.88),0,1); return s.base(u)-s.q['hb']*(1-v**2.1)**.85
     def y(s,x,z,o=0.): r=s.q['er']+o; return s.c[1]-np.sqrt(np.maximum(r*r-(x-s.c[0])**2-((z-s.c[2])*.80)**2,1e-4))
     def ligne(s,u,f,o): x=s.sd*(s.q['ex']+u*s.q['el']/2); z=f(u); return np.stack([x,s.y(x,z,o),z],-1)
@@ -101,15 +101,15 @@ class FaceF(B.Face):
         for P,r,c in L: v=B.sweep(P,r*.55,r,M,ref); V.append(v); F+=[tuple(i+k for i in g) for g in B.tube_faces(len(P),M)]; k+=len(v); C.append(np.tile(c,(len(v),1)))
         return s.plat(n,np.vstack(V),F,np.vstack(C),I)
     def yeux(s,P,n,I,sk,hc,c,sourcils=True):
-        q=s.q; E=1.0; ink=lin('#2a1618')
+        q=s.q; E=1.0; ink=lin(q.get('encre','#2a1618'))
         for sd in(-1,1):
             o=Oeil(q,sd); nu,nz=61,31; U,T=np.meshgrid(np.linspace(-1.08,1.08,nu),np.linspace(0,1,nz),indexing='ij'); uu=np.clip(U,-1,1); zh,zb=o.haut(uu)+.018,o.bas(uu)-.018; Z=zb+(zh-zb)*T; X=sd*(q['ex']+U*q['el']/2); V=np.stack([X,o.y(X,Z,0.),Z],-1).reshape(-1,3)
             bl=np.tile(lin(c.get('blanc','#efe6da'))*.62,(len(V),1)); omb=ss1(.055,-.005,(o.haut(uu)-Z).ravel()); coin=ss1(.72,1.0,np.abs(U).ravel()); bl*=(1-.42*omb-.18*coin)[:,None]; P.append(s.plat(n+'oeil',V,B.grid_faces(nu,nz),bl,I))
-            nr,na=14,44; r=(np.arange(nr)+1)/nr; a=np.arange(na)/na*2*np.pi; R_,A_=np.meshgrid(r,a,indexing='ij'); x0=sd*(q['ex']-.012); z0=q['ez']+q['irz']; X=np.r_[(x0+R_*np.cos(A_)*q['ir']*.97).ravel(),x0]; Z=np.r_[(z0+R_*np.sin(A_)*q['ir']).ravel(),z0]; ui=np.clip(o.u(X),-1,1); Z=np.clip(Z,o.bas(ui)-.012,o.haut(ui)+.012); V=np.stack([X,o.y(X,Z,.004),Z],-1); R=np.r_[R_.ravel(),0]
+            nr,na=14,44; r=(np.arange(nr)+1)/nr; a=np.arange(na)/na*2*np.pi; R_,A_=np.meshgrid(r,a,indexing='ij'); x0=sd*(q['ex']-.012+q.get('ix',0.)); z0=q['ez']+q['irz']; X=np.r_[(x0+R_*np.cos(A_)*q['ir']*.97).ravel(),x0]; Z=np.r_[(z0+R_*np.sin(A_)*q['ir']).ravel(),z0]; ui=np.clip(o.u(X),-1,1); Z=np.clip(Z,o.bas(ui)-.012,o.haut(ui)+.012); V=np.stack([X,o.y(X,Z,.004),Z],-1); R=np.r_[R_.ravel(),0]
             br,fo=lin('#52290f'),lin('#1e0d06'); k=ss1(.42,.52,R)[:,None]; b=ss1(.78,.96,R)[:,None]; C=lin('#080405')*(1-k)+br*k; C=C*(1-b)+fo*b; C*=(1-.45*ss1(.05,-.01,(o.haut(ui)-Z)))[:,None]; C*=(1+.55*np.clip(-(np.r_[(R_*np.sin(A_)).ravel(),0]),0,1)*k[:,0])[:,None]; F=[((i-1)*na+j,(i-1)*na+(j+1)%na,i*na+(j+1)%na,i*na+j) for i in range(1,nr) for j in range(na)]+[(nr*na,(j+1)%na,j) for j in range(na)]; P.append(s.plat(n+'iris',V,F,C,I))
             for (dx,dz,rr,kk) in((.036,.040,.027,1.6),(-.040,-.045,.012,.7)): X=x0+dx+rr*np.r_[np.cos(a),0]; Z=z0+dz+rr*1.1*np.r_[np.sin(a),0]; P.append(s.plat(n+'reflet',np.stack([X,o.y(X,Z,.008),Z],-1),[(na,(j+1)%na,j) for j in range(na)],np.tile([kk]*3,(na+1,1)),I))
             # trait de cils du haut : fin au coin du nez, plus épais vers la tempe, petite pointe ; trait du bas à peine marqué ; pli de paupière
-            t=np.linspace(-1.0,1.0,30); L=o.ligne(t,lambda u:o.haut(u)+.004,.024); e=L[-1]; f_=q.get('pointe',1.); L=np.vstack([L,e+np.array([sd*.022,.012,.016])*f_,e+np.array([sd*.046,.030,.036])*f_]); L[:-2,1]=np.minimum(L[:-2,1],s.S(L[:-2,0],L[:-2,2]+.012)-.004); L[-2:,1]=np.minimum(L[-2:,1],s.S(L[-2:,0],L[-2:,2])-.003); r=np.interp(np.arange(32),[0,8,20,28,31],[.005,.0135,.0200,.0190,.003])*c.get('cil',1.); K=[(L,r,ink)]
+            t=np.linspace(-1.0,1.0,30); L=o.ligne(t,lambda u:o.haut(u)+.004+q.get('monte',0.),.024); e=L[-1]; f_=q.get('pointe',1.); L=np.vstack([L,e+np.array([sd*.022,.012,.016])*f_,e+np.array([sd*.046,.030,.036])*f_]); L[:-2,1]=np.minimum(L[:-2,1],s.S(L[:-2,0],L[:-2,2]+.012)-.004); L[-2:,1]=np.minimum(L[-2:,1],s.S(L[-2:,0],L[-2:,2])-.003); r=np.interp(np.arange(32),[0,8,20,28,31],[.005,.0135,.0200,.0190,.003])*q.get('trait',1.); K=[(L,r,ink)]
             t=np.linspace(-.55,.97,20); w=o.ligne(t,lambda u:o.bas(u)-.004,.0); w[:,1]=np.minimum(w[:,1],s.S(w[:,0],w[:,2]-.010)-.003); K.append((w,np.interp(t,[-.55,.3,.97],[.0015,.0045,.0065]),sk*np.array([.30,.20,.20])))
             t=np.linspace(-.80,.98,22); w=o.ligne(t,lambda u:o.haut(u)+.030+.016*(1-u*u),.0); w[:,1]=np.minimum(w[:,1],s.S(w[:,0],w[:,2]))-.006; K.append((w,.0052*np.sin(np.linspace(.12,1,22)*np.pi*.93)**.6+.001,sk*np.array([.42,.30,.30])))
             for j,uu_ in enumerate((.66,.84) if q.get('pointe',1.)>.6 else ()): b=o.ligne(np.array([uu_]),lambda u:o.haut(u)+.008,.026)[0]; f=np.linspace(0,1,6); K.append((b+np.outer(f,[sd*(.018+.014*j),-.012,.026])+np.outer(f**2,[sd*.010,0,.012]),.0075*(1-.85*f),ink))
@@ -146,16 +146,17 @@ class FaceF(B.Face):
         P.append(s.tracer(n+'relief',K,I,ref=(1,.1,.1)))
     def pose(s,E): pass
 # ------------------------------------------------------------------ TEST : ces yeux sur Mehdi et Rayan (rien d'autre ne change ; coupé par défaut)
-def yeux_garcons(c): return dict(DEF,**dict(dict(ex=.372,el=.372,hu=.092,hb=.074,tilt=.030,ir=.100,ey=-.815,pointe=.35),**c['yeux_f']))
-def YEUXF(p,d,c):
+def yeux_garcons(c): return dict(DEF,**dict(dict(ex=.372,el=.372,hu=.092,hb=.074,tilt=.030,ir=.104,ey=-.815,er=.330,rx=.100,pointe=0.,encre='#05030a',trait=1.75,monte=.010),**c['yeux_f']))
+def YEUXF(p,d,c,ouvre=True):
     q=yeux_garcons(c)
-    for sd in(-1,1): d=ss(d,ell(p,(sd*(q['ex']+.015),q['ey']-.165,q['ez']+.005),(.285,.185,.155)),.17); d=ss(d,ell(p,(sd*(q['ex']+.345),q['ey']-.045,q['ez']+.01),(.20,.165,.135)),.11)
-    return paupieres(p,d,q)
+    for sd in(-1,1): d=ss(d,ell(p,(sd*(q['ex']+.015),q['ey']-.165,q['ez']+.005),(.285,.185,.155)),.17); d=ss(d,ell(p,(sd*(q['ex']+.345-.03*(q.get('tempe',0)>0)),q['ey']-.045+q.get('tempe',0.),q['ez']+.01),(.20+q.get('tempe',0.)*.4,.165+q.get('tempe',0.)*.6,.135+q.get('tempe',0.)*.3)),.11)
+    return paupieres(p,d,q,ouvre)
 B.YEUXF=YEUXF; _F0=B.Face
 class FaceT(_F0):
     plat,tracer,yeux_=FaceF.plat,FaceF.tracer,FaceF.yeux
     def __init__(s,ch,n,I,sk,hc,rng):
         super().__init__(ch,n,I,sk,hc,rng); V=[o for D in(s.eye,s.iris,s.gl,s.lu,s.ll) for o in D.values()]; s.parts=[o for o in s.parts if o not in V]; s.q=yeux_garcons(ch.c)
         for o in V: o.hide_render=True
-        s.yeux_(s.parts,n+'f',I,sk,hc,dict(ch.c,cil=.95),False)
+        Y0=s.Y; gx=np.arange(-1,1.0001,.02); gz=np.arange(-1.4,1.0001,.02); y=np.linspace(-1.6,.2,300,dtype=np.float32); G=np.stack(np.meshgrid(gx,y,gz,indexing='ij'),-1).astype(np.float32); d=YEUXF(G,B.head_sdf(G,s.HM),ch.c,False); i=np.argmax(d<0,1); s.Y=y[i]; s.Y[~(d<0).any(1)]=0          # surface avec les nouvelles orbites, pour les traits de paupière ; les sourcils gardent l'ancienne
+        s.yeux_(s.parts,n+'f',I,sk,hc,ch.c,False); s.Y=Y0
 B.Face=lambda ch,*a:(FaceF if 'visage' in ch.c else FaceT if 'yeux_f' in ch.c else _F0)(ch,*a)
