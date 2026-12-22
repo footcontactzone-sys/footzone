@@ -1,10 +1,10 @@
-"""Persos 3D FootZone — proportions sportives (7,5 têtes), visage animable, tissus. Unités : 10.2 = 1,80 m. Face vers -Y, pieds à z=0."""
+"""Persos 3D FootZone — proportions sportives (environ 6,8 têtes), visage animable, tissus. Unités : 10.2 = 1,80 m. Face vers -Y, pieds à z=0."""
 import bpy,numpy as np,math
 from mathutils import Matrix,Vector
 from scipy.ndimage import map_coordinates
 from scipy.sparse import coo_matrix,diags
 from sdf import *
-HS=.555                       # échelle de la tête : 10.2 / 7.5
+HS=.555*1.12                  # échelle de la tête (+12 % le 22/12, cheveux compris)
 ss1=lambda a,b,x:(lambda q:q*q*(3-2*q))(np.clip((x-a)/(b-a),0,1))
 def lin(h):
     h=h.lstrip('#'); c=np.array([int(h[i:i+2],16)/255 for i in (0,2,4)]); return np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4)
@@ -70,27 +70,40 @@ def grid_faces(n,m): return [(i*m+j,i*m+j+1,(i+1)*m+j+1,(i+1)*m+j) for i in rang
 def pli(ph,net=1.5): return (.5+.5*np.cos(2*ph))**net          # crête de pli (douce en bas, vive en haut)
 def warp(p,s=1.): x,y,z=p[...,0],p[...,1],p[...,2]; return s*(.5*np.sin(2.3*x+1.7*z+.6)+.35*np.sin(3.9*y-2.1*z+x)+.25*np.sin(5.1*z+3.3*x+2.0))
 # ------------------------------------------------------------------ tête (repère local d'origine, identique au charadesign validé)
-def head_sdf(p):
-    d=ell(p,(0,.06,.12),(.95,1.02,1.03)); d=su(d,ell(p,(0,-.10,-.58),(.66,.72,.70)),.45)
-    d=su(d,ell(p,(.42,-.52,-.32),(.32,.3,.3)),.25); d=su(d,ell(p,(-.42,-.52,-.32),(.32,.3,.3)),.25); d=su(d,ell(p,(0,-.62,.22),(.62,.26,.13)),.22)
-    for s in (-1,1): d=ss(d,ell(p,(s*.36,-1.02,-.02),(.2,.13,.17)),.12)
-    return su(d,ell(p,(0,-.74,-.985),(.2,.12,.12)),.14)
+smax=lambda a,b,k:-su(-a,-b,k)
+MACH=dict(gw=.78,gz=-.64,cw=.235,cz=-1.20,k=.08,ment=.19)      # mâchoire : demi-largeur et hauteur de l'angle, demi-largeur et bas du menton, arrondi
+def head_sdf(p,M=MACH):
+    x,y,z=p[...,0],p[...,1],p[...,2]; ax=np.sqrt(x*x+1e-4)
+    # crâne et haut du visage (inchangés)
+    d=ell(p,(0,.06,.12),(.95,1.02,1.03))
+    # mâchoire : bloc taillé — flancs, devant, arrière, dessous incliné de l'angle vers le menton
+    gz,cz,gw,cw=M['gz'],M['cz'],M['gw'],M['cw']; w=np.where(z>gz,gw+(.90-gw)*np.clip((z-gz)/(.05-gz),0,1)**1.1,gw-(gw-cw)*np.clip((gz-z)/(gz-cz),0,1)**1.02)
+    flanc=(ax-w)*np.where(z>gz,.97,.74); yf=np.interp(z,[-1.3,-1.12,-.98,-.88,-.72,-.5,-.2],[-.70,-.745,-.745,-.755,-.815,-.84,-.90]).astype(np.float32)
+    devant=(yf+.62*ax**2.0-y)*.72; arriere=(y-.34)*.95; t=np.clip((.22-y)/(.22+.72),0,1); dessous=(gz-.03+(cz-gz+.03)*t**.85-z)*.86
+    m=smax(smax(flanc,devant,.16),smax(arriere,dessous,.06),M['k']); m=smax(m,z-.0,.25); d=su(d,m,.10)
+    for s in(-1,1): d=su(d,ell(p,(s*.44,-.50,-.30),(.32,.30,.24)),.22)                                       # pommettes
+    d=su(d,ell(p,(0,-.62,.22),(.62,.26,.13)),.22)
+    for s in(-1,1): d=ss(d,ell(p,(s*.36,-1.02,-.02),(.2,.13,.17)),.12)
+    d=su(d,ell(p,(0,-.66,-.70),(.25,.20,.20)),.14)                                                          # relief autour de la bouche
+    for zz,yy,q in((-.695,-.800,.060),(-.812,-.795,.066)): d=su(d,ell(p,(0,yy,zz),(.215,.085,q)),.035)       # lèvres en relief
+    a=M['ment']; return su(d,su(ell(p,(-a*.55,-.705,-1.075),(a*.85,.125,.115)),ell(p,(a*.55,-.705,-1.075),(a*.85,.125,.115)),.06),.10)   # menton
 class Face:
     """tout ce qui bouge sur le visage ; reçoit un dict d'expression"""
     ZERO=dict(bi=0,bo=0,ba=0,bl=0,br=0,lu=.10,ls=0,ll=.02,es=1,gx=0,gz=0,mw=.19,mo=0,ol=1,cl=0,cr=0,mx=0,teeth=0,jaw=0,grin=0,fur=0,nas=0,fro=0,moue=0)
     def __init__(s,ch,n,I,sk,hc,rng):
-        s.ch=ch; c=ch.c; s.sk=sk
-        gx=np.arange(-1,1.0001,.02); gz=np.arange(-1.4,1.0001,.02); y=np.linspace(-1.6,.2,260,dtype=np.float32); G=np.stack(np.meshgrid(gx,y,gz,indexing='ij'),-1).astype(np.float32); d=head_sdf(G); i=np.argmax(d<0,1); s.Y=y[i]; s.Y[~(d<0).any(1)]=0
+        s.ch=ch; c=ch.c; s.sk=sk; HM=dict(MACH,**c.get('machoire',{})); hs=lambda p:head_sdf(p,HM)
+        gx=np.arange(-1,1.0001,.02); gz=np.arange(-1.4,1.0001,.02); y=np.linspace(-1.6,.2,260,dtype=np.float32); G=np.stack(np.meshgrid(gx,y,gz,indexing='ij'),-1).astype(np.float32); d=hs(G); i=np.argmax(d<0,1); s.Y=y[i]; s.Y[~(d<0).any(1)]=0
         # crâne
-        p,lo,h=grid((-1.35,-1.45,-1.5),(1.35,1.35,1.4),.032); d=head_sdf(p)
+        p,lo,h=grid((-1.35,-1.45,-1.5),(1.35,1.35,1.4),.032); d=hs(p)
         for sd in (-1,1):
             e=ell(p,(sd*.99,.08,-.05),(.13,.24,.32)); e=ss(e,ell(p,(sd*1.1,.02,-.03),(.09,.15,.2)),.05); d=su(d,e,.08)
-        no=su(cone(p,(0.02,-1.0,-.12),(-.05,-1.15,-.40),.06,.11),ell(p,(.07,-1.08,-.43),(.12,.1,.075)),.07); no=su(no,ell(p,(-.12,-1.05,-.43),(.08,.09,.065)),.05); d=su(d,no,.07)
+        no=su(cone(p,(.010,-.885,.12),(-.005,-.985,-.12),.070,.082),cone(p,(-.005,-.985,-.12),(-.022,-1.062,-.36),.080,.120),.08); no=su(no,ell(p,(.110,-.985,-.41),(.105,.105,.074)),.05); no=su(no,ell(p,(-.125,-.985,-.41),(.095,.105,.070)),.05); d=su(d,no,.065)
         v,f=mesh(d,lo,h); x,y,z=v.T; col=np.tile(sk,(len(v),1))
         def mix(m,q): m=np.clip(m,0,1)[:,None]; col[:]=col*(1-m)+np.asarray(q)*m
         fr=ss1(-.1,-.5,y); bk=c.get('blush',.3); mix(bk*fr*(np.exp(-((np.abs(x)-.5)**2/.05+(z+.33)**2/.04))),lin('#c2452d')); mix(1.3*bk*np.exp(-((x/.15)**2+((z+.42)/.12)**2))*(y<-1.0),lin('#a8452f'))
         line=np.where(y<-.3,ss1(.60,.66,z+.10*(np.abs(x)>.55)),1); side=ss1(-.25,.35,z+.42*ss1(0,.6,y))*ss1(-.55,-.42,y); mix(np.maximum(line*(z>.45),side*.95),hc*.8)
-        if c.get('beard'): mix(np.maximum(ss1(1.15,.85,((x/.27)**2+((z+1.0)/.19)**2))*(y<-.35),ss1(1.2,.8,(x/.07)**2+((z+.87)/.06)**2)*(y<-.5))*.95,hc*.55)
+        if c.get('beard'): mix(np.maximum(ss1(1.15,.85,((x/.30)**2+((z+1.05)/.20)**2+(np.maximum(y+.62,0)/.22)**2))*(y<-.35),ss1(1.2,.8,(x/.07)**2+((z+.87)/.06)**2)*(y<-.5))*.95,hc*.55)
+        nz=np.zeros((len(v),3)); q=v[f]; fn=np.cross(q[:,2]-q[:,0],q[:,3]-q[:,1]); [np.add.at(nz,f[:,k],fn) for k in range(4)]; nz/=np.linalg.norm(nz,axis=1)[:,None]+1e-9; col*=1-.62*(ss1(-.55,-.92,nz[:,2])*ss1(-.45,-.62,z)*(z>-1.4))[:,None]        # ombre peinte sous la mâchoire
         s.v0=v.astype(float); s.head=obj(n+'head',v,f,ch.mskin,I+1,col); P=[s.head]
         skd=mat(n+'pli',vcol=False,rough=.8); skd.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(*(sk*.32),1); lip=mat(n+'lip',c['lip'],rough=.45); dark=mat(n+'bouche','#2b070a',rough=.6)
         # yeux + reflets
@@ -143,8 +156,8 @@ class Face:
         # --- bouche
         prof=np.clip(1-np.abs(t)**2.4,0.02,1); bow=1-.35*np.exp(-(t/.16)**2); zs=lambda z:np.clip(z,-1.02,-.5)
         fat=1+.5*e['moue']; ru=.030*prof**.6*bow*fat; rl=.040*prof**.6*fat; du=.018+.006*op; yb=.010+.02*e['moue']
-        setv(s.up,sweep(np.c_[x,s.S(x,zs(zu+du),yb-.004),zu+du],ru*.75+.002,ru)); setv(s.lo,sweep(np.c_[x,s.S(x,zs(zl-.026),yb),zl-.026],rl*.8+.002,rl))
-        setv(s.trait,sweep(np.c_[x*1.06-e['mx']*.06,s.S(x*1.06,zs((zu+zl)/2),.027+.02*e['moue']),(zu+zl)/2],np.full(s.NM,.011 if not op else .001),.011 if not op else .001))
+        setv(s.up,sweep(np.c_[x,s.S(x,zs(zu+du),yb-.004),zu+du],ru*.95+.002,ru)); setv(s.lo,sweep(np.c_[x,s.S(x,zs(zl-.026),yb),zl-.026],rl*.95+.002,rl))
+        setv(s.trait,sweep(np.c_[x*1.06-e['mx']*.06,s.S(x*1.06,zs((zu+zl)/2),.036+.03*e['moue']),(zu+zl)/2],np.full(s.NM,.011 if not op else .001),.011 if not op else .001))
         F=[]; 
         for r in np.linspace(0,1,5): zz=zu*(1-r)+zl*r; F.append(np.c_[x,s.S(x,zs(zz),-.10 if op else -.2),zz])
         setv(s.fond,np.vstack(F)); xt=np.linspace(-w*.93,w*.93,s.NT)+e['mx']; a_,b_=cur(xt); T=e['teeth']; full=T>=2; H=np.maximum(a_-b_,0)
@@ -162,7 +175,7 @@ class Face:
                 for r in np.linspace(0,1,s.NV): zz=(zt*sg)*(1-r)+edge*r; yy=-.098*np.sqrt(np.clip(1-(xx/(rx*1.0))**2-(zz/(rz*1.0))**2,0,1))-.012; R.append(np.c_[xx+ex,yy+ey,zz-.02])
                 R.append(R[-1]+A(0,.05,.0)); setv(D[sd],np.vstack(R))
             t_=np.linspace(0,1,11); rb=e['bl'] if sd<0 else e['br']; xb=sd*(.145-.035*max(0,-e['bi'])*6*.5+.49*t_); zb=.245+.05*np.sin(t_*np.pi)*(1+e['ba'])-.02*t_+e['bi']*(1-t_)**1.4+e['bo']*t_**1.2+rb*(.55+.45*np.sin(t_*np.pi)); setv(s.brow[sd],sweep(np.c_[xb,s.S(xb,zb,.022+.02*max(0,-e['bi'])*4*(1-t_)),zb],np.interp(t_,np.linspace(0,1,9),[.05,.062,.066,.066,.063,.058,.05,.04,.022])))
-            q=np.linspace(0,1,7); r=e['fur']*.017*np.sin(q*np.pi)**.7+.0002; xf=sd*(.052-.014*q); zf=.13+.17*q; setv(s.fur[i],sweep(np.c_[xf,s.S(xf,zf,.024*e['fur']),zf],r,None,6))
+            q=np.linspace(0,1,7); r=e['fur']*.017*np.sin(q*np.pi)**.7+.0002; xf=sd*(.052-.014*q); zf=.13+.17*q; setv(s.fur[i],sweep(np.c_[xf,s.S(xf,zf,.040*e['fur']),zf],r,None,6))
             q=np.linspace(0,1,9); r=e['nas']*.015*np.sin(q*np.pi)**.6+.0002; xn=sd*(.19+(w-.02)*.85*q**.8+.03*np.sin(q*np.pi)); zn=-.40-.36*q; setv(s.nas[i],sweep(np.c_[xn,s.S(xn,zn,.035*e['nas']),zn],r,None,6))
             q=np.linspace(-1,1,15); r=e['fro']*.013*(1-np.abs(q)**2)**.6+.0002; zf=.40+.085*i+.02*np.cos(q*3); setv(s.fro[i],sweep(np.c_[q*(.42-.08*i),s.S(q*.4,zf,.004),zf],r,None,6))
 EXPR=dict(
@@ -235,7 +248,9 @@ class Char:
             cut=np.full_like(d,-9.); shell=z-5.6
             for sd in(-1,1): S,E=J['s',sd],J['e',sd]; u=unit(E-S); t=np.where((x*sd>.9)&(arm<T-.03),(p-np.float32(S))@np.float32(u),-9); cut=np.maximum(cut,t-1.12); shell=np.minimum(shell,.93-t)
             d=np.maximum(np.maximum(d,cut),-np.maximum(d+.105,shell))
-            d=ss(d,ell(p,(0,-.03,8.74),(.45,.40,.38)),.05)
+            pl_=lambda y:8.40+.15*(y-.07)/.40                                           # plan du col : plus haut derrière
+            d=su(d,smax(np.maximum((np.hypot(x/.50,(y-.07)/.48)-1)*.48,7.9-z),(z-pl_(y))*.93,.05),.16); d=np.where(np.hypot(x,y)<.95,smax(d,(z-pl_(y))*.93,.06),d)
+            q=np.linspace(0,2*np.pi,65); ex,ey=.425*np.sin(q),.07-.40*np.cos(q); col_=np.c_[ex,ey,pl_(ey)-.005]; d=ss(d,np.maximum((np.hypot(x/.415,(y-.07)/.39)-1)*.40,7.95-z),.03)
         if sweat: pk=np.maximum(np.abs(x)-(.66-.26*(z-5.95)),np.abs(z-6.06)-.40); d=su(d,np.maximum(np.maximum(T-.045,pk),y+.1),.03); d=ss(d,ell(p,(0,.05,8.78),(.42,.40,.42)),.05)
         s.dtop=(d,lo,h); v,f=mesh(d,lo,h); o=obj(n+'top',v,f,mtop,I+4)
         Mm=[]
@@ -253,14 +268,14 @@ class Char:
             for sd in(-1,1): xs=sd*np.array([.25,.27,.275,.28,.27]); zs=np.array([8.28,8.02,7.72,7.42,7.12]); P.append((np.c_[xs,[s.surf(a,b)-.035 for a,b in zip(xs,zs)],zs],np.array([.030,.030,.030,.030,.042])))
             s.lie(tubes(P,mc,n+'cord',I+5),'chest')
         else:
-            q=np.linspace(0,2*np.pi,49); R=np.c_[.46*np.sin(q),.03-np.where(np.cos(q)>0,.385,.45)*np.cos(q),8.50-.17*np.maximum(0,np.cos(q))**2.2+.13*np.maximum(0,-np.cos(q))]; s.lie(tubes([(R,.062)],mrib,n+'col',I+5),'chest')
+            R=col_+A(0,0,.012); s.lie(tubes([(R,.066)],mrib,n+'col',I+5),'chest')
             a=np.full_like(T,9.)
             for sd in(-1,1):
                 S,E,W=J['s',sd],J['e',sd],J['w',sd]; u=unit(E-S); b=su(cone(p,S+u*.3,E,.29,.205),ell(p,S+u*.95+A(0,-.08,0),(.23,.23,.55)),.2); b=su(b,ell(p,S+u*1.0+A(0,.09,0),(.22,.21,.6)),.15); b=su(b,cone(p,E,W,.205,.140),.2); b=su(b,cone(p,E+u*.12,E+u*.75,.205,.165),.25); a=np.minimum(a,b)
             v,f=mesh(a,lo,h); s.lie(obj(n+'bras',v,f,s.mskin,I+1,np.tile(sk,(len(v),1))),'bras')
-        nk=su(cone(p,(0,.03,8.2),(0,.0,9.1),.35,.325),cone(p,(-.42,.02,8.2),(.42,.02,8.2),.14,.14),.25)
-        for sd in(-1,1): nk=su(nk,cone(p,(sd*.27,.10,9.05),(sd*.10,-.22,8.45),.07,.08),.08)
-        v,f=mesh(nk,lo,h); s.lie(obj(n+'cou',v,f,s.mskin,I+1,np.tile(sk*.92,(len(v),1))),'cou')
+        rc=c.get('cou',.30); nk=su(cone(p,(0,.10,8.15),(0,.12,9.25),rc*1.03,rc),cone(p,(-.42,.05,8.12),(.42,.05,8.12),.15,.15),.22)
+        for sd in(-1,1): nk=su(nk,cone(p,(sd*rc*.80,.12,9.0),(sd*.09,-.14,8.36),.055,.07),.07)
+        v,f=mesh(nk,lo,h); s.lie(obj(n+'cou',v,f,s.mskin,I,np.tile(sk*.92,(len(v),1))*(1-.68*ss1(8.36,8.72,v[:,2]))[:,None]),'cou')
         for (img,cx,cz,w,hh) in c['decals']: s.decal(img,cx,cz,w,hh,I+4)
         # ---------------- bas
         p,lo,h=grid((-1.6,-1.2,.35),(1.6,1.25,6.1),h0); x,y,z=p[...,0],p[...,1],p[...,2]; wr=warp(p); bas=ell(p,(0,.05,5.62),(.80,.56,.60)); bas=su(bas,ell(p,(0,.23,5.28),(.67,.36,.48)),.25); L=np.full_like(x,9.); leg=np.full_like(x,9.)
@@ -387,5 +402,5 @@ class Char:
             setv(q['o'],out)
         s.face.pose(P.get('face',{}))
         for o in s.face.parts: o.matrix_world=HD
-MEHDI=dict(id=1,name='mehdi',skin='#bd8354',lip='#a4523c',hc='#2a1a10',hair='boucles',beard='bouc',type='sweat',top='#16803c',topd='#0d4d25',pants='#1f2937',shoe='#dc2626',sole='#f8fafc',sw='#ffffff',decals=[('/home/claude/w/anim2/logo_pin.png',.42,7.42,.34,.36)])
-RAYAN=dict(id=2,name='rayan',blush=.1,skin='#5a321d',lip='#6d2f22',hc='#120d0b',hair='tresses',type='maillot',top='#ff7a1a',topd='#b34700',pants='#141a2b',shoe='#f59e0b',sole='#111827',sw='#111827',lacets='#111827',decals=[('/home/claude/w/3d/n1.png',0,7.0,.62,.86)])
+MEHDI=dict(id=1,name='mehdi',skin='#bd8354',lip='#a4523c',hc='#2a1a10',hair='boucles',beard='bouc',type='sweat',top='#16803c',topd='#0d4d25',pants='#1f2937',shoe='#dc2626',sole='#f8fafc',sw='#ffffff',cou=.292,decals=[('/home/claude/w/3d/logo_blanc.png',.42,7.42,.34,.36)])
+RAYAN=dict(id=2,name='rayan',blush=.1,skin='#5a321d',lip='#6d2f22',hc='#120d0b',hair='tresses',type='maillot',top='#ff7a1a',topd='#b34700',pants='#141a2b',shoe='#f59e0b',sole='#111827',sw='#111827',lacets='#111827',cou=.335,machoire=dict(gw=.855,gz=-.73,cw=.39,cz=-1.20,k=.06,ment=.27),decals=[('/home/claude/w/3d/n1.png',0,7.0,.62,.86)])
