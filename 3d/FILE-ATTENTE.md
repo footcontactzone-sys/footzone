@@ -49,12 +49,12 @@ python3 assemble5.py hd pretes/dribble-4s-hd.mp4
 ---
 
 ## 2. humilie-plans-2-4
-- **Statut** : EN COURS (22/12, 15 h 13, calculé dans la conversation principale, pas par la tâche de 3 h 41). Ne pas recalculer.
+- **Statut** : PRÊTE (22/12, 16 h 16). Clips dans `3d/pretes/humilie/`, planche vérifiée. Ne plus rien changer : plans validés par Kilyan.
 - **Plans validés par Kilyan le 22/12 à 15 h 12** : ne plus rien changer.
 - **Validé par Kilyan** (22/12, 14 h 26) : script, visage dégoûté et cri de Rayan, affiche « Match retour » dans le city de nuit.
 - **Qualité** : HD, règle B.3 : calcul en 720×1280, style en 1080×1920, 12 dessins par seconde, caméra fixe, un seul décor par plan.
 - **Durée** : 80 dessins. Plan 2 `d0` à `d41` (3,5 s, Rayan dégoûté), plan 4 `r0` à `r25` (2,17 s, Rayan demande la revanche), affiche `m0` à `m11` (1 s, Mehdi).
-- **Temps estimé** : 60 à 75 min (mesuré en 540p : 24 s par dessin et 54 s par décor ; en 720 compter environ 40 s par dessin, 1 min 40 par décor, 3 décors, puis 3 à 4 s de style par dessin). À remplacer par la mesure des 2 premiers dessins.
+- **Temps mesuré** (720, 2 cœurs) : 61 min pour 80 dessins, environ 40 s par dessin, 1 min 40 par décor, 4 s de style par dessin.
 
 ### Commandes exactes (à lancer dans `3d/`, au premier plan, une par une)
 ```bash
@@ -86,4 +86,4 @@ python3 humilie5.py hd_humilie clips pretes/humilie
 - **À livrer** : `3d/pretes/humilie/plan2.mp4`, `plan4.mp4`, `mehdi.mp4`. Ce sont des morceaux, pas une vidéo à publier : ne pas ajouter de son ni de texte.
 - **Ne pas toucher** : persos, expressions, cadrages, durées. Ils sont calés sur la voix (`humilie/hu_w.json`).
 - **Date et heure de sortie prévues** : mercredi 23/12 à 18 h (vidéo « Il t'a humilié », montage le matin du 23/12). Si ce n'est pas prêt : 27/12, en refaisant la capture de l'appli (`humilie/app.js`), car le bandeau du concours change le 26/12.
-- **Avancement** : 80/80 à 16:14 (branche rendus-3d)
+- **Avancement** : 80/80. Dessins gardés sur `rendus-3d` jusqu'à la vidéo finale.
