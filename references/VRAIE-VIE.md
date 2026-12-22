@@ -26,6 +26,7 @@
 ## Honnêteté
 - Un plan filmé pour la vidéo n'est jamais présenté comme un vrai match organisé avec l'appli.
 - Joueurs inventés : mention « exemple ». Aucun faux témoignage.
+- Tant que les joueurs sont peu nombreux par ville, ne vanter que ce qui marche même seul (carte des city, itinéraire, fiche du terrain). Pas de promesse sur des infos données par d'autres joueurs.
 - Plans filmés : pas de visage, pas de logo de club, pas d'adresse, pas de position GPS à l'écran.
 
 ## Stock de plans filmés à constituer (vertical, 4 à 5 s chacun, sans visage)
