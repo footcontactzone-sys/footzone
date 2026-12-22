@@ -51,7 +51,7 @@ def visage_rayan(az,d,haut,l,cx,cy):
     def f(m,r):
         h_=np.array(r.ch.HD@Vector((0,-.4,-.1))); a=math.radians(az); cam=h_+A(-math.sin(a)*d,math.cos(a)*d,haut); F=unit(h_-cam); rt=unit(np.cross(F,[0,0,1])); up=np.cross(rt,F); vh=24/l*d; return dict(cam=cam,to=h_+rt*(.5-cx)*vh*9/16-up*(.5-cy)*vh,lens=l)
     return f
-def fuite(cap=.35,f0=27.4,g0=-12.2):
+def fuite(cap=.25,f0=27.,g0=-8.2):
     p=enchainer([course.clip(12,buste=.80,expression='effort')],cap=cap,f0=f0,g0=g0); p['bras_avant']=PM_['bras_avant']; a=Acteur(s.M,O,p); return a,touches.ballon(a,p['touches'])[0]
 M5=fuite()
 def jeu(t,an,d=40,ro=-.12): return cadrage.ajuste(vue(30.,.6,4.4,an,d,1.8,72,ro),t)
@@ -61,6 +61,6 @@ FIXES={
  '3':dict(tm=19.5,tr=21,qui='mr',avant='r',flou_avant=17,flou_fond=5,dr=(0,.34),vue=dict(cam=W_(37,-2.5,1.2),to=W_(26.6,.06,1.42),lens=52),petit=.3,focus=10.8),
  '4':dict(tm=26.4,tr=26.4,qui='mr',mains=dict(m='poing'),vue=lambda m,r:jeu(26.4,-50),petit=1.,fx='vitesse'),
  '4flash':dict(tm=25,tr=25,qui='mr',mains=dict(m='poing'),vue=lambda m,r:jeu(25,-50),petit=1.,fx='flash'),
- '5':dict(tm=19,tr=26.5,qui='mr',fuite=1,tete=dict(r=(0,.20,0)),dr=(-14,0),vue=visage_rayan(0,8,1.6,41,.34,.50),petit=.35,focus=8.)}
+ '5':dict(tm=19,tr=26.5,qui='mr',fuite=1,tete=dict(r=(0,.20,0)),dr=(-14,0),vue=visage_rayan(0,8,1.6,41,.325,.50),petit=.35,focus=8.)}
 if __name__=='__main__':
     for n in (sys.argv[3].split(',') if len(sys.argv)>3 else FIXES): image(n,FIXES[n])

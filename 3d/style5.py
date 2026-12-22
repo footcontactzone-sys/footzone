@@ -16,8 +16,8 @@ def flash(s,c,bx,by,i=0):
     P=[(q,star(bx,by,r,12,sd,.1)) for q,r,sd in(('#0a0626',232,4),('#ff2e88',205,4),('#ffd84d',150,6),('#ffffff',92,8))]
     for q,p in P: f=poly(f,p,q)
     b=np.where(L>.40,1.,0.)*hexc('#ffffff')+np.where(L>.40,0.,1.)*dk; b=b*(1-ink)+dk*ink; k=silhouette(c,4); return f*(1-k)+b*k
-def compose(n,i=0):
-    R,c=pickle.load(open('%s/%s.pkl'%(D,n),'rb')); fx=c['fx']; s=grade(net(R['plein']),c,i)
+def compose(n,i=0,charge=None):
+    R,c=charge or pickle.load(open('%s/%s.pkl'%(D,n),'rb')); fx=c['fx']; s=grade(net(R['plein']),c,i)
     if 'fond' in R:
         c2=dict(c); f=grade(net(R['fond']),c2,i); om=cv2.resize(R['plein']['Ombre'].astype(np.float32),(W,H)); k=silhouette(c,4); idx=cv2.resize(np.round(R['fond']['Object Index']),(W,H),interpolation=0); sol=((idx==90)[...,None])*1.; gb=G(f,fx['flou_fond']); nearsol=s*(1-0)+0; f=gb*(1-om[...,None]*.42*sol); s=f*(1-k)+s*k
     v=c['v']; bx,by,_=c['balle']

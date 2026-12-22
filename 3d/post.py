@@ -21,8 +21,8 @@ def load(path):
     p['Object Index']=cv2.medianBlur(np.round(p['Object Index']).astype(np.float32),3); return p
 up=lambda a,i=cv2.INTER_CUBIC:cv2.resize(a,(W,H),interpolation=i)
 def shift(a,dx,dy): return cv2.warpAffine(a,np.float32([[1,0,dx],[0,1,dy]]),(W,H),borderMode=cv2.BORDER_REPLICATE)
-def sky(cam,lens):
-    f=lens/24*H; d=np.stack([(XX-W/2)/f,-(YY-H/2)/f,-np.ones_like(XX)],-1)@cam[:3,:3].T.astype(np.float32); d/=np.linalg.norm(d,axis=-1,keepdims=True); az=np.arctan2(d[...,0],d[...,1]); el=np.arcsin(cl(d[...,2],-1,1))
+def sky(cam,lens,decal=(0,0)):
+    f=lens/24*H; d=np.stack([(XX-W/2+decal[0])/f,-(YY-H/2+decal[1])/f,-np.ones_like(XX)],-1)@cam[:3,:3].T.astype(np.float32); d/=np.linalg.norm(d,axis=-1,keepdims=True); az=np.arctan2(d[...,0],d[...,1]); el=np.arcsin(cl(d[...,2],-1,1))
     k=sst(-.02,1.0,el)[...,None]; c=hexc('#ff4f8b')*(1-sst(-.05,.42,el))[...,None]*.75+hexc('#5b2bd6')*(np.exp(-((el-.38)/.25)**2))[...,None]*.75+hexc('#120a45')*k+.03
     # nuages en coups de pinceau (bandes)
     q=np.sin(az*5+2*np.sin(el*14))+.7*np.sin(az*11+el*31+1.3)+1.1*np.sin(el*46+2.2*np.sin(az*3)+.10*BRUSH); m=sst(.55,.75,q)*sst(.05,.2,el)*(1-sst(.7,1.1,el)); c=c*(1-m[...,None]*.55)+hexc('#ff8a5c')*m[...,None]*.55
@@ -36,7 +36,7 @@ def edges(p,s):
     e=np.zeros_like(z); en=np.zeros_like(z); tete=np.zeros_like(z)
     for dx,dy in((1,0),(0,1)):
         di=(idx!=np.roll(idx,1,1 if dx else 0)); c_=p.get('cou'); di=di|((np.abs(c_-np.roll(c_,1,1 if dx else 0))>(.12 if s<15 else .20))&(idx%10==1)&(np.roll(idx,1,1 if dx else 0)%10==1)) if c_ is not None else di; dz=np.abs(iz-np.roll(iz,1,1 if dx else 0))/np.maximum(iz,np.roll(iz,1,1 if dx else 0)); dn=1-(n*np.roll(n,1,1 if dx else 0)).sum(-1)
-        SE=np.where(idx<20,.085,.026); lm_=cv2.dilate(np.where((idx%10==1),lum(p['Diffuse Color']),0).astype(np.float32),np.ones((15,15),np.uint8)); i1,i2=idx,np.roll(idx,1,1 if dx else 0); fondu=(idx>=10)&(idx<30)&(i1//10==i2//10)&(((i1%10==1)&(i2%10==2)&(lm_<SE))|((i1%10==2)&(i2%10==1)&(np.roll(lm_,1,1 if dx else 0)<SE))); di=di&~fondu; dz=np.where(fondu,0,dz)   # cheveux / peau rasée foncée : pas de trait
+        SE=np.where(idx<20,.085,.026); lm_=cv2.dilate(np.where((idx%10==1),lum(p['Diffuse Color']),0).astype(np.float32),np.ones((15,15),np.uint8)); i1,i2=idx,np.roll(idx,1,1 if dx else 0); fondu=(idx>=10)&(idx<30)&(i1//10==i2//10)&(((i1%10==1)&(i2%10==2)&(lm_<SE))|((i1%10==2)&(i2%10==1)&(np.roll(lm_,1,1 if dx else 0)<SE))); di=di&~fondu; dz=np.where(fondu|((i1==90)&(i2==90)),0,dz)   # cheveux / peau rasée foncée : pas de trait
         e=np.maximum(e,di*sst(.012,.05,dz)*1.+di*np.where((np.maximum(idx,np.roll(idx,1,1 if dx else 0))>=10)&(np.minimum(idx,np.roll(idx,1,1 if dx else 0))<30),.95,.55)); e=np.maximum(e,sst(.05,.12,dz)); en=np.maximum(en,sst(.16,.5,dn)); ia,ib=idx,np.roll(idx,1,1 if dx else 0); hd=lambda q:(q>=10)&(q<30)&(q%10<=3); tete=np.maximum(tete,(hd(ia)&hd(ib)).astype(np.float32))
     ch=cv2.dilate((((idx>=10)&(idx<30))|(idx==97)).astype(np.uint8),np.ones((3,3),np.uint8))>0; fen=((cv2.dilate(((idx==94)|(idx==93)).astype(np.uint8),np.ones((9,9),np.uint8))>0)|((z>30)&(idx<100)))&~ch; e=np.where(fen,e*.0,e); en=np.where(fen,0,en); e[0]=e[:,0]=en[0]=en[:,0]=0; zm=cv2.erode(z,np.ones((3,3),np.uint8))*min(1,28/s); far=sst(75,25,zm); return e*(.12+.88*far),en*sst(34,9,zm),tete
 FONT={}
@@ -72,9 +72,9 @@ def grade(p,c,i):
     char=((idx>=10)&(idx<30)).astype(np.float32); char=cv2.GaussianBlur(char,(0,0),1.3); ball=(idx==97).astype(np.float32); hero=np.maximum(char,ball)
     lit=np.maximum(rgb-em,0)
     if 'Ombre' in p: om=cv2.GaussianBlur(up(p['Ombre'],cv2.INTER_LINEAR),(0,0),1.6)*(1-hero)*(idx==90); lit=lit*(1-om*.66)[...,None]
-    L=lum(lit)/(lum(alb)+.02); L=cl(L/1.05,0,2.2); Lb=cl(L+BRUSH*.035*(.6+L))
+    L=lum(lit)/(lum(alb)+.02); L=cl(L/1.05,0,2.2); li=c.get('lisse',0.); Lb=cl((L if not li else cv2.GaussianBlur(L,(0,0),5))+BRUSH*.035*(1-.9*li)*(.6+L)); dx_=.035+.055*li
     bands=np.float32([.10,.34,.66,1.0,1.5]); q=np.full_like(L,bands[0])
-    for a,b,th in zip(bands[:-1],bands[1:],(.16,.40,.72,1.18)): q+= (b-a)*sst(th-.035,th+.035,Lb)
+    for a,b,th in zip(bands[:-1],bands[1:],(.16,.40,.72,1.18)): q+= (b-a)*sst(th-dx_,th+dx_,Lb)
     mixk=.62*hero+.42*(1-hero); Ln=L*(1-mixk)+q*mixk; col=lit*(Ln/np.maximum(L,.02))[...,None]
     # ombres teintées violet, lumières chaudes
     sh=(1-sst(.05,.55,Ln))[...,None]; col=col*(1-sh*np.float32([.25,.42,.0]))+sh*alb*np.float32([.045,.02,.13])*1.4+sh*np.float32([.010,.004,.035])*np.where((idx%10==1)*char>.5,cl(lum(alb)/.03),1.)[...,None]; col+=em*.75
@@ -85,7 +85,7 @@ def grade(p,c,i):
     hl=sst(1.12,1.7,L)*char*(1-oeil)*(k10!=2)*sst(.010,.028,lum(alb)); hd=sst(-.05,.05,hl*.62-HC)*(.42-.25*pet*vis); s=s*(1-hd[...,None])+cl(s*1.25+.16)*hd[...,None]
     # hachures dans l'ombre profonde des persos
     ha=np.abs(((XX*.82+YY*.57+BRUSH*5)/13)%1-.5)*2; hh=sst(.62,.78,ha)*sst(.30,.12,Ln)*hero*.55*(1-c.get('lisse',0.))*(1-.85*(k10==1)); s=s*(1-hh[...,None])+hexc('#0a0626')*hh[...,None]
-    sk=sky(c['cam'],c['lens']); s=s*A[...,None]+sk*(1-A[...,None])
+    sk=sky(c['cam'],c['lens'],c.get('decal',(0,0))); s=s*A[...,None]+sk*(1-A[...,None])
     # décalage d'impression : plus c'est loin du point, plus les couleurs se séparent (remplace le flou)
     foc=c['focus']; m=cl(np.abs(np.log(np.maximum(z,.5)/foc))-.35,0,1.6)/1.6*(1-.92*hero); m=np.where(A<.5,.35,m); m=cv2.GaussianBlur(m.astype(np.float32),(0,0),3); k=(9+c.get('glitch',0)*26)
     sp=np.stack([shift(s[...,0],-k,k*.35),s[...,1],shift(s[...,2],k,-k*.35)],-1); mm=cl(m*1.5+c.get('glitch',0))[...,None]; s=s*(1-mm)+sp*mm

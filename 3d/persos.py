@@ -442,8 +442,9 @@ class Char:
             out=out+D
         if G is not None:                                                          # repasse l'ourlet : pas de pointe
             w_=(q['pd_']*(np.abs(v[:,0])<1.15)*ss1(5.75,5.25,v[:,2]))[:,None]; base=out-V0; S_=base
-            for _ in range(10): S_=.35*S_+.65*(G@S_)
-            out=out+w_*(S_-base)*.55
+            sw=s.c['type']=='sweat'
+            for _ in range(60 if sw else 10): S_=.35*S_+.65*(G@S_)
+            out=out+w_*(S_-base)*(1. if sw else .55)
         return out
     def souple(s,q):
         """zones de tissu qui suivent avec un retard : [(nom du retard, poids par sommet)]"""
