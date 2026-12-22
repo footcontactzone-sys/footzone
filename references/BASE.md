@@ -93,3 +93,10 @@ Modèle validé : **references/STYLE-VISUELS.md** + carrousel/slides2.html (styl
 
 ## Décors (21/12) — OBLIGATOIRE
 - Vrais décors dans toutes les vidéos (city, rue, snack, vestiaire, salon…). Les fonds abstraits de promo (rayons, studio coloré) sont réservés aux pubs comme le concours.
+
+## Corrections de Kilyan du 22/12 (vidéo « Il t'a humilié »), à appliquer à toutes les vidéos
+- La voix et les textes décrivent le vrai geste montré : un passement et un crochet, ce n'est pas un « pont ». On dit « il t'a mis dans le vent ».
+- Le gros titre disparaît avant le geste technique : aucun texte ne cache un dribble.
+- Téléphone : environ 80 % de la largeur, à la même place d'un plan à l'autre. Les noms et les chiffres se lisent sans zoomer.
+- Joueurs ou votes inventés dans l'appli : petite mention « Exemple » sous le téléphone.
+- Affiche de fin : vrai décor (city de nuit, rue). Les fonds abstraits (rayons) sont réservés aux pubs.
