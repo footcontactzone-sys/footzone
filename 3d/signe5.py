@@ -17,6 +17,7 @@ if __name__=='__main__':
         if c['plan'] in ZOOM: a,b,(cx,cy)=ZOOM[c['plan']]; z=a+(b-a)*c['i']/({'2':6,'3':12,'5':6}[c['plan']]-1); m=cv2.warpAffine(m,np.float32([[z,0,cx*(1-z)],[0,z,cy*(1-z)]]),(1080,1920),flags=cv2.INTER_NEAREST)
         n=c['plan']; G[n]=np.maximum(G.get(n,0),cv2.dilate(m,np.ones((49,41),np.uint8)))
     for n,m in sorted(G.items()):
+        if n=='2': print('plan 2 : posé sur la bande de case BD (montage5.py), jamais sur les boucles'); continue
         I=cv2.integral(m)
         for px in(58,52,46,42,38):
             w,h=taille(px); best=[]

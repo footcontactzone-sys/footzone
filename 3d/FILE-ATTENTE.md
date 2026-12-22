@@ -18,7 +18,7 @@ pip install --break-system-packages bpy scikit-image opencv-python-headless Open
 mkdir -p hd pretes
 
 # 1. reprise : remettre les dessins déjà faits (rien à faire la première fois)
-git fetch origin rendus-3d && git archive origin/rendus-3d dribble-4s-hd | tar x --strip-components=1 -C hd || true
+git fetch -q --depth 1 origin rendus-3d && git -C .. archive FETCH_HEAD dribble-4s-hd | tar x --strip-components=1 -C hd || echo "rien à reprendre"
 
 # 2. contrôles avant calcul (contacts, glissements, traversées, tailles)
 python3 verif5.py

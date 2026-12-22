@@ -37,10 +37,11 @@ def par_dessus(dec,P):
 # ---------------------------------------------------------------- décors (un par plan)
 def ombre_(v,qui,W_,H_): F.w,F.h=W_,H_; o=F.ombre(v,qui); F.w,F.h=w,h; return o
 def cadre_cam(v): s.camera(v['cam'],v['to'],v['lens'],v.get('roulis',0.)); return np.array(s.cam.matrix_world)
+def sauve(f,**k): np.savez(f[:-4]+'_tmp.npz',**k); os.rename(f[:-4]+'_tmp.npz',f)      # un calcul coupé ne laisse pas de fichier abîmé
 def decor_fixe(nom,v,W_,H_,bord=None):
     f='%s/decor%s.npz'%(D,nom)
     if not os.path.exists(f):
-        t=time.time(); cadre_cam(v); lumiere(v); voir('',False); cam_decor(True); P,_=rendre(W_,H_,bord,28); np.savez(f,**{k:q.astype(np.float32 if k in('Depth','Object Index') else np.float16) for k,q in P.items()}); print('DECOR',nom,round(time.time()-t,1),'s')
+        t=time.time(); cadre_cam(v); lumiere(v); voir('',False); cam_decor(True); P,_=rendre(W_,H_,bord,28); sauve(f,**{k:q.astype(np.float32 if k in('Depth','Object Index') else np.float16) for k,q in P.items()}); print('DECOR',nom,round(time.time()-t,1),'s')
     return {k:q.astype(np.float32) for k,q in np.load(f).items()}
 class DecorMobile:
     """plan 1 : la caméra recule avec Mehdi. Le décor est calculé une fois (vue large + pelouse vue du dessus) puis replacé en 3D pour chaque image"""
@@ -49,7 +50,7 @@ class DecorMobile:
         v=vue1(11); z.v=dict(v,lens=v['lens']*z.LARG); z.w=int(w/z.LARG*1.0)//2*2; z.h=z.w*16//9; z.P=decor_fixe('1',z.v,z.w,z.h); z.M=cadre_cam(z.v)
         f=D+'/pelouse1.npz'; c=(vue1(0)['to']+vue1(11)['to'])/2; q=vue1(5)['cam']; z.L=64.; z.n=1700
         if not os.path.exists(f):
-            t=time.time(); lumiere(vue1(5)); voir('',False); cam_decor(True); mid=(vue1(5)['cam']*.6+vue1(5)['to']*.4); C=s.cam.data; C.type='ORTHO'; C.ortho_scale=z.L; s.cam.matrix_world=Matrix.Translation((mid[0],mid[1],3.)); P,_=rendre(z.n,z.n,None,10); C.type='PERSP'; np.savez(f,mid=mid,**{k:P[k].astype(np.float32) for k in('Combined','Diffuse Color','Object Index','Emission')}); print('PELOUSE',round(time.time()-t,1),'s')
+            t=time.time(); lumiere(vue1(5)); voir('',False); cam_decor(True); mid=(vue1(5)['cam']*.6+vue1(5)['to']*.4); C=s.cam.data; C.type='ORTHO'; C.ortho_scale=z.L; s.cam.matrix_world=Matrix.Translation((mid[0],mid[1],3.)); P,_=rendre(z.n,z.n,None,10); C.type='PERSP'; sauve(f,mid=mid,**{k:P[k].astype(np.float32) for k in('Combined','Diffuse Color','Object Index','Emission')}); print('PELOUSE',round(time.time()-t,1),'s')
         z.G={k:q for k,q in np.load(f).items()}
         yy,xx=np.mgrid[0:z.h,0:z.w]; k=z.v['lens']/24*z.h; d=z.P['Depth']; gr=np.isin(np.round(z.P['Object Index']),(93,94)).astype(np.uint8); gr=cv2.morphologyEx(gr,cv2.MORPH_CLOSE,np.ones((13,13),np.uint8))>0; d=np.where(gr,cv2.blur(cv2.erode(d,np.ones((13,13),np.uint8)),(9,9)),d)      # grillage : une seule nappe, sinon il grésille
         a=z.P['Combined'][...,3]>.5; d_=np.where(a,d,1e4).astype(np.float32); z.ok=a&(d<900)&~((d>1.12*cv2.erode(d_,np.ones((5,5),np.uint8)))&~gr);                      # bords mélangés devant/derrière : jetés (sinon contour fantôme)
@@ -80,7 +81,7 @@ if __name__=='__main__':
     for k in K:
         p,i,I=LISTE[k]; f='%s/%03d.pkl'%(D,k)
         if os.path.exists(f) or any(os.path.exists('%s/s%03d.%s'%(D,k,e)) for e in('png','jpg')): continue
-        n=p['nom']; prev=1.25*(max(T) if T else 75*(w/720)**2)+(0 if os.path.exists('%s/decor%s.npz'%(D,n)) else 260*(w/720)**2)          # durée prévue de cette image (+ son décor s'il manque)
+        n=p['nom']; prev=1.35*(T[-1] if T else 75*(w/720)**2)+(0 if os.path.exists('%s/decor%s.npz'%(D,n)) else 260*(w/720)**2)+(0 if n!='1' or os.path.exists(D+'/pelouse1.npz') else 120)          # durée prévue de cette image (+ son décor s'il manque)
         if time.time()-T0+prev>MAXI: print('PAUSE : relancer la même commande, prochaine image',k); break
         t0=time.time(); poser(I); fen=None
         if n=='4':
@@ -106,6 +107,6 @@ if __name__=='__main__':
             x0,y0,kz=fen; g=W_/1080; M_=np.float32([[1/kz*2*g,0,x0*g],[0,1/kz*2*g,y0*g]]); z=lambda a,m_:cv2.warpAffine(a,M_,(w,h),flags=m_|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REPLICATE)
             R['plein']={q:z(a.astype(np.float32),cv2.INTER_LINEAR if q in('Combined','Diffuse Color','Emission','Ombre') else cv2.INTER_NEAREST) for q,a in full.items()}; bal=((bal[0]-x0)*kz,(bal[1]-y0)*kz,bal[2]); lens=lens*kz; sh=((x0+540/kz-540)*kz,(y0+960/kz-960)*kz)
         foc=I['focus'] if 'focus' in I else float(np.linalg.norm(np.array(s.M.B['pelvis']@Vector((0,0,5.4)))-v['cam'])); c.update(lens=lens,decal=sh,focus=foc,petit=I.get('petit',1.),lisse=I.get('lisse',0.),t=k/12,fx={q:I[q] for q in('flou_fond','flou_avant','fx') if I.get(q)},balle=bal,v=v,plan=n,i=i)
-        pickle.dump(({a:{q:u.astype(np.float32 if q in('Depth','Object Index') else np.float16) for q,u in b_.items()} for a,b_ in R.items()},c),open(f+'_','wb'),4); os.rename(f+'_',f); T.append(time.time()-(t0 if os.path.exists('%s/decor%s.npz'%(D,n)) and t0>os.path.getmtime('%s/decor%s.npz'%(D,n)) else os.path.getmtime('%s/decor%s.npz'%(D,n)))); print('IMG',k,'plan',n,'t',round(I['tm'],2),round(T[-1],1),'s')
+        pickle.dump(({a:{q:u.astype(np.float32 if q in('Depth','Object Index') else np.float16) for q,u in b_.items()} for a,b_ in R.items()},c),open(f+'_','wb'),4); os.rename(f+'_',f); T.append(time.time()-max([t0]+[os.path.getmtime(q) for q in('%s/decor%s.npz'%(D,n),D+'/pelouse1.npz') if os.path.exists(q)])); print('IMG',k,'plan',n,'t',round(I['tm'],2),round(T[-1],1),'s')
     else: print('FINI : toutes les images demandées sont là')
     if T: print('MOYENNE',round(np.mean(T),1),'s sur',len(T))
