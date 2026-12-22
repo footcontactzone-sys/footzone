@@ -1,0 +1,24 @@
+// vraie appli FootZone (index.html du dépôt) lancée en local avec des joueurs d'exemple. Rien n'est écrit dans Supabase : tout est intercepté.
+const {chromium}=require('/opt/npm-tools/node_modules/playwright'),fs=require('fs');
+const C='/tmp/cdn/node_modules/',M={'leaflet.min.js':C+'leaflet/dist/leaflet.js','leaflet.markercluster.js':C+'leaflet.markercluster/dist/leaflet.markercluster.js','supabase.js':C+'@supabase/supabase-js/dist/umd/supabase.js','leaflet.min.css':C+'leaflet/dist/leaflet.css','MarkerCluster.css':C+'leaflet.markercluster/dist/MarkerCluster.css'};
+const av=n=>'http://localhost:8765/av/'+n+'.jpg';
+const J=[['mehdi','Mehdi','mehdi_du_city','Attaquant',23,1],['yanis','Yanis','yanis.roulette','Milieu',17],['sofiane','Sofiane','sofiane_petitpont','Ailier',14],['bilal','Bilal','bilal_mur','Défenseur',9],['enzo','Enzo','enzo_lucarne','Attaquant',7],['karim','Karim','karim_jarrive','Milieu',5],['rayan','Rayan','rayan_revanche','Défenseur',3,1]];
+const P=J.map(([id,pseudo,handle,poste,n,a])=>({id,pseudo,handle,poste,avatar_url:a?av(id):null,is_bot:false,points:n,cgu_ok_at:'2026-01-01',ville:'Lyon',departement:'69',region:'84'}));
+const V=[];J.forEach(j=>{for(let i=0;i<j[4];i++)V.push({joueur_id:j[0],voter_id:'v'+i,terrain_id:'t1'});});
+const T=[{id:'t1',nom:'City stade · Lyon',ville:'Lyon',type:'city',lat:45.75,lng:4.85,nb_avis:12,note:4.6}];
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:402,height:874},deviceScaleFactor:3,hasTouch:true,isMobile:true});const p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message.slice(0,160)));
+await p.route(/cdnjs|jsdelivr/,r=>{const f=M[r.request().url().split('/').pop()];f?r.fulfill({path:f,contentType:f.endsWith('css')?'text/css':'application/javascript'}):r.abort();});
+await p.route(/tile|arcgis|openstreetmap|geo\.api|api-adresse/,r=>r.abort());
+await p.route(/localhost:8765\/av\//,r=>r.fulfill({path:__dirname+'/'+r.request().url().split('/').pop(),contentType:'image/jpeg'}));
+await p.route(/supabase\.co/,r=>{const u=decodeURIComponent(r.request().url()),t=(u.match(/rest\/v1\/(?:rpc\/)?(\w+)/)||[])[1];let d=[];const h={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
+ if(r.request().method()==='OPTIONS')return r.fulfill({status:200,headers:h});
+ if(t==='terrain_votes')d=V;if(t==='profiles')d=P;if(t==='terrains')d=T;r.fulfill({status:200,headers:h,contentType:'application/json',body:JSON.stringify(d)});});
+await p.addInitScript(()=>{for(const [k,v] of [['fz_intro_done','1'],['fz_consent','1']])try{localStorage.setItem(k,v)}catch(e){}});
+await p.goto('http://localhost:8765/index.html',{waitUntil:'domcontentloaded'});await p.waitForTimeout(2500);
+await p.evaluate(()=>{document.querySelectorAll('#splash,#intro').forEach(e=>e.remove());});
+await p.evaluate(async()=>{showTab('classements');state.rankTab='joueurs';});await p.waitForTimeout(900);
+await p.screenshot({path:'c1.png'});
+await p.evaluate(()=>{RK_SCALES[2][3]='Ex : Rhône (69)';const b=document.querySelector('[onclick*="openRankMenu(\'scale\'"]');b.click();});await p.waitForTimeout(500);await p.screenshot({path:'c3.png'});await p.evaluate(()=>document.querySelector('.rk-menu')?.remove());
+await p.evaluate(async P=>{state.rankScale='terrain';state.rankLimit=50;setZone('t1','City stade · Lyon');syncRankChips();await fillRankZone();await renderRanking();},P);await p.waitForTimeout(700);
+await p.screenshot({path:'c2.png'});
+await b.close();})();
