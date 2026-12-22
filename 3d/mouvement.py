@@ -79,7 +79,8 @@ class Acteur:
             bt=lambda Y,Z:(-.50+(Y+.50)*math.cos(te)+(Z+.33)*math.sin(te),-.33-(Y+.50)*math.sin(te)+(Z+.33)*math.cos(te)); z+=max(0,.012-min(hz_(.50,-s.sol),hz_(-.50,-s.sol),hz_(*bt(-1.12,-s.sol+.03)))) if not ap else 0
             q['foot'+n]=(x,y,z-s.sol,pi,cp-c); q['toe'+n]=te
             q['knee'+n]=s.T('genou'+n,t,A(sd*.16,-1,.10)); a=(-S if sd<0 else S)*s.T('bras',t,1.); a=float(np.clip(a*1.12,-1,1)); a=math.copysign(abs(a)**.85,a)
-            Bk,Md,Fr=[A(sd*.34,1.02,-2.12),A(sd*.40,-.62,-2.30),A(-sd*.02,-1.62,-.38)],[A(sd*.25,1,-.05),A(sd*.45,1,-.35),A(sd*.55,.6,-1)],[A(0,-.75,-.75),A(0,-1,-.15),A(0,-.70,.75)]
+            Bk,Md,Fr=[A(sd*.34,1.02,-2.12),A(sd*.40,-.62,-2.30),A(-sd*.02,-1.62,-.38)],[A(sd*.25,1,-.05),A(sd*.45,1,-.35),A(sd*.55,.6,-1)],[A(0,-.75,-.75),A(0,-1,-.15),A(0,-.70,.75)]; ba=s.p.get('bras_avant')
+            if ba: Bk[2],Md[2],Fr[2]=[A(sd*q[0],*q[1:]) for q in ba]                       # bras de devant : (poignet, coude, sens de la main)
             qd=lambda b,m,f:m+a*(f-b)/2+a*a*((f+b)/2-m); h,e,hd=qd(Bk[0],Bk[1],Bk[2]),qd(*Md),qd(*Fr)
             if 'main'+n in s.p.get('libre',{}):
                 w=s.T('libre'+n,t,0.); m=s.tr['main'+n](t); h=h*(1-w)+m*w; e=e*(1-w)+s.T('coude'+n,t,A(sd*.5,1,-.3))*w; hd=hd*(1-w)+unit(m-A(0,0,-1.6))*w

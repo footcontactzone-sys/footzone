@@ -119,7 +119,10 @@ class Face:
         def mix(m,q): m=np.clip(m,0,1)[:,None]; col[:]=col*(1-m)+np.asarray(q)*m
         fr=ss1(-.1,-.5,y); bk=c.get('blush',.3); mix(bk*fr*(np.exp(-((np.abs(x)-.5)**2/.05+(z+.33)**2/.04))),lin('#c2452d')); mix(1.3*bk*np.exp(-((x/.15)**2+((z+.42)/.12)**2))*(y<-1.0),lin('#a8452f'))
         line=np.where(y<-.3,ss1(.60,.66,z+.10*(np.abs(x)>.55)),1); tr=c['hair']=='tresses'; side=ss1(-.25,.35,z+.42*ss1(0,.6,y))*ss1(-.55,-.42,y) if not tr else ss1(.02,.52,z+.72*ss1(.15,.85,y))**.9*ss1(-.55,-.42,y); mix(np.maximum(line*(z>(.45 if not tr else .60)),side*(.95 if not tr else 1)),hc*.8)
-        if c.get('beard'): mix(np.maximum(ss1(1.15,.85,((x/.37)**2+((z+1.06)/.19)**2+(np.maximum(y+.60,0)/.20)**2))*(y<-.35),ss1(1.2,.8,(x/.07)**2+((z+.87)/.06)**2)*(y<-.5))*.95,hc*.55)
+        if c.get('beard'):
+            bq=np.maximum(ss1(1.22,.72,((x/.37)**2+((z+1.065)/.19)**2+(np.maximum(y+.60,0)/.20)**2))*(y<-.35),.85*ss1(1.9,.25,(x/.085)**2+((z+.885)/.075)**2)*(y<-.5))
+            for _ in range(3): bq=.45*bq+.55*(G@bq)
+            mix(bq*.95,hc*.55)
         o_=ss1(-1.62,-1.24,z)*ss1(.12,-.30,y)*(1-masque); nz=np.zeros((len(v),3)); q=v[f]; fn=np.cross(q[:,2]-q[:,0],q[:,3]-q[:,1]); [np.add.at(nz,f[:,k],fn) for k in range(4)]; nz/=np.linalg.norm(nz,axis=1)[:,None]+1e-9
         col*=1-np.maximum(.52*o_,.55*ss1(-.55,-.92,nz[:,2])*ss1(.05,-.35,y)*(z<-.9)*masque)[:,None]                 # ombre : seulement sous le menton
         s.v0=v.astype(float); s.head=obj(n+'head',v,f,ch.mskin,I+1,np.c_[col,masque]); P=[s.head]
@@ -191,13 +194,13 @@ class Face:
         pf=e['moue']; g=np.exp(-((X/.2)**2+((Z+.75)/.12)**2))*(Yv<-.4)*pf; Y2=Y2-.05*g; s.local=np.c_[X2,Y2,Z2]
         # --- bouche
         prof=np.clip(1-np.abs(t)**2.4,0.02,1); bow=1-.35*np.exp(-(t/.16)**2); zs=lambda z:np.clip(z,-1.02,-.5)
-        fat=1+.5*e['moue']; ru=.030*prof**.6*bow*fat; rl=.040*prof**.6*fat; du=.018+.006*op; yb=.002+.01*e['moue']
-        pr=.24+.30*op; en=.35 if op else .9                                                                           # relief des lèvres
+        fat=1+.5*e['moue']; nt=e.get('net') or 0; ru=.030*prof**.6*bow*fat*(1-.15*nt); rl=.040*prof**.6*fat*(1-.12*nt); du=.018+.006*op; yb=.002+.01*e['moue']
+        nt=e.get('net') or 0; pr=.24+.30*op+.02*nt*(1-op); en=.35 if op else .9-.45*nt                                                                           # relief des lèvres
         if op:                                                                                     # bouche ouverte : lèvres d'origine (validées)
             setv(s.up,sweep(np.c_[x,s.S(x,zs(zu+du),.006),zu+du],ru*.95+.002,ru)); setv(s.lo,sweep(np.c_[x,s.S(x,zs(zl-.026),.010+.018*e['jaw']),zl-.026],rl*.95+.002,rl))
         else:
             setv(s.up,sweep(np.c_[x,s.S(x,zs(zu+du),-ru*en),zu+du],ru*(en+pr)+.001,ru*(1.1 if op else 1.5))); setv(s.lo,sweep(np.c_[x,s.S(x,zs(zl-.026),-rl*en),zl-.026],rl*(en+pr)+.001,rl*(1.1 if op else 1.5)))
-        setv(s.trait,sweep(np.c_[x*1.06-e['mx']*.06,s.S(x*1.06,zs((zu+zl)/2),(.011+.008*e['moue'])*(1-np.abs(t)**6)-.008*np.abs(t)**6),(zu+zl)/2],np.full(s.NM,.005 if not op else .001),.011 if not op else .001))
+        setv(s.trait,sweep(np.c_[x*1.06-e['mx']*.06,s.S(x*1.06,zs((zu+zl)/2),(.011+.008*e['moue'])*(1-np.abs(t)**6)-.008*np.abs(t)**6+.016*nt),(zu+zl)/2],np.full(s.NM,.005 if not op else .001),.011 if not op else .001))
         F=[]; 
         for r in np.linspace(0,1,5): zz=zu*(1-r)+zl*r; F.append(np.c_[x,s.S(x,zs(zz),-.10 if op else -.2),zz])
         setv(s.fond,np.vstack(F)); xt=np.linspace(-w*.93,w*.93,s.NT)+e['mx']; a_,b_=cur(xt); T=e['teeth']; full=T>=2; H=np.maximum(a_-b_,0)
@@ -214,7 +217,7 @@ class Face:
                 edge=(rz*(1-2*k)*sg if sg>0 else -rz*(1-2*k))+(e['ls']*xx*sd*(1 if sg>0 else -.35))-.10*(xx/rx)**2*.2*sg; edge=np.clip(edge,-zt,zt); R=[]
                 for r in np.linspace(0,1,s.NV): zz=(zt*sg)*(1-r)+edge*r; yy=-.098*np.sqrt(np.clip(1-(xx/(rx*1.0))**2-(zz/(rz*1.0))**2,0,1))-.012; R.append(np.c_[xx+ex,yy+ey,zz-.02])
                 R.append(R[-1]+A(0,.05,.0)); setv(D[sd],np.vstack(R))
-            t_=np.linspace(0,1,11); rb=e['bl'] if sd<0 else e['br']; xb=sd*(.145-.035*max(0,-e['bi'])*6*.5+.49*t_); zb=.245+.05*np.sin(t_*np.pi)*(1+e['ba'])-.02*t_+e['bi']*(1-t_)**1.4+e['bo']*t_**1.2+rb*(.55+.45*np.sin(t_*np.pi)); setv(s.brow[sd],sweep(np.c_[xb,s.S(xb,zb,.004+.02*max(0,-e['bi'])*4*(1-t_)),zb],np.interp(t_,np.linspace(0,1,9),[.05,.062,.066,.066,.063,.058,.05,.04,.022])*.62,np.interp(t_,np.linspace(0,1,9),[.05,.062,.066,.066,.063,.058,.05,.04,.022])))
+            t_=np.linspace(0,1,11); rb=e['bl'] if sd<0 else e['br']; xb=sd*(.145-.035*max(0,-e['bi'])*6*.5+.49*t_); zb=.245+.05*np.sin(t_*np.pi)*(1+e['ba'])-.02*t_+e['bi']*(1-t_)**1.4+e['bo']*t_**1.2+rb*(.55+.45*np.sin(t_*np.pi)); rs=np.interp(t_,np.linspace(0,1,9),[.05,.062,.066,.066,.063,.058,.05,.04,.022])*(1-nt)+nt*np.interp(t_,np.linspace(0,1,9),[.020,.047,.058,.060,.057,.051,.042,.030,.010]); setv(s.brow[sd],sweep(np.c_[xb,s.S(xb,zb,(.004+.02*max(0,-e['bi'])*4*(1-t_))*(1-nt)-.012*nt),zb],rs*(.62-.12*nt),rs))
             q=np.linspace(0,1,7); r=e['fur']*.017*np.sin(q*np.pi)**.7+.0002; xf=sd*(.052-.014*q); zf=.13+.17*q; setv(s.fur[i],sweep(np.c_[xf,s.S(xf,zf,.040*e['fur']),zf],r,None,6))
             q=np.linspace(0,1,9); r=e['nas']*.015*np.sin(q*np.pi)**.6+.0002; xn=sd*(.19+(w-.02)*.85*q**.8+.03*np.sin(q*np.pi)); zn=-.40-.36*q; setv(s.nas[i],sweep(np.c_[xn,s.S(xn,zn,.035*e['nas']),zn],r,None,6))
             q=np.linspace(-1,1,15); r=e['fro']*.013*(1-np.abs(q)**2)**.6+.0002; zf=.40+.085*i+.02*np.cos(q*3); setv(s.fro[i],sweep(np.c_[q*(.42-.08*i),s.S(q*.4,zf,.004),zf],r,None,6))
@@ -385,18 +388,27 @@ class Char:
     def mains(s):
         for sd in(-1,1):
             for pose in('ouverte','poing','relax'):
-                p,lo,h=grid((-.5,-.55,-1.15),(.5,.45,.25),.026); d=su(cone(p,(0,0,.15),(0,0,-.12),.135,.15),box(p,(0,0,-.34),(.235,.105,.25),.095),.12); d=su(d,ell(p,(-sd*.16,-.05,-.28),(.11,.10,.18)),.07)
+                pg=pose=='poing'; p,lo,h=grid((-.5,-.55,-1.15),(.5,.45,.25),.019 if pg else .026)
+                d=su(cone(p,(0,0,.15),(0,0,-.12),.135,.15),box(p,(0,.01,-.31),(.225,.095,.21),.090) if pg else box(p,(0,0,-.34),(.235,.105,.25),.095),.12); doigts=[]; d=su(d,ell(p,(-sd*.16,-.05,-.28),(.11,.10,.18)),.07)
                 for i,(fx,Lf,sp) in enumerate(zip((-.172,-.058,.058,.172),(.345,.385,.365,.29) if sd>0 else (.29,.365,.385,.345),(-.05,-.012,.02,.06))):
-                    a=A(fx,-.0,-.55); 
-                    if pose=='poing': b=A(fx*.95,-.215,-.60); e=A(fx*.92,-.25,-.42); f_=A(fx*.9,-.13,-.36)
+                    a=A(fx,-.0,-.55)
+                    if pg:
+                        fx=fx*1.06; a=A(fx,.012,-.515); ct=(1-abs(i-1.5 if sd<0 else i-1.5)*.10); b=a+.205*ct*A(0,-.52,-.85); e=b+.165*ct*A(0,-.97,.22); f_=e+.14*A(0,.10,.99)
                     elif pose=='relax': k_=.75+.12*i; b=a+Lf*.46*A(sp,-.42*k_,-.90); e=b+Lf*.34*A(sp*.5,-.80*k_,-.62); f_=e+Lf*.26*A(0,-.95*k_,-.25)
                     else: b=a+Lf*.46*A(sp*2.2,-.10,-1); e=b+Lf*.34*A(sp*2.2,-.18,-.97); f_=e+Lf*.26*A(sp*2,-.28,-.95)
-                    g=su(su(cone(p,a,b,.066,.062),cone(p,b,e,.062,.056),.015),cone(p,e,f_,.056,.045),.015); d=su(d,g,.028)
+                    g=su(su(cone(p,a,b,.069 if pg else .066,.064 if pg else .062),cone(p,b,e,.062,.058 if pg else .056),.015),cone(p,e,f_,.056,.045),.015); doigts.append(g); d=su(d,g,.028) if not pg else d
+                if pg:
+                    m_=doigts[0]
+                    for g in doigts[1:]: m_=su(m_,g,.004)
+                    d=su(d,m_,.022)
                 a=A(-sd*.17,-.04,-.20)
-                if pose=='poing': b=A(-sd*.25,-.20,-.38); e=A(-sd*.06,-.31,-.50)
+                if pg: b=A(-sd*.255,-.19,-.40); e=A(-sd*.055,-.335,-.535)
                 elif pose=='relax': b=A(-sd*.29,-.15,-.42); e=A(-sd*.27,-.22,-.66)
                 else: b=A(-sd*.35,-.09,-.38); e=A(-sd*.46,-.13,-.60)
-                d=su(d,su(cone(p,a,b,.085,.070),cone(p,b,e,.068,.052),.02),.05); v,f=mesh(d,lo,h); s.hand[sd].append((pose,obj(s.n+'main',v,f,s.mskin,s.I+1,np.tile(s.sk,(len(v),1)))))
+                po=su(cone(p,a,b,.085,.070),cone(p,b,e,.068,.052 if not pg else .056),.02); d=su(d,po,.05 if not pg else .014); v,f=mesh(d,lo,h); co=np.tile(s.sk,(len(v),1))
+                if pg:
+                    ix=((v-lo)/h).T; Q=np.sort(np.stack([map_coordinates(g,ix,order=1) for g in doigts]+[map_coordinates(cone(p,b,e,.068,.056),ix,order=1)]),0); pli=ss1(.034,.006,Q[1]-Q[0])*ss1(.05,.012,Q[0]); X_=v[:,0]; dos=np.max([ss1(.024,.007,np.abs(X_-m)) for m in(-.122,0.,.122)],axis=0)*ss1(-.37,-.50,v[:,2])*(v[:,1]>.02); co=np.c_[co*(1-np.maximum(.72*pli,.62*dos))[:,None],1-ss1(.25,.75,np.maximum(pli,.9*dos))]          # alpha = trait d'encre entre les doigts
+                s.hand[sd].append((pose,obj(s.n+'main',v,f,s.mskin,s.I+1,co)))
     def tout(s): return s.face.parts+[q['o'] for q in s.skinned]+[o for sd in(-1,1) for o,_ in s.foot[sd]]+[o for sd in(-1,1) for _,o in s.hand[sd]]
     def visible(s,on):
         for o in s.tout(): o.hide_render=not on
@@ -461,7 +473,7 @@ class Char:
         for sd in(-1,1):
             k='l' if sd<0 else 'r'; tgt=np.array(P.get('hand'+k,(sd*.42,-.12,-3.18)),float); el=ss1(-.6,2.6,tgt[2])*.42; S=V3(B['chest'],J['s',sd]+A(-sd*el*.25,0,el)); T=V3(B['chest'],J['s',sd]+tgt); pole=D3(C,P.get('elb'+k,(sd*.35,1,-.2))); E,W=ik(S,T,L_BRAS,L_AV,pole)
             B['up',sd]=bone(J['s',sd],J['e',sd],S,E,(0,-1,0),-pole); B['fore',sd]=bone(J['e',sd],J['w',sd],E,W,(0,-1,0),-pole); bend['e',sd]=1-np.dot(unit(E-S),unit(W-E))
-            z=-unit(W-E); z=unit(z*.55-D3(C,P['handd'+k])) if 'handd'+k in P else z; y=-D3(C,P.get('handx'+k,(-sd*.9,-.45,0))); y=unit(y-z*np.dot(y,z)); M=np.eye(4); M[:3,0]=np.cross(y,z); M[:3,1]=y; M[:3,2]=z; M[:3,3]=W
+            z=-unit(W-E); z=unit(z*.55-D3(C,P['handd'+k])) if 'handd'+k in P else z; y=-(np.asarray(P['paume'+k],float) if 'paume'+k in P else D3(C,P.get('handx'+k,(-sd*.9,-.45,0)))); y=unit(y-z*np.dot(y,z)); M=np.eye(4); M[:3,0]=np.cross(y,z); M[:3,1]=y; M[:3,2]=z; M[:3,3]=W
             for nm,o in s.hand[sd]: o.matrix_world=Matrix(M.tolist()); o.hide_render=(nm!=P.get('main'+k,'relax')) or not getattr(s,'on',True); s.main_=dict(getattr(s,'main_',{}),**{k:P.get('main'+k,'relax')})
             H=V3(B['pelvis'],J['h',sd]); f=P.get('foot'+k,(sd*.55,.06,0,0,sd*.16)); Fr=Matrix.Rotation(f[4],4,'Z')@Matrix.Rotation(f[3],4,'X'); An=V3(root,(f[0],f[1],f[2]+s.sol)); pk=D3(root,P.get('knee'+k,(sd*.18+math.sin(f[4])*.8,-1,0))); K,An=ik(H,An,L_CUI,L_TIB,pk)
             B['th',sd]=bone(J['h',sd],J['k',sd],H,K,(0,-1,0),pk); B['sh',sd]=bone(J['k',sd],J['a',sd],K,An,(0,-1,0),pk); bend['k',sd]=1-np.dot(unit(K-H),unit(An-K)); up=D3(G,(0,0,-1)); bend['h',sd]=max(0,1-np.dot(up,unit(K-H)))
