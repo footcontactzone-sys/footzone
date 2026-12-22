@@ -104,7 +104,7 @@ if __name__=='__main__':
         if av: voir(av,False); R['avant']=dict(rendre(W_,H_,bord_persos(v,W_,H_,av,False),12)[0]); R['avant']['Ombre']=np.zeros((H_,W_),np.float32)
         lens=v['lens']; sh=(0.,0.)
         if fen:                                                                                     # recadrage du plan 4 : panoramique + zoom au montage
-            x0,y0,kz=fen; g=W_/1080; M_=np.float32([[1/kz*2*g,0,x0*g],[0,1/kz*2*g,y0*g]]); z=lambda a,m_:cv2.warpAffine(a,M_,(w,h),flags=m_|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REPLICATE)
+            x0,y0,kz=fen; g=W_/1080; e_=1080/w; M_=np.float32([[1/kz*e_*g,0,x0*g],[0,1/kz*e_*g,y0*g]]); z=lambda a,m_:cv2.warpAffine(a,M_,(w,h),flags=m_|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REPLICATE)
             R['plein']={q:z(a.astype(np.float32),cv2.INTER_LINEAR if q in('Combined','Diffuse Color','Emission','Ombre') else cv2.INTER_NEAREST) for q,a in full.items()}; bal=((bal[0]-x0)*kz,(bal[1]-y0)*kz,bal[2]); lens=lens*kz; sh=((x0+540/kz-540)*kz,(y0+960/kz-960)*kz)
         foc=I['focus'] if 'focus' in I else float(np.linalg.norm(np.array(s.M.B['pelvis']@Vector((0,0,5.4)))-v['cam'])); c.update(lens=lens,decal=sh,focus=foc,petit=I.get('petit',1.),lisse=I.get('lisse',0.),t=k/12,fx={q:I[q] for q in('flou_fond','flou_avant','fx') if I.get(q)},balle=bal,v=v,plan=n,i=i)
         pickle.dump(({a:{q:u.astype(np.float32 if q in('Depth','Object Index') else np.float16) for q,u in b_.items()} for a,b_ in R.items()},c),open(f+'_','wb'),4); os.rename(f+'_',f); T.append(time.time()-max([t0]+[os.path.getmtime(q) for q in('%s/decor%s.npz'%(D,n),D+'/pelouse1.npz') if os.path.exists(q)])); print('IMG',k,'plan',n,'t',round(I['tm'],2),round(T[-1],1),'s')

@@ -21,3 +21,4 @@ Plans : 1 course (1 s, caméra au ras du sol) · 2 regard (0,5 s) · 3 passement
 - Plan 2 : bande de case BD en haut, « footzone.app » est posé dessus et plus sur les boucles.
 - Son : aucun écrêtage nulle part, mélange linéaire, crête à -4 dB, impact environ 3 dB au-dessus des touches de balle.
 - `signe5.py DOSSIER` vérifie que « footzone.app » n'est sur aucune peau ni aucun cheveu.
+- Avant de mettre une scène dans la file d'attente : calculer un dessin par plan recadré en 720, pas seulement en 540. Le 22/12, le plan 4 était mal cadré en HD à cause d'un facteur juste seulement en 540 (corrigé dans `video5.py`, `1080/w`).
