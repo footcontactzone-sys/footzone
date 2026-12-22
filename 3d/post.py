@@ -84,7 +84,7 @@ def grade(p,c,i):
     d=cl(.92-Ln*1.05); pet=c.get('petit',0.); HC=HP if pet>.5 else HA; k10=idx%10; oeil=char*(k10==3); vis=char*(k10<=2); HX=HC*hero+HB*(1-hero); dots=sst(-.06,.06,d*.98-HX)*sst(.06,.3,d)*(1-sst(.86,.97,d)); ds=dots*(.34*hero+.26*(1-hero))*(1-oeil)*(1-(.45+.25*pet)*vis); s=s*(1-ds[...,None])+(s*np.float32([.42,.22,.74])+np.float32([.05,0,.10]))*ds[...,None]
     hl=sst(1.12,1.7,L)*char*(1-oeil)*(k10!=2)*sst(.010,.028,lum(alb)); hd=sst(-.05,.05,hl*.62-HC)*(.42-.25*pet*vis); s=s*(1-hd[...,None])+cl(s*1.25+.16)*hd[...,None]
     # hachures dans l'ombre profonde des persos
-    ha=np.abs(((XX*.82+YY*.57+BRUSH*5)/13)%1-.5)*2; hh=sst(.62,.78,ha)*sst(.30,.12,Ln)*hero*.55; s=s*(1-hh[...,None])+hexc('#0a0626')*hh[...,None]
+    ha=np.abs(((XX*.82+YY*.57+BRUSH*5)/13)%1-.5)*2; hh=sst(.62,.78,ha)*sst(.30,.12,Ln)*hero*.55*(1-c.get('lisse',0.)); s=s*(1-hh[...,None])+hexc('#0a0626')*hh[...,None]
     sk=sky(c['cam'],c['lens']); s=s*A[...,None]+sk*(1-A[...,None])
     # décalage d'impression : plus c'est loin du point, plus les couleurs se séparent (remplace le flou)
     foc=c['focus']; m=cl(np.abs(np.log(np.maximum(z,.5)/foc))-.35,0,1.6)/1.6*(1-.92*hero); m=np.where(A<.5,.35,m); m=cv2.GaussianBlur(m.astype(np.float32),(0,0),3); k=(9+c.get('glitch',0)*26)
