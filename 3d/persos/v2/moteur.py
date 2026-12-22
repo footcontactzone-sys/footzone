@@ -157,7 +157,7 @@ class Perso(B.Char):
         if 'pied' in c:
             for sd in(-1,1): s.foot[sd]=[(o,v*np.array([1,c['pied'],1])) for o,v in s.foot[sd]]; [B.setv(o,v) for o,v in s.foot[sd]]
     def pose(s,P,peau=True):
-        super().pose(P,peau); s.S_=None; l=Vector(P.get('loc',(0,0,0))); S=Matrix.Translation(l)@Matrix.Scale(s.k,4)@Matrix.Translation(-l); vu=set()
+        super().pose(P,peau); s.S_=None; l=Vector(P.get('loc',(0,0,0))); g_=s.c.get('gabarit',(1,1)); S=Matrix.Translation(l)@Matrix.Diagonal((s.k*g_[0],s.k*g_[0],s.k*g_[1],1))@Matrix.Translation(-l); vu=set()
         for q in s.skinned: q['o'].matrix_world=S; vu.add(q['o'].name)
         for o in s.tout():
             if o.name not in vu: vu.add(o.name); o.matrix_world=S@o.matrix_world

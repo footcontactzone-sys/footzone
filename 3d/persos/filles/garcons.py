@@ -1,7 +1,10 @@
-"""Les 6 garçons avec les yeux de la base (3d/yeux.py : REGARDS). Anciens yeux ronds : 3d/persos_anciens_yeux.py, et ../v2/ (fiches sans la clé « yeux »)."""
+"""Les garçons avec les yeux de la base (3d/yeux.py : REGARDS). Anciens yeux ronds : 3d/persos_anciens_yeux.py, et ../v2/ (fiches sans la clé « yeux »)."""
 from visage import *; import expressions,persos as P0
-YEUX=YX.REGARDS; ENERVE,SURPRIS=B.EXPR['enerve'],B.EXPR['surprise']
-def config(cle): return dict(dict(mehdi=P0.MEHDI,rayan=P0.RAYAN)[cle]) if cle in('mehdi','rayan') else dict(fiche(cle),yeux=cle)
+YEUX=YX.REGARDS; GROUPE2=('enzo','kevin','lucas','moussa','jordan'); sys.path.append(ICI+'/../groupe2')
+ENERVE,SURPRIS=B.EXPR['enerve'],B.EXPR['surprise']
+def config(cle):
+    if cle in GROUPE2: import importlib; return dict(importlib.import_module(cle).PERSO)
+    return dict(dict(mehdi=P0.MEHDI,rayan=P0.RAYAN)[cle]) if cle in('mehdi','rayan') else dict(fiche(cle),yeux=cle)
 def perso(cle,id=1):
     """n'importe quel perso validé, prêt à animer : p.pose(dict(..., face=dict(p.passage('neutre','enerve',k),clin=…,gx=…)))"""
     if cle=='ines': import ines; return Perso(ines.config(),id)

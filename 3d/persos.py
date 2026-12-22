@@ -243,6 +243,11 @@ EXPR=dict(
     enerve=dict(bi=-.15,bo=.05,ba=-.45,lu=.26,ls=.40,ll=.20,fur=1,nas=.8,mw=.205,cl=-.055,cr=-.045),
     content=dict(bi=.02,ba=.25,lu=.16,ll=.22,mw=.245,cl=.062,cr=.070,grin=.45,nas=.25),
     decu=dict(bi=.075,bo=-.045,ba=-.2,lu=.30,ls=-.22,ll=.10,gz=-.35,mw=.180,cl=-.042,cr=-.042,fro=.5),
+    douleur=dict(bi=.125,bo=-.055,ba=-.3,lu=.58,lur=.30,ls=-.26,ll=.42,fur=.9,nas=1,mw=.275,mo=.190,ol=1.05,teeth=2,cl=-.028,cr=-.046,grin=.7,jaw=.55,fro=.8),
+    blase=dict(bi=-.02,bo=-.01,bl=-.02,br=.105,lu=.40,ll=.10,mw=.200,cl=-.030,cr=.040,mx=.02,gx=.55,nas=.3),
+    timide=dict(bi=.085,bo=.01,ba=.2,lu=.12,ll=.12,mw=.190,cl=.030,cr=.046,gx=-.75,gz=-.35,grin=.25,fro=.3),
+    mur=dict(bi=-.075,bo=.02,ba=-.4,lu=.36,ls=.14,ll=.18,fur=.5,mw=.190,cl=-.022,cr=-.022,moue=.3,gz=-.15),
+    mdr=dict(bi=.055,bo=.02,ba=.6,lu=.62,ls=-.10,ll=.62,mw=.310,mo=.285,ol=1.45,teeth=1,cl=.095,cr=.095,grin=1,jaw=.85,nas=.8),
     joie=dict(bi=.05,bo=.03,ba=.4,lu=.18,ll=.33,mw=.29,mo=.21,ol=1.5,teeth=1,cl=.085,cr=.085,grin=1,jaw=.55,nas=.7))
 def melange(a,b,k):
     A_=dict(Face.ZERO,**a); B_=dict(Face.ZERO,**b); return {q:A_.get(q,0)*(1-k)+B_.get(q,0)*k for q in set(A_)|set(B_)}

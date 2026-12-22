@@ -16,6 +16,12 @@ REGARDS=dict(
     yanis=dict(ex=.368,el=.372,hu=.088,hb=.056,tilt=.082,ir=.098),            # étiré vers le haut : malin
     karim=dict(ex=.352,el=.350,hu=.098,hb=.084,tilt=.004,ir=.108),            # plus rond et rapproché
     theo=dict(ex=.358,el=.352,hu=.110,hb=.080,tilt=-.012,ir=.102),            # grand ouvert, un peu inquiet
+    # groupe 2
+    enzo=dict(ex=.366,el=.368,hu=.104,hb=.066,tilt=-.040,ir=.100,irz=.010),   # grands yeux de chien battu : coin qui tombe
+    kevin=dict(ex=.350,el=.338,hu=.070,hb=.060,tilt=-.006,ir=.098,irz=.000),  # petits yeux ronds sous une paupière tombante, blasé
+    lucas=dict(ex=.376,el=.350,hu=.106,hb=.086,tilt=.016,ir=.110,irz=.006),   # ronds et écartés : curieux, un peu perdu
+    moussa=dict(ex=.384,el=.372,hu=.066,hb=.056,tilt=.030,ir=.096,irz=.002),  # étroits, droits : calme qui impose
+    jordan=dict(ex=.364,el=.384,hu=.090,hb=.054,tilt=.052,ir=.102,irz=.008),  # longs, rieurs, coin qui remonte
     ines=dict(ex=.390,el=.390,hu=.100,hb=.080,tilt=.045,er=.290,ey=-.800,rx=.060,ir=.106,irz=.012,pointe=1.,encre='#07040c',trait=1.32,monte=.004,orbite=False,profil=None))
 def reglages(y): return dict(DEF,**(REGARDS[y] if isinstance(y,str) else y))
 def centre(q,sd): return np.array([sd*(q['ex']-q['rx']),q['ey']+q['er'],q['ez']])
