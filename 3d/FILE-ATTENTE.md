@@ -5,7 +5,7 @@ Une fiche par vidéo. On ne calcule que les fiches « À RENDRE » ou « EN COUR
 ---
 
 ## 1. dribble-4s-hd
-- **Statut** : EN COURS (depuis le 22/12 à 14 h 41, tâche programmée ; fiche mise à jour à 15 h 13). Cette session ne peut pas écrire sur GitHub : Kilyan envoie la vidéo et les images, puis la fiche passera à PRÊTE. Ne pas recalculer.
+- **Statut** : PRÊTE (22/12, 16 h 28). Vidéo HD envoyée et validée par Kilyan : `3d/pretes/dribble-4s-hd.mp4` (1080×1920, 24 images/s, 4 s, son inclus). Ne plus rien changer, ne pas recalculer.
 - **Validé par Kilyan** : persos, mouvements (passement et crochet retouchés compris), 5 plans, flash BD, blanc des yeux au plan 2. Corrections du 22/12 (13 h 19) faites sur les plans 4 et 5 et sur le son, contrôlées sur images fixes en 540p.
 - **Qualité** : HD, règle B.3 : calcul en 720×1280, agrandi en 1080×1920, trait, trames et textes ajoutés en 1080p. 12 dessins par seconde dans une vidéo à 24 images par seconde.
 - **Durée** : 4 s, 48 dessins (0 à 47).
@@ -44,7 +44,7 @@ python3 assemble5.py hd pretes/dribble-4s-hd.mp4
 - **Ne pas toucher** : persos, mouvements, plans, textes. Pas de voix, pas de publication.
 - **Notes** : cette scène ouvre la vidéo « IL T'A HUMILIÉ » (20 à 25 s) en cours de préparation. Garder les 48 dessins et les masques `m*.png` : le montage s'en sert pour poser le gros titre sans couvrir un visage. La vidéo de 4 s n'est pas à publier seule.
 - **Date et heure de sortie prévues** : mercredi 23/12 à 18 h, dans la vidéo « Il t'a humilié » (calcul le 22/12 à 14 h 41).
-- **Avancement** : 0/48
+- **Avancement** : 48/48.
 
 ---
 
