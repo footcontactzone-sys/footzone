@@ -102,7 +102,7 @@ class Face:
         def mix(m,q): m=np.clip(m,0,1)[:,None]; col[:]=col*(1-m)+np.asarray(q)*m
         fr=ss1(-.1,-.5,y); bk=c.get('blush',.3); mix(bk*fr*(np.exp(-((np.abs(x)-.5)**2/.05+(z+.33)**2/.04))),lin('#c2452d')); mix(1.3*bk*np.exp(-((x/.15)**2+((z+.42)/.12)**2))*(y<-1.0),lin('#a8452f'))
         line=np.where(y<-.3,ss1(.60,.66,z+.10*(np.abs(x)>.55)),1); side=ss1(-.25,.35,z+.42*ss1(0,.6,y))*ss1(-.55,-.42,y); mix(np.maximum(line*(z>.45),side*.95),hc*.8)
-        if c.get('beard'): mix(np.maximum(ss1(1.15,.85,((x/.30)**2+((z+1.05)/.20)**2+(np.maximum(y+.62,0)/.22)**2))*(y<-.35),ss1(1.2,.8,(x/.07)**2+((z+.87)/.06)**2)*(y<-.5))*.95,hc*.55)
+        if c.get('beard'): mix(np.maximum(ss1(1.15,.85,((x/.37)**2+((z+1.06)/.19)**2+(np.maximum(y+.60,0)/.20)**2))*(y<-.35),ss1(1.2,.8,(x/.07)**2+((z+.87)/.06)**2)*(y<-.5))*.95,hc*.55)
         nz=np.zeros((len(v),3)); q=v[f]; fn=np.cross(q[:,2]-q[:,0],q[:,3]-q[:,1]); [np.add.at(nz,f[:,k],fn) for k in range(4)]; nz/=np.linalg.norm(nz,axis=1)[:,None]+1e-9; col*=1-.62*(ss1(-.55,-.92,nz[:,2])*ss1(-.45,-.62,z)*(z>-1.4))[:,None]        # ombre peinte sous la mâchoire
         s.v0=v.astype(float); s.head=obj(n+'head',v,f,ch.mskin,I+1,col); P=[s.head]
         skd=mat(n+'pli',vcol=False,rough=.8); skd.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(*(sk*.32),1); lip=mat(n+'lip',c['lip'],rough=.45); dark=mat(n+'bouche','#2b070a',rough=.6)
