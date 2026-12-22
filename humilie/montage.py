@@ -7,9 +7,8 @@ ICI=os.path.dirname(os.path.abspath(__file__))+'/'; G3=[p for p in(ICI+'../3d/',
 AR=sys.argv[1:]; FIX=None
 if '--fixes' in AR: q=AR.index('--fixes'); FIX=[float(x) for x in AR[q+1].split(',')]; del AR[q:q+2]
 OUT,SCENE,CLIPS=AR[:3]; VOIX=AR[3] if len(AR)>3 else None; W,H,FPS=1080,1920,24
-# ---- temps : un blanc de 0,6 s avant « Il demande la revanche » pour le cri de Rayan
-COUPE,BLANC=18.92,.60; sh=lambda t:t+(BLANC if t>=COUPE else 0); MOTS=json.load(open(ICI+'hu_w.json')); mot=lambda q,n=0:[sh(m['start']) for m in MOTS if m['text'].lower().strip('.,')==q][n]
-T2,T3,T4,T5,FIN=4.0,7.5,COUPE,COUPE+26/12.,25.0
+# ---- temps : blancs raccourcis (coupes.json, 1,06 s au total, uniquement dans les silences) + 0,6 s sans voix pour le cri de Rayan
+sys.path.insert(0,ICI); from temps import sh,mot,T2,T3,T4,T5,FIN
 BL,JA,NUIT,VERT=(255,255,255),(250,204,21),(10,6,38),(25,230,140); rgb=lambda c:c[::-1]
 def lire(p):
     c=cv2.VideoCapture(p); L=[]
@@ -53,8 +52,8 @@ BANDE2=bande([(-5,-5),(W+5,-5),(W+5,350),(-5,404)],[(-5,-5),(W+5,-5),(W+5,338),(
 X0,Y0,LE=125,404,830; ECH=LE/402.; BAS=1466
 BANDE3=bande([(-5,BAS+10),(W+5,BAS-8),(W+5,H+5),(-5,H+5)],[(-5,BAS+22),(W+5,BAS+4),(W+5,H+5),(-5,H+5)]); EXEMPLE=Calque([([('Exemple',BL)],46)],1541,ombre=0)
 sous=lambda a,b='':Calque([([(a,BL),(b,JA)],100)],358)
-SOUS=[(7.60,8.74,sous('TU CHOISIS ','TON CITY')),(8.74,9.78,sous('TU REGARDES ','LE CLASSEMENT')),(9.78,11.14,sous('LES MEILLEURS ','DU TERRAIN')),(11.14,12.44,sous('VOTÉS PAR ','LES GARS DU COIN')),(12.44,13.72,sous('PREMIER : ','MEHDI')),(13.72,15.80,sous('TON TRAUMATISME ','A UN PRÉNOM')),(15.80,17.12,sous('SEPTIÈME : ','RAYAN')),(17.12,T4,sous('3 VOTES, ','QUE SES COUSINS')),
-    (3.5,4.0,Calque([([('TU SAIS MÊME PAS',BL)],112)],1470)),(4.0,5.2,Calque([([('COMMENT IL ',BL),("S'APPELLE",JA)],112)],420)),(5.2,6.14,Calque([([('AVEC ',BL),('FOOTZONE',JA)],118)],362)),(6.14,T3,Calque([([('AVEC ',BL),('FOOTZONE',JA)],118),([("C'EST FINI L'ANONYMAT",BL)],92)],362,ecart=1.13)),
+SOUS=[(T3+.05,sh(8.74),sous('TU CHOISIS ','TON CITY')),(sh(8.74),sh(9.78),sous('TU REGARDES ','LE CLASSEMENT')),(sh(9.78),sh(11.14),sous('LES MEILLEURS ','DU TERRAIN')),(sh(11.14),sh(12.45),sous('VOTÉS PAR ','LES GARS DU COIN')),(sh(12.45),sh(13.72),sous('PREMIER : ','MEHDI')),(sh(13.72),sh(15.75),sous('TON TRAUMATISME ','A UN PRÉNOM')),(sh(15.75),sh(17.12),sous('SEPTIÈME : ','RAYAN')),(sh(17.12),T4,sous('3 VOTES, ','QUE SES COUSINS')),
+    (3.5,4.0,Calque([([('TU SAIS MÊME PAS',BL)],112)],1470)),(4.0,sh(5.2),Calque([([('COMMENT IL ',BL),("S'APPELLE",JA)],112)],420)),(sh(5.2),sh(6.14),Calque([([('AVEC ',BL),('FOOTZONE',JA)],118)],362)),(sh(6.14),T3,Calque([([('AVEC ',BL),('FOOTZONE',JA)],118),([("C'EST FINI L'ANONYMAT",BL)],92)],362,ecart=1.13)),
     (mot('il',2),T5,Calque([([('IL DEMANDE',BL)],118),([('LA REVANCHE',JA)],168)],1300,ecart=1.10))]
 # ---- téléphone : vraies captures de l'appli
 cap=lambda n:cv2.imread(ICI+'cap/%s.jpg'%n)
@@ -66,20 +65,25 @@ def telephone(fond):
     f[760:960,X0+LE+b:X0+LE+b+5]=(98,92,92); return np.uint8(np.clip(f,0,255)),m(0,r-b)
 class Appli:
     def __init__(s,fond):
-        s.f,g=telephone(fond); s.g=g[Y0:H,X0:X0+LE]; s.a0,s.m9,s.t0=cap('a0'),cap('m9'),cap('t0'); s.m=[cap('m%d'%i) for i in range(4)]; s.s=[cap('s%02d'%i) for i in range(31)]; s.I=json.load(open(ICI+'cap/info.json'))['box']
+        s.f,g=telephone(fond); s.g=g[Y0:H,X0:X0+LE]; s.a0,s.m9,s.t0=cap('a0'),cap('m9'),cap('t0'); s.m=[cap('m%d'%i) for i in range(4)]; s.s=[cap('s%02d'%i) for i in range(31)]; s.p=[cap('p%02d'%i) for i in range(21)]; s.b=[cap('b%d'%i) for i in range(9)]; s.h=[s.s[30]]+[cap('h%d'%i) for i in range(1,9)]; s.I=json.load(open(ICI+'cap/info.json'))['box']
     def doigt(s,f,p,u):
         if not 0<=u<=1: return
         x,y=X0+p[0]*ECH,Y0+p[1]*ECH; r=int(50-14*np.sin(np.pi*min(u*1.6,1))); a=.34*np.sin(np.pi*u)**.5; y0,x0=int(y)-70,int(x)-70; R=f[y0:y0+140,x0:x0+140]; q=R.copy(); cv2.circle(q,(70,70),r,(255,255,255),-1,cv2.LINE_AA); R[:]=cv2.addWeighted(q,a,R,1-a,0); q=R.copy(); cv2.circle(q,(70,70),r,(255,255,255),5,cv2.LINE_AA); R[:]=cv2.addWeighted(q,min(1,a*2.4),R,1-min(1,a*2.4),0)
     def frame(s,t):
         f=s.f.copy()
-        if t<8.10: e=s.a0
-        elif t<8.10+4/24: e=s.m[int((t-8.10)*24)]
-        elif t<8.80: e=s.m9
-        else:
-            u=lambda a,b:np.clip((t-a)/(b-a),0,1); k=u(9.80,10.70)-u(11.50,12.35)+u(15.05,15.80); k=float(np.clip(k,0,1)); e=s.t0 if k==0 else s.s[int(round(k*30))]
-            if t<8.92: e=cv2.addWeighted(s.m9,1-(t-8.80)/.12,e,(t-8.80)/.12,0)
+        ap=T3+.55; sel=T3+1.17; mo=mot("t'as"); pr=mot('prénom')+.02; de=pr+.36; co=mot('cousins')              # appui, choix du terrain, podium au milieu, boom, descente, snipe
+        if t<ap: e=s.a0
+        elif t<ap+4/24: e=s.m[int((t-ap)*24+1e-6)]
+        elif t<sel: e=s.m9
+        elif t<sel+.12: e=cv2.addWeighted(s.m9,1-(t-sel)/.12,s.t0,(t-sel)/.12,0)
+        elif t<mo: e=s.t0
+        elif t<mo+.70: e=s.p[int(round((t-mo)/.70*20))]
+        elif t<pr: e=s.p[20]
+        elif t<de: e=s.b[int(round(np.interp(t-pr,[0,.07,.17,.34],[2,8,7,0])))]
+        elif t<de+.66: e=s.s[int(round((t-de)/.66*30))]
+        else: e=s.h[0 if t<co else int(round(np.interp(t-co,[0,.05,.35,.7],[5,8,8,5])))]
         e=e[:H-Y0]; R=f[Y0:H,X0:X0+LE]; R[:]=(e*s.g+R*(1-s.g)).astype(np.uint8) if False else np.where(s.g>.995,e,(e*s.g+R*(1-s.g)).astype(np.uint8))
-        s.doigt(f,s.I['btn'],(t-7.86)/.34); s.doigt(f,s.I['par'],(t-8.50)/.36); BANDE3.pose(f); EXEMPLE.pose(f); return f
+        s.doigt(f,s.I['btn'],(t-ap+.22)/.34); s.doigt(f,s.I['par'],(t-sel+.28)/.36); BANDE3.pose(f); EXEMPLE.pose(f); return f
 # ---- affiche de fin : Mehdi et Rayan dans le city de nuit, coupés par une diagonale
 LIM=540+(960-YY)*.17; KD=np.clip((XX-LIM)/2+.5,0,1)[...,None].astype(np.float32); TRAIT=np.clip(1-np.abs(XX-LIM)/7,0,1)[...,None]
 BASG=(np.clip((YY-1080)/330,0,1)*.93)[...,None]; HAUT=(np.clip((470-YY)/330,0,1)*.62)[...,None]; VOILE=1-(1-BASG)*(1-HAUT)
@@ -114,7 +118,7 @@ if __name__=='__main__':
     if FIX is not None:
         for t in FIX: cv2.imwrite('%s_%05.2f.jpg'%(OUT[:-4],t),image_(int(round(t*FPS))),[1,92])
         sys.exit()
-    N=int(FIN*FPS); AU=OUT[:-4]+'.wav'; subprocess.run([sys.executable,ICI+'son.py',AU,SCENE]+([VOIX] if VOIX else []),check=True)
+    N=int(round(FIN*FPS)); AU=OUT[:-4]+'.wav'; subprocess.run([sys.executable,ICI+'son.py',AU,SCENE]+([VOIX] if VOIX else []),check=True)
     p=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','bgr24','-s','%dx%d'%(W,H),'-r',str(FPS),'-i','-','-i',AU,'-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-crf','17','-preset','medium','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-c:a','aac','-b:a','192k','-movflags','+faststart','-t',str(FIN),OUT],stdin=subprocess.PIPE)
     for i in range(N): p.stdin.write(image_(i).tobytes())
     p.stdin.close(); p.wait(); print('ok',OUT)

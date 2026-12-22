@@ -100,3 +100,7 @@ Modèle validé : **references/STYLE-VISUELS.md** + carrousel/slides2.html (styl
 - Téléphone : environ 80 % de la largeur, à la même place d'un plan à l'autre. Les noms et les chiffres se lisent sans zoomer.
 - Joueurs ou votes inventés dans l'appli : petite mention « Exemple » sous le téléphone.
 - Affiche de fin : vrai décor (city de nuit, rue). Les fonds abstraits (rayons) sont réservés aux pubs.
+- Partie appli : un seul défilement par vidéo. L'élément dont Mehdi parle est au milieu de l'écran et ne bouge pas pendant qu'il en parle. Un bandeau sans rapport (concours) sort de l'écran.
+- Les bruitages ont un effet à l'image : l'élément cité grossit légèrement sur le boom, sa ligne s'éclaire sur le snipe.
+- Blancs entre les phrases courts (environ 0,15 s), coupés seulement dans les silences.
+- 3D : animer tout le corps seulement quand le perso bouge vraiment. Sinon, une pose naturelle de joueur pendant un match, ou seulement les expressions ou les mains. Réutiliser les mêmes mouvements d'une vidéo à l'autre.

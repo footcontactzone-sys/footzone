@@ -22,9 +22,24 @@ await p.evaluate(()=>document.getElementById('rkScaleBtn').click());for(let i=0;
 const box=await p.evaluate(()=>{const b=[...document.querySelectorAll('.rk-menu button')].pop().getBoundingClientRect(),c=document.getElementById('rkScaleBtn').getBoundingClientRect();return {par:[b.left+b.width/2,b.top+b.height/2],btn:[c.left+c.width/2,c.top+c.height/2]};});
 await p.evaluate(async()=>{document.querySelector('.rk-menu')?.remove();state.rankScale='terrain';state.rankLimit=50;setZone('t1','City stade · Lyon');syncRankChips();await fillRankZone();await renderRanking();});await p.waitForTimeout(700);
 await shot('t0');                                                              // classement du terrain
-const info=await p.evaluate(()=>{const s=document.getElementById('screen-classements');let e=s;while(e&&!(e.scrollHeight>e.clientHeight+4&&/auto|scroll/.test(getComputedStyle(e).overflowY)))e=e.parentElement;window.SC=e||document.scrollingElement;const y=q=>{const n=[...document.querySelectorAll('#rankList .rk-name')].find(x=>x.textContent.includes(q));return n?n.getBoundingClientRect().top:null};return {sc:SC.id||SC.tagName,max:SC.scrollHeight-SC.clientHeight,podium:document.getElementById('podium').getBoundingClientRect().toJSON(),rayan:y('Rayan'),bar:getComputedStyle(document.querySelector('#screen-classements .brandbar')).position};});
-const N=31,DY=+(process.env.DY||219);for(let i=0;i<N;i++){const u=i/(N-1),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;await p.evaluate(y=>{SC.scrollTop=y;},DY*e);await shot('s'+String(i).padStart(2,'0'));}
-await p.evaluate(()=>{SC.scrollTop=0;});
+const info=await p.evaluate(()=>{const s=document.getElementById('screen-classements');let e=s;while(e&&!(e.scrollHeight>e.clientHeight+4&&/auto|scroll/.test(getComputedStyle(e).overflowY)))e=e.parentElement;window.SC=e||document.scrollingElement;
+  window.BAN=[...document.querySelectorAll('#screen-classements *')].filter(x=>/Concours du Nouvel An/.test(x.textContent)&&x.getBoundingClientRect().width>300&&x.getBoundingClientRect().height<120&&x.getBoundingClientRect().height>40)[0];
+  const lig=q=>{let n=[...document.querySelectorAll('#rankList .rk-name')].find(x=>x.textContent.includes(q));return n.closest('.card')};window.LR=lig('Rayan');window.AV=[...document.querySelectorAll('#podium > div > div')][1].firstElementChild;const b=x=>{const r=x.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(v=>Math.round(v))};return {ban:b(BAN),banId:BAN.id||BAN.className,mt:getComputedStyle(BAN).margin,podium:b(document.getElementById('podium')),av:b(AV),rayan:b(LR),max:SC.scrollHeight-SC.clientHeight};});
+const doux=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,S1=46,S2=+(process.env.S2||292);
+// 1. le podium vient au milieu, le bandeau du concours sort
+await p.evaluate(()=>{SC.style.setProperty('padding-bottom','260px','important');const c=getComputedStyle(BAN);BAN.dataset.h=BAN.offsetHeight;BAN.dataset.mt=parseFloat(c.marginTop);BAN.dataset.mb=parseFloat(c.marginBottom);BAN.style.boxSizing='border-box';BAN.style.overflow='hidden';BAN.dataset.pt=parseFloat(c.paddingTop);BAN.dataset.pb=parseFloat(c.paddingBottom);});
+for(let i=0;i<=20;i++){const e=doux(i/20);await p.evaluate(([e,y])=>{const k=1-e,d=BAN.dataset;BAN.style.height=d.h*k+'px';BAN.style.minHeight='0';BAN.style.marginTop=d.mt*k+'px';BAN.style.marginBottom=d.mb*k+'px';BAN.style.paddingTop=d.pt*k+'px';BAN.style.paddingBottom=d.pb*k+'px';BAN.style.opacity=Math.max(0,1-e*1.6);if(k===0)BAN.style.display='none';SC.scrollTop=y;},[e,S1*e]);await shot('p'+String(i).padStart(2,'0'));}
+// 2. la photo de Mehdi grossit légèrement (boom)
+const podium=await p.evaluate(()=>{const r=document.getElementById('podium').getBoundingClientRect();return [r.top,r.height]});
+await p.evaluate(()=>{AV.style.position='relative';AV.style.zIndex=5;AV.style.transformOrigin='50% 60%';});
+for(let i=0;i<=8;i++){await p.evaluate(z=>{AV.style.transform='scale('+z+')';},1+.16*i/8);await shot('b'+i);}
+await p.evaluate(()=>{AV.style.transform='';});
+// 3. la liste descend une fois jusqu'à Rayan
+for(let i=0;i<=30;i++){await p.evaluate(y=>{SC.scrollTop=y;},S1+(S2-S1)*doux(i/30));await shot('s'+String(i).padStart(2,'0'));}
+// 4. la ligne de Rayan s'éclaire (snipe)
+const lr=await p.evaluate(()=>{const r=LR.getBoundingClientRect();LR.dataset.bg=getComputedStyle(LR).backgroundColor;return [r.top,r.height]});
+for(let i=1;i<=8;i++){await p.evaluate(u=>{LR.style.setProperty('background',`rgba(255,255,255,${.20*u})`,'important');LR.style.setProperty('border-radius','12px','important');LR.style.setProperty('border-color','transparent','important');LR.style.setProperty('box-shadow',`0 0 0 7px rgba(255,255,255,${.20*u})`,'important');LR.style.position='relative';LR.style.zIndex=3;},i/8);await shot('h'+i);}
+info.podium2=podium;info.lr=lr;info.S1=S1;info.S2=S2;const DY=S2;
 fs.writeFileSync(O+'info.json',JSON.stringify({box,info,DY}));console.log(JSON.stringify({box,info}));
 await b.close();
 require('child_process').execSync(`cd ${O} && python3 -c "import cv2,glob;[cv2.imwrite(f,cv2.resize(cv2.imread(f),(830,1805),interpolation=cv2.INTER_AREA),[1,96,cv2.IMWRITE_JPEG_SAMPLING_FACTOR,cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444]) for f in glob.glob('*.jpg')]"`);})();
