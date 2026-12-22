@@ -1,5 +1,5 @@
 # « Blindé » en 3D + vraie vie (environ 22 s) : EN ATTENTE DE VALIDATION
-Proposé le 23/12/2026. Sortie possible : dimanche 27/12 à 14 h, si le script est validé et les plans filmés reçus à temps.
+Proposé le 23/12/2026. Sortie possible : mardi 29/12 à 18 h, avec les plans filmés au match test du dimanche 27/12 (si Kilyan le fait), et le script validé.
 Règles : `references/VRAIE-VIE.md`, `references/ACCROCHES.md`. Persos : Mehdi (base officielle) et figurants de dos ou flous.
 
 Gros titre de la 1re image : « 25 MIN DE MARCHE » puis « LE CITY EST BLINDÉ »
