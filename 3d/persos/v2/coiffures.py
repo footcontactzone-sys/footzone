@@ -74,10 +74,10 @@ def espagnol(s,ch,n,I,rng,c):
 @coiffe
 def queue_bouclee(s,ch,n,I,rng,c):
     """cheveux tirés en arrière ; racines irrégulières qui se fondent dans la peau, petits cheveux au front ; queue haute et bouclée, visible de face"""
-    F=([-1.2,-.84,-.62,-.42,-.20,.10,.35,.7,1.2],[.70,.66,.56,.42,.25,.32,.09,-.24,-.33]); T0=np.array([.03,.44,1.18]); L=[]
-    for i,p in dirs(1150,-.62):
+    F=([-1.2,-.84,-.62,-.42,-.20,.10,.35,.7,1.2],[.70,.66,.56,.42,.25,.32,.09,-.24,-.33]); F=([-1.2,-.84,-.66,-.50,-.34,-.20,-.10,.06,.22,.36,.60,.85,1.2],[.68,.63,.57,.47,.33,.14,.04,.13,.13,-.10,-.40,-.54,-.58]) if 'visage' in c else F; T0=np.array([.03,.44,1.18]); L=[]
+    for i,p in dirs(1150 if 'visage' not in c else 1500,-.62 if 'visage' not in c else -.85):
         e=p[2]-ligne(p,F)+rng.normal(0,.035); d=np.linalg.norm(p-T0)
-        if e<(.12 if -.80<p[1]<.34 else .03) or d<.16: continue
+        if e<((.12 if -.80<p[1]<.34 else .03) if 'visage' not in c else .065) or d<.16: continue
         k=float(B.ss1(0,.34,e)); j=rng.normal(0,.05,3); P=flux(p,lambda q,t,j=j:unit(T0-q)+j,min(d,.75*rng.uniform(.8,1.1)),lambda t,k=k,i=i:.010+(.022+.022*(i%3)/2)*(k+.35*t)+.010*math.sin(t*3),14,-9,(.016,6,i)); w=(.020+.030*k)*rng.uniform(.8,1.2); L.append((P,effile(14,w*.62,.10,.35),effile(14,w,.12,.40),nor(P[7])))
     O=[meches(L,ch.mhair,n+'meches',I+2)]; ax=unit([.05,.22,.95]); a=unit(np.cross(ax,[0,1,0])); b=np.cross(ax,a); th=np.linspace(0,2*math.pi,25); O.append(B.tubes([(T0+ax*.05*q+np.outer(np.cos(th),a)*.150+np.outer(np.sin(th),b)*.150,.042) for q in(-.3,.7)],B.mat(n+'elastique',c.get('elastique','#16a34a'),rough=.6),n+'elastique',I+3,8,ax)); L=[]
     G=[];t=np.linspace(0,1,34)                                                     # queue : 13 grosses mèches souples en S, chacune torsadée et effilée jusqu'à une pointe fine
@@ -88,11 +88,17 @@ def queue_bouclee(s,ch,n,I,rng,c):
         an=g*2.4; k=.35+.65*((g*11)%38)/37; q=np.array([math.cos(an),math.sin(an)*.9,.9*math.sin(an*1.7)])*k; X=guide(q,rng.uniform(1.9,2.95),rng.uniform(.05,.09),rng.uniform(8.,10.),g*.5,.16); n_=78; s_=np.linspace(0,1,n_); Q=np.stack([np.interp(s_,t,X[:,i]) for i in range(3)],1); T=np.gradient(Q,axis=0); T/=np.linalg.norm(T,axis=1)[:,None]; a_=np.cross(T,[.2,1.,.1]); a_/=np.linalg.norm(a_,axis=1)[:,None]+1e-9; b_=np.cross(T,a_); th=(s_**1.1)*rng.uniform(3.6,5.0)*2*math.pi*(1 if g%2 else -1)+rng.uniform(0,6); N=a_*np.cos(th)[:,None]+b_*np.sin(th)[:,None]; r_=rng.uniform(.085,.115)*np.clip(s_*3.2,.05,1)*(1-.55*s_**2); Y_=Q+N*r_[:,None]; w=rng.uniform(.076,.094)*np.clip(s_*9+.4,0,1)*(1-.93*s_**3.6); c1=int(n_*rng.uniform(.84,.91)); L.append((Y_[:c1],w[:c1]*.42,w[:c1],N[:c1])); G.append((Y_[c1-2:],w[c1-2:]*.42,w[c1-2:],N[c1-2:]))     # le bout n'a pas de contour d'encre : pointe douce
     for i in range(6): q=rng.normal(0,1,3); q/=np.linalg.norm(q); X=guide(q*1.05,rng.uniform(1.6,2.6),rng.uniform(.07,.11),rng.uniform(9,12),rng.uniform(0,6),.16); w=.011*(1-.9*t**2); G.append((X,w,w,np.array([1.,.1,.1])))
     for i in range(26): x=rng.uniform(-.46,.46); p=sur([x,.93,ligne([0,.95],F)-.10+rng.uniform(-.05,.05)]); G.append((flux(p,lambda q,t_:np.array([-.4*q[0],.1,1.]),.16,lambda t_:.010+.012*math.sin(t_*3),8),np.full(8,.007),np.full(8,.009),nor(p)))      # nuque : cheveux relevés, pas de dégradé
-    O.append(meches(L,ch.mhair,n+'queue',I+2,8)); O[-1].visible_shadow=False; O.append(meches(G,ch.mhair,n+'folles',I,5)); O[-1].visible_shadow=False; L=[]
+    O.append(meches(L,ch.mhair,n+'queue',I if 'visage' in c else I+2,8)); O[-1].visible_shadow=False; O.append(meches(G,ch.mhair,n+'folles',I,5)); O[-1].visible_shadow=False; L=[]
     for i in range(34):                                                            # petits cheveux du front et des tempes : fins, courts, tous différents
         x=rng.uniform(-.64,.64); y=-math.sqrt(max(.05,1-(x/.95)**2))*.93; p=sur([x,y,ligne([0,y],F)-rng.uniform(.0,.05)-.05*ax_(x)]); l=rng.uniform(.10,.22); sg=np.sign(x+rng.normal(0,.25)); cr=rng.uniform(-1.2,1.2); P=flux(p,lambda q,t,sg=sg,cr=cr:np.array([sg*(.9-.6*t),.2,.55+cr*(t-.35)]),l,lambda t:.012+.022*math.sin(t*3),10); L.append((P,effile(10,.0065,.7,.15),effile(10,.0085,.7,.15),nor(P[4])))
     O.append(meches(L,ch.mhair,n+'duvet',I,5)); L=[]
-    for sd in(-1,1): p=np.array([sd*.884,-.40,.345]); u=np.linspace(0,1,9); L.append(anglaise(p+np.stack([sd*(.055*np.sin(u*2.6)),-.08*u,-.60*u],1),.050,.017,2.6,sd))
+    for sd in(-1,1): p=np.array([sd*.884,-.40,.345]); u=np.linspace(0,1,9); L.append(anglaise(p+np.stack([sd*(.03*np.sin(u*2.6)),-.02*u-.060*np.sin(u*4.6),-.56*u+.03],1),.006,.0110,1.,sd)) if 0 else L.append(anglaise(p+np.stack([sd*(.055*np.sin(u*2.6)),-.08*u,-.60*u],1),.050,.017,2.6,sd))
+    if 'visage' in c:                                                              # nouveau visage : quelques vraies mèches souples qui encadrent, ou rien
+        L=[]
+        for sd in(-1,1):
+            for j in range(c.get('encadre',0)):
+                u=np.linspace(0,1,40); lg=c.get('encadre_l',1.15)*(1-.16*j); x=.80-.030*j+.13*np.sin(u*2.6)-.05*u; y=-.60+.10*j-.05*np.sin(u*2.2); X=np.stack([sd*x,y+.02*np.sin(u*7+j),.50-.05*j-lg*u],1); w_=c.get('encadre_o',.02)*u**.6; X[:,0]+=sd*w_*np.sin(u*(11+1.5*j)+j*1.7); X[:,1]+=w_*np.cos(u*(11+1.5*j)+j*1.7)*.8; w=.034*np.clip(u*7+.25,0,1)*(1-.93*u**2.6); L.append((X,w*.6,w,np.array([sd*1.,-.5,0.])))
+        return O+([meches(L,ch.mhair,n+'encadre',I+2,8)] if L else [])
     return O+[B.tubes(L,ch.mhair,n+'curls2',I,6,(.13,.31,.94))]
 def ax_(x): return max(0.,abs(x)-.45)/.35
 @coiffe

@@ -1,3 +1,4 @@
+# REFUSÉ par Kilyan le 22/12 (18 h 50) : ne plus utiliser. Remplacé par ../filles/visage.py
 """Base de visage féminin FootZone, construite à part (elle ne part pas du visage des hommes).
 Le visage est défini par trois courbes selon la hauteur z : PF profil du milieu (front -> menton), PB arrière de la mâchoire, PW demi-largeur vue de face.
 traits(...) renvoie les réglages d'un perso ; TRAITS contient un point de départ différent pour chacune (visages à faire après validation d'Inès).
