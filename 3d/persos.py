@@ -253,7 +253,7 @@ class Char:
             elif kind=='cou': a=ss1(8.35,8.85,z); W[:,2]=1-a; W[:,3]=a
             ed=np.empty(len(o.data.edges)*2,np.int32); o.data.edges.foreach_get('vertices',ed); i,j=ed[::2],ed[1::2]; G=coo_matrix((np.ones(2*len(i)),(np.r_[i,j],np.r_[j,i])),(len(v),)*2).tocsr(); G.data[:]=1; G=diags(1/np.maximum(np.asarray(G.sum(1)).ravel(),1))@G
             for _ in range(14 if kind!='bras' else 5): W=.4*W+.6*(G@W)
-        W/=W.sum(1)[:,None]; keep=[i for i in range(len(B)) if W[:,i].max()>1e-3]; nrm=np.empty(len(v)*3,np.float32); o.data.vertices.foreach_get('normal',nrm); s.skinned.append(dict(o=o,v=v,n=nrm.reshape(-1,3).astype(float),B=[B[i] for i in keep],W=W[:,keep],plis=plis,kind=kind))
+        s.lisse=getattr(s,'lisse',{}); s.lisse[o.name]=G if kind=='top' else None; W/=W.sum(1)[:,None]; keep=[i for i in range(len(B)) if W[:,i].max()>1e-3]; nrm=np.empty(len(v)*3,np.float32); o.data.vertices.foreach_get('normal',nrm); s.skinned.append(dict(o=o,v=v,n=nrm.reshape(-1,3).astype(float),B=[B[i] for i in keep],W=W[:,keep],plis=plis,kind=kind))
     def plis_joint(s,v,c,axe,r,sg,freq=15.,k=1.):
         """plis qui apparaissent quand l'articulation c se plie : bourrelets dans le creux, tissu tendu dehors"""
         t=(v-c)@axe; q=v-c; rad=q-np.outer(t,axe); dv=rad[:,1]*sg/np.maximum(np.linalg.norm(rad,axis=1),1e-6); m=np.exp(-(t/.42)**2)*(np.linalg.norm(rad,axis=1)<r); cr=pli(t*freq*.5+1.1*dv+.5*np.sin(rad[:,0]*4),1.4); return m*(np.clip(.35+.65*dv,0,1)*cr*.17*k-.02*np.clip(dv,0,1)),m*np.clip(-dv,0,1)*.10*np.exp(-(t/.22)**2)
@@ -401,7 +401,39 @@ class Char:
         for o in s.tout(): o.hide_render=not on
         s.on=on
     # ---------------- pose
-    def pose(s,P):
+    def par_dessus(s,q,out):
+        """le bas du haut (maillot, sweat) reste posé sur le short / jogging, jamais dedans"""
+        from scipy.spatial import cKDTree
+        V,b=s.bas_; v=q['v']; V0=out.copy()
+        if 'haut_' not in b: b['haut_']=np.where(b['v'][:,2]>4.0)[0]; me=b['o'].data; ix=np.empty(len(me.loops),np.int32); me.loops.foreach_get('vertex_index',ix); b['F']=ix.reshape(-1,4)
+        if 'our_' not in q: q['our_']=np.where((v[:,2]<6.0)&(np.abs(v[:,0])<1.15))[0]; r=v-A(0,.03,0); r[:,2]=0; ext=(q['n']*r).sum(1)>-.02; q['mg_']=np.where(ext,.13,.035) if s.c['type']!='sweat' else np.full(len(v),.05); q['pd_']=ss1(6.0,5.75,v[:,2])
+        o,F=q['our_'],b['F']; fn=np.cross(V[F[:,2]]-V[F[:,0]],V[F[:,3]]-V[F[:,1]]); N=np.stack([np.bincount(F.ravel(),np.repeat(fn[:,k],4),len(V)) for k in range(3)],1); N/=np.linalg.norm(N,axis=1)[:,None]+1e-9; h=b['haut_']; T=cKDTree(V[h]); G=s.lisse.get(q['o'].name); PM=np.array(s.B['pelvis']); c0=PM[:3,:3]@A(0,.03,5.5)+PM[:3,3]; ax_=PM[:3,:3]@A(0,0,1)
+        for tour in range(5):
+            d,i=T.query(out[o],k=60); nl=N[h[i]].mean(1); i=i[:,:4]; n=N[h[i]].mean(1); n/=np.linalg.norm(n,axis=1)[:,None]+1e-9; e=((out[o]-V[h[i]].mean(1))*n).sum(1); w=out[o]-c0; w-=np.outer(w@ax_,ax_); w/=np.linalg.norm(w,axis=1)[:,None]+1e-9; w=.60*w+.60*nl; w/=np.linalg.norm(w,axis=1)[:,None]+1e-9; pen=np.where(d[:,0]<.75,np.clip(q['mg_'][o]-e,0,.55),0)*q['pd_'][o]/np.clip((n*w).sum(1),.45,1); D=np.zeros_like(out); D[o]=w*np.minimum(pen,.40)[:,None]
+            if tour<4 and G is not None:
+                for _ in range(26): D=.4*D+.6*(G@D)
+                D*=1.12
+            out=out+D
+        if G is not None:                                                          # repasse l'ourlet : pas de pointe
+            w_=(q['pd_']*(np.abs(v[:,0])<1.15)*ss1(5.75,5.25,v[:,2]))[:,None]; base=out-V0; S_=base
+            for _ in range(10): S_=.35*S_+.65*(G@S_)
+            out=out+w_*(S_-base)*.55
+        return out
+    def souple(s,q):
+        """zones de tissu qui suivent avec un retard : [(nom du retard, poids par sommet)]"""
+        if 'souple' in q: return q['souple']
+        v=q['v']; x,y,z=v.T; n=q['o'].name[len(s.n):].split('.')[0]; L=[]; sw=s.c['type']=='sweat'; J=s.J
+        if n=='capuche': L=[('capuche',ss1(.05,1.0,y))]
+        if n=='cord': L=[('cord',ss1(8.2,7.15,z))]
+        if n=='top':
+            u=lambda sd:unit(J['e',sd]-J['s',sd]); bras=np.zeros(len(v))
+            for sd in(-1,1):
+                t=(v-J['s',sd])@u(sd); a=(x*sd>1.0)*ss1(.0,.3,t); bras=np.maximum(bras,a); L.append((('manche',sd),a*(ss1(.35,1.15,t) if not sw else np.exp(-((t-(L_BRAS+.35))/.55)**2)*.6)))
+            if not sw: L.append(('ourlet',ss1(6.5,5.05,z)*(1-bras)))
+        if n=='bas' and q['kind']=='legs':
+            for sd in(-1,1): m=ss1(-.02,.10,x*sd); L.append((('jambe',sd),m*(ss1(4.9,3.5,z) if not sw else np.exp(-((z-1.75)/.7)**2)*.7)))
+        q['souple']=L; return L
+    def pose(s,P,peau=True):
         J=s.J; R=lambda e:(Matrix.Rotation(e[2],4,'Z')@Matrix.Rotation(e[0],4,'X')@Matrix.Rotation(e[1],4,'Y')); Tr=Matrix.Translation; V3=lambda M,v:np.array(M@Vector(v)); D3=lambda M,v:np.array(M.to_3x3()@Vector(v))
         root=Tr(P.get('loc',(0,0,0)))@Matrix.Rotation(P.get('yaw',0),4,'Z'); G=root@Tr(J['pelvis']+np.array(P.get('hip',(0,0,0)),float))@R(P.get('hipr',(0,0,0))); B={'pelvis':G@Tr(-J['pelvis'])}
         ch=np.array(P.get('chest',(0,0,0)),float); C1=G@Tr(J['taille']-J['pelvis'])@R(ch*.45); B['belly']=C1@Tr(-J['taille']); C=C1@Tr(J['chest']-J['taille'])@R(ch*.55); B['chest']=C@Tr(-J['chest'])
@@ -423,21 +455,29 @@ class Char:
             for o,v in s.foot[sd]:
                 q=v
                 if te: w=ss1(-.42,-.62,v[:,1])[:,None]; a=te*w[:,0]; yy,zz=v[:,1]+.50,v[:,2]+.33; q=np.c_[v[:,0],-.50+yy*np.cos(a)+zz*np.sin(a),-.33-yy*np.sin(a)+zz*np.cos(a)]
-                if te or getattr(s,'toe',{}).get(sd): setv(o,q)
+                if peau and (te or getattr(s,'toe',{}).get(sd)): setv(o,q)
                 o.matrix_world=FM
             s.toe=getattr(s,'toe',{}); s.toe[sd]=te; s.world['a',sd]=An; s.world['k',sd]=K; s.world['h',sd]=H; s.world['f',sd]=np.array(FM)
-        s.B=B; Mx={b:np.array(m) for b,m in B.items()}
-        for q in s.skinned:
+        s.B=B; Mx={b:np.array(m) for b,m in B.items()}; lag=P.get('lag') or {}
+        if not peau: return
+        for q in sorted(s.skinned,key=lambda q:q['kind']=='top'):
             v=q['v']
             for j,cr,tn in q['plis']: b=min(bend[j],1.5); v=v+q['n']*((cr*min(b*1.5,1.0)+tn*min(b,1.))[:,None])
             if q['kind']=='cou': pass
             Ms=np.stack([Mx[b] for b in q['B']]); out=np.einsum('nb,bij,nj->ni',q['W'],Ms[:,:3,:3],v,optimize=True)+q['W']@Ms[:,:3,3]
-            if q['kind']=='top' and s.c['type']!='sweat' or q['o'].name.startswith(s.n+'bas') and q['kind']=='top':  # l'ourlet passe par-dessus la cuisse, jamais dedans
-                for sd in(-1,1):
-                    H,K=s.world['h',sd],s.world['k',sd]; u=K-H; t=np.clip((out-H)@u/(u@u),.05,.9); r=out-H-np.outer(t,u); L=np.linalg.norm(r,axis=1); pen=np.clip(.62-L,0,.5)*(q['v'][:,2]<5.9); out=out+r/np.maximum(L,1e-6)[:,None]*pen[:,None]
+            if lag:
+                for k_,w_ in s.souple(q): out=out+w_[:,None]*np.asarray(lag[k_]) if k_ in lag else out
+            if q['kind']=='legs' and q['o'].name.split('.')[0]==s.n+'bas': s.bas_=(out,q)
+            if q['kind']=='top' and hasattr(s,'bas_'): out=s.par_dessus(q,out)
             setv(q['o'],out)
         s.face.pose(P.get('face',{}))
         for o in s.face.parts: o.matrix_world=HD
+        if 'cheveux' in lag:                                                       # cheveux : léger retard sur la tête
+            d=np.linalg.inv(np.array(HD)[:3,:3])@np.asarray(lag['cheveux'])
+            for o in s.face.parts:
+                if 'curls' in o.name or 'braids' in o.name:
+                    if not hasattr(s,'chv'): v=getv(o).astype(float); s.chv=(v,ss1(.95,1.55,np.linalg.norm(v-A(0,.05,0),axis=1)) if 'curls' in o.name else ss1(.50,-.05,v[:,2])*ss1(.6,1.0,v[:,1]))
+                    setv(o,s.chv[0]+s.chv[1][:,None]*d)
         F=s.face; H4=np.array(HD); a=F.local@H4[:3,:3].T+H4[:3,3]; b,c_=[F.rest@Mx[k][:3,:3].T+Mx[k][:3,3] for k in('neck','chest')]; F.head.matrix_world=Matrix.Identity(4)
         setv(F.head,a*F.wt[:,None]+b*(1-F.wt-F.wc)[:,None]+c_*F.wc[:,None])                                   # tête et cou : une seule peau
 MEHDI=dict(id=1,name='mehdi',skin='#bd8354',lip='#a4523c',hc='#2a1a10',hair='boucles',beard='bouc',type='sweat',top='#16803c',topd='#0d4d25',pants='#1f2937',shoe='#dc2626',sole='#f8fafc',sw='#ffffff',cou=.292,coup=.345,decals=[('/home/claude/w/3d/logo_blanc.png',.42,7.42,.34,.36)])

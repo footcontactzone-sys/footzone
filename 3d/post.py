@@ -70,7 +70,9 @@ def grade(p,c,i):
     """image 3D -> style. i = n° d'image dessinée (sert à faire vivre le trait)"""
     A=up(cl(p['Combined'][...,3])); rgb=np.maximum(up(p['Combined'][...,:3]),0); alb=np.maximum(up(p['Diffuse Color'][...,:3]),0); em=np.maximum(up(p['Emission'][...,:3]),0); z=up(np.minimum(p['Depth'],900),cv2.INTER_LINEAR); idx=up(p['Object Index'],cv2.INTER_NEAREST).round()
     char=((idx>=10)&(idx<30)).astype(np.float32); char=cv2.GaussianBlur(char,(0,0),1.3); ball=(idx==97).astype(np.float32); hero=np.maximum(char,ball)
-    lit=np.maximum(rgb-em,0); L=lum(lit)/(lum(alb)+.02); L=cl(L/1.05,0,2.2); Lb=cl(L+BRUSH*.035*(.6+L))
+    lit=np.maximum(rgb-em,0)
+    if 'Ombre' in p: om=cv2.GaussianBlur(up(p['Ombre'],cv2.INTER_LINEAR),(0,0),1.6)*(1-hero)*(idx==90); lit=lit*(1-om*.66)[...,None]
+    L=lum(lit)/(lum(alb)+.02); L=cl(L/1.05,0,2.2); Lb=cl(L+BRUSH*.035*(.6+L))
     bands=np.float32([.10,.34,.66,1.0,1.5]); q=np.full_like(L,bands[0])
     for a,b,th in zip(bands[:-1],bands[1:],(.16,.40,.72,1.18)): q+= (b-a)*sst(th-.035,th+.035,Lb)
     mixk=.62*hero+.42*(1-hero); Ln=L*(1-mixk)+q*mixk; col=lit*(Ln/np.maximum(L,.02))[...,None]
@@ -91,9 +93,9 @@ def grade(p,c,i):
     gl=cv2.resize(cl(s-.72)*3.0+cl(up(p['Emission'][...,:3])*.10,0,.8),(W//4,H//4),interpolation=cv2.INTER_AREA); gl=cv2.GaussianBlur(gl,(0,0),4)*.5+cv2.GaussianBlur(gl,(0,0),16)*.7; s=1-(1-cl(s))*(1-cl(cv2.resize(gl,(W,H))*.42))
     # encre vivante
     e,en,tt=edges(p,max(c['focus'],1)); TT=up(cv2.dilate(tt,np.ones((3,3),np.uint8)),cv2.INTER_LINEAR); wx=noise(i*7+1,60,1.5); wy=noise(i*7+2,60,1.5); E=up(e.astype(np.float32),cv2.INTER_LINEAR); N=up(en.astype(np.float32),cv2.INTER_LINEAR)
-    E=cv2.dilate(E,np.ones((3,3),np.uint8))*hero+E*(1-hero); prs=.5+.18*BRUSH; E=sst(prs-.22,prs+.22,(EB:=cv2.GaussianBlur(cv2.remap(E,XX+wx,YY+wy,1),(0,0),1.5)*1.55))*sst(.08,.3,EB); N=sst(.42,.8,cv2.GaussianBlur(cv2.remap(N,XX+wx,YY+wy,1),(0,0),1.1)*1.3)*.75*char
+    N0=N; E=cv2.dilate(E,np.ones((3,3),np.uint8))*hero+E*(1-hero); prs=.5+.18*BRUSH; E=sst(prs-.22,prs+.22,(EB:=cv2.GaussianBlur(cv2.remap(E,XX+wx,YY+wy,1),(0,0),1.5)*1.55))*sst(.08,.3,EB); N=sst(.42,.8,cv2.GaussianBlur(cv2.remap(N,XX+wx,YY+wy,1),(0,0),1.1)*1.3)*.75*char
     fin=c.get('petit',0.)
-    if fin: E1=up(e.astype(np.float32),cv2.INTER_LINEAR); E1=sst(.42,.72,cv2.GaussianBlur(cv2.remap(E1,XX+wx*.4,YY+wy*.4,1),(0,0),.8)*1.15)*.85; E=E*(1-TT*fin)+E1*TT*fin; N=N*(1-.5*TT*fin)
+    if fin: E1=up(e.astype(np.float32),cv2.INTER_LINEAR); E1=sst(.42,.72,cv2.GaussianBlur(cv2.remap(E1,XX+wx*.4,YY+wy*.4,1),(0,0),.8)*1.15)*.85; E=E*(1-TT*fin)+E1*TT*fin; ch2=cv2.GaussianBlur(char*(k10==2),(0,0),1.); N=N*(1-.5*TT*fin*(1-ch2))+ch2*fin*.55*sst(.22,.6,cv2.GaussianBlur(N0,(0,0),.7)*1.25)*char
     ink=np.maximum(E,N); c['ink']=ink; c['hero']=hero; EG=E*char*(1-.75*TT); g2=shift(EG,-7,4)*(1-E); s=s*(1-g2[...,None]*.6)+hexc('#19e68c')*g2[...,None]*.6; g3=shift(EG,7,-4)*(1-E); s=s*(1-g3[...,None]*.5)+hexc('#ff2e88')*g3[...,None]*.5
     s=s*(1-ink[...,None]*.93)+hexc('#0a0626')*ink[...,None]*.93
     return s
