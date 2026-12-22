@@ -35,7 +35,7 @@ def edges(p,s):
     idx=np.round(p['Object Index']); z=p['Depth']; n=p['Normal']; iz=1/np.maximum(z,.5)
     e=np.zeros_like(z); en=np.zeros_like(z); tete=np.zeros_like(z)
     for dx,dy in((1,0),(0,1)):
-        di=(idx!=np.roll(idx,1,1 if dx else 0)); dz=np.abs(iz-np.roll(iz,1,1 if dx else 0))/np.maximum(iz,np.roll(iz,1,1 if dx else 0)); dn=1-(n*np.roll(n,1,1 if dx else 0)).sum(-1)
+        di=(idx!=np.roll(idx,1,1 if dx else 0)); c_=p.get('cou'); di=di|((np.abs(c_-np.roll(c_,1,1 if dx else 0))>(.12 if s<15 else .20))&(idx%10==1)&(np.roll(idx,1,1 if dx else 0)%10==1)) if c_ is not None else di; dz=np.abs(iz-np.roll(iz,1,1 if dx else 0))/np.maximum(iz,np.roll(iz,1,1 if dx else 0)); dn=1-(n*np.roll(n,1,1 if dx else 0)).sum(-1)
         e=np.maximum(e,di*sst(.012,.05,dz)*1.+di*np.where((np.maximum(idx,np.roll(idx,1,1 if dx else 0))>=10)&(np.minimum(idx,np.roll(idx,1,1 if dx else 0))<30),.95,.55)); e=np.maximum(e,sst(.05,.12,dz)); en=np.maximum(en,sst(.16,.5,dn)); ia,ib=idx,np.roll(idx,1,1 if dx else 0); hd=lambda q:(q>=10)&(q<30)&(q%10<=3); tete=np.maximum(tete,(hd(ia)&hd(ib)).astype(np.float32))
     ch=cv2.dilate((((idx>=10)&(idx<30))|(idx==97)).astype(np.uint8),np.ones((3,3),np.uint8))>0; fen=((cv2.dilate(((idx==94)|(idx==93)).astype(np.uint8),np.ones((9,9),np.uint8))>0)|((z>30)&(idx<100)))&~ch; e=np.where(fen,e*.0,e); en=np.where(fen,0,en); e[0]=e[:,0]=en[0]=en[:,0]=0; zm=cv2.erode(z,np.ones((3,3),np.uint8))*min(1,28/s); far=sst(75,25,zm); return e*(.12+.88*far),en*sst(34,9,zm),tete
 FONT={}
@@ -74,12 +74,12 @@ def grade(p,c,i):
     for a,b,th in zip(bands[:-1],bands[1:],(.16,.40,.72,1.18)): q+= (b-a)*sst(th-.035,th+.035,Lb)
     mixk=.62*hero+.42*(1-hero); Ln=L*(1-mixk)+q*mixk; col=lit*(Ln/np.maximum(L,.02))[...,None]
     # ombres teintées violet, lumières chaudes
-    sh=(1-sst(.05,.55,Ln))[...,None]; col=col*(1-sh*np.float32([.25,.42,.0]))+sh*alb*np.float32([.045,.02,.13])*1.4+sh*np.float32([.010,.004,.035]); col+=em*.75
+    sh=(1-sst(.05,.55,Ln))[...,None]; col=col*(1-sh*np.float32([.25,.42,.0]))+sh*alb*np.float32([.045,.02,.13])*1.4+sh*np.float32([.010,.004,.035])*np.where((idx%10==1)*char>.5,cl(lum(alb)/.03),1.)[...,None]; col+=em*.75
     fog=(1-np.exp(-cl(z-26,0)/210))[...,None]*.62; col=col*(1-fog)+hexc('#4b2a9a')**2.2*fog*1.05+hexc('#ff3f86')**2.2*fog*.22*(YY/H)[...,None]
     col=col*(1-.72*(char*((idx%10)==3)*(lum(em)<.05)))[...,None]; s=1-np.exp(-col*1.55); s=cl(s)**(1/2.2); g=lum(s)[...,None]; s=cl(g+(s-g)*1.28)
     # trame hexagonale dans les demi-tons
     d=cl(.92-Ln*1.05); pet=c.get('petit',0.); HC=HP if pet>.5 else HA; k10=idx%10; oeil=char*(k10==3); vis=char*(k10<=2); HX=HC*hero+HB*(1-hero); dots=sst(-.06,.06,d*.98-HX)*sst(.06,.3,d)*(1-sst(.86,.97,d)); ds=dots*(.34*hero+.26*(1-hero))*(1-oeil)*(1-(.45+.25*pet)*vis); s=s*(1-ds[...,None])+(s*np.float32([.42,.22,.74])+np.float32([.05,0,.10]))*ds[...,None]
-    hl=sst(1.12,1.7,L)*char*(1-oeil)*(k10!=2); hd=sst(-.05,.05,hl*.62-HC)*(.42-.25*pet*vis); s=s*(1-hd[...,None])+cl(s*1.25+.16)*hd[...,None]
+    hl=sst(1.12,1.7,L)*char*(1-oeil)*(k10!=2)*sst(.010,.028,lum(alb)); hd=sst(-.05,.05,hl*.62-HC)*(.42-.25*pet*vis); s=s*(1-hd[...,None])+cl(s*1.25+.16)*hd[...,None]
     # hachures dans l'ombre profonde des persos
     ha=np.abs(((XX*.82+YY*.57+BRUSH*5)/13)%1-.5)*2; hh=sst(.62,.78,ha)*sst(.30,.12,Ln)*hero*.55; s=s*(1-hh[...,None])+hexc('#0a0626')*hh[...,None]
     sk=sky(c['cam'],c['lens']); s=s*A[...,None]+sk*(1-A[...,None])
