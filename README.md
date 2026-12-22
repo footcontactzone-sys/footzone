@@ -8,6 +8,7 @@ Branche de secours : scripts, réglages, mèmes et bruitages des vidéos.
 - anim/render.js : `node render.js scene.js out.mp4 durée [son.wav]` ; anim/test.js = scène de test
 
 ## Règles de Kilyan (à appliquer à TOUTES les vidéos)
+- Passage en 3D : lire `references/VRAIE-VIE.md` avant chaque script. La 3D raconte la galère, le filmé montre l'appli. On doit comprendre que c'est une appli dans la vraie vie, pas un jeu ni un dessin animé.
 - Voix de Mehdi devant : musique basse (mgain 0.16) + ducking fort sous la voix.
 - Mots qui auraient eu un « ! » : volume monté au montage (bgain 1.9) — liste `boost` dans chaque config, à remplir à chaque vidéo.
 - Vine boom à l'arrivée de chaque mème ; « ahhh » en entier dans un blanc de 2 s.

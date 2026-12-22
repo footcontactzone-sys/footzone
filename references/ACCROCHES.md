@@ -26,3 +26,5 @@ Un seul non : on réécrit. FootZone arrive juste après, avant 8 s.
 - Le gain : « Et si [ce que tu veux] il te coûtait [presque rien] ? »
 
 Les 24 et 25/12 : pas de « wallah » ni de « zarma ».
+
+À lire avec `VRAIE-VIE.md` (23/12) : on doit comprendre dès le début que FootZone est une vraie appli, pas un jeu vidéo.
