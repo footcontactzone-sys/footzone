@@ -12,9 +12,9 @@ def attrape(p,P):
 def vue(s,p,st,w,ex='neutre',P={},larg=540,T=None):
     k=getattr(p,'k',1.); pied=w in PIED; c=p.c; y=Y[PIED.get(w,w)]; T=T or '/tmp/v2_%d.exr'%os.getpid()
     p.pose(attrape(p,dict(dict(c.get('pose0',{}),loc=(0,0,0),yaw=y,face=p.expr(ex)),**P)))
-    if pied: s.camera((0,-31,5.1*k),(0,0,5.1*k),46); s.lights((0,0,6),(0,1),.8); b=(.2,.8,0,1); f=31
+    if pied: s.camera((0,-31,5.1*k),(0,0,5.1*k),46); s.lights((0,0,6),(0,1),.8); b=(.08,.92,0,1); f=31
     else: s.camera((0,-7.6*k,9.40*k),(0,0,9.36*k),27); s.lights((0,0,9*k),(0,1),.62); b=(.16,.84,.27,.73); f=7.6*k
-    cc=s.render(T,larg,larg*16//9,b); cc.update(focus=f,petit=1. if pied else 0.); im=(st.cl(st.grade(st.load(T),cc,3))*255).astype('uint8')[...,::-1]; return im[:,240:840] if pied else im[540:1380,180:900]
+    cc=s.render(T,larg,larg*16//9,b); cc.update(focus=f,petit=1. if pied else 0.); im=(st.cl(st.grade(st.load(T),cc,3))*255).astype('uint8')[...,::-1]; return im[:,120:960] if pied else im[540:1380,180:900]
 if __name__=='__main__':
     t=time.time(); s=scene(9); p=perso(sys.argv[2]); st=style(seuils={1:encre(sys.argv[2])}); ims=[]
     for a in sys.argv[3:]: w,e=(a.split('=')+['neutre'])[:2]; ims.append(vue(s,p,st,w,e))

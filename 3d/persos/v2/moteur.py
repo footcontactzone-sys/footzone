@@ -98,7 +98,7 @@ def ONDE(y,z,s=0.): return .5*np.sin(9.1*y+4.3*z+s)+.3*np.sin(17.3*z-11.2*y+1.7+
 def BARBE(x,y,z,c,M):
     """barbe : bord haut en courbe, large fondu irrégulier sur la joue, aucun bord droit"""
     ss1=B.ss1; b=c['barbe']; ax=np.abs(x); o=ONDE(y,z)*.035; haut=np.interp(y,[-1.,-.85,-.70,-.55,-.40,-.25,-.10,.05],[-.66,-.66,-.665,-.64,-.56,-.42,-.22,-.05]).astype(np.float32)+b.get('h',0.)+o; f=b.get('fondu',.24)
-    P=np.stack([x,y,z],-1).astype(np.float32); mach=np.maximum(ss1(.16,.05,np.abs(B.mach_sdf(P,M))),ss1(-.45,-.62,y))
+    P=np.stack([x,y,z],-1).astype(np.float32); mach=np.maximum(ss1(.16*b.get('loin',1.),.05*b.get('loin',1.),np.abs(B.mach_sdf(P,M))),ss1(-.45,-.62,y))
     d=ss1(haut+f*.75,haut-f,z)**1.15*ss1(.24,-.14,y)*mach*ss1(-1.50,-1.26,z)
     patte=ss1(.34,-.35,z)**1.2*ss1(-.60+.12*(z+.3),-.26+.12*(z+.3),y+o)*ss1(.04,-.12,y)*ss1(.5,.7,ax)*b.get('patte',1.)*ss1(-.85,-.45,z); d=np.maximum(d,patte)
     m_=ss1(.46,.20,ax)*ss1(-.455-.55*ax**1.6,-.565-.55*ax**1.6,z)*(z>-.84)*ss1(-.55,-.70,y)*b.get('mou',1.); d=np.maximum(d,m_)

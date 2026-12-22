@@ -233,7 +233,7 @@ class Face:
         s.paup.pose(s.E); s.montre_blanc=False
         for o in s.blanc.values(): o.hide_render=True
         for sd in(-1,1): s.meches.devant(s.brow[sd],s.E)
-    def expr(s,nom): return dict(s.ZERO,**(EXPR[nom] if isinstance(nom,str) else nom))
+    def expr(s,nom): return dict(s.ZERO,**(dict(EXPR[nom],**s.ch.c.get('expressions',{}).get(nom,{})) if isinstance(nom,str) else nom))          # « expressions » de la fiche : petits réglages propres au perso
 EXPR=dict(
     neutre=dict(),
     concentration=dict(bi=-.105,bo=.03,ba=-.4,lu=.27,ls=.30,ll=.16,fur=.8,mw=.175,cl=-.012,cr=-.012,moue=.25),

@@ -6,10 +6,10 @@ PERSO=dict(cle='kevin',nom='Kévin, le coach de canapé',age=31,taille=1.73,yeux
     sourcil=(1.05,.005),sourcil_l=.94,repos=dict(lu=.035,bi=-.008,cl=-.004),oreille=1.08,
     fondu=dict(ligne=([-1.2,-.52,-.30,.10,.45,.8,1.2],[.40,.32,.22,.20,.02,-.26,-.34]),lf=.62,w=.34,yt=-.50,dt=.12,net=.07),barbe=dict(d=.85,vol=.012,h=.02,patte=.9,mou=.9,fondu=.30),
     type='sweat',zip=1,top='#e8dcc4',topd='#7c4a21',pants='#8b93a1',shoe='#c98a4b',sole='#f5efe2',sw='#7c4a21',lacets='#f8fafc',cou=.372,coup=.362,
-    carrure=dict(ep=1.10,tx=1.16,ta=1.50,ha=1.24,ty=1.26,br=1.18,cu=1.24,ventre=.66),
-    accessoires=[('col_zip','#7c4a21','#f8fafc'),('poches','#7c4a21','#f8fafc'),('casquette2','#2c4a7c','#e8dcc4'),('sifflet',),('paquet',)],decals=[],expression='blase',
-    pose0=dict(mainl='poing',handl=(-.62,-.75,-2.72),elbl=(-1,.7,-.1),handdl=(0,0,-1),handxl=(.35,-1,0)))
-SITU=dict(yaw=.18,hipr=(0,.03,.03),chest=(-.05,-.03,.05),head=(-.02,-.07,.10),mainl='poing',handl=(-.30,-1.15,-2.10),elbl=(-1,.6,-.3),handdl=(0,-.15,-1),handxl=(.35,-1,0),handr=(.40,-1.55,-.85),elbr=(1,.4,-.8),mainr='ouverte',handdr=(.25,-.55,.85),handxr=(-.6,-.6,.5),footl=(-.72,.06,0,0,-.30),footr=(.70,-.15,0,0,.30))
+    carrure=dict(ep=1.10,tx=1.16,ta=1.50,ha=1.24,ty=1.26,br=1.18,cu=1.24,ventre=.10),
+    accessoires=[('col_zip','#7c4a21','#f8fafc'),('poches','#7c4a21','#f8fafc'),('casquette2','#2c4a7c','#e8dcc4'),('sifflet',),('paquet',),('bidon',)],decals=[],expression='blase',expressions=dict(content=dict(mw=.27,cl=.088,cr=.098,grin=.6,ll=.30)),
+    pose0=dict(mainl='poing',handl=(-.40,-.75,-2.72),elbl=(-1,.7,-.1),handdl=(0,0,-1),handxl=(.35,-1,0)))
+SITU=dict(yaw=.18,hipr=(0,.03,.03),chest=(-.05,-.03,.05),head=(-.02,-.07,.10),mainl='poing',handl=(-.30,-1.15,-2.10),elbl=(-1,.6,-.3),handdl=(0,-.15,-1),handxl=(.35,-1,0),handr=(.40,-1.55,-.85),elbr=(1,.4,-.8),mainr='ouverte',handdr=(.75,-.60,.25),handxr=(-.15,-.35,1),footl=(-.72,.06,0,0,-.30),footr=(.70,-.15,0,0,.30))
 @K.coiffe
 def sous_casquette(s,ch,n,I,rng,c):
     """cheveux courts qui dépassent un peu de la casquette, aux tempes et dans la nuque"""
@@ -37,7 +37,7 @@ def sifflet(s):
     """sifflet de coach au bout d'un cordon rouge"""
     n,I=s.n,s.I; P=[]
     for sd in(-1,1):
-        u=np.linspace(0,1,14); X=sd*.36*(1-u)**.8+sd*.02; Z=8.12-1.05*u; P.append((np.array([AC.touche(s,s.dtop,A(a,0,b),A(0,-1,0))+A(0,-.045,0) for a,b in zip(X,Z)]),.026))
+        u=np.linspace(0,1,14); X=sd*.36*(1-u)**.8+sd*.02; Z=8.12-1.05*u; P.append((np.array([AC.touche(s,s.dtop,A(a,0,b),A(0,-1,0))+A(0,-.045,0) for a,b in zip(X,Z)]),.036))
     s.lie(B.tubes(P,B.mat(n+'cordon','#dc2626',rough=.7),n+'cordon',I+7),'chest'); c=P[0][0][-1]+A(-.02,-.07,-.17); q=B.grid((-.35,-.25,-.25),(.35,.25,.25),.018); p=q[0]; d=B.su(np.maximum(np.hypot(p[...,0]+.04,p[...,2])-.13,np.abs(p[...,1])-.085),B.box(p,(.13,0,.075),(.15,.075,.045),.02),.03); d=np.maximum(d,-np.maximum(np.hypot(p[...,0]+.04,p[...,2]-.12)-.05,np.abs(p[...,1])-.05)); v,f=B.mesh(d,q[1],.018); s.lie(B.obj(n+'sifflet',v+c,f,B.mat(n+'siff','#facc15',rough=.3,spec=.7),I+8),'chest')
 def dessin_paquet():
     """imprimé inventé : bandes, chips dessinées, mot « CHIPS » (aucune marque)"""
@@ -64,3 +64,8 @@ def pantalon(x,y,z):
     """couture claire sur le côté, genou surpiqué"""
     yy=(z-2.92).max(0.)*.0202-(2.92-z).max(0.)*-.056-.17; c=(x.abs()).sup(.50); return [(c*(y-yy).abs().inf(.055),'#5b6472')]
 TE.T['kevin']=dict(haut=haut,pan=pantalon)
+@AC.acc
+def bidon(s,k=.40):
+    """petit ventre bien rond sous la veste"""
+    for q in s.skinned:
+        v=q['v']; x,y,z=v.T; dessus=np.interp(z,[5.2,6.40,7.5],[-1,0,1]); v[:,1]-=k*np.clip(1-dessus**2-(x/1.02)**2,0,1)**.85*B.ss1(.25,-.25,y)*(np.abs(x)<1.02)
