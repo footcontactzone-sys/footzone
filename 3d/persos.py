@@ -141,20 +141,38 @@ class Face:
         s.fur=[obj(n+'fur',np.zeros((7*6,3)),tube_faces(7,6),skd,I+1) for _ in(0,1)]; s.nas=[obj(n+'nas',np.zeros((9*6,3)),tube_faces(9,6),skd,I+1) for _ in(0,1)]; s.fro=[obj(n+'fro',np.zeros((15*6,3)),tube_faces(15,6),skd,I+1) for _ in(0,1)]; P+=s.fur+s.nas+s.fro
         # coiffures (inchangées)
         if c['hair']=='boucles':
-            q=grid((-1.2,-1.3,-.2),(1.2,1.3,1.6),.04); dd=np.maximum(ell(q[0],(0,.05,.2),(.99,1.06,1.06)),-(q[0][...,2]-.55+.50*ss1(.05,.75,q[0][...,1]))); P.append(obj(n+'cap',*mesh(dd,q[1],.04),ch.mhair,I+2)); paths=[]; gold=math.pi*(3-5**.5)
+            q=grid((-1.2,-1.3,-.2),(1.2,1.3,1.6),.04); lm=.55-.50*ss1(.05,.75,q[0][...,1]); dd=np.maximum(ell(q[0],(0,.05,.2),(.99,1.06,1.06))+.085*ss1(.62,.05,q[0][...,2]-lm)*ss1(-.1,.4,q[0][...,1]),-(q[0][...,2]-lm-.10*ss1(-.1,.4,q[0][...,1]))); P.append(obj(n+'cap',*mesh(dd,q[1],.04),ch.mhair,I+2)); paths=[]; gold=math.pi*(3-5**.5)
             for i in range(250):
                 zc=1-i/250*.98; r=math.sqrt(max(0,1-zc*zc)); a=i*gold; dr=A(r*math.cos(a),r*math.sin(a),zc); C=A(0,.05,.2)+dr*A(1.0,1.08,1.08)*rng.uniform(1.0,1.10)
                 if C[2]<.62-.50*float(ss1(.05,.75,C[1])): continue
                 if C[1]<-.6: C[2]-=rng.uniform(0,.10); C[1]-=.05
                 ax=unit(dr+rng.normal(0,.55,3)); u=unit(np.cross(ax,[0,0,1.01])); w=np.cross(ax,u); R=rng.uniform(.095,.15); T=np.linspace(0,rng.uniform(1.5,2.4)*2*math.pi,24); l=rng.uniform(.10,.2)
                 paths.append((C+np.outer(np.cos(T)*R*(1-.25*T/T[-1]),u)+np.outer(np.sin(T)*R*(1-.25*T/T[-1]),w)+np.outer((T/T[-1]-.3)*l,ax),.043*np.clip(np.minimum(np.linspace(0,5,24),np.linspace(5,0,24)),.35,1)))
+            # arrière : les boucles rétrécissent, se couchent sur le crâne et s'éparpillent dans le dégradé (l'avant ne bouge pas)
+            C0=A(0,.05,.2); Lm=lambda y:.62-.50*float(ss1(.05,.75,y)); fin_=lambda C:1-float(ss1(-.05,.45,C[1]))*(1-float(ss1(-.05,.62,C[2]-Lm(C[1])))); out=[]
+            for Q,r_ in paths:
+                m=Q.mean(0); f_=fin_(m)
+                if f_<.999: q_=m-C0; Q=m+(Q-m)*(.50+.50*f_)-unit(q_)*np.clip((np.linalg.norm(m/A(1,1.08,1.08)-C0/A(1,1.08,1.08))-.955),0,1)*(1-f_); r_=r_*(.58+.42*f_)
+                out.append((Q,r_))
+            r2=np.random.default_rng(21)
+            for i in range(620):
+                zc=.45-i/620*.75; r=math.sqrt(1-zc*zc); a=i*gold; dr=A(r*math.cos(a),r*math.sin(a),zc); C=C0+dr*A(.965,1.035,1.03); u01=r2.uniform(size=6)
+                if C[1]<.30: continue
+                ht=C[2]-Lm(C[1])
+                if ht>.16 or ht<-.30 or u01[0]>.95*float(ss1(-.34,.10,ht+.07*math.sin(a*5)+.05*math.sin(a*11)))**1.3: continue
+                k=float(ss1(-.34,.12,ht)); ax=unit(dr+(u01[3:6]-.5)*.35); u=unit(np.cross(ax,[0,0,1.01])); w=np.cross(ax,u); R=(.040+.050*k)*(.8+.5*u01[1]); T=np.linspace(0,(1.0+.7*u01[2])*2*math.pi,18)+i
+                out.append((C+np.outer(np.cos(T)*R,u)+np.outer(np.sin(T)*R,w)+np.outer(np.linspace(-.01,.02,18),ax),(.016+.014*k)*np.clip(np.minimum(np.linspace(0,5,18),np.linspace(5,0,18)),.3,1)))
+            paths=out
             P.append(tubes(paths,ch.mhair,n+'curls',I+2,6,(.13,.31,.94)))
         else:
             q=grid((-1.2,-1.3,-.4),(1.2,1.35,1.6),.04); Q=q[0]; bd=np.where(Q[...,1]<-.25,.60-Q[...,2],np.maximum(np.abs(Q[...,0])-.80,.42-Q[...,2])); P.append(obj(n+'cap',*mesh(np.maximum(ell(Q,(0,.06,.12),(.972,1.042,1.052)),bd),q[1],.04),ch.mhair,I+2)); paths=[]
             for i in range(-6,7):
                 x0=i*.145; pts=[]
-                for u in np.linspace(0,1,60): th=math.radians(38+u*128); lat=x0*(.95-.35*max(0,u-.55)/.45); k=math.sqrt(max(.03,1-(lat/.99)**2)); pts.append((lat,.06-math.cos(th)*1.05*k,.12+math.sin(th)*1.07*k))
-                paths.append((np.array(pts),.052+.016*np.sin(np.linspace(0,1,60)*math.pi*2*13))); b=np.array(pts[-1]); paths.append((np.array([b+A(0,.03,-.08*j) for j in range(8)]),.055+.012*np.sin(np.arange(8)*2.)))
+                fa=(176+rng.uniform(16,38)-3.2*abs(i)); N_=int(60*(fa-38)/128)                       # angle de la pointe : chaque tresse a sa longueur
+                for th_ in np.linspace(38,fa,N_):
+                    th=math.radians(th_); u=(th_-38)/128; lat=x0*(.95-.35*max(0,u-.55)/.45) if u<1 else x0*(.60+.10*(u-1)); k=math.sqrt(max(.03,1-(lat/.99)**2)); e_=.02*max(0,u-1.02)
+                    pts.append((lat+.05*max(0,u-1)*math.sin(i*2.1),.06-math.cos(th)*(1.05+e_)*k,.12+math.sin(th)*(1.07+e_)*k))
+                q_=np.linspace(0,1,N_); L_=(fa-38)/128; bout=ss1(1.,1-.26/L_,q_); paths.append((np.array(pts),(.052+.016*np.sin(q_*L_*math.pi*2*13))*(.16+.84*bout)))
             P.append(tubes(paths,ch.mhair,n+'braids',I+2,6,(.95,.2,.1)))
         s.parts=P
     def S(s,x,z,off=0.):
