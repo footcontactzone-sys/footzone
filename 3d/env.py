@@ -1,9 +1,10 @@
+import os
 import bpy,numpy as np,math,cv2
 from mathutils import Matrix,Vector
 from PIL import Image,ImageDraw,ImageFont
 from vieux import mat,obj,tube,lin
 from sdf import *
-ANT='/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf'
+ANT=os.path.dirname(os.path.abspath(__file__))+'/polices/Anton-Regular.ttf'
 R=np.random.default_rng(11)
 GY=-52; GW=8.6; GH=10.6
 def teximg(name,arr):

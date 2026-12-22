@@ -18,5 +18,5 @@ ballon, rapport = touches.ballon(acteur, plan['touches'])
 `miroir(clip)` fait le mouvement de l'autre pied, `cap=` change la direction. Temps en images à 12/s.
 Contrôle : `python3 verif_biblio.py` compare avec la scène validée, puis teste les rôles inversés, le miroir et une course en biais (contacts, glissements, traversées).
 
-## Retouche du 22/12 (vidéo 4 s)
+## Retouche du 22/12 (vidéo 4 s), validée par Kilyan à 13 h 19
 Au ralenti, on voyait deux défauts entre deux images clés : le pied traversait le ballon de 4 à 5 cm. Corrigé dans `passement.py` (le pied passe un peu plus haut) et `crochet.py` (le ballon part plus vite). Les images clés validées ne bougent pas. `verif_biblio.py` affiche donc un écart avec la scène d'origine sur ces deux moments, c'est voulu.

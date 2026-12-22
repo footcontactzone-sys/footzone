@@ -1,6 +1,8 @@
 """Vidéo 4 s : un seul décor calculé par plan, persos par-dessus, caméra au montage. Reprend là où il s'est arrêté.
-python3 video5.py DOSSIER 540 [images]"""
-import sys; from plans5 import *; import film5 as F
+python3 video5.py DOSSIER LARGEUR [images] [--minutes 8]   largeur 540 = test, 720 = HD. S'arrête proprement après le temps donné ; relancer la même commande pour continuer."""
+import sys,time as _t; T0=_t.time(); MAXI=1e9
+if '--minutes' in sys.argv: q=sys.argv.index('--minutes'); MAXI=60*float(sys.argv[q+1]); del sys.argv[q:q+2]
+from plans5 import *; import film5 as F
 os.makedirs(D,exist_ok=True); PL=plans(); LISTE=[(p,i,I) for p in PL for i,I in enumerate(p['images'])]; K=eval('list(%s)'%sys.argv[3]) if len(sys.argv)>3 else range(48)
 sys.stdout.reconfigure(line_buffering=True)
 # retards des tissus : une seule simulation par perso, relue à chaque image
@@ -77,11 +79,13 @@ if __name__=='__main__':
     T=[]; B4=None; mob=None
     for k in K:
         p,i,I=LISTE[k]; f='%s/%03d.pkl'%(D,k)
-        if os.path.exists(f): continue
-        n=p['nom']; t0=time.time(); poser(I); fen=None
+        if os.path.exists(f) or any(os.path.exists('%s/s%03d.%s'%(D,k,e)) for e in('png','jpg')): continue
+        n=p['nom']; prev=1.25*(max(T) if T else 75*(w/720)**2)+(0 if os.path.exists('%s/decor%s.npz'%(D,n)) else 260*(w/720)**2)          # durée prévue de cette image (+ son décor s'il manque)
+        if time.time()-T0+prev>MAXI: print('PAUSE : relancer la même commande, prochaine image',k); break
+        t0=time.time(); poser(I); fen=None
         if n=='4':
             if B4 is None: B4=base4(); W4=fenetres(B4)
-            v=B4; W_,H_=1000,1000*16//9; fen=W4[i]; I['cam_']=v['cam']
+            v=B4; W_=int(w*1.065)*2; H_=W_*16//9; fen=W4[i]; I['cam_']=v['cam']
         else: W_,H_=w,h; v=I['vue'](F.m,F.r) if callable(I['vue']) else I['vue']; I['cam_']=v['cam']
         poser(I); av=I.get('avant',''); qui=''.join(q for q in I['qui'] if q!=av)
         # --- décor
@@ -102,5 +106,6 @@ if __name__=='__main__':
             x0,y0,kz=fen; g=W_/1080; M_=np.float32([[1/kz*2*g,0,x0*g],[0,1/kz*2*g,y0*g]]); z=lambda a,m_:cv2.warpAffine(a,M_,(w,h),flags=m_|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REPLICATE)
             R['plein']={q:z(a.astype(np.float32),cv2.INTER_LINEAR if q in('Combined','Diffuse Color','Emission','Ombre') else cv2.INTER_NEAREST) for q,a in full.items()}; bal=((bal[0]-x0)*kz,(bal[1]-y0)*kz,bal[2]); lens=lens*kz; sh=((x0+540/kz-540)*kz,(y0+960/kz-960)*kz)
         foc=I['focus'] if 'focus' in I else float(np.linalg.norm(np.array(s.M.B['pelvis']@Vector((0,0,5.4)))-v['cam'])); c.update(lens=lens,decal=sh,focus=foc,petit=I.get('petit',1.),lisse=I.get('lisse',0.),t=k/12,fx={q:I[q] for q in('flou_fond','flou_avant','fx') if I.get(q)},balle=bal,v=v,plan=n,i=i)
-        pickle.dump(({a:{q:u.astype(np.float32 if q in('Depth','Object Index') else np.float16) for q,u in b_.items()} for a,b_ in R.items()},c),open(f+'_','wb'),4); os.rename(f+'_',f); T.append(time.time()-t0); print('IMG',k,'plan',n,'t',round(I['tm'],2),round(T[-1],1),'s')
+        pickle.dump(({a:{q:u.astype(np.float32 if q in('Depth','Object Index') else np.float16) for q,u in b_.items()} for a,b_ in R.items()},c),open(f+'_','wb'),4); os.rename(f+'_',f); T.append(time.time()-(t0 if os.path.exists('%s/decor%s.npz'%(D,n)) and t0>os.path.getmtime('%s/decor%s.npz'%(D,n)) else os.path.getmtime('%s/decor%s.npz'%(D,n)))); print('IMG',k,'plan',n,'t',round(I['tm'],2),round(T[-1],1),'s')
+    else: print('FINI : toutes les images demandées sont là')
     if T: print('MOYENNE',round(np.mean(T),1),'s sur',len(T))

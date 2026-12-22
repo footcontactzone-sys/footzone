@@ -508,5 +508,6 @@ class Char:
                     setv(o,s.chv[0]+s.chv[1][:,None]*d)
         F=s.face; H4=np.array(HD); a=F.local@H4[:3,:3].T+H4[:3,3]; b,c_=[F.rest@Mx[k][:3,:3].T+Mx[k][:3,3] for k in('neck','chest')]; F.head.matrix_world=Matrix.Identity(4)
         setv(F.head,a*F.wt[:,None]+b*(1-F.wt-F.wc)[:,None]+c_*F.wc[:,None])                                   # tête et cou : une seule peau
-MEHDI=dict(id=1,name='mehdi',skin='#bd8354',lip='#a4523c',hc='#2a1a10',hair='boucles',beard='bouc',type='sweat',top='#16803c',topd='#0d4d25',pants='#1f2937',shoe='#dc2626',sole='#f8fafc',sw='#ffffff',cou=.292,coup=.345,decals=[('/home/claude/w/3d/logo_blanc.png',.42,7.42,.34,.36)])
-RAYAN=dict(id=2,name='rayan',blush=.1,skin='#5a321d',lip='#6d2f22',hc='#120d0b',hair='tresses',type='maillot',top='#ff7a1a',topd='#b34700',pants='#141a2b',shoe='#f59e0b',sole='#111827',sw='#111827',lacets='#111827',cou=.335,coup=.362,machoire=dict(ang=-.99,gw=.855,gz=-.73,cw=.39,cz=-1.20,k=.06,ment=.27),decals=[('/home/claude/w/3d/n1.png',0,7.0,.62,.86)])
+import os; ICI_=os.path.dirname(os.path.abspath(__file__))
+MEHDI=dict(id=1,name='mehdi',skin='#bd8354',lip='#a4523c',hc='#2a1a10',hair='boucles',beard='bouc',type='sweat',top='#16803c',topd='#0d4d25',pants='#1f2937',shoe='#dc2626',sole='#f8fafc',sw='#ffffff',cou=.292,coup=.345,decals=[(ICI_+'/logo_blanc.png',.42,7.42,.34,.36)])
+RAYAN=dict(id=2,name='rayan',blush=.1,skin='#5a321d',lip='#6d2f22',hc='#120d0b',hair='tresses',type='maillot',top='#ff7a1a',topd='#b34700',pants='#141a2b',shoe='#f59e0b',sole='#111827',sw='#111827',lacets='#111827',cou=.335,coup=.362,machoire=dict(ang=-.99,gw=.855,gz=-.73,cw=.39,cz=-1.20,k=.06,ment=.27),decals=[(ICI_+'/n1.png',0,7.0,.62,.86)])

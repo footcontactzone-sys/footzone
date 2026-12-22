@@ -1,7 +1,8 @@
 # Style « Encre & Pelouse » : rendu 3D -> aplats peints, trame HEXAGONALE (ballon), encre vivante, décalage d'impression selon la distance
+import os
 import OpenEXR,cv2,numpy as np,math
 from PIL import Image,ImageDraw,ImageFont
-W,H=1080,1920; ANT='/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf'
+W,H=1080,1920; ANT=os.path.dirname(os.path.abspath(__file__))+'/polices/Anton-Regular.ttf'
 YY,XX=np.mgrid[0:H,0:W].astype(np.float32); cl=lambda x,a=0.,b=1.:np.clip(x,a,b)
 sst=lambda a,b,x:(lambda q:q*q*(3-2*q))(np.clip((x-a)/(b-a),0,1)); lum=lambda c:c@np.float32([.2126,.7152,.0722])
 hexc=lambda h:np.float32([int(h[i:i+2],16)/255 for i in(1,3,5)])
@@ -63,7 +64,7 @@ def lines(img,cx,cy,n,seed,r0,col,wd=.012,a=1.):
 def hexa(cx,cy,r,rot=0): return [(cx+r*math.cos(rot+k*math.pi/3),cy+r*math.sin(rot+k*math.pi/3)) for k in range(6)]
 def star(cx,cy,r,n,seed,rot=0,sx=1,sy=1):
     g=np.random.default_rng(seed); return [(cx+sx*q*math.cos(rot+k*math.pi/n),cy+sy*q*math.sin(rot+k*math.pi/n)) for k in range(2*n) for q in [r*(g.uniform(.95,1.3) if k%2 else g.uniform(.6,.72))]]
-PIN=cv2.imread('/home/claude/w/anim2/logo_pin.png',-1).astype(np.float32)/255; WORD=cv2.imread('/home/claude/w/anim2/logo_word.png',-1).astype(np.float32)/255
+ICI=os.path.dirname(os.path.abspath(__file__)); PIN=cv2.imread(ICI+'/logo_pin.png',-1).astype(np.float32)/255; WORD=cv2.imread(ICI+'/logo_word.png',-1).astype(np.float32)/255
 def paste(img,L,cx,cy,w,a=1.):
     h=int(w*L.shape[0]/L.shape[1]); w=int(w); l=cv2.resize(L,(w,h),interpolation=cv2.INTER_AREA); x=int(cx-w/2);y=int(cy-h/2); m=l[...,3:]*a; img[y:y+h,x:x+w]=img[y:y+h,x:x+w]*(1-m)+l[...,2::-1]*m; return img
 def grade(p,c,i):

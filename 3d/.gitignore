@@ -1,0 +1,7 @@
+hd/
+v5/
+v6/
+__pycache__/
+*.pkl
+*.npz
+*.exr

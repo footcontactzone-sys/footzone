@@ -51,7 +51,7 @@ def visage_rayan(az,d,haut,l,cx,cy):
     def f(m,r):
         h_=np.array(r.ch.HD@Vector((0,-.4,-.1))); a=math.radians(az); cam=h_+A(-math.sin(a)*d,math.cos(a)*d,haut); F=unit(h_-cam); rt=unit(np.cross(F,[0,0,1])); up=np.cross(rt,F); vh=24/l*d; return dict(cam=cam,to=h_+rt*(.5-cx)*vh*9/16-up*(.5-cy)*vh,lens=l)
     return f
-def fuite(cap=.25,f0=27.,g0=-8.2):
+def fuite(cap=.18,f0=27.,g0=-7.6):
     p=enchainer([course.clip(12,buste=.80,expression='effort')],cap=cap,f0=f0,g0=g0); p['bras_avant']=PM_['bras_avant']; a=Acteur(s.M,O,p); return a,touches.ballon(a,p['touches'])[0]
 M5=fuite()
 def jeu(t,an,d=40,ro=-.12): return cadrage.ajuste(vue(30.,.6,4.4,an,d,1.8,72,ro),t)
