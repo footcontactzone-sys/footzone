@@ -1,10 +1,11 @@
 import bpy,math,numpy as np
+import yeux as YX
 from persos import *
 import env
 from env import Env,aim
 class Scene:
     def __init__(s,ech=12):
-        bpy.ops.wm.read_factory_settings(use_empty=True); s.S=S=bpy.context.scene; s.M=Char(MEHDI); s.R=Char(RAYAN); s.E=Env()
+        bpy.ops.wm.read_factory_settings(use_empty=True); s.S=S=bpy.context.scene; YX.TOUS.clear(); s.M=Char(MEHDI); s.R=Char(RAYAN); s.E=Env()
         w=bpy.data.worlds.new('w'); S.world=w; w.use_nodes=True; b=w.node_tree.nodes['Background']; b.inputs[0].default_value=(.10,.09,.30,1); b.inputs[1].default_value=.85
         L=lambda *a:env.light(*a); s.key=L('key',(0,0,9),(0,0,0),1,(1,.86,.66),5); s.r1=L('r1',(0,0,9),(0,0,0),1,(.12,1,.55),4); s.r2=L('r2',(0,0,9),(0,0,0),1,(1,.12,.62),4); s.sun=L('sun',(-40,58,60),(0,0,0),150000,(1,.88,.7),18); s.sun2=L('sun2',(40,-58,60),(0,0,0),110000,(.55,.6,1),18)
         for l in(s.key,s.r1,s.r2,s.sun,s.sun2): l.visible_camera=False; l.visible_glossy=l is s.key
@@ -19,4 +20,4 @@ class Scene:
     def render(s,path,w=720,h=1280,bord=None):
         r=s.S.render; r.resolution_x=w; r.resolution_y=h; r.filepath=path; r.use_border=bool(bord); r.use_crop_to_border=False
         if bord: r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=bord
-        bpy.ops.render.render(write_still=True); return dict(cam=np.array(s.cam.matrix_world),lens=s.cam.data.lens)
+        YX.camera(s.cam); bpy.ops.render.render(write_still=True); return dict(cam=np.array(s.cam.matrix_world),lens=s.cam.data.lens)

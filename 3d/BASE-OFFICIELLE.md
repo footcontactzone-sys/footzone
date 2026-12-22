@@ -19,3 +19,36 @@ Installation : `pip install --break-system-packages bpy scikit-image opencv-pyth
 ## Retouches de cheveux demandées avec la validation
 - Rayan : à la nuque, les tresses finissent en pointes de longueurs différentes.
 - Mehdi : à l'arrière, les boucles suivent le crâne, rétrécissent et se fondent dans le dégradé. L'avant est identique à la version validée.
+
+## Paupières et regard (22/12, demandé par Kilyan à 21 h 43)
+**État : système en place dans la base ; vidéo test et retouches EN ATTENTE DE SA VALIDATION. Ne pas commencer le groupe 2 avant.**
+Un seul système pour tous les persos (`yeux.py`), garçons et filles. La peau de la tête est percée une fois en amande, puis la paupière glisse sur le globe : ni trou, ni saut, l'iris passe toujours dessous.
+
+### Donner des yeux à un perso
+Ajouter sa forme dans `REGARDS` (`yeux.py`), puis `yeux='nom'` dans sa fiche. Chacun garde sa forme : `ex` écartement, `el` largeur, `hu`/`hb` hauteur au-dessus et au-dessous, `tilt` coin de l'oeil (+ monte, - descend), `ir` taille de l'iris.
+
+### Animer
+```python
+E = p.passage('neutre', 'enerve', k)      # k de 0 à 1 : passe d'une expression à l'autre sans saut
+E.update(clin=yeux.clin(n, 10), gx=-1.)   # n = numéro du dessin (12/s) ; cligne à partir du dessin 10
+p.pose(dict(loc=(0,0,0), yaw=0., face=E))
+```
+| Réglage | Effet |
+|---|---|
+| `clin` 0 à 1 | clignement : 0 ouvert, .5 mi-clos, 1 fermé (`clinl` / `clinr` : un seul oeil, clin d'oeil) |
+| `plisse` 0 à 1 | plissé, les deux paupières se rapprochent |
+| `es` 1 à 1,2 | yeux grands ouverts |
+| `gx` -1 à 1 | regard vers la gauche ou la droite de l'image ; les deux yeux bougent ensemble |
+| `gz` -1 à 1 | regard vers le bas ou le haut, la paupière suit |
+| `lu`, `ll`, `ls` | anciens réglages de paupières : toujours valables, donc les anciens mouvements marchent sans changement |
+
+- Expressions : `neutre`, `enerve`, `surprise`, `content`, `decu`, plus `concentration`, `effort`, `provocation`, `joie`. Inès a en plus `determinee`, et ses expressions validées (`filles/ines.py`) ne changent pas.
+- Rythme : un clignement dure 4 à 5 dessins, un changement de regard 2 à 3, un changement d'expression 5 ou plus.
+- Charger un perso prêt à animer : `perso('karim')` dans `persos/filles/garcons.py` (mehdi, rayan, ancien, yanis, karim, theo, ines).
+- De profil, l'oeil des garçons se corrige tout seul et progressivement (`Scene.render` s'en charge, ne pas appeler `bpy.ops.render` directement).
+- Bouche : `ovale=1` arrondit l'ouverture (surprise). Sourcils levés : ils passent devant les cheveux automatiquement.
+- Contrôle : `persos/filles/test_yeux.py` (vidéo) et `planche_v4.py` (planches des 7).
+
+### Ancienne version
+`persos_anciens_yeux.py` et `post_anciens_yeux.py` : base d'avant, yeux ronds, copie intacte. « Il t'a humilié » a été faite avec. Pour en recalculer une image, mettre en tête du script :
+`import sys, persos_anciens_yeux, post_anciens_yeux; sys.modules['persos']=persos_anciens_yeux; sys.modules['post']=post_anciens_yeux`

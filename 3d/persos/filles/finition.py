@@ -20,8 +20,10 @@ def meches(st,s,p,Q,M,ep):
     y0,x0=[max(0,q.min()-4) for q in np.where(Q)]; y1,x1=[q.max()+5 for q in np.where(Q)]; q=Q[y0:y1,x0:x1]; lab=np.where(q,np.round((p['cou'][y0:y1,x0:x1]-.80)/.01),-1).astype(int); net=np.full(q.shape,-1)
     for i in np.unique(lab[lab>=0]): m=cv2.morphologyEx((lab==i).astype(np.uint8),cv2.MORPH_OPEN,np.ones((3,3),np.uint8)); net[m>0]=i
     if not (net>=0).any(): return s
-    j=edt(net<0,return_distances=False,return_indices=True); net=net[j[0],j[1]]; H,W=Q.shape; fx,fy=st.W/W,st.H/H; sz=(int(round((x1-x0)*fx)),int(round((y1-y0)*fy))); ox,oy=int(round(x0*fx)),int(round(y0*fy)); L=np.zeros((sz[1],sz[0]),np.float32)
-    for i in np.unique(net): m=(cv2.GaussianBlur(cv2.resize((net==i).astype(np.float32),sz,interpolation=cv2.INTER_LINEAR),(0,0),ep*.42)>.5).astype(np.uint8); d=np.minimum(cv2.distanceTransform(m,cv2.DIST_L2,5)+(m==0)*99,99); L=np.maximum(L,np.clip(ep*.34+.5-d+.5,0,1))
-    z=p['Depth'][y0:y1,x0:x1]; e=np.zeros_like(z)
-    for ax in(0,1): dz=np.abs(z-np.roll(z,1,ax)); e=np.maximum(e,((dz>.038)&q&np.roll(q,1,ax)).astype(np.float32))
-    e=cv2.GaussianBlur(cv2.resize(e,sz,interpolation=cv2.INTER_LINEAR),(0,0),ep*.30); L=np.maximum(L,st.sst(.22,.55,e)*.8); G=np.zeros((st.H,st.W),np.float32); h,w=min(sz[1],st.H-oy),min(sz[0],st.W-ox); G[oy:oy+h,ox:ox+w]=L[:h,:w]; G=(cv2.GaussianBlur(G,(0,0),.6)*(M>0))[...,None]*.90; return s*(1-G)+st.hexc('#0a0626')*G
+    j=edt(net<0,return_distances=False,return_indices=True); net=net[j[0],j[1]]; H,W=Q.shape; fx,fy=st.W/W,st.H/H; sz=(int(round((x1-x0)*fx)),int(round((y1-y0)*fy))); ox,oy=int(round(x0*fx)),int(round(y0*fy)); L=np.zeros((sz[1],sz[0]),np.float32); B_=L.copy()
+    z=p['Depth'][y0:y1,x0:x1].astype(np.float32); hi=cv2.dilate(np.where(q,z,-1e3).astype(np.float32),np.ones((5,5))); lo=cv2.erode(np.where(q,z,1e3).astype(np.float32),np.ones((5,5))); fort=cv2.GaussianBlur(cv2.resize(((hi-lo>.14)&q).astype(np.float32),sz,interpolation=cv2.INTER_LINEAR),(0,0),ep*1.1); fort=st.sst(.35,.75,fort)          # encre seulement où une mèche passe nettement devant une autre
+    for i in np.unique(net): m=(cv2.GaussianBlur(cv2.resize((net==i).astype(np.float32),sz,interpolation=cv2.INTER_LINEAR),(0,0),ep*.42)>.5).astype(np.uint8); d=np.minimum(cv2.distanceTransform(m,cv2.DIST_L2,5)+(m==0)*99,99); L=np.maximum(L,np.clip(ep*.26*(.4+.6*fort)+.5-d+.4,0,1)*fort); B_=np.maximum(B_,np.clip(ep*.55-d*.8,0,1)*.85)
+    e=np.zeros_like(z)
+    for ax in(0,1): dz=np.abs(z-np.roll(z,1,ax)); e=np.maximum(e,((dz>.16)&q&np.roll(q,1,ax)).astype(np.float32))
+    e=cv2.GaussianBlur(cv2.resize(e,sz,interpolation=cv2.INTER_LINEAR),(0,0),ep*.30); L=np.maximum(L,st.sst(.30,.65,e)*.6); G=np.zeros((st.H,st.W),np.float32); h,w=min(sz[1],st.H-oy),min(sz[0],st.W-ox); G[oy:oy+h,ox:ox+w]=L[:h,:w]; G2=np.zeros_like(G); G2[oy:oy+h,ox:ox+w]=cv2.GaussianBlur(B_,(0,0),ep*.3)[:h,:w]; G2=(G2*(M>0))[...,None]; s=s*(1-G2)+s*np.float32([.42,.33,.36])*G2          # ailleurs : simple ombre brune entre deux mèches
+    G=(cv2.GaussianBlur(G,(0,0),.6)*(M>0))[...,None]*.90; return s*(1-G)+st.hexc('#0a0626')*G

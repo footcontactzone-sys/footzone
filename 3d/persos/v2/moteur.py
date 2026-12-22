@@ -23,7 +23,6 @@ B,src=brancher('persos.py','persos_base',[
     ('d=su(d,e,.08)',"d=su(d,e,.08) if not fem else FEMME.OREILLE(p,sd,oq,d)",1),
     ("o_=ss1(-1.62,-1.24,z)","bord=1-(1-masque)*(1-ss1(.08,.48,np.abs(x))*ss1(-1.85,-1.40,z)) if fem else masque; o_=ss1(-1.62,-1.24,z)",1),            # femme : pas de trait le long de la mâchoire, une ombre à la place
     ("        s.v0=v.astype(float);","        if fem: ml=.86*ss1(1.12,.78,(x/.182)**2+((z+.768+.12*np.abs(x)*(z>-.76))/.090)**2)*(y<-.6); col[:]=col*(1-ml[:,None])+lin(c['lip'])*ml[:,None]\n        if fem: col*=(1-.30*ss1(-1.02,-1.16,z+.42*np.clip(y+.55,0,1))*ss1(-1.75,-1.20,z)*ss1(.42,.10,y)*(1-masque))[:,None]*np.array([1,.97,1.])\n        s.v0=v.astype(float);",1),
-    ('(1.35,1.35,1.4),.032); d=hs(p)',"(1.35,1.35,1.4),.020 if 'yeux_f' in c else .032); d=hs(p)",1),       # yeux_f : test des yeux d'Inès sur les garçons, coupé par défaut
     # v2, yeux : l'ancien oeil devient le blanc (même forme, même taille, même contour), l'iris glisse dessus, même reflet
     ("s.eye[sd]=obj(n+'eye',ev,ef,ch.mink,I+3);","s.eye[sd]=obj(n+'eye',ev,ef,mbl,I+3); s.iris[sd]=obj(n+'iris',np.zeros((IR*IS+1,3)),IRIS_F,miris,I+3,IRIS_C); P.append(s.iris[sd]);",1),
     ("s.eye={};s.gl={}","s.eye={};s.iris={};miris=mat(n+'iris',vcol=True,rough=.12); s.gl={}",1),
@@ -45,7 +44,7 @@ B,src=brancher('persos.py','persos_base',[
     ('pr=.24+.30*op','pr=(.24 if not fem_(s) or op else .50)+(.30 if not fem_(s) else 0.)*op',1),
     ('ch.mskin,I+1,np.c_[col,masque])','ch.mskin,I+1,np.c_[col,bord])',1),
     ('en=.35 if op else .9-.45*nt','en=.35 if op else .9-.45*nt-(.42 if s.lev>1.3 else 0)',1),
-    ('dn=cou_sdf(p*HS+OT.astype(np.float32)',"d=YEUXF(p,d,c) if 'yeux_f' in c else d; "+'dn=cou_sdf(p*np.float32(HS*s.TT)+s.OT.astype(np.float32)',1),
+    ('dn=cou_sdf(p*HS+OT.astype(np.float32)','dn=cou_sdf(p*np.float32(HS*s.TT)+s.OT.astype(np.float32)',1),
     ('s.rest=v*HS+OT','s.rest=v*HS*s.TT+s.OT',1),
     ('mix(np.maximum(line*(z>(.45 if not tr else .60))',"mix(DENSITE(x,y,z,c,G) if 'fondu' in c else np.maximum(line*(z>(.45 if not tr else .60))",1),
     ("if c.get('beard'):\n            bq=","if 'barbe' in c:\n            bq=BARBE(x,y,z,c,HM)\n            for _ in range(2): bq=.5*bq+.5*(G@bq)\n            mix(np.clip(bq*c['barbe'].get('d',.93)*GRAIN(len(v),bq),0,1),hc*.75)\n        if c.get('beard')=='bouc':\n            bq=",1),
@@ -158,7 +157,7 @@ class Perso(B.Char):
         if 'pied' in c:
             for sd in(-1,1): s.foot[sd]=[(o,v*np.array([1,c['pied'],1])) for o,v in s.foot[sd]]; [B.setv(o,v) for o,v in s.foot[sd]]
     def pose(s,P,peau=True):
-        super().pose(P,peau); l=Vector(P.get('loc',(0,0,0))); S=Matrix.Translation(l)@Matrix.Scale(s.k,4)@Matrix.Translation(-l); vu=set()
+        super().pose(P,peau); s.S_=None; l=Vector(P.get('loc',(0,0,0))); S=Matrix.Translation(l)@Matrix.Scale(s.k,4)@Matrix.Translation(-l); vu=set()
         for q in s.skinned: q['o'].matrix_world=S; vu.add(q['o'].name)
         for o in s.tout():
             if o.name not in vu: vu.add(o.name); o.matrix_world=S@o.matrix_world
@@ -171,7 +170,7 @@ def scene(ech=14):
     import scene as Sc; g=Sc.Char; Sc.Char=lambda c:None; s=Sc.Scene(ech); Sc.Char=g; s.ball((0,-900,0)); return s
 # ------------------------------------------------------------------ style encre + trames : même code, jusqu'à 8 persos sur une image
 def style(L=1080,Ht=1920,seuils={},fin=5,doux=()):
-    m,t=brancher('post.py','post_%dx%d'%(L,Ht),[('W,H=1080,1920','W,H=%d,%d'%(L,Ht),1),("(idx<30)","(idx<90)",3),("<30)","<90)",2),("p['Object Index']=cv2.medianBlur(np.round(p['Object Index'])","q_=np.round(p['Object Index']); pl_=(q_%10==0)&(q_>=10)&(q_<90)&(p['Emission'][...,:3].sum(-1)>.0015); p['Plat']=pl_.astype(np.float32); q_=q_+pl_; p['Object Index']=q_; p['Fin']=((q_%10==0)&(q_>=10)&(q_<90)).astype(np.float32); p['Object Index']=cv2.medianBlur(np.round(p['Object Index'])",1),("return e*(.12+.88*far),en*sst(34,9,zm),tete","fin=1-cv2.dilate(p['Fin']*(1-(z>cv2.erode(np.where(idx%10==1,z,1e6).astype(np.float32),np.ones((7,7),np.uint8))*1.012).astype(np.float32)),np.ones((FINK,FINK),np.uint8)) if 'Fin' in p else 1.; return e*(.12+.88*far)*fin,en*sst(34,9,zm)*fin*((1-cv2.dilate(p['Plat'],np.ones((7,7),np.uint8))) if 'Plat' in p else 1.)*(1-((idx%10==1)&np.isin(idx//10,DOUX)))*(1-.42*((idx%10==2)&np.isin(idx//10,DOUX))),tete",1),('sh=(1-sst(.05,.55,Ln))[...,None];','sh=((1-sst(.05,.55,Ln))*(1-((idx%10<=1)&(char>.5)&(lum(em)>.0015))))[...,None];',1),('hd=sst(-.05,.05,hl*.62-HC)*','hd=sst(-.05,.05,hl*(.62-.20*np.isin(idx//10,DOUX))-HC)*(1-.45*np.isin(idx//10,DOUX))*',1),('ds=dots*(','ds=dots*(1-((k10==1)&np.isin(idx//10,DOUX)))*(',1),('oeil=char*(k10==3)','oeil=char*((k10==3)|((k10<=1)&(lum(em)>.0015)))',1),('*(1-.85*(k10==1)); s=s*(1-hh','*(1-.85*(k10==1))*(1-oeil); s=s*(1-hh',1),('SE=np.where(idx<20,.085,.026)','SE=SEUILS[np.clip(idx//10,0,9).astype(int)]',1)]); T=np.full(10,.026,np.float32)
+    m,t=brancher('post.py','post_%dx%d'%(L,Ht),[('W,H=1080,1920','W,H=%d,%d'%(L,Ht),1),("(idx<30)","(idx<90)",3),("<30)","<90)",2),("plats(p); p['Object Index']=cv2.medianBlur(np.round(p['Object Index'])","plats(p); q_=np.round(p['Object Index']); p['Fin']=((q_%10==0)&(q_>=10)&(q_<90)).astype(np.float32); p['Object Index']=cv2.medianBlur(np.round(p['Object Index'])",1),("return e*(.12+.88*far),en*sst(34,9,zm),tete","fin=1-cv2.dilate(p['Fin']*(1-(z>cv2.erode(np.where(idx%10==1,z,1e6).astype(np.float32),np.ones((7,7),np.uint8))*1.012).astype(np.float32)),np.ones((FINK,FINK),np.uint8)) if 'Fin' in p else 1.; return e*(.12+.88*far)*fin,en*sst(34,9,zm)*fin*(1-((idx%10==1)&np.isin(idx//10,DOUX)))*(1-.42*((idx%10==2)&np.isin(idx//10,DOUX))),tete",1),('hd=sst(-.05,.05,hl*.62-HC)*','hd=sst(-.05,.05,hl*(.62-.20*np.isin(idx//10,DOUX))-HC)*(1-.45*np.isin(idx//10,DOUX))*',1),('ds=dots*(','ds=dots*(1-((k10==1)&np.isin(idx//10,DOUX)))*(',1),('SE=np.where(idx<20,.085,.026)','SE=SEUILS[np.clip(idx//10,0,9).astype(int)]',1)]); T=np.full(10,.026,np.float32)
     for k,v in seuils.items(): T[k]=v
     m.SEUILS=T; m.FINK=fin; m.DOUX=list(doux); exec(compile(t,m.__file__,'exec'),m.__dict__); return m
 def seuil(c):

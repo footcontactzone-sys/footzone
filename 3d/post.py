@@ -14,12 +14,16 @@ def hexgrid(size,ang):
     def c(ox,oy): u=(x-ox)-np.round(x-ox); v=((y-oy)/s3-np.round((y-oy)/s3))*s3; u=np.abs(u);v=np.abs(v); return np.maximum(u,u*.5+v*s3/2)
     return np.minimum(c(0,0),c(.5,s3/2))*2   # 0 centre -> 1 bord
 HA=hexgrid(15,18); HB=hexgrid(26,18); HS=hexgrid(44,8); HP=hexgrid(10,18)
+def plats(p):
+    """yeux et traits fins en couleur pure : ni encre, ni trame, ni ombre dessus"""
+    if 'Plat' in p or 'Emission' not in p: return p
+    q=np.round(p['Object Index']); m=(q>=10)&(q<90)&(q%10<=1)&(p['Emission'][...,:3].sum(-1)>.0015); p['Plat']=m.astype(np.float32); p['Object Index']=(q+(m&(q%10==0))).astype(np.float32); return p
 def load(path):
     p={}
     for q in OpenEXR.File(path).parts:
         ch=q.channels; k=list(ch)[0].split('.')[1]
         p[k]=np.stack([v.pixels for v in ch.values()],-1)[...,:].astype(np.float32) if len(ch)>1 else list(ch.values())[0].pixels.astype(np.float32)
-    p['Object Index']=cv2.medianBlur(np.round(p['Object Index']).astype(np.float32),3); return p
+    plats(p); p['Object Index']=cv2.medianBlur(np.round(p['Object Index']).astype(np.float32),3); return p
 up=lambda a,i=cv2.INTER_CUBIC:cv2.resize(a,(W,H),interpolation=i)
 def shift(a,dx,dy): return cv2.warpAffine(a,np.float32([[1,0,dx],[0,1,dy]]),(W,H),borderMode=cv2.BORDER_REPLICATE)
 def sky(cam,lens,decal=(0,0)):
@@ -39,7 +43,8 @@ def edges(p,s):
         di=(idx!=np.roll(idx,1,1 if dx else 0)); c_=p.get('cou'); di=di|((np.abs(c_-np.roll(c_,1,1 if dx else 0))>(.12 if s<15 else .20))&(idx%10==1)&(np.roll(idx,1,1 if dx else 0)%10==1)) if c_ is not None else di; dz=np.abs(iz-np.roll(iz,1,1 if dx else 0))/np.maximum(iz,np.roll(iz,1,1 if dx else 0)); dn=1-(n*np.roll(n,1,1 if dx else 0)).sum(-1)
         SE=np.where(idx<20,.085,.026); lm_=cv2.dilate(np.where((idx%10==1),lum(p['Diffuse Color']),0).astype(np.float32),np.ones((15,15),np.uint8)); i1,i2=idx,np.roll(idx,1,1 if dx else 0); fondu=(idx>=10)&(idx<30)&(i1//10==i2//10)&(((i1%10==1)&(i2%10==2)&(lm_<SE))|((i1%10==2)&(i2%10==1)&(np.roll(lm_,1,1 if dx else 0)<SE))); di=di&~fondu; dz=np.where(fondu|((i1==90)&(i2==90)),0,dz)   # cheveux / peau rasée foncée : pas de trait
         e=np.maximum(e,di*sst(.012,.05,dz)*1.+di*np.where((np.maximum(idx,np.roll(idx,1,1 if dx else 0))>=10)&(np.minimum(idx,np.roll(idx,1,1 if dx else 0))<30),.95,.55)); e=np.maximum(e,sst(.05,.12,dz)); en=np.maximum(en,sst(.16,.5,dn)); ia,ib=idx,np.roll(idx,1,1 if dx else 0); hd=lambda q:(q>=10)&(q<30)&(q%10<=3); tete=np.maximum(tete,(hd(ia)&hd(ib)).astype(np.float32))
-    ch=cv2.dilate((((idx>=10)&(idx<30))|(idx==97)).astype(np.uint8),np.ones((3,3),np.uint8))>0; fen=((cv2.dilate(((idx==94)|(idx==93)).astype(np.uint8),np.ones((9,9),np.uint8))>0)|((z>30)&(idx<100)))&~ch; e=np.where(fen,e*.0,e); en=np.where(fen,0,en); e[0]=e[:,0]=en[0]=en[:,0]=0; zm=cv2.erode(z,np.ones((3,3),np.uint8))*min(1,28/s); far=sst(75,25,zm); return e*(.12+.88*far),en*sst(34,9,zm),tete
+    ch=cv2.dilate((((idx>=10)&(idx<30))|(idx==97)).astype(np.uint8),np.ones((3,3),np.uint8))>0; fen=((cv2.dilate(((idx==94)|(idx==93)).astype(np.uint8),np.ones((9,9),np.uint8))>0)|((z>30)&(idx<100)))&~ch; e=np.where(fen,e*.0,e); en=np.where(fen,0,en); e[0]=e[:,0]=en[0]=en[:,0]=0; zm=cv2.erode(z,np.ones((3,3),np.uint8))*min(1,28/s); far=sst(75,25,zm); en=en*(1-cv2.dilate(p['Plat'],np.ones((7,7),np.uint8))) if 'Plat' in p else en
+    return e*(.12+.88*far),en*sst(34,9,zm),tete
 FONT={}
 def font(s):
     if s not in FONT: FONT[s]=ImageFont.truetype(ANT,s)
@@ -69,6 +74,7 @@ def paste(img,L,cx,cy,w,a=1.):
     h=int(w*L.shape[0]/L.shape[1]); w=int(w); l=cv2.resize(L,(w,h),interpolation=cv2.INTER_AREA); x=int(cx-w/2);y=int(cy-h/2); m=l[...,3:]*a; img[y:y+h,x:x+w]=img[y:y+h,x:x+w]*(1-m)+l[...,2::-1]*m; return img
 def grade(p,c,i):
     """image 3D -> style. i = n° d'image dessinée (sert à faire vivre le trait)"""
+    p=plats(dict(p))
     A=up(cl(p['Combined'][...,3])); rgb=np.maximum(up(p['Combined'][...,:3]),0); alb=np.maximum(up(p['Diffuse Color'][...,:3]),0); em=np.maximum(up(p['Emission'][...,:3]),0); z=up(np.minimum(p['Depth'],900),cv2.INTER_LINEAR); idx=up(p['Object Index'],cv2.INTER_NEAREST).round()
     char=((idx>=10)&(idx<30)).astype(np.float32); char=cv2.GaussianBlur(char,(0,0),1.3); ball=(idx==97).astype(np.float32); hero=np.maximum(char,ball)
     lit=np.maximum(rgb-em,0)
@@ -78,14 +84,14 @@ def grade(p,c,i):
     for a,b,th in zip(bands[:-1],bands[1:],(.16,.40,.72,1.18)): q+= (b-a)*sst(th-dx_,th+dx_,Lb)
     mixk=.62*hero+.42*(1-hero); Ln=L*(1-mixk)+q*mixk; col=lit*(Ln/np.maximum(L,.02))[...,None]
     # ombres teintées violet, lumières chaudes
-    sh=(1-sst(.05,.55,Ln))[...,None]; col=col*(1-sh*np.float32([.25,.42,.0]))+sh*alb*np.float32([.045,.02,.13])*1.4+sh*np.float32([.010,.004,.035])*np.where((idx%10==1)*char>.5,cl(lum(alb)/.03),1.)[...,None]; col+=em*.75
+    sh=((1-sst(.05,.55,Ln))*(1-((idx%10<=1)&(char>.5)&(lum(em)>.0015))))[...,None]; col=col*(1-sh*np.float32([.25,.42,.0]))+sh*alb*np.float32([.045,.02,.13])*1.4+sh*np.float32([.010,.004,.035])*np.where((idx%10==1)*char>.5,cl(lum(alb)/.03),1.)[...,None]; col+=em*.75
     fog=(1-np.exp(-cl(z-26,0)/210))[...,None]*.62; col=col*(1-fog)+hexc('#4b2a9a')**2.2*fog*1.05+hexc('#ff3f86')**2.2*fog*.22*(YY/H)[...,None]
     col=col*(1-.72*(char*((idx%10)==3)*(lum(em)<.05)))[...,None]; s=1-np.exp(-col*1.55); s=cl(s)**(1/2.2); g=lum(s)[...,None]; s=cl(g+(s-g)*1.28)
     # trame hexagonale dans les demi-tons
-    d=cl(.92-Ln*1.05); pet=c.get('petit',0.); HC=HP if pet>.5 else HA; k10=idx%10; oeil=char*(k10==3); vis=char*(k10<=2); HX=HC*hero+HB*(1-hero); dots=sst(-.06,.06,d*.98-HX)*sst(.06,.3,d)*(1-sst(.86,.97,d)); ds=dots*(.34*hero+.26*(1-hero))*(1-oeil)*(1-(.45+.25*pet)*vis); s=s*(1-ds[...,None])+(s*np.float32([.42,.22,.74])+np.float32([.05,0,.10]))*ds[...,None]
+    d=cl(.92-Ln*1.05); pet=c.get('petit',0.); HC=HP if pet>.5 else HA; k10=idx%10; oeil=char*((k10==3)|((k10<=1)&(lum(em)>.0015))); vis=char*(k10<=2); HX=HC*hero+HB*(1-hero); dots=sst(-.06,.06,d*.98-HX)*sst(.06,.3,d)*(1-sst(.86,.97,d)); ds=dots*(.34*hero+.26*(1-hero))*(1-oeil)*(1-(.45+.25*pet)*vis); s=s*(1-ds[...,None])+(s*np.float32([.42,.22,.74])+np.float32([.05,0,.10]))*ds[...,None]
     hl=sst(1.12,1.7,L)*char*(1-oeil)*(k10!=2)*sst(.010,.028,lum(alb)); hd=sst(-.05,.05,hl*.62-HC)*(.42-.25*pet*vis); s=s*(1-hd[...,None])+cl(s*1.25+.16)*hd[...,None]
     # hachures dans l'ombre profonde des persos
-    ha=np.abs(((XX*.82+YY*.57+BRUSH*5)/13)%1-.5)*2; hh=sst(.62,.78,ha)*sst(.30,.12,Ln)*hero*.55*(1-c.get('lisse',0.))*(1-.85*(k10==1)); s=s*(1-hh[...,None])+hexc('#0a0626')*hh[...,None]
+    ha=np.abs(((XX*.82+YY*.57+BRUSH*5)/13)%1-.5)*2; hh=sst(.62,.78,ha)*sst(.30,.12,Ln)*hero*.55*(1-c.get('lisse',0.))*(1-.85*(k10==1))*(1-oeil); s=s*(1-hh[...,None])+hexc('#0a0626')*hh[...,None]
     sk=sky(c['cam'],c['lens'],c.get('decal',(0,0))); s=s*A[...,None]+sk*(1-A[...,None])
     # décalage d'impression : plus c'est loin du point, plus les couleurs se séparent (remplace le flou)
     foc=c['focus']; m=cl(np.abs(np.log(np.maximum(z,.5)/foc))-.35,0,1.6)/1.6*(1-.92*hero); m=np.where(A<.5,.35,m); m=cv2.GaussianBlur(m.astype(np.float32),(0,0),3); k=(9+c.get('glitch',0)*26)
