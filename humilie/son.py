@@ -1,12 +1,12 @@
 """son du montage : python3 son.py SORTIE.wav SCENE.mp4 [voix.mp3]. Mélange linéaire, aucune saturation : la voix de Mehdi passe toujours devant."""
 import sys,os,json,subprocess,numpy as np
 from scipy.io import wavfile
-from scipy.signal import butter,sosfiltfilt
+from scipy.signal import butter,sosfiltfilt; from scipy.ndimage import uniform_filter1d
 ICI=os.path.dirname(os.path.abspath(__file__))+'/'; SFX=ICI+'../sfx/'; SR=48000; FIN=25.0; N=int(FIN*SR); OUT,SCENE=sys.argv[1:3]; VOIX=sys.argv[3] if len(sys.argv)>3 else None
 COUPE,BLANC=18.92,.60; T2,T3,T4,T5=4.0,7.5,COUPE,COUPE+26/12.; sh=lambda t:t+(BLANC if t>=COUPE else 0)
 M=[(m['text'].lower().strip('.,'),sh(m['start']),sh(m['end'])) for m in json.load(open(ICI+'hu_w.json'))]; mot=lambda q,n=0:[a for w,a,b in M if w==q][n]
 def lire(p,ch=1): x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',p,'-ac',str(ch),'-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32).astype(np.float64); return x.reshape(-1,ch) if ch>1 else x
-db=lambda v:10**(v/20); rms=lambda x:20*np.log10(np.sqrt((x**2).mean())+1e-9); lisse=lambda e,d:np.convolve(e,np.ones(int(d*SR))/int(d*SR),'same')
+db=lambda v:10**(v/20); rms=lambda x:20*np.log10(np.sqrt((x**2).mean())+1e-9); lisse=lambda e,d:uniform_filter1d(e,int(d*SR),mode='nearest')
 def pose(B,s,t,g):
     i=int(t*SR); j=min(N,i+len(s)); s=s[:j-i]; B[i:j]+=g*(s if s.ndim==2 else s[:,None])
 vo=np.zeros(N)
@@ -23,7 +23,7 @@ F=np.zeros((N,2)); nm=lambda p:(lambda x:x/np.abs(x).max())(lire(p))
 bo=nm(SFX+'vineboom1.mp3'); bo=bo[max(0,int(np.argmax(np.abs(bo)>.1))-200):]; pose(F,bo,mot('prénom')+.02,db(-11)); pose(F,nm(ICI+'../anim2/snipe.wav'),mot('cousins'),db(-9))
 ah=nm(ICI+'../anim2/ahhh-seul.mp3'); e=np.interp(np.arange(len(ah))/SR,[0,.62,1.0],[1,1,.0]); pose(F,ah*e,T4+.02,db(-7)); tap=nm(SFX+'ui-tap.mp3'); pose(F,tap,8.02,db(-20)); pose(F,tap,8.68,db(-20))
 r=np.random.default_rng(5); t=np.arange(int(.5*SR))/SR; bruit=r.normal(0,1,len(t)); wh=sosfiltfilt(butter(2,[400/(SR/2),5000/(SR/2)],'band',output='sos'),bruit)*np.sin(np.pi*np.clip(t/.32,0,1))**2; wh/=np.abs(wh).max(); pose(F,wh,T5-.14,db(-17)); gr=np.sin(2*np.pi*np.cumsum(42+90*np.exp(-t*22))/SR)*np.exp(-t*9)*np.minimum(1,t/.002); pose(F,gr,T5+.12,db(-12))     # l'affiche qui claque
-mu=lire(SFX+'musique-drill.mp3',2); mu=mu/np.sqrt((mu**2).mean())*db(-30); m_=np.zeros((N,2)); pose(m_,mu,T2,1.); T_=np.arange(N)/SR; ev=np.clip((T_-T2)/.35,0,1)*np.clip((FIN-T_)/.7,0,1)
+mu=lire(SFX+'musique-drill.mp3',2); mu=mu/np.sqrt((mu**2).mean())*db(-25); m_=np.zeros((N,2)); pose(m_,mu,T2,1.); T_=np.arange(N)/SR; ev=np.clip((T_-T2)/.35,0,1)*np.clip((FIN-T_)/.7,0,1)
 env=lisse(np.abs(vo),.12); duck=1-.45*np.clip(env/.05,0,1); m_*=(ev*lisse(duck,.08))[:,None]
 x=vo[:,None]+S+F+m_; cr=np.abs(x).max(); LIM=db(-1.5)
 if cr>LIM:                                                                                       # crêtes : le gain baisse en douceur autour d'elles (pas d'écrêtage)
