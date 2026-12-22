@@ -86,4 +86,4 @@ python3 humilie5.py hd_humilie clips pretes/humilie
 - **À livrer** : `3d/pretes/humilie/plan2.mp4`, `plan4.mp4`, `mehdi.mp4`. Ce sont des morceaux, pas une vidéo à publier : ne pas ajouter de son ni de texte.
 - **Ne pas toucher** : persos, expressions, cadrages, durées. Ils sont calés sur la voix (`humilie/hu_w.json`).
 - **Date et heure de sortie prévues** : mercredi 23/12 à 18 h (vidéo « Il t'a humilié », montage le matin du 23/12). Si ce n'est pas prêt : 27/12, en refaisant la capture de l'appli (`humilie/app.js`), car le bandeau du concours change le 26/12.
-- **Avancement** : 60/80 à 15:58 (branche rendus-3d)
+- **Avancement** : 70/80 à 16:06 (branche rendus-3d)
