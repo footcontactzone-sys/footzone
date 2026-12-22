@@ -57,15 +57,21 @@ def poches(s,col,fer):
         P=[]
         for u in np.linspace(0,1,14): x,z=sd*(.40+.20*u),6.62-.62*u; P.append(Ac.touche(s,s.dtop,np.array([x,0,z]),np.array([0,-1.,0]))+[0,-.012,0])
         P=np.array(P); s.lie(B.tubes([(P,np.full(14,.060))],B.mat(s.n+'poche',col,rough=.8),s.n+'poche',s.I),'top'); s.lie(B.tubes([(P+[0,-.036,0],np.full(14,.026))],B.mat(s.n+'pzip',fer,rough=.4),s.n+'pzip',s.I),'top'); q=P[1]+[0,-.05,0]; s.lie(B.tubes([(q+np.outer(np.linspace(0,1,4),[0,-.012,-.17]),np.array([.022,.034,.034,.026]))],B.mat(s.n+'ptir',fer,rough=.4),s.n+'ptir',s.I),'top')
+def pantalon_karim(x,y,z):
+    """liseré bordeaux collé au liseré blanc, d'un seul côté : deux couleurs, jamais trois bandes"""
+    yy=(z-2.92).max(0.)*.0202-(2.92-z).max(0.)*-.056-.17; d=y-yy; c=(x.abs()).sup(.50); return [(c*(d+.05).abs().inf(.075),'#f1f5f9'),(c*(d+.205).abs().inf(.080),'#7f1d1d')]
 T=dict(
     ancien=dict(haut=haut_ancien,short=short('#7c3aed','#7c3aed','#ffffff'),ch=chausse('#ffffff','#ffffff')),
     yanis=dict(haut=haut_yanis,short=short('#1e3a8a','#2563eb','#1e3a8a'),ch=chausse('#1e3a8a','#ffffff')),
     ines=dict(haut=haut_ines,short=short('#15803d','#15803d','#facc15'),ch=chausse('#15803d','#15803d')),
     theo=dict(haut=haut_theo,short=short('#f1f5f9','#16304f','#f1f5f9'),ch=chausse('#1e3a5f','#1e3a5f')),
-    karim=dict(haut=haut_karim))
+    karim=dict(haut=haut_karim,pan=pantalon_karim))
 def habiller(s):
     import moteur; global B; B=moteur.B; t=T.get(s.c.get('cle'))
     if not t: return
     n=s.n; teinte(.55 if s.c['type']=='sweat' else .42); peindre(n+'top',t['haut'])
     if 'short' in t: teinte(.35); peindre(n+'pan',t['short'])
+    if 'pan' in t:
+        for q in [q for q in s.skinned if q['o'].name.startswith(n+'bande')]: s.skinned.remove(q); bpy.data.objects.remove(q['o'])
+        teinte(.55); peindre(n+'pan',t['pan'])
     if 'ch' in t: teinte(.42); peindre(n+'chauss',t['ch'])

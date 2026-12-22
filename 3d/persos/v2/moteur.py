@@ -17,6 +17,12 @@ B,src=brancher('persos.py','persos_base',[
     ("gw-(gw-cw)*np.clip((gz-z)/(gz-cz),0,1)**1.02)","gw-(gw-cw)*np.clip((gz-z)/(gz-cz),0,1)**1.02 if 'ov' not in M else gw*np.maximum(1-np.clip((gz-z)/(gz-cz),0,1)**M['ov'][0],1e-4)**(1/M['ov'][1]))",1),    # ov : bas du visage en ovale au lieu de deux droites
     ("m=smax(smax(flanc,devant,.16),smax(arriere,dessous,.26),M['k'])","m=smax(smax(flanc,devant,M.get('kf',.16)),smax(arriere,dessous,M.get('ka',.26)),M['k'])",1),
     ("Tr((0,-.075,.62))","Tr((0,-.075,.62+s.c.get('cou_z',0.)))",1),
+    # visage féminin à part (femme.py)
+    ('def head_sdf(p,M=MACH):\n',"def head_sdf(p,M=MACH):\n    if 'femme' in M: return FEMME.tete(p,M)\n",1),
+    ("hs=lambda p:head_sdf(p,HM)","hs=lambda p:head_sdf(p,HM); fem='femme' in HM",1),
+    ('d=su(d,e,.08)',"d=su(d,e,.08) if not fem else FEMME.OREILLE(p,sd,oq,d)",1),
+    ("o_=ss1(-1.62,-1.24,z)","bord=1-(1-masque)*(1-ss1(.08,.48,np.abs(x))*ss1(-1.85,-1.40,z)) if fem else masque; o_=ss1(-1.62,-1.24,z)",1),            # femme : pas de trait le long de la mâchoire, une ombre à la place
+    ("        s.v0=v.astype(float);","        if fem: ml=.86*ss1(1.12,.78,(x/.182)**2+((z+.768+.12*np.abs(x)*(z>-.76))/.090)**2)*(y<-.6); col[:]=col*(1-ml[:,None])+lin(c['lip'])*ml[:,None]\n        if fem: col*=(1-.30*ss1(-1.02,-1.16,z+.42*np.clip(y+.55,0,1))*ss1(-1.75,-1.20,z)*ss1(.42,.10,y)*(1-masque))[:,None]*np.array([1,.97,1.])\n        s.v0=v.astype(float);",1),
     # v2, yeux : l'ancien oeil devient le blanc (même forme, même taille, même contour), l'iris glisse dessus, même reflet
     ("s.eye[sd]=obj(n+'eye',ev,ef,ch.mink,I+3);","s.eye[sd]=obj(n+'eye',ev,ef,mbl,I+3); s.iris[sd]=obj(n+'iris',np.zeros((IR*IS+1,3)),IRIS_F,miris,I+3,IRIS_C); P.append(s.iris[sd]);",1),
     ("s.eye={};s.gl={}","s.eye={};s.iris={};miris=mat(n+'iris',vcol=True,rough=.12); s.gl={}",1),
@@ -27,14 +33,16 @@ B,src=brancher('persos.py','persos_base',[
     # tête : proportions, nez, yeux, oreilles, joues
     ('for s in(-1,1): d=su(d,ell(p,(s*.44,-.50,-.30),(.32,.30,.24)),.22)',"jo=M.get('joue',(1,1,0))\n    for s in(-1,1): d=su(d,ell(p,(s*.44*jo[0],-.50,-.30+jo[2]),(.32*jo[1],.30*jo[1],.24*jo[1])),.22)",1),
     ('d=ss(d,ell(p,(s*.37,-1.075,-.03),(.36,.215,.29)),.13); d=ss(d,ell(p,(s*.36,-.975,-.02),(.2,.13,.17)),.12)',"ec=M.get('ecart',.36); d=ss(d,ell(p,(s*(ec+.01),-1.075,-.03),(.36,.215,.29)),.13); d=ss(d,ell(p,(s*ec,-.975,-.02),(.2,.13,.17)),.12)",1),
-    ('no=su(cone(p,(.006,-.835,.20)',"no=NEZ(p,HM) if 'nez' in HM else su(cone(p,(.006,-.835,.20)",1),
-    ('no=su(no,ell(p,(.112,-.965,-.41),(.105,.10,.076)),.014); no=su(no,ell(p,(-.127,-.965,-.41),(.095,.10,.072)),.014);',"no=no if 'nez' in HM else su(su(no,ell(p,(.112,-.965,-.41),(.105,.10,.076)),.014),ell(p,(-.127,-.965,-.41),(.095,.10,.072)),.014);",1),
+    ('no=su(cone(p,(.006,-.835,.20)',"no=NEZ(p,HM) if 'nez' in HM or 'nezf' in HM else su(cone(p,(.006,-.835,.20)",1),
+    ('no=su(no,ell(p,(.112,-.965,-.41),(.105,.10,.076)),.014); no=su(no,ell(p,(-.127,-.965,-.41),(.095,.10,.072)),.014);',"no=no if 'nez' in HM or 'nezf' in HM else su(su(no,ell(p,(.112,-.965,-.41),(.105,.10,.076)),.014),ell(p,(-.127,-.965,-.41),(.095,.10,.072)),.014);",1),
     ('.055-.035*ss1(-.27,-.38,p[...,2]))\n',".055-.035*ss1(-.27,-.38,p[...,2]))\n        if 'barbe' in c: d=d-c['barbe'].get('vol',.05)*BARBE(p[...,0],p[...,1],p[...,2],c,HM)\n",1),
     ('e=ell(p,(sd*.99,.08,-.05),(.13,.24,.32))',"oq=c.get('oreille',1.); e=ell(p,(sd*(.96+.03*oq),.08,-.05),(.13*oq,.24*oq,.32*oq))",1),
     ("HM=dict(MACH,**c.get('machoire',{}))","HM=dict(MACH,**c.get('machoire',{})); s.OT=OT+A(0,0,c.get('cou_z',0.)); s.HM=HM; s.TT=np.array(c.get('tete',(1,1,1)),float); s.ec=HM.get('ecart',.36); s.ox,s.oz,s.inc=c.get('oeil',(1,1,0)); s.sb,s.sz=c.get('sourcil',(1,0)); s.lev=c.get('levres',1.)",1),
     ('dessous=(cz+.01+(','dessous=(cz+M.get("rc",0.)*ax**2+.01+(',1),
     ('(a*.85,.135,.125)),.06),.12)','(a*.85,.135,.125)),.06),M.get("km",.12))',1),
-    ('(.011+.008*e[\'moue\'])*(1-np.abs(t)**6)','(.011+.008*e[\'moue\']+(.020 if s.lev>1.3 and not op else 0))*(1-np.abs(t)**6)',1),
+    ('+.016*nt),(zu+zl)/2]','+.016*nt+TR_(s,op)*(1-np.abs(t)**16)),(zu+zl)/2]',1),
+    ('pr=.24+.30*op','pr=(.24 if not fem_(s) or op else .50)+(.30 if not fem_(s) else 0.)*op',1),
+    ('ch.mskin,I+1,np.c_[col,masque])','ch.mskin,I+1,np.c_[col,bord])',1),
     ('en=.35 if op else .9-.45*nt','en=.35 if op else .9-.45*nt-(.42 if s.lev>1.3 else 0)',1),
     ('dn=cou_sdf(p*HS+OT.astype(np.float32)','dn=cou_sdf(p*np.float32(HS*s.TT)+s.OT.astype(np.float32)',1),
     ('s.rest=v*HS+OT','s.rest=v*HS*s.TT+s.OT',1),
@@ -42,7 +50,7 @@ B,src=brancher('persos.py','persos_base',[
     ("if c.get('beard'):\n            bq=","if 'barbe' in c:\n            bq=BARBE(x,y,z,c,HM)\n            for _ in range(2): bq=.5*bq+.5*(G@bq)\n            mix(np.clip(bq*c['barbe'].get('d',.93)*GRAIN(len(v),bq),0,1),hc*.75)\n        if c.get('beard')=='bouc':\n            bq=",1),
     ("ev,ef=mesh(ell(q,(0,0,0),(.135,.07,.17)),ql,qh)","ev,ef=mesh(ell(q,(0,0,0),(.135,.07,.17)),ql,qh); ev=ev*np.float32([s.ox,1,s.oz])",1),
     ("if c['hair']=='boucles':\n","if c['hair'] in COIFFES: P+=COIFFES[c['hair']](s,ch,n,I,rng,c)\n        elif c['hair']=='boucles':\n",1),
-    ("s.parts=P\n","\n        if c.get('cils'): s.cils={sd:obj(n+'cils',np.zeros((12*6,3)),tube_faces(12,6),ch.mink,I+3) for sd in(-1,1)}; P+=list(s.cils.values())\n        s.parts=P\n",1),
+    ("s.parts=P\n","\n        if c.get('cils'): s.cils={sd:obj(n+'cils',np.zeros((12*6,3)),tube_faces(12,6),ch.mink,I+3) for sd in(-1,1)}; P+=list(s.cils.values())\n        if fem: P+=FEMME.prepare(s,ch,n,I)\n        s.parts=P\n",1),
     # expressions : petit réglage personnel ajouté à toutes les expressions
     ("e=dict(s.ZERO,**E); w,mo=","e=dict(s.ZERO,**E); [e.__setitem__(k,e[k]+v_*(.5 if k in('lu','ll') and E.get('es',1)>1.05 else 1)) for k,v_ in s.ch.c.get('repos',{}).items()]; w,mo=",1),
     ('ex=sd*.36; ey=','ex=sd*s.ec; ey=',1),
@@ -76,6 +84,7 @@ def IRIS(s,e,es):
     a,b,d=.135*s.ox*es,.170*s.oz*es,.070; rx,rz=.67*.135*s.ox,.144*s.oz; t=np.arange(IS)/IS*2*np.pi; u=np.repeat((np.arange(IR)+1)/IR,IS); x=np.r_[u*np.tile(np.cos(t),IR),0]*rx+np.clip(e['gx'],-1.1,1.1)*.045*s.ox; z=np.r_[u*np.tile(np.sin(t),IR),0]*rz+.014+np.clip(e['gz'],-1,1)*.035
     r=np.sqrt((x/a)**2+(z/b)**2); k=np.minimum(1,.965/np.maximum(r,1e-6)); x,z,r=x*k,z*k,r*k; return np.c_[x,-d*np.sqrt(np.clip(1-r*r,0,1))-.0045,z]
 def NEZ(p,M):
+    if 'nezf' in M: return femme.nez(p,M['nezf'])
     """nez en un seul volume : arête continue depuis l'entre-deux-yeux, pointe et ailes à la même hauteur. l longueur, w largeur, p avancée, pt dos, b bosse, r pointe, u pointe relevée, ar relief de l'arête, az hauteur des ailes"""
     ell,cone,su=B.ell,B.cone,B.su; q=dict(dict(l=0,w=1,p=0,pt=1,b=0,r=1,u=0,ar=.035,az=.030),**M['nez']); zt=-.355-q['l']; yt=-1.0-q['p']
     a,b_,c_=(0,-.835-q['ar']*.6,.22),(0,-.935-q['p']*.45-q['b']-q['ar'],-.10),(0,yt+.012,zt+q['u']); rp=q['pt']
@@ -104,11 +113,14 @@ def DENSITE(x,y,z,c,G):
     q=np.maximum(cote,front)
     for _ in range(f.get('flou',3)): q=.5*q+.5*(G@q)
     return np.clip(q*f.get('d',1.)*GRAIN(len(x),q),0,1)
-import coiffures
+import coiffures,femme
+B.FEMME=femme
 IRIS_F,IRIS_C=_iris(); B.IRIS,B.IRIS_F,B.IRIS_C,B.IR,B.IS=IRIS,IRIS_F,IRIS_C,IR,IS
+B.TR_=lambda s,op:0. if op or s.lev<=1.3 else (.036+.9*max(0,s.HM['femme'].get('lev',0))+.05*max(0,s.lev-2.05) if 'femme' in s.HM else .020)          # trait de bouche toujours devant les lèvres
+B.fem_=lambda s:'femme' in s.HM
 B.NEZ,B.BARBE,B.DENSITE,B.GRAIN,B.COIFFES=NEZ,BARBE,DENSITE,GRAIN,coiffures.COIFFES
 exec(compile(src,os.path.join(D3,'persos.py'),'exec'),B.__dict__)
-coiffures.init(B)
+coiffures.init(B); femme.init(B)
 import accessoires; accessoires.init(B)
 from mathutils import Matrix,Vector
 A=B.A
@@ -157,8 +169,10 @@ def scene(ech=14):
     """la scène validée (city de nuit, lumières, caméra), sans Mehdi ni Rayan"""
     import scene as Sc; g=Sc.Char; Sc.Char=lambda c:None; s=Sc.Scene(ech); Sc.Char=g; s.ball((0,-900,0)); return s
 # ------------------------------------------------------------------ style encre + trames : même code, jusqu'à 8 persos sur une image
-def style(L=1080,Ht=1920,seuils={}):
-    m,t=brancher('post.py','post_%dx%d'%(L,Ht),[('W,H=1080,1920','W,H=%d,%d'%(L,Ht),1),("(idx<30)","(idx<90)",3),("<30)","<90)",2),("p['Object Index']=cv2.medianBlur(np.round(p['Object Index'])","q_=np.round(p['Object Index']); p['Fin']=((q_%10==0)&(q_>=10)&(q_<90)).astype(np.float32); p['Object Index']=cv2.medianBlur(np.round(p['Object Index'])",1),("return e*(.12+.88*far),en*sst(34,9,zm),tete","fin=1-cv2.dilate(p['Fin'],np.ones((5,5),np.uint8)) if 'Fin' in p else 1.; return e*(.12+.88*far)*fin,en*sst(34,9,zm)*fin,tete",1),('SE=np.where(idx<20,.085,.026)','SE=SEUILS[np.clip(idx//10,0,9).astype(int)]',1)]); T=np.full(10,.026,np.float32)
+def style(L=1080,Ht=1920,seuils={},fin=5):
+    m,t=brancher('post.py','post_%dx%d'%(L,Ht),[('W,H=1080,1920','W,H=%d,%d'%(L,Ht),1),("(idx<30)","(idx<90)",3),("<30)","<90)",2),("p['Object Index']=cv2.medianBlur(np.round(p['Object Index'])","q_=np.round(p['Object Index']); p['Fin']=((q_%10==0)&(q_>=10)&(q_<90)).astype(np.float32); p['Object Index']=cv2.medianBlur(np.round(p['Object Index'])",1),("return e*(.12+.88*far),en*sst(34,9,zm),tete","fin=1-cv2.dilate(p['Fin']*(1-(z>cv2.erode(np.where(idx%10==1,z,1e6).astype(np.float32),np.ones((7,7),np.uint8))*1.012).astype(np.float32)),np.ones((FINK,FINK),np.uint8)) if 'Fin' in p else 1.; return e*(.12+.88*far)*fin,en*sst(34,9,zm)*fin,tete",1),('SE=np.where(idx<20,.085,.026)','SE=SEUILS[np.clip(idx//10,0,9).astype(int)]',1)]); T=np.full(10,.026,np.float32)
     for k,v in seuils.items(): T[k]=v
-    m.SEUILS=T; exec(compile(t,m.__file__,'exec'),m.__dict__); return m
-def seuil(c): h=B.lin(c['hc'])*.8; return float(max(.03,min(h@[.2126,.7152,.0722]*1.9+.012,.55*(B.lin(c['skin'])@[.2126,.7152,.0722]))))
+    m.SEUILS=T; m.FINK=fin; exec(compile(t,m.__file__,'exec'),m.__dict__); return m
+def seuil(c):
+    if 'seuil' in c: return c['seuil']
+    h=B.lin(c['hc'])*.8; return float(max(.03,min(h@[.2126,.7152,.0722]*1.9+.012,.55*(B.lin(c['skin'])@[.2126,.7152,.0722]))))

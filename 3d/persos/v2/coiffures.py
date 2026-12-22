@@ -11,10 +11,13 @@ def rayon(p): return np.linalg.norm((np.asarray(p,float)-C0)/R)
 def dirs(n,zmin=-1.):
     for i in range(n): z=1-(i+.5)/n*(1-zmin); r=math.sqrt(max(0,1-z*z)); yield i,C0+R*np.array([r*math.cos(i*OR),r*math.sin(i*OR),z])
 def ligne(p,F): return float(np.interp(p[1],F[0],F[1]))                       # hauteur du bord des cheveux selon la profondeur
+def ruban(P,r1,r2,M,N):
+    """ruban dont la face plate suit la normale N, point par point"""
+    T=np.gradient(P,axis=0); T/=np.linalg.norm(T,axis=1)[:,None]+1e-9; n=N-T*(N*T).sum(1)[:,None]; n/=np.linalg.norm(n,axis=1)[:,None]+1e-9; b=np.cross(T,n); a=np.arange(M)/M*2*np.pi; return (P[:,None]+n[:,None]*(np.cos(a)[None,:,None]*r1[:,None,None])+b[:,None]*(np.sin(a)[None,:,None]*r2[:,None,None])).reshape(-1,3)
 def meches(L,m,nom,idx,M=8):
     """L = [(points, épaisseur, largeur, normale)] : mèches plates effilées"""
     V=[];F=[];k=0
-    for P,r1,r2,ref in L: v=B.sweep(P,r1,r2,M,ref); V.append(v); F+=[tuple(i+k for i in q) for q in B.tube_faces(len(P),M)]; k+=len(v)
+    for P,r1,r2,ref in L: v=B.sweep(P,r1,r2,M,ref) if np.ndim(ref)==1 else ruban(P,r1,r2,M,ref); V.append(v); F+=[tuple(i+k for i in q) for q in B.tube_faces(len(P),M)]; k+=len(v)
     return B.obj(nom,np.vstack(V),F,m,idx)
 def flux(p,flot,L,lift,n=18,zf=-9.,ondes=(0,0,0)):
     """une mèche : part du crâne en p, suit flot(p,t), à hauteur lift(t) ; sous zf elle pend"""
@@ -71,19 +74,25 @@ def espagnol(s,ch,n,I,rng,c):
 @coiffe
 def queue_bouclee(s,ch,n,I,rng,c):
     """cheveux tirés en arrière ; racines irrégulières qui se fondent dans la peau, petits cheveux au front ; queue haute et bouclée, visible de face"""
-    F=([-1.2,-.84,-.62,-.42,-.20,.10,.35,.7,1.2],[.70,.66,.58,.46,.34,.36,.08,-.30,-.42]); T0=np.array([.03,.44,1.18]); L=[]
+    F=([-1.2,-.84,-.62,-.42,-.20,.10,.35,.7,1.2],[.70,.66,.56,.42,.25,.32,.09,-.24,-.33]); T0=np.array([.03,.44,1.18]); L=[]
     for i,p in dirs(1150,-.62):
         e=p[2]-ligne(p,F)+rng.normal(0,.035); d=np.linalg.norm(p-T0)
-        if e<.045 or d<.16: continue
+        if e<(.12 if -.80<p[1]<.34 else .03) or d<.16: continue
         k=float(B.ss1(0,.34,e)); j=rng.normal(0,.05,3); P=flux(p,lambda q,t,j=j:unit(T0-q)+j,min(d,.75*rng.uniform(.8,1.1)),lambda t,k=k,i=i:.010+(.022+.022*(i%3)/2)*(k+.35*t)+.010*math.sin(t*3),14,-9,(.016,6,i)); w=(.020+.030*k)*rng.uniform(.8,1.2); L.append((P,effile(14,w*.62,.10,.35),effile(14,w,.12,.40),nor(P[7])))
     O=[meches(L,ch.mhair,n+'meches',I+2)]; ax=unit([.05,.22,.95]); a=unit(np.cross(ax,[0,1,0])); b=np.cross(ax,a); th=np.linspace(0,2*math.pi,25); O.append(B.tubes([(T0+ax*.05*q+np.outer(np.cos(th),a)*.150+np.outer(np.sin(th),b)*.150,.042) for q in(-.3,.7)],B.mat(n+'elastique',c.get('elastique','#16a34a'),rough=.6),n+'elastique',I+3,8,ax)); L=[]
-    for i in range(125):                                                           # la queue jaillit au-dessus de la tête puis retombe derrière et sur une épaule
-        q=rng.normal(0,1,3); q/=np.linalg.norm(q); l=rng.uniform(1.2,2.75); t=np.linspace(0,1,18); m=np.sin(np.clip(t*1.8,0,1)*math.pi/2); X=T0+ax*.08+np.outer(m,q*np.array([.56,.30,.24])+np.array([.17,.42,.38]))+np.outer(t**1.5*l,[.32,.14,-1.]); X[:,0]+=.10*q[0]*t; L.append(anglaise(X,rng.uniform(.060,.100),.029,rng.uniform(3.6,6.),rng.uniform(0,6)))
-    O.append(B.tubes(L,ch.mhair,n+'curls',I+2,6,(.13,.31,.94))); L=[]
+    G=[];t=np.linspace(0,1,34)                                                     # queue : 13 grosses mèches souples en S, chacune torsadée et effilée jusqu'à une pointe fine
+    m=np.sin(np.clip(t*1.8,0,1)*math.pi/2)
+    def guide(q,l,am,fr,ph,ev): X=T0+ax*.08+np.outer(m,q*np.array([.50,.25,.22])+np.array([.27,.44,.32]))+np.outer(t**1.5*l,[.34,.14,-1.]); X[:,0]+=ev*q[0]*t+am*t**.8*np.sin(t*fr+ph); X[:,1]+=am*.9*t**.8*np.cos(t*fr*.9+ph); return X
+    X=guide(np.array([.15,.1,0.]),1.7,.05,10.,.6,0.); w=.17*np.clip(t*6+.4,0,1)*(1-t**1.6)**.8+.004; L.append((X,w,w,np.array([1.,.1,.1])))      # coeur de la queue : on ne voit pas au travers
+    for g in range(38):                                                            # belles boucles souples : rubans enroulés autour d'une ligne en S, de plus en plus fins
+        an=g*2.4; k=.35+.65*((g*11)%38)/37; q=np.array([math.cos(an),math.sin(an)*.9,.9*math.sin(an*1.7)])*k; X=guide(q,rng.uniform(1.9,2.95),rng.uniform(.05,.09),rng.uniform(8.,10.),g*.5,.16); n_=78; s_=np.linspace(0,1,n_); Q=np.stack([np.interp(s_,t,X[:,i]) for i in range(3)],1); T=np.gradient(Q,axis=0); T/=np.linalg.norm(T,axis=1)[:,None]; a_=np.cross(T,[.2,1.,.1]); a_/=np.linalg.norm(a_,axis=1)[:,None]+1e-9; b_=np.cross(T,a_); th=(s_**1.1)*rng.uniform(3.6,5.0)*2*math.pi*(1 if g%2 else -1)+rng.uniform(0,6); N=a_*np.cos(th)[:,None]+b_*np.sin(th)[:,None]; r_=rng.uniform(.085,.115)*np.clip(s_*3.2,.05,1)*(1-.55*s_**2); Y_=Q+N*r_[:,None]; w=rng.uniform(.076,.094)*np.clip(s_*9+.4,0,1)*(1-.93*s_**3.6); c1=int(n_*rng.uniform(.84,.91)); L.append((Y_[:c1],w[:c1]*.42,w[:c1],N[:c1])); G.append((Y_[c1-2:],w[c1-2:]*.42,w[c1-2:],N[c1-2:]))     # le bout n'a pas de contour d'encre : pointe douce
+    for i in range(6): q=rng.normal(0,1,3); q/=np.linalg.norm(q); X=guide(q*1.05,rng.uniform(1.6,2.6),rng.uniform(.07,.11),rng.uniform(9,12),rng.uniform(0,6),.16); w=.011*(1-.9*t**2); G.append((X,w,w,np.array([1.,.1,.1])))
+    for i in range(26): x=rng.uniform(-.46,.46); p=sur([x,.93,ligne([0,.95],F)-.10+rng.uniform(-.05,.05)]); G.append((flux(p,lambda q,t_:np.array([-.4*q[0],.1,1.]),.16,lambda t_:.010+.012*math.sin(t_*3),8),np.full(8,.007),np.full(8,.009),nor(p)))      # nuque : cheveux relevés, pas de dégradé
+    O.append(meches(L,ch.mhair,n+'queue',I+2,8)); O[-1].visible_shadow=False; O.append(meches(G,ch.mhair,n+'folles',I,5)); O[-1].visible_shadow=False; L=[]
     for i in range(34):                                                            # petits cheveux du front et des tempes : fins, courts, tous différents
-        x=rng.uniform(-.80,.80); y=-math.sqrt(max(.05,1-(x/.95)**2))*.93; p=sur([x,y,ligne([0,y],F)-rng.uniform(.0,.05)-.05*ax_(x)]); l=rng.uniform(.10,.22); sg=np.sign(x+rng.normal(0,.25)); cr=rng.uniform(-1.2,1.2); P=flux(p,lambda q,t,sg=sg,cr=cr:np.array([sg*(.9-.6*t),.2,.55+cr*(t-.35)]),l,lambda t:.012+.022*math.sin(t*3),10); L.append((P,effile(10,.0065,.7,.15),effile(10,.0085,.7,.15),nor(P[4])))
+        x=rng.uniform(-.64,.64); y=-math.sqrt(max(.05,1-(x/.95)**2))*.93; p=sur([x,y,ligne([0,y],F)-rng.uniform(.0,.05)-.05*ax_(x)]); l=rng.uniform(.10,.22); sg=np.sign(x+rng.normal(0,.25)); cr=rng.uniform(-1.2,1.2); P=flux(p,lambda q,t,sg=sg,cr=cr:np.array([sg*(.9-.6*t),.2,.55+cr*(t-.35)]),l,lambda t:.012+.022*math.sin(t*3),10); L.append((P,effile(10,.0065,.7,.15),effile(10,.0085,.7,.15),nor(P[4])))
     O.append(meches(L,ch.mhair,n+'duvet',I,5)); L=[]
-    for sd in(-1,1): p=np.array([sd*.875,-.40,.40]); u=np.linspace(0,1,9); L.append(anglaise(p+np.stack([sd*(.10*np.sin(u*2.4)),-.10*u,-.74*u],1),.050,.017,2.6,sd))
+    for sd in(-1,1): p=np.array([sd*.884,-.40,.345]); u=np.linspace(0,1,9); L.append(anglaise(p+np.stack([sd*(.055*np.sin(u*2.6)),-.08*u,-.60*u],1),.050,.017,2.6,sd))
     return O+[B.tubes(L,ch.mhair,n+'curls2',I,6,(.13,.31,.94))]
 def ax_(x): return max(0.,abs(x)-.45)/.35
 @coiffe
