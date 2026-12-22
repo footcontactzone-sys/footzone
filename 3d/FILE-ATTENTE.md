@@ -5,7 +5,7 @@ Une fiche par vidéo. On ne calcule que les fiches « À RENDRE » ou « EN COUR
 ---
 
 ## 1. dribble-4s-hd
-- **Statut** : À RENDRE
+- **Statut** : EN COURS (depuis le 22/12 à 14 h 41, tâche programmée ; fiche mise à jour à 15 h 13). Cette session ne peut pas écrire sur GitHub : Kilyan envoie la vidéo et les images, puis la fiche passera à PRÊTE. Ne pas recalculer.
 - **Validé par Kilyan** : persos, mouvements (passement et crochet retouchés compris), 5 plans, flash BD, blanc des yeux au plan 2. Corrections du 22/12 (13 h 19) faites sur les plans 4 et 5 et sur le son, contrôlées sur images fixes en 540p.
 - **Qualité** : HD, règle B.3 : calcul en 720×1280, agrandi en 1080×1920, trait, trames et textes ajoutés en 1080p. 12 dessins par seconde dans une vidéo à 24 images par seconde.
 - **Durée** : 4 s, 48 dessins (0 à 47).
@@ -49,8 +49,8 @@ python3 assemble5.py hd pretes/dribble-4s-hd.mp4
 ---
 
 ## 2. humilie-plans-2-4
-- **Statut** : À RENDRE
-- **À prendre après `dribble-4s-hd`** (passage de 3 h 41). Si `dribble-4s-hd` est encore EN COURS à 3 h 41 : la finir d'abord, puis enchaîner avec cette fiche dans le même passage si la session le permet. Les deux sont nécessaires pour la même sortie.
+- **Statut** : EN COURS (22/12, 15 h 13, calculé dans la conversation principale, pas par la tâche de 3 h 41). Ne pas recalculer.
+- **Plans validés par Kilyan le 22/12 à 15 h 12** : ne plus rien changer.
 - **Validé par Kilyan** (22/12, 14 h 26) : script, visage dégoûté et cri de Rayan, affiche « Match retour » dans le city de nuit.
 - **Qualité** : HD, règle B.3 : calcul en 720×1280, style en 1080×1920, 12 dessins par seconde, caméra fixe, un seul décor par plan.
 - **Durée** : 80 dessins. Plan 2 `d0` à `d41` (3,5 s, Rayan dégoûté), plan 4 `r0` à `r25` (2,17 s, Rayan demande la revanche), affiche `m0` à `m11` (1 s, Mehdi).
