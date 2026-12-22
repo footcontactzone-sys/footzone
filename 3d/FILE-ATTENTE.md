@@ -43,5 +43,5 @@ python3 assemble5.py hd pretes/dribble-4s-hd.mp4
 - **À vérifier sur la planche** : flash une seule image (dessin 34) au contact pied-ballon ; Mehdi et le ballon à droite de Rayan jusqu'au dessin 47 ; Rayan ferme les yeux (dessin 44) puis tourne la tête ; « footzone.app » jamais sur un visage ni des cheveux.
 - **Ne pas toucher** : persos, mouvements, plans, textes. Pas de voix, pas de publication.
 - **Notes** : cette scène ouvre la vidéo « IL T'A HUMILIÉ » (20 à 25 s) en cours de préparation. Garder les 48 dessins et les masques `m*.png` : le montage s'en sert pour poser le gros titre sans couvrir un visage. La vidéo de 4 s n'est pas à publier seule.
-- **Date et heure de sortie prévues** : à fixer par Kilyan (calcul prévu le 22/12 à 14 h 41).
+- **Date et heure de sortie prévues** : mercredi 23/12 à 18 h, dans la vidéo « Il t'a humilié » (calcul le 22/12 à 14 h 41).
 - **Avancement** : 0/48
