@@ -21,7 +21,7 @@ Installation : `pip install --break-system-packages bpy scikit-image opencv-pyth
 - Mehdi : à l'arrière, les boucles suivent le crâne, rétrécissent et se fondent dans le dégradé. L'avant est identique à la version validée.
 
 ## Paupières et regard (22/12, demandé par Kilyan à 21 h 43)
-**État : système en place dans la base ; vidéo test et retouches EN ATTENTE DE SA VALIDATION. Ne pas commencer le groupe 2 avant.**
+**Validé par Kilyan le 22/12 à 23 h 49 : paupières, regard, surprise et queue-de-cheval d'Inès. Cette version est la base officielle.** Retouche demandée au même moment : Inès surprise, sourcils levés en arc, jamais froncés (`filles/ines.py`).
 Un seul système pour tous les persos (`yeux.py`), garçons et filles. La peau de la tête est percée une fois en amande, puis la paupière glisse sur le globe : ni trou, ni saut, l'iris passe toujours dessous.
 
 ### Donner des yeux à un perso
@@ -52,3 +52,9 @@ p.pose(dict(loc=(0,0,0), yaw=0., face=E))
 ### Ancienne version
 `persos_anciens_yeux.py` et `post_anciens_yeux.py` : base d'avant, yeux ronds, copie intacte. « Il t'a humilié » a été faite avec. Pour en recalculer une image, mettre en tête du script :
 `import sys, persos_anciens_yeux, post_anciens_yeux; sys.modules['persos']=persos_anciens_yeux; sys.modules['post']=post_anciens_yeux`
+
+## Groupe 2 (nuit du 22 au 23/12) : EN ATTENTE DE VALIDATION
+Enzo, Kévin, Lucas, Moussa, Jordan : `persos/groupe2/` (mode d'emploi dans son LISEZMOI). Ils se chargent comme les autres : `perso('enzo')`. Groupe 3 interdit avant l'accord de Kilyan.
+- Nouvelles expressions utilisables par tous : `douleur`, `blase`, `timide`, `mur`, `mdr`.
+- Une fiche peut ajuster une expression pour son perso : `expressions=dict(content=dict(...))`.
+- `gabarit=(largeur, hauteur)` dans une fiche : perso plus trapu ou plus fin (Kévin 1,13).

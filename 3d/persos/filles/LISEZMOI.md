@@ -1,7 +1,7 @@
 # Visages v4 : Inès, paupières mobiles et regard (22/12/2026)
 **Validé par Kilyan (21 h 43)** : regards des 6 garçons, visage et expressions d'Inès (NE PLUS LES CHANGER), image de groupe.
-**EN ATTENTE DE VALIDATION** : paupières mobiles (`test_yeux.mp4`), retouche de la surprise (`v4_surprise.jpg`), retouche de la queue-de-cheval (`v4_queue.jpg`).
-**Interdit sans son accord** : commencer le groupe 2 ou les autres filles.
+**Validé par Kilyan (23 h 49)** : paupières et regard, surprise, queue-de-cheval. Retouche demandée : sourcils d'Inès surprise en arc (faite, `v4_ines_surprise.jpg`).
+**Interdit sans son accord** : commencer le groupe 3 ou les autres filles.
 - Mode d'emploi des paupières et du regard : `3d/BASE-OFFICIELLE.md`. Anciens yeux : `3d/persos_anciens_yeux.py` et `../v2/`.
 - `garcons.py` : `perso(cle)` charge n'importe lequel des 7, prêt à animer. `test_yeux.py` : vidéo test. `planche_v4.py` : planches de contrôle.
 - `queue_ines.py` : 18 mèches de tailles différentes, affinées vers la pointe ; `finition.py` met l'encre seulement là où une mèche passe nettement devant une autre.
