@@ -1505,6 +1505,7 @@ html.coach-on #consentBar,html.coach-on #installNudge,html.coach-on #momentAd,ht
     </div>
     <div style="display:flex;flex-direction:column;gap:10px;">
       <input id="auEmail" class="auth-in" type="email" placeholder="Email" autocapitalize="none">
+      <div id="auMailSug" class="au-msg warn" role="alert" hidden></div>
       <input id="auPass" class="auth-in" type="password" placeholder="Mot de passe (6 caractères min.)">
     </div>
     <button id="auSubmit" class="pill active" style="width:100%;justify-content:center;margin-top:16px;padding:13px;font-size:15px;background:var(--accent);border-color:var(--accent);color:#08170d;">Se connecter</button>
@@ -5091,16 +5092,18 @@ function setAuthMode(m){
   $('#tabSignup').classList.toggle('active',m==='signup');
   $('#signupFields').style.display=m==='signup'?'flex':'none';
   $('#auSubmit').textContent=m==='signup'?'Créer mon compte':'Se connecter';
-  $('#auMsg').textContent='';
+  $('#auMsg').textContent=''; $('#auMailSug').hidden=true;
 }
 $('#tabLogin').onclick=()=>setAuthMode('login');
 $('#tabSignup').onclick=()=>setAuthMode('signup');
 $('#auSubmit').onclick=async()=>{
   const email=$('#auEmail').value.trim(), password=$('#auPass').value, msg=$('#auMsg'); msg.className='au-msg';
+  clearTimeout(mailT);
   if(!email||password.length<6){authMsg('Email et mot de passe (6 caractères min.) requis.');return;}
+  if(state.authMode==='signup'&&montreMailSug(true)){authMsg('Vérifie ton adresse au-dessus : c\'est avec elle que tu te connectes et que tu récupères ton mot de passe.','warn');return;}
   const btn=$('#auSubmit'), signup=state.authMode==='signup';
   btn.disabled=true; btn.innerHTML=`<span class="btn-spin"></span> ${signup?'Création du compte…':'Connexion…'}`; msg.textContent='';
-  const slow=setTimeout(()=>{if(btn.disabled)authMsg(signup?'Création du compte et envoi de l\'email de confirmation, encore quelques secondes…':'Le serveur répond lentement, encore un instant…','ok');},3500);
+  const slow=setTimeout(()=>{if(btn.disabled)authMsg(signup?'Création du compte, encore quelques secondes…':'Le serveur répond lentement, encore un instant…','ok');},3500);
   try{
     if(state.authMode==='signup'){
       const pseudo=$('#auPseudo').value.trim();
@@ -5126,10 +5129,41 @@ $('#auSubmit').onclick=async()=>{
   finally{clearTimeout(slow);btn.disabled=false;btn.textContent=state.authMode==='signup'?'Créer mon compte':'Se connecter';}
 };
 /* Messages clairs à la connexion / inscription */
-const MAIL_FIX={'gmai.com':'gmail.com','gmial.com':'gmail.com','gmal.com':'gmail.com','gmail.co':'gmail.com','gmail.fr':'gmail.com','gamil.com':'gmail.com','gnail.com':'gmail.com','gmaill.com':'gmail.com',
-  'hotmial.com':'hotmail.com','hotmai.com':'hotmail.com','hotmail.co':'hotmail.com','hotmal.fr':'hotmail.fr','hotmai.fr':'hotmail.fr','outlok.com':'outlook.com','outloo.com':'outlook.com','outlook.co':'outlook.com',
-  'yahooo.fr':'yahoo.fr','yaho.fr':'yahoo.fr','yahoo.co':'yahoo.com','icloud.co':'icloud.com','iclod.com':'icloud.com','orange.f':'orange.fr','wanado.fr':'wanadoo.fr','sfr.f':'sfr.fr','free.f':'free.fr'};
-function mailSuggestion(email){const m=email.toLowerCase().match(/^([^@\s]+)@([^@\s]+)$/);if(!m)return null;const fix=MAIL_FIX[m[2]];return fix?m[1]+'@'+fix:null;}
+// Adresse mal tapée : gmial.com, gmail.cop, hotmal.fr, gmailcom… On propose la bonne, le joueur choisit.
+const MAIL_FOURN={gmail:'com',hotmail:'com',outlook:'com',icloud:'com',yahoo:'fr',orange:'fr',wanadoo:'fr',laposte:'net',live:'fr',free:'fr',sfr:'fr',protonmail:'com',numericable:'fr',bbox:'fr'};
+const MAIL_VRAIS=['ymail','email','mail','rocketmail','googlemail','hmail'];
+const FIN_FIX={cop:'com',con:'com',cm:'com',om:'com',co:'com',cim:'com',vom:'com',xom:'com',comm:'com',coom:'com',cmo:'com',ocm:'com',col:'com',cpm:'com',c:'com',come:'com',coml:'com',f:'fr',fe:'fr',ft:'fr',rf:'fr',frr:'fr',ffr:'fr',ne:'net',nte:'net',ney:'net',nett:'net'}, FIN_VRAIES=['cm','om','co','ne'];
+function ecartMots(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);for(let j=0;j<=n;j++)d[0][j]=j;
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);}
+  return d[m][n];}
+function mailSuggestion(email){
+  const brut=String(email||'').trim().toLowerCase(), m=brut.match(/^([^@]+)@+([^@]+)$/); if(!m)return null;
+  const loc=m[1].replace(/\s+/g,''); let dom=m[2].replace(/\s+/g,'').replace(/[,;]/g,'.').replace(/\.{2,}/g,'.').replace(/^\.|\.$/g,'');
+  if(!loc||!dom)return null;
+  if(!dom.includes('.')){const c=dom.match(/^(.{3,}?)(com|fr|net)$/);dom=c?c[1]+'.'+c[2]:dom+'.';}
+  const k=dom.lastIndexOf('.'); let nom=dom.slice(0,k), fin=dom.slice(k+1);
+  if(/^i(could|clould|coud|cloude)$/.test(nom))nom='icloud';
+  if(!nom.includes('.')&&!MAIL_FOURN[nom]&&!MAIL_VRAIS.includes(nom)){
+    const pres=Object.keys(MAIL_FOURN).filter(f=>f.length>=5&&ecartMots(nom,f)<=(f.length>=7&&nom.length>=6?2:1)).sort((a,b)=>ecartMots(nom,a)-ecartMots(nom,b))[0];
+    if(pres)nom=pres;
+  }
+  const f=MAIL_FOURN[nom];
+  if(f){if(nom==='gmail'||nom==='icloud')fin='com';else if(!fin)fin=f;else if(FIN_FIX[fin])fin=FIN_FIX[fin];}
+  else if(!fin)return null;
+  else if(FIN_FIX[fin]&&!FIN_VRAIES.includes(fin))fin=FIN_FIX[fin];
+  const bon=loc+'@'+nom+'.'+fin; return bon===brut?null:bon;
+}
+// l'alerte s'affiche juste sous le champ ; « Non, c'est bon » la fait taire pour cette adresse
+function montreMailSug(secoue){
+  const box=$('#auMailSug'), email=$('#auEmail').value.trim(), sug=mailSuggestion(email);
+  if(!sug||state.mailOk===email){box.hidden=true;return false;}
+  state.mailSug=sug; box.hidden=false; box.className='au-msg warn';
+  box.innerHTML=`Tu voulais dire <b style="overflow-wrap:anywhere;">${esc(sug)}</b> ?
+    <div style="display:flex;gap:8px;margin-top:8px;"><button type="button" class="pill active" style="font-size:13px;${greenBtn}" onclick="useMailFix()">Oui, corriger</button><button type="button" class="pill" style="font-size:13px;" onclick="gardeMail()">Non, c'est bon</button></div>`;
+  if(secoue){void box.offsetWidth;box.classList.add('shake');buzz(30);box.scrollIntoView({block:'center',behavior:'smooth'});}
+  return true;
+}
+function gardeMail(){state.mailOk=$('#auEmail').value.trim();$('#auMailSug').hidden=true;if(state.authMode==='signup')$('#auMsg').textContent='';}
 function authMsg(html,kind='err'){
   const msg=$('#auMsg'); msg.className='au-msg '+kind; msg.innerHTML=html;
   if(kind==='err'){const c=msg;c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');buzz(30);}
@@ -5141,10 +5175,12 @@ async function resendConfirm(){
   const {error}=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:APP_URL}});
   authMsg(error?errText(error):'Email renvoyé. Il peut mettre quelques minutes à arriver, regarde aussi dans les spams.',error?'err':'ok');
 }
-function useMailFix(m){$('#auEmail').value=m;authMsg('Adresse corrigée, réessaie.','ok');$('#auPass').focus();}
+function useMailFix(){if(!state.mailSug)return;$('#auEmail').value=state.mailSug;$('#auEmail').classList.remove('au-bad');$('#auMailSug').hidden=true;
+  authMsg(state.authMode==='signup'?'Adresse corrigée. Touche « Créer mon compte ».':'Adresse corrigée, réessaie.','ok');}
 function authError(e){
   const m=String(e?.message||e), email=$('#auEmail').value.trim(), sug=mailSuggestion(email);
-  const sugHtml=sug?`<br>Tu voulais dire <b class="au-link" onclick="useMailFix('${esc(sug)}')">${esc(sug)}</b> ?`:'';
+  state.mailSug=sug; $('#auMailSug').hidden=true;
+  const sugHtml=sug?`<br>Tu voulais dire <b class="au-link" onclick="useMailFix()">${esc(sug)}</b> ?`:'';
   $all('#auEmail,#auPass').forEach(i=>i.classList.remove('au-bad'));
   if(/invalid login credentials/i.test(m)){
     $all('#auEmail,#auPass').forEach(i=>i.classList.add('au-bad'));
@@ -5158,7 +5194,9 @@ function authError(e){
   if(/fetch|network|load failed/i.test(m))return authMsg('<b>Pas de connexion internet.</b> Vérifie ton réseau et réessaie.');
   return authMsg(errText(e));
 }
-$('#auEmail').addEventListener('blur',()=>{const sug=mailSuggestion($('#auEmail').value.trim());if(sug)authMsg(`Tu voulais dire <b class="au-link" onclick="useMailFix('${esc(sug)}')">${esc(sug)}</b> ?`,'warn');});
+let mailT=0;   // petit délai : sinon l'alerte pousse le bouton pendant qu'on le touche
+$('#auEmail').addEventListener('blur',()=>{clearTimeout(mailT);mailT=setTimeout(()=>montreMailSug(),250);});
+$('#auEmail').addEventListener('input',()=>{clearTimeout(mailT);$('#auMailSug').hidden=true;});
 $all('#auEmail,#auPass').forEach(i=>i.addEventListener('input',()=>i.classList.remove('au-bad')));
 
 /* ---------- Mode visiteur : on lit sans compte, on se connecte pour participer ---------- */
@@ -7759,6 +7797,7 @@ const KB_PLUS=[
 KB_PLUS.push(
   {k:['matchs sur la carte','voir les matchs','match en cours','match annule','matchs annules','matchs passes','qui a lance','qui a cree le match','organisateur','ecrire a l organisateur'],a:'Sur la carte, le bouton ballon à droite montre tous les matchs : <b>à venir</b> en vert, <b>en cours</b> en orange, passés et annulés en gris. Chaque match dit qui l\'a lancé : touche son nom pour voir son profil, ou « Écrire » pour lui parler.',act:[['Voir les matchs',"closeSheets();showTab('carte');setTimeout(openMatchsCarte,300)"]]},
   {k:['ma ville','changer de ville','ville profil','matchs autour','match pres de chez moi','departement','ile de france','pourquoi pas de notif','aucune notif'],a:'FootZone te prévient quand un match se crée dans ta ville, dans ton département, ou dans toute l\'Île-de-France si tu y joues. Pour ça, il faut ta ville dans ton profil. Tu peux couper ces notifs dans la cloche → Réglages.',act:[['Mettre ma ville','closeSheets();openCityPrompt()']]},
+  {k:['adresse mal tapee','faute dans mon mail','mauvaise adresse','trompe d adresse','erreur email','changer mon mail','changer mon email','changer d email'],a:'À l\'inscription, FootZone te prévient si ton adresse a l\'air mal tapée (« gmial.com », « gmail.cop »…) et te propose la bonne. Ton compte est déjà créé avec une faute ? Écris à <b>'+CONTACT_EMAIL+'</b> avec ton identifiant, on regarde ça avec toi.'},
   {k:['email','mail','confirmation','confirmer','lien mail','pas recu','spam','compte pas active'],a:'Si l\'appli te demande de confirmer ton email, touche le lien reçu par mail, puis connecte-toi. Rien reçu ? Regarde dans les spams, ou touche « Renvoyer l\'email » sur l\'écran de connexion.'},
   {k:['concours','maillot','gagner','nouvel an','lot','cadeau','jeu concours'],a:'<b>Concours du Nouvel An</b> (26 décembre → 4 janvier) : jusqu\'à 2 répliques de maillot du club de ton choix à gagner (1 dès 10 participants, 2 dès 20). Une pour celui qui fait inscrire le plus de potes avec son lien perso (un pote compte quand il joue son 1er match validé), une pour le joueur qui gagne le plus de points pendant le concours. Gratuit, sans achat. Le règlement est sur la page du concours.',act:[['Voir le concours','closeSheets();openConcours()']]},
   {k:['palier','paliers','participants','debloque','combien de joueurs','seuil'],a:'Les maillots se débloquent selon le nombre de participants (1 match validé ou 1 pote validé pendant le concours) : <b>1 maillot dès 10 participants, 2 dès 20</b>. Le compteur est en direct sur la page du concours : plus tu invites de potes, plus vite ça se débloque.',act:[['Voir le concours','closeSheets();openConcours()']]},
