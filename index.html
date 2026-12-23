@@ -2118,7 +2118,7 @@ async function rejoindreLigue(code){if(!needAuth('Crée un compte pour rejoindre
   const {data,error}=await sb.rpc('rejoindre_ligue',{c:code});
   if(error)return toastErr(/inconnu/.test(error.message)?'Code inconnu':/pleine/.test(error.message)?'Cette ligue est pleine':'Impossible de rejoindre');
   state.ligSel=data;state.tribTab='pronos';showTab('tribune');toast('Bienvenue dans la ligue 🏆');renderTribune();}
-async function inviterLigue(id){const l=(state.ligues||[]).find(x=>x.id===id);if(!l)return;const link=APP_URL+'?ligue='+l.code,text=`🏆 Rejoins ma ligue de pronos « ${l.nom} » sur FootZone : on vote 1 / N / 2 sur les matchs de Ligue 1 et de LdC, 1 point par bon prono. T'es chaud ?`;
+async function inviterLigue(id){const l=(state.ligues||[]).find(x=>x.id===id);if(!l)return;const link=APP_URL+'?ligue='+l.code,text=`🏆 Rejoins ma ligue de pronos « ${l.nom} » sur FootZone : on vote 1 / N / 2 sur les matchs de Ligue 1, de LdC et des grands championnats, 1 point par bon prono. T'es chaud ?`;
   if(await nativeShare({title:l.nom,text,url:link}))return;
   if(navigator.share){try{await navigator.share({title:l.nom,text,url:link});return;}catch(e){if(e.name==='AbortError')return;}}
   try{await navigator.clipboard.writeText(text+' '+link);toast('Invitation copiée, colle-la dans ton groupe');}catch(e){prompt('Copie ce message :',text+' '+link);}}
@@ -7767,6 +7767,7 @@ const PAGE_HELP={
   debats:{nom:'ZoneDébat',chips:[['<i class="ic ic-flame"></i> Publier un débat','closeSheets();openCompose()'],['<i class="ic ic-spark"></i> Faire une story','closeSheets();newStory()'],['<i class="ic ic-poll"></i> Lancer un sondage',"closeSheets();openCompose('',null,'sondage')"]]},
   scroll:{nom:'la Roulette',chips:[['<i class="ic ic-video"></i> Publier un clip','closeSheets();newClip()'],['<i class="ic ic-ball"></i> C\'est quoi les ballons ?',"askAssistant('ballons pourboire')"]]},
   actu:{nom:'ZoneActu',chips:[['<i class="ic ic-search"></i> Chercher un article',"closeSheets();document.querySelector('#zs-actu')?.focus()"],['<i class="ic ic-chat"></i> Débattre d\'un article',"askAssistant('debattre actu')"]]},
+  tribune:{nom:'ZoneTribune',chips:[['<i class="ic ic-users"></i> Mes ligues de pronos',"closeSheets();setTribTab('pronos')"],['<i class="ic ic-edit"></i> Faire ma compo',"askAssistant('ma compo')"],['<i class="ic ic-trophy"></i> Classements pros',"closeSheets();setTribTab('classement')"]]},
   classements:{nom:'ClassementZone',chips:[['<i class="ic ic-trophy"></i> Comment gagner des points ?',"askAssistant('points')"],['<i class="ic ic-building"></i> Classement de ma ville',"closeSheets();state.profile?.ville?rankVille(state.profile.ville):toast('Indique ta ville dans ton profil')"]]},
   messages:{nom:'ZoneMessage',chips:[['<i class="ic ic-mail"></i> Écrire à un joueur','closeSheets();openNewMsg()'],['<i class="ic ic-users"></i> Rejoindre un groupe','closeSheets();openNewMsg()']]},
   profil:{nom:'MyZone',chips:[['<i class="ic ic-edit"></i> Modifier mon profil',"closeSheets();document.querySelector('#btnEditProfile')?.click()"],['<i class="ic ic-users"></i> Mes abonnés',"closeSheets();uid()&&openFollowList(uid(),'abonnes')"]]},
