@@ -101,6 +101,12 @@ def manche_longue(s,q,sd,X,i,a,t,p,Sp,Sc,C,u,u1,ax,th,Mx):
         if k<11: D=G@P-P; N/=np.sqrt(n2)[:,None]+1e-9; D-=N*(D*N).sum(1)[:,None]; P=P+.5*w*D
     X[m]=P; return X
 def t_tout(q,sd): return q['tissu_'][3][sd]
+def doubler(s,q,out):
+    """la doublure reste toujours derrière la face visible : elle ne perce plus le bas du maillot en pleine course (cran de Moussa)"""
+    if 'dbl_' not in q:
+        from scipy.spatial import cKDTree
+        v=q['repos_']; d=v-A(0,.03,0); d[:,2]=0; d/=np.linalg.norm(d,axis=1)[:,None]+1e-9; dot=(q['n']*d).sum(1); z=(v[:,2]<5.75)&(np.abs(v[:,0])<1.3); e=np.where(z&(dot>.45))[0]; i=np.where(z&(dot<-.2))[0]; D,k=cKDTree(v[e]).query(v[i],k=5); m=D[:,0]<.17; i,k,D=i[m],e[k[m]],D[m]; w=1/(D+.03)**2; me=q['o'].data; ix=np.empty(len(me.loops),np.int32); me.loops.foreach_get('vertex_index',ix); q['dbl_']=(i,k,w/w.sum(1)[:,None],ix.reshape(-1,4))
+    i,k,w,F=q['dbl_']; fn=np.cross(out[F[:,2]]-out[F[:,0]],out[F[:,3]]-out[F[:,1]]); N=np.stack([np.bincount(F.ravel(),np.repeat(fn[:,j],4),len(out)) for j in range(3)],1); N/=np.linalg.norm(N,axis=1)[:,None]+1e-9; n=(N[k]*w[...,None]).sum(1); n/=np.linalg.norm(n,axis=1)[:,None]+1e-9; out=out.copy(); out[i]=(out[k]*w[...,None]).sum(1)-n*.070; return out
 def fin(s):
     """bandes de manche : cousues sur le tissu, dans toutes les poses"""
     L=[q for q in s.skinned if q['o'].name.split('.')[0].endswith('lisere')]

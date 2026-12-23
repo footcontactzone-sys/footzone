@@ -37,15 +37,19 @@ class Telephone:
         for g in doigts[1:]: m=su(m,g,.004)
         d=su(d,m,.020)
         # pouce : base large dans la paume, articulation, légère courbure, bout plus fin posé sur le bord
-        T=[A(-.090,.125,-.440),A(-.236,.078,-.235),A(-.281,.022,-.055),A(-.247,-.032,.085)]; po=su(B.ell(p,(-.120,.115,-.345),(.105,.078,.165)),cone(p,T[0],T[1],.100,.066),.07); po=su(po,B.ell(p,T[1],(.068,.066,.070)),.03); mi=(T[1]+T[2])/2+A(-.006,-.004,0); po=su(po,cone(p,T[1],mi,.063,.0520),.03); po=su(po,cone(p,mi,T[2],.0520,.0545),.03); q_=T[2]+(T[3]-T[2])*.45+A(-.007,-.003,0); po=su(po,cone(p,T[2],q_,.0535,.0510),.02); po=su(po,cone(p,q_,T[3],.0510,.0335),.02); d=su(d,po,.045); bouts.append((T[2],T[3],1.28))
+        T=np.array([A(-.085,.130,-.470),A(-.165,.108,-.365),A(-.222,.074,-.255),A(-.252,.034,-.150),A(-.257,-.006,-.055),A(-.243,-.034,.022)]); RP=[.092,.071,.059,.0505,.0440,.0330]; po=9.+0*d
+        from scipy.interpolate import PchipInterpolator as PI; w_=np.linspace(0,5,16); X=np.stack([PI(np.arange(6),T[:,q])(w_) for q in range(3)],1); Y=PI(np.arange(6),RP)(w_)          # une seule courbe douce, de plus en plus fine
+        for q in range(15): po=np.minimum(po,cone(p,X[q],X[q+1],Y[q],Y[q+1])) if q else cone(p,X[0],X[1],Y[0],Y[1])
+        d=su(d,B.ell(p,(-.110,.118,-.390),(.095,.070,.150)),.09); d=su(d,po,.060); bouts.append((T[3],T[5],1.12)); PLI=(T[3]+T[4])/2-A(0,0,.020)
         tel=B.box(p,(0,0,0),(L_/2-.004,EP/2-.003,H_/2),.02); d=np.maximum(d,-tel)                    # la peau épouse le téléphone, sans le traverser
         # ongles : la peau est aplatie puis creusée d'un cheveu ; l'ongle est une couleur de la peau, pas un objet posé dessus
         O=[]
         for k,(e,f,r) in enumerate(bouts):
-            u=(f-e)/np.linalg.norm(f-e); n=A(.55,-.83,0) if k<4 else A(-.62,-.72,.30); n=n-u*(n@u); n/=np.linalg.norm(n); w=np.cross(n,u); la,lo_=.0200*r,.0235*r; ray=(.0290 if k<4 else .0262*1.28)*r if k<4 else .0375; c=f+u*(.0085 if k<4 else -.004)*r+n*(ray*.93); q=p-np.float32(c); U,W,N=q@np.float32(u),q@np.float32(w),q@np.float32(n); pl=(np.abs(W/la)**3+np.abs(U/lo_)**3)**(1/3); d=np.where((pl<1.5)&(np.abs(N)<.03),B.smax(d,(N+.35*W**2/la)+.0016*B.ss1(1.06,.94,pl)-.0060*B.ss1(1.0,1.5,pl),.004),d); O.append((c,u,w,n,la,lo_))
+            u=(f-e)/np.linalg.norm(f-e); n=A(.55,-.83,0) if k<4 else A(-.62,-.72,.30); n=n-u*(n@u); n/=np.linalg.norm(n); w=np.cross(n,u); la,lo_=.0200*r,.0235*r; ray=.0290*r if k<4 else .0355; c=f+u*(.0085 if k<4 else -.004)*r+n*(ray*.93); q=p-np.float32(c); U,W,N=q@np.float32(u),q@np.float32(w),q@np.float32(n); pl=(np.abs(W/la)**3+np.abs(U/lo_)**3)**(1/3); d=np.where((pl<1.5)&(np.abs(N)<.03),B.smax(d,(N+.35*W**2/la)+.0016*B.ss1(1.06,.94,pl)-.0060*B.ss1(1.0,1.5,pl),.004),d); O.append((c,u,w,n,la,lo_))
         v,f=B.mesh(d,lo,h); ix=((v-lo)/h).T; from scipy.ndimage import map_coordinates as mc; Q=np.sort(np.stack([mc(g,ix,order=1) for g in doigts]),0); pl=B.ss1(.020,.004,Q[1]-Q[0])*B.ss1(.04,.010,Q[0]); co=np.tile(B.lin(peau),(len(v),1)); co=co*(1-.55*pl)[:,None]
         for c,u,w,n,la,lo_ in O:
             q=v-c; U,W,N=q@u,q@w,q@n; e=(np.abs(W/la)**3+np.abs(U/lo_)**3)**(1/3); pres=np.abs(N)<.022; on=(B.ss1(1.02,.90,e)*pres)[:,None]; bo=(np.exp(-((e-1.05)/.085)**2)*(np.abs(N)<.014)*np.clip(1.1-.35*(U/lo_),.6,1.3))[:,None]; lu=(np.exp(-((U-lo_*.80)/(.22*lo_))**2)*pres)[:,None]*on; co=co*(1-on)+(co*A(1.22,1.10,1.10)+A(.085,.055,.055))*on; co=co*(1-np.clip(.62*bo,0,.8))+lu*.07
+        dq=v-PLI; dir_=(T[4]-T[3])/np.linalg.norm(T[4]-T[3]); s_=dq@dir_; pp=(np.exp(-((s_-.10*(dq[:,0]+.03)**2*30)/.0055)**2)+.7*np.exp(-((s_+.017)/.0050)**2))*(np.linalg.norm(dq,axis=1)<.075)*B.ss1(.05,.0,v[:,1])*B.ss1(.0,.030,.030-np.abs(dq[:,0]+.004)); co=co*(1-.52*np.clip(pp,0,1))[:,None]          # petit pli à l'articulation
         co=np.c_[co,1-B.ss1(.3,.8,pl)]
         v[:,0]*=sd; f=[q[::-1] for q in f] if sd<0 else f; mp=B.mat('mainp',vcol=True,rough=.5,spec=.35); s.O.append(B.obj('mainp',v,f,mp,I+1,co))
         if bras:

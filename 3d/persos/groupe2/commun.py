@@ -42,5 +42,6 @@ def sous_short(s,k=.80):
 AC.TOUS['sous_short']=sous_short
 def doublure(s):
     """l'intérieur du maillot prend la couleur du bord de l'ourlet : plus de taches si la doublure dépasse un peu en pleine course"""
-    q=objet(s,'top'); at=q['o'].data.attributes['rest'].data; R=np.empty(3*len(q['v']),np.float32); at.foreach_get('vector',R); R=R.reshape(-1,3); d=R-np.float32([0,.03,0]); d[:,2]=0; d/=np.linalg.norm(d,axis=1)[:,None]+1e-6; i=np.where((R[:,2]<5.75)&(np.abs(R[:,0])<1.3)&((q['n']*d).sum(1)<.30))[0]; R[i,2]=5.02; at.foreach_set('vector',R.ravel())
+    q=objet(s,'top'); at=q['o'].data.attributes['rest'].data; R=np.empty(3*len(q['v']),np.float32); at.foreach_get('vector',R); R=R.reshape(-1,3); d=R-np.float32([0,.03,0]); d[:,2]=0; d/=np.linalg.norm(d,axis=1)[:,None]+1e-6; dot=(q['n']*d).sum(1); from scipy.spatial import cKDTree; zone=(R[:,2]<5.75)&(np.abs(R[:,0])<1.3); e=np.where(zone&(dot>.55))[0]; loin,_=cKDTree(R[e]).query(R,k=3); i=np.where(zone&(dot<.30)&((loin.mean(1)>.075)|(R[:,2]<5.065)))[0]          # la face visible garde sa bande, même dans le creux d'un pli (c'était le cran de Moussa)
+    print('doublure',len(i),'gardes',int((zone&(dot<.30)).sum()-len(i))) if 0 else None; R[i,2]=5.02; at.foreach_set('vector',R.ravel())
 AC.TOUS['doublure']=doublure

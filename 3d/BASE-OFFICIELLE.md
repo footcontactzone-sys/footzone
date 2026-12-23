@@ -74,3 +74,8 @@ Enzo, Kévin, Lucas, Moussa, Jordan : `persos/groupe2/` (mode d'emploi dans son 
 - Main qui tient le téléphone (`objets/telephone.py`) : pouce à base large et articulation, ongles plats creusés dans la peau (couleur, pas un objet), doigts qui s'arrêtent au bord de l'écran.
 - City blindé (`decors/match.py`) : 6 contre 6, chasubles orange, regards vers le ballon, 10 qui attendent. BROUILLON envoyé le 23/12 : ne pas lancer le rendu final avant son accord sur les places.
 - Pas de lot 2 ni de groupe 3 sans son accord.
+
+## Retours du 23/12, 16 h 51
+- Validés par Kilyan : bras des 12, manche de Karim, ongles.
+- Demandés, en attente de validation : pouce régulier de la base au bout avec un simple pli ; trot pour la course normale (buste 10 à 15°), sprint à 25° au maximum ; city filmé de plus haut et de plus loin ; Mehdi ne joue pas dans le match.
+- Bande dorée de Moussa : cran corrigé (l'ourlet suit maintenant les vrais poids du bras dans `persos.py`).

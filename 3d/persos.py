@@ -409,25 +409,27 @@ class Char:
         s.sol=.50 if cr else .415                                                    # hauteur cheville -> sol
     def mains(s):
         for sd in(-1,1):
-            for pose in('ouverte','poing','relax'):
-                pg=pose=='poing'; p,lo,h=grid((-.5,-.55,-1.15),(.5,.45,.25),.019 if pg else .026)
+            for pose in('ouverte','poing','relax')+(('demi',) if s.c.get('bras')=='v2' else ()):          # demi : à moitié ouverte (trot, joueurs détendus)
+                pg=pose=='poing'; p,lo,h=grid((-.5,-.55,-1.15),(.5,.45,.25),.019 if pg or pose=='demi' else .026)
                 d=su(cone(p,(0,0,.15),(0,0,-.12),.135,.15),box(p,(0,.01,-.31),(.225,.095,.21),.090) if pg else box(p,(0,0,-.34),(.235,.105,.25),.095),.12); doigts=[]; d=su(d,ell(p,(-sd*.16,-.05,-.28),(.11,.10,.18)),.07)
                 for i,(fx,Lf,sp) in enumerate(zip((-.172,-.058,.058,.172),(.345,.385,.365,.29) if sd>0 else (.29,.365,.385,.345),(-.05,-.012,.02,.06))):
                     a=A(fx,-.0,-.55)
                     if pg:
                         fx=fx*1.06; a=A(fx,.012,-.515); ct=(1-abs(i-1.5 if sd<0 else i-1.5)*.10); b=a+.205*ct*A(0,-.52,-.85); e=b+.165*ct*A(0,-.97,.22); f_=e+.14*A(0,.10,.99)
+                    elif pose=='demi': k_=.80+.16*i; b=a+Lf*.46*A(sp*1.5,-.26*k_,-.95); e=b+Lf*.34*A(sp*1.0,-.62*k_,-.76); f_=e+Lf*.26*A(sp*.4,-.88*k_,-.46)
                     elif pose=='relax': k_=.75+.12*i; b=a+Lf*.46*A(sp,-.42*k_,-.90); e=b+Lf*.34*A(sp*.5,-.80*k_,-.62); f_=e+Lf*.26*A(0,-.95*k_,-.25)
                     else: b=a+Lf*.46*A(sp*2.2,-.10,-1); e=b+Lf*.34*A(sp*2.2,-.18,-.97); f_=e+Lf*.26*A(sp*2,-.28,-.95)
-                    g=su(su(cone(p,a,b,.069 if pg else .066,.064 if pg else .062),cone(p,b,e,.062,.058 if pg else .056),.015),cone(p,e,f_,.056,.045),.015); doigts.append(g); d=su(d,g,.028) if not pg else d
-                if pg:
+                    g=su(su(cone(p,a,b,.069 if pg else .066,.064 if pg else .062),cone(p,b,e,.062,.058 if pg else .056),.015),cone(p,e,f_,.056,.045),.015); doigts.append(g); d=su(d,g,.028) if not(pg or pose=='demi') else d
+                if pg or pose=='demi':
                     m_=doigts[0]
                     for g in doigts[1:]: m_=su(m_,g,.004)
                     d=su(d,m_,.022)
                 a=A(-sd*.17,-.04,-.20)
                 if pg: b=A(-sd*.255,-.19,-.40); e=A(-sd*.055,-.335,-.535)
-                elif pose=='relax': b=A(-sd*.29,-.15,-.42); e=A(-sd*.27,-.22,-.66)
+                elif pose in('relax','demi'): b=A(-sd*.29,-.15,-.42); e=A(-sd*.27,-.22,-.66)
                 else: b=A(-sd*.35,-.09,-.38); e=A(-sd*.46,-.13,-.60)
                 po=su(cone(p,a,b,.085,.070),cone(p,b,e,.068,.052 if not pg else .056),.02); d=su(d,po,.05 if not pg else .014); v,f=mesh(d,lo,h); co=np.tile(s.sk,(len(v),1))
+                if pose=='demi': ix=((v-lo)/h).T; Q=np.sort(np.stack([map_coordinates(g,ix,order=1) for g in doigts]),0); pli=ss1(.026,.005,Q[1]-Q[0])*ss1(.05,.012,Q[0])*ss1(-.52,-.60,v[:,2]); co=np.c_[co*(1-.62*pli)[:,None],1-ss1(.3,.8,pli)]
                 if pg:
                     ix=((v-lo)/h).T; Q=np.sort(np.stack([map_coordinates(g,ix,order=1) for g in doigts]+[map_coordinates(cone(p,b,e,.068,.056),ix,order=1)]),0); pli=ss1(.034,.006,Q[1]-Q[0])*ss1(.05,.012,Q[0]); X_=v[:,0]; dos=np.max([ss1(.024,.007,np.abs(X_-m)) for m in(-.122,0.,.122)],axis=0)*ss1(-.37,-.50,v[:,2])*(v[:,1]>.02); co=np.c_[co*(1-np.maximum(.72*pli,.62*dos))[:,None],1-ss1(.25,.75,np.maximum(pli,.9*dos))]          # alpha = trait d'encre entre les doigts
                 s.hand[sd].append((pose,obj(s.n+'main',v,f,s.mskin,s.I+1,co)))
@@ -489,7 +491,7 @@ class Char:
         if n=='top':
             L=list(L); u=lambda sd:unit(J['e',sd]-J['s',sd]); bras=np.zeros(len(v))
             for sd in(-1,1):
-                t=(v-J['s',sd])@u(sd); a=(x*sd>1.0)*ss1(.0,.3,t); bras=np.maximum(bras,a); L.append((('manche',sd),a*(ss1(.35,1.15,t)*(.25 if s.c.get('bras')=='v2' else 1.) if not sw else np.exp(-((t-(L_BRAS+.35))/.55)**2)*.6)))
+                t=(v-J['s',sd])@u(sd); a=(x*sd>1.0)*ss1(.0,.3,t) if 'tissu_' not in q else q['tissu_'][2][sd]*ss1(.0,.3,t); bras=np.maximum(bras,a); L.append((('manche',sd),a*(ss1(.35,1.15,t)*(.25 if s.c.get('bras')=='v2' else 1.) if not sw else np.exp(-((t-(L_BRAS+.35))/.55)**2)*.6)))
             if not sw: L.append(('ourlet',ss1(6.5,5.05,z)*(1-bras)))
         if n=='bas' and q['kind']=='legs':
             for sd in(-1,1): m=ss1(-.02,.10,x*sd); L.append((('jambe',sd),m*(ss1(4.9,3.5,z) if not sw else np.exp(-((z-1.75)/.7)**2)*.7)))
@@ -550,6 +552,7 @@ class Char:
             if q['kind']=='legs' and q['o'].name.split('.')[0]==s.n+'bas': s.bas_=(out,q)
             if 'bande' in q['o'].name and hasattr(s,'bas_'): out=s.coudre(q)
             if q['kind']=='top' and hasattr(s,'bas_'): out=s.par_dessus(q,out)
+            if 'tissu_' in q and s.c['type']!='sweat' and q['o'].name.split('.')[0].endswith('top'): out=bras.doubler(s,q,out)
             setv(q['o'],out)
         if s.c.get('bras')=='v2': bras.fin(s)
         s.face.pose(P.get('face',{}))

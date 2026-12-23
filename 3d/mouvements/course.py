@@ -9,3 +9,7 @@ def clip(n=3,expression='concentration',balle=True,**k):
         if balle and i>0: T.append(dict(t=P*i-1,pied=sd,dir=(1,0),g=0.,frein=.25 if i==n else .12))
     pf=[(-6.,-6*v),(-3.,-3*v)]+[(P*i,L*i) for i in range(n)]+[(P*n-.4,v*(P*n-.4))]
     return dict(appuis=A,pistes=dict(pf=pf,pg=[(-6.,0)],cap=[(0,0)],dz=[(P*n,0)],buste=[(0,s['buste']),(P*n-.5,s['buste'])],menton=[(0,s['menton']),(P*n,s['menton'])],yeux=[(0,s['yeux'])]),visage=[(-9,expression)],mains=[(-9,'poing')],touches=T,sortie=(P*n,L*n,0.),poids=s['poids'],H0=s['H0'])
+
+def sprint(n=3,buste=.38,**k):
+    """la même course pour les sprints, torse penché de 25° au maximum (demande de Kilyan, 23/12). clip() reste tel quel pour les vidéos terminées."""
+    return clip(n,buste=min(buste,.38),**k)

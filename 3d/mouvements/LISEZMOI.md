@@ -20,3 +20,8 @@ Contrôle : `python3 verif_biblio.py` compare avec la scène validée, puis test
 
 ## Retouche du 22/12 (vidéo 4 s), validée par Kilyan à 13 h 19
 Au ralenti, on voyait deux défauts entre deux images clés : le pied traversait le ballon de 4 à 5 cm. Corrigé dans `passement.py` (le pied passe un peu plus haut) et `crochet.py` (le ballon part plus vite). Les images clés validées ne bougent pas. `verif_biblio.py` affiche donc un écart avec la scène d'origine sur ces deux moments, c'est voulu.
+
+## Trot et sprint (23/12, 16 h 51), en attente de validation
+- `trot.py` : course normale. Buste à 12° en tout, tête droite, épaules relâchées, mains à demi ouvertes (`'demi'`), visage neutre.
+- `course.sprint(n)` : pour les sprints seulement, buste à 25° au maximum. `course.clip()` ne change pas (vidéos déjà finies).
+- Film : `ALLURE=trot` pour le calcul, puis `python3 course2.py film SORTIE.mp4 lucas` dans `persos/groupe2/`.
