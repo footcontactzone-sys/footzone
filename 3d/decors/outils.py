@@ -1,12 +1,12 @@
 """Rendu des décors et objets : scène du city (../env.py) + éléments des anciens décors (anim2/engine.js) refaits en 3D, style encre + trames."""
-import sys,os; ICI3=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[ICI3,ICI3+'/../objets',ICI3+'/../persos/groupe2']
+import sys,os,pickle; ICI3=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[ICI3,ICI3+'/../objets',ICI3+'/../persos/groupe2']
 from voir2 import *; import env; from env import texmat,quad,boxo; from vieux import tube; import bpy; from PIL import Image,ImageDraw,ImageFont; A=lambda *a:np.array(a,float); ANT=ICI3+'/../polices/Anton-Regular.ttf'
 def suppr(*noms):
     for o in list(bpy.data.objects):
         if o.name.split('.')[0] in noms: bpy.data.objects.remove(o)
-def rendre(s,sortie,cam,to,lens,seuils={},focus=None,petit=1.,ech=None,L=1080,H=1920,div=2,halos=(),tels=(),doux=(),k=1.,fin=3,vider=False):
+def rendre(s,sortie,cam,to,lens,seuils={},focus=None,petit=1.,ech=None,L=1080,H=1920,div=2,halos=(),tels=(),doux=(),k=1.,fin=3,vider=False,mince=0):
     if ech: s.S.cycles.samples=ech
-    s.camera(cam,to,lens); T='/tmp/dec.exr'; cc=s.render(T,L//div,H//div); vider and bpy.ops.wm.read_factory_settings(use_empty=True); cc.update(focus=focus or float(np.linalg.norm(A(*cam)-A(*to))),petit=petit); st=style(L,H,seuils=seuils,doux=doux); im=st.cl(st.grade(st.load(T),cc,fin)); p=st.load(T)
+    s.camera(cam,to,lens); T=os.path.splitext(sortie)[0]+'.exr'; cc=s.render(T,L//div,H//div); vider and bpy.ops.wm.read_factory_settings(use_empty=True); cc.update(focus=focus or float(np.linalg.norm(A(*cam)-A(*to))),petit=petit,mince=mince); pickle.dump((cc,L,H,seuils,doux,halos,fin),open(T[:-4]+'.pkl','wb')); st=style(L,H,seuils=seuils,doux=doux); im=st.cl(st.grade(st.load(T),cc,fin)); p=st.load(T)
     for h in halos: im=halo(st,im,p,cc,L,H,*h)
     for t in tels: im=t.coller(im,p['Object Index'],cc,L,H)
     cv2.imwrite(sortie,np.uint8(np.clip(im,0,1)*255)[...,::-1],[1,94]); print(sortie,flush=True)
@@ -15,6 +15,11 @@ def halo(st,im,p,cc,L,H,X,r,f,col='#fff0c0',rayon=None):
     c=cc['cam']; q=(A(*X)-c[:3,3])@c[:3,:3]
     if q[2]>-.5: return im
     fo=cc['lens']/24*H; x,y=L/2+q[0]/-q[2]*fo,H/2-q[1]/-q[2]*fo; R=r*fo/-q[2]; d=np.hypot(st.XX-x,st.YY-y)/R; z=cv2.resize(p['Depth'],(L,H)); dev=cv2.GaussianBlur((z>-q[2]-3).astype(np.float32),(0,0),2.); g=np.exp(-d*2.6)*1.0; tr=st.sst(.0,.16,g*1.25-st.HB*.75)*(d<1.6); a=np.clip(g*.75+tr*.16,0,1)*f*(.25+.75*dev); return im*(1-a[...,None]*.85)+st.hexc(col)*a[...,None]*.95
+def restyler(ref,sortie):
+    """refait seulement le style (encre, trames) d'un rendu gardé : ref sans extension"""
+    cc,L,H,se,doux,halos,fin=pickle.load(open(ref+'.pkl','rb')); st=style(L,H,seuils=se,doux=doux); im=st.cl(st.grade(st.load(ref+'.exr'),cc,fin)); p=st.load(ref+'.exr')
+    for h in halos: im=halo(st,im,p,cc,L,H,*h)
+    cv2.imwrite(sortie,np.uint8(np.clip(im,0,1)*255)[...,::-1],[1,94])
 # ------------------------------------------------------------------ mobilier de rue des anciens décors
 def lampadaire(x,y,h=17,allume=True):
     tube([([(x,y,0),(x,y,h)],.17)],1,B.mat('lampad','#27405a',rough=.4),'lampad',95,1); q=B.grid((-1.3,)*3,(1.3,)*3,.10); v,f=B.mesh(B.ell(q[0],(0,0,0),(1.,1.,1.)),q[1],.10); B.obj('globe',v+A(x,y,h+.8),f,B.mat('globe','#fff0c0',emit=5. if allume else 0),96)

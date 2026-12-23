@@ -79,3 +79,7 @@ Enzo, Kévin, Lucas, Moussa, Jordan : `persos/groupe2/` (mode d'emploi dans son 
 - Validés par Kilyan : bras des 12, manche de Karim, ongles.
 - Demandés, en attente de validation : pouce régulier de la base au bout avec un simple pli ; trot pour la course normale (buste 10 à 15°), sprint à 25° au maximum ; city filmé de plus haut et de plus loin ; Mehdi ne joue pas dans le match.
 - Bande dorée de Moussa : cran corrigé (l'ourlet suit maintenant les vrais poids du bras dans `persos.py`).
+
+## Validés le 23/12, 19 h 01
+- Pouce, trot, bande dorée de Moussa, places du city.
+- City vide et city blindé : images finales dans `decors/images/`. Pas de lot 2 ni de groupe 3 sans l'accord de Kilyan.
