@@ -1,6 +1,8 @@
 # v2 (23/12, 14 h 15) : « faut choquer ». Montage et mise en scène refaits, même voix
 Demande de Kilyan : améliorer le montage et la mise en scène, avec les nouveaux designs. En attente de son « go ».
 
+**v3, 16 h 50 : « ralentit un peu au début, on a même pas le temps de comprendre ».** La voix démarre 1,6 s plus tard, la vue du ciel est enlevée. Chute 1 s, foule 1,15 s, rembobinage 0,4 s avec « REGARDE BIEN. », passement 0,85 s, crochet 1,1 s, chute entière 1,15 s, visage 0,9 s. Règle à garder : au début, pas de plan de moins de 0,8 s environ, sauf une transition. Les temps du tableau sont ceux de la v2 : ajouter 1,6 s après 5 s.
+
 | Temps | Image | Pourquoi |
 |---|---|---|
 | 0 à 0,4 s | la chute, vue du dessus : Rayan s'écrase tête en bas vers nous | on voit enfin l'humiliation, dès la 1re image |

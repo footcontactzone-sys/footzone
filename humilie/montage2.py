@@ -2,7 +2,7 @@
 python3 montage2.py SORTIE.mp4 DOSSIER_HD FILM.mp4 voix.mp3 [--fixes 0,1.2]     DOSSIER_HD : chute/ foule/ drib/ hum/ (dessins stylés en jpg)"""
 import sys,os,glob,math; A_=sys.argv[1:]; FX_=None
 if '--fixes' in A_: q=A_.index('--fixes'); FX_=[float(x) for x in A_[q+1].split(',')]; del A_[q:q+2]
-OUT_,HD,FILM,VOIX_=A_[:4]; sys.argv=['x',OUT_,'-','-']; from montage import *
+OUT_,HD,FILM,VOIX_=A_[:4]; sys.argv=['x',OUT_,'-','-']; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from decoupe import *; from montage import *
 from decoupe import *
 if __name__=='__main__':
     def lis(p,k):
@@ -45,13 +45,13 @@ if __name__=='__main__':
         MT.ENV1,MT.ENV2,MT.PIN,MT.LOGO=E1,E2,PIN2,LOGO2; k=int((t-T5)*12+1e-6); f=affiche(t,pr(HM,k),pr(HR,14+(k%22 if k%22<12 else 22-k%22))); pop(GRAT,f,t-mot('app'),1.15); return f
     def image2(i):
         t=i/FPS; e=1e-6
-        if t<B0-e: k=3 if t<.08 else 4 if t<.25-e else 5+int((t-.25)*12+e); f=chute(k,t,.25); HUM.pose(f)
-        elif t<RW-e: u=t-B0; k=int(u*12+e); dx,dy=sec(t,B0,18,.4); f=tf(pr(FB,k),1.02+.09*u/(RW-B0),560,1000,dx,dy); pop(DEV,f,u-.04,1.18)
-        elif t<P3-e: n=int(round((t-RW)*24)); f=rembob([pr(FB,3),pr(CA,7),pr(CA,4),pr(DR,38),pr(DR,27)][min(n,4)],n)
+        if t<B0-e: k=3 if t<.21-e else 4 if t<IMP-e else 5+int((t-IMP)*10+e); f=chute(k,t,IMP); f=tf(f,1.+.05*t/IMP,540,1000) if t<IMP-e else f; HUM.pose(f)
+        elif t<RW-e: u=t-B0; k=int(u*9+e)%10; dx,dy=sec(t,B0,18,.4); f=tf(pr(FB,k),1.02+.09*u/(RW-B0),560,1000,dx,dy); pop(DEV,f,u-.04,1.18)
+        elif t<P3-e: n=int(round((t-RW)*24)); f=rembob([pr(FB,3),pr(FB,1),pr(CA,8),pr(CA,6),pr(CA,4),pr(CA,2),pr(DR,40),pr(DR,37),pr(DR,32),pr(DR,26)][min(n,9)],n)
         elif t<P4_-e: f=pr(DR,18+min(11,int((t-P3)/(P4_-P3)*12+e)))
         elif t<CH-e:
             k=30+min(3,int((t-P4_)/(FLASH-P4_)*4+e)) if t<FLASH-e else 34 if t<FLASH+.08 else 35+min(6,int((t-FLASH-.083)/(CH-FLASH-.083)*7+e)); dx,dy=sec(t,FLASH,20,.25); f=tf(pr(DR,k),1.+(.03 if t>=FLASH else 0),540,960,dx,dy)
-        elif t<D0-e: k=1+int((t-CH)*12+e); f=chute(k,t,CH+4/12.)
+        elif t<D0-e: k=1+int((t-CH)*VC+e); f=chute(k,t,IMP2)
         elif t<C0-e: u=(t-D0)/(C0-D0); q=1-(1-min(1,u*1.25))**3; f=tf(pr(CD,0),2.3-1.22*q,430,420,60*(1-q),300-140*q,-14*(1-q))
         elif t<R0-e: u=(t-C0)/(R0-C0); f=tf(pr(CC,int(u*11.99)),1.+.07*u,520,850)
         elif t<T3-e: n=int(round((t-R0)*24)); f=cp[min(n,len(cp)-1)].copy(); u=(t-R0)/(R1-R0) if t<R1-e else (t-R1)/(T3-R1); f=tf(f,1.+.05*u,540,1000)
@@ -70,7 +70,7 @@ if __name__=='__main__':
         u=t-mot('cousins')
         if 0<=u<.13: f=blanc(f,.8-.8*u/.13)
         return f
-    S2=[(sh(3.08),D0,SAIS),(C0,R0,COMM),(mot('footzone')-.02,R1,FOOTZ),(R1,T3,ANON),(R1+.12,T3,VRAI),(V0+.04,V1,VOTE),(F0+.40,F1,TRAU)]
+    S2=[(RW,P3+.42,Calque([([('REGARDE BIEN.',BL)],132)],372)),(sh(3.08),D0,SAIS),(C0,R0,COMM),(mot('footzone')-.02,R1,FOOTZ),(R1,T3,ANON),(R1+.12,T3,VRAI),(V0+.04,V1,VOTE),(F0+.40,F1,TRAU)]
     ph=lambda a,b:not(a>=V0-.02 and b<=V1+.02)
     S2+=[(T3+.05,sh(8.74),sous('TU CHOISIS ','TON CITY')),(sh(8.74),sh(9.78),sous('TU REGARDES ','LE CLASSEMENT')),(sh(9.78),V0,sous('LES MEILLEURS ','DU TERRAIN')),(V1,M0,sous('PREMIER : ','MEHDI')),(F1,mot('rayan')-.04,sous('IL A ','UN PRÉNOM')),(mot('rayan')-.04,mot('trois'),sous('SEPTIÈME : ','RAYAN')),(mot('trois'),K0,sous('3 VOTES, ','QUE SES COUSINS')),(mot('il',2),T5,Calque([([('IL DEMANDE',BL)],118),([('LA REVANCHE',JA)],168)],1300,ecart=1.10))]
     if FX_ is not None:

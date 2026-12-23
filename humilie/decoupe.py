@@ -1,3 +1,6 @@
-"""instants du montage v2, partagés par l'image (montage2.py) et le son (son2.py)"""
+"""instants du montage v2, partagés par l'image (montage2.py) et le son (son2.py). Début ralenti le 23/12 à 16 h 50 (« on a même pas le temps de comprendre »)"""
+import os
+DV=1.6; os.environ['FZ_DEC']=str(DV)                     # la voix démarre après la chute et la foule
 C=lambda t:round(t*24)/24
-B0,RW,P3,P4_,CH,D0,C0,R0,R1=C(.42),C(1.10),C(1.30),C(1.95),C(2.72),C(3.62),C(4.02),C(4.95),C(5.92); V0,V1=C(10.82),C(11.96); M0,M1=C(12.62),C(13.13); F0,F1=C(13.13),C(14.27); K0=C(17.68); FLASH=C(2.24)
+IMP=C(.5); B0,RW,P3,P4_,CH,C0,R0,R1=C(1.0),C(2.15),C(2.55),C(3.40),C(4.50),C(5.65),C(4.95+DV),C(5.92+DV); D0=C0; VC=9.                      # VC : dessins par seconde de la chute entière
+IMP2=C(CH+4/VC); V0,V1=C(10.82+DV),C(11.96+DV); M0,M1=C(12.62+DV),C(13.13+DV); F0,F1=C(13.13+DV),C(14.27+DV); K0=C(17.68+DV); FLASH=C(2.24+DV)

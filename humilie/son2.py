@@ -3,7 +3,7 @@ import sys,os,json,subprocess,numpy as np
 from scipy.io import wavfile
 from scipy.signal import butter,sosfiltfilt; from scipy.ndimage import uniform_filter1d
 ICI=os.path.dirname(os.path.abspath(__file__))+'/'; SFX=ICI+'../sfx/'; SR=48000; OUT,SCENE=sys.argv[1:3]; VOIX=sys.argv[3] if len(sys.argv)>3 else None
-sys.path.insert(0,ICI); from temps import *; N=int(round(FIN*SR))
+sys.path.insert(0,ICI); import decoupe; from temps import *; N=int(round(FIN*SR))
 M=[(m['text'].lower().strip('.,'),sh(m['start']),sh(m['end'])) for m in MOTS]
 def lire(p,ch=1): x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',p,'-ac',str(ch),'-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32).astype(np.float64); return x.reshape(-1,ch) if ch>1 else x
 db=lambda v:10**(v/20); rms=lambda x:20*np.log10(np.sqrt((x**2).mean())+1e-9); lisse=lambda e,d:uniform_filter1d(e,int(d*SR),mode='nearest')
@@ -38,11 +38,11 @@ def ohhh(d=1.1,n=22,graine=3):
         e=np.clip((t-dec)/.07,0,1)*np.clip((d-t)/(d*.55),0,1)**.9; pan=r.uniform(.15,.85); v=un(v)*e*r.uniform(.6,1); L+=np.stack([v*(1-pan),v*pan],1)
     h=TT(.7); ir=np.stack([lp(r.normal(0,1,len(h)),3600)*exp(-h*7) for _ in(0,1)],1); ir/=np.sqrt((ir**2).sum(0)); w=np.stack([fftconvolve(L[:,c],ir[:,c])[:len(t)] for c in(0,1)],1); return un(L+.45*w*np.abs(L).max()/np.abs(w).max())
 sc=lire(SCENE,2); def_=lambda a,b:np.stack([bord(sc[int(a*SR):int(b*SR),c]) for c in(0,1)],1)
-IMP=.25; IMP2=CH+4/12.; IMP3=F0+4/7.
+IMP3=F0+4/7.
 # 1. chute + foule
-pose(F,impact(),IMP,db(-5)); O=ohhh(); pose(F,O,IMP+.08,db(-13)); ri=nm(SFX+'rires-foule.mp3'); pose(F,bord(ri[int(.4*SR):int(1.25*SR)],.05,.15),.38,db(-12))
+pose(F,impact(),IMP,db(-5)); O=ohhh(1.5); pose(F,O,IMP+.08,db(-13)); ri=nm(SFX+'rires-foule.mp3'); pose(F,bord(ri[int(.4*SR):int(2.0*SR)],.05,.25),IMP+.16,db(-12))
 # 2. rembobinage, dribble (sons d'origine de la scène, recalés), chute entière
-rb=nm(SFX+'rembobinage.mp3'); pose(F,bord(rb[:int(.42*SR)],.005,.06),RW-.06,db(-11)); pose(S,def_(1.55,2.35),P3,db(-3)); pose(S,def_(2.683,3.35),FLASH-.15,db(-3))
+rb=nm(SFX+'rembobinage.mp3'); pose(F,bord(rb[:int(.52*SR)],.005,.08),RW-.04,db(-11)); pose(S,def_(1.55,2.35),P3,db(-3)); pose(S,def_(2.683,3.35),FLASH-.15,db(-3))
 pose(F,impact(),IMP2,db(-4.5)); pose(F,ohhh(1.35,24,8),IMP2+.07,db(-14)); pose(F,bord(ri[int(1.2*SR):int(2.9*SR)],.10,.7),IMP2+.22,db(-15.5))
 t=TT(1.35); ac=(sin(2*pi*5150*t)+.5*sin(2*pi*5163*t))*np.clip(t/.10,0,1)*np.clip((1.35-t)/.9,0,1)**1.5; pose(F,un(ac),D0-.05,db(-33))                             # oreilles qui sifflent
 # 3. vrai plan filmé : air du dehors, un petit choc à chaque coupe
