@@ -1,4 +1,4 @@
-# FootZone : à lire en premier (sauvegarde du 23/12/2026, 19 h 30)
+# FootZone : à lire en premier (sauvegarde du 23/12/2026, 21 h)
 Ce dossier sert à reprendre le projet dans n'importe quelle nouvelle conversation, même si la mémoire de Claude est pleine.
 **À dire à Claude dans une nouvelle conversation :** « Lis le dossier journal/ de la branche studio du dépôt footcontactzone-sys/footzone, puis reprends. »
 
@@ -11,7 +11,7 @@ Ce dossier sert à reprendre le projet dans n'importe quelle nouvelle conversati
 | `3D.md` | persos, décors, objets, outils 3D et temps de calcul |
 | `TACHES-PROGRAMMEES.md` | ce qui tourne tout seul |
 | `CONVERSATION-AVIS-3D.md` | résumé de la conversation d'avis et de prompts 3D : décisions, leçons, prompts prêts |
-| `CONVERSATION-*.md` | le résumé de chaque autre conversation FootZone |
+| `CONVERSATION-*.md` | pour les autres conversations FootZone, quand elles auront écrit leur résumé (voir en bas) |
 | `../voix/TEXTES.md` | toutes les voix de Mehdi et leur texte exact |
 
 ## Le projet en 5 lignes

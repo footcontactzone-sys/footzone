@@ -27,7 +27,7 @@ for i,q in enumerate(MANGE): pose(F,croc(i),q-.03,db(-10)); pose(F,gonfle(.24,13
 bo=nm(SFX+'vineboom1.mp3'); bo=bo[max(0,int(np.argmax(np.abs(bo)>.1))-200):]; pose(F,bo,MANGE[3]+.10,db(-9)); pose(F,wh(.22,500,5200),TF-.10,db(-19)); pose(F,wh(.22,500,5200),TB-.10,db(-19)); pose(F,plof(2),TG+.08,db(-9)); [pose(F,tinte(1800+350*i,.35),TG+.09+.05*i,db(-24)) for i in range(3)]; pose(F,bo,mot('buffet')+.02,db(-8.5))
 tap=nm(SFX+'ui-tap.mp3'); po=nm(SFX+'ui-pop.mp3'); su=nm(SFX+'ui-succes.mp3'); pose(F,wh(.24,500,5200),TA-.10,db(-19)); pose(F,po,A3,db(-19)); pose(F,tap,A4-.06,db(-18)); pose(F,tap,A5-.08,db(-18)); pose(F,su,A5,db(-17))
 t=TT(TR-TV); pose(F,bord(un(lp(rg.normal(0,1,len(t)),700,1)),.05,.12),TV,db(-28)); pose(F,wh(.24,500,5200),TV-.10,db(-19)); pose(F,wh(.22,700,6000),TR-.08,db(-17))
-for i in range(6): t=TT(.16); pose(F,un(bp(rg.normal(0,1,len(t)),300,2600)*exp(-t*38)+.6*sin(2*pi*85*t)*exp(-t*30)),TR+.05+i*.25,db(-20))
+for i in range(9): t=TT(.16); pose(F,un(bp(rg.normal(0,1,len(t)),300,2600)*exp(-t*38)+.6*sin(2*pi*85*t)*exp(-t*30)),TR+.05+i*.25,db(-20))
 sn=nm(A2D+'snipe.wav'); pose(F,sn,mot('part')-.02,db(-9)); ah=nm(A2D+'ahhh-seul.mp3'); e_=np.interp(np.arange(len(ah))/SR,[0,.65,1.0],[1,1,0]); pose(F,ah*e_,mot('hein')+.20,db(-9))
 pose(F,wh(.24,500,5200),TI-.10,db(-19))
 for k in range(11): t=TT(.05); pose(F,bord(bp(rg.normal(0,1,len(t)),2200,5200)*exp(-t*120),.0005,.01)*1.,TK0+(TK1-TK0)*k/10,db(-6 if k<10 else -4)*.5)

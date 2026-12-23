@@ -34,8 +34,8 @@ def appli(t):
     R=f[Y0:H,X0:X0+LE]; R[:]=np.uint8(g*TELG+R*(1-TELG)); DO(None,f,(BT[0],BT[1]-2),(t-A5+.26)/.36); DO(None,f,(201,446),(t-A4+.24)/.34); BANDE3.pose(f); EXEMPLE.pose(f); return f
 MENTION=Calque([([('appli gratuite',JA)],50)],216,cx=520,ombre=.75); G3_=ICI2+'/../3d/'
 ACC=Calque([([("WESH, T'AS MANGÉ",BL)],128),([('TROIS BÛCHES',JA)],150),([('ET LA DINDE ENTIÈRE',BL)],116)],366,ecart=1.10,maxi=960)
-TIT=Calque([([('T\'AS MANGÉ ',BL),('LE BUFFET.',JA)],210)],420,maxi=1000); LOGO3=image(G3_+'logo_word.png',540,1530,400); APP3=Calque([([('FOOTZONE.APP',JA)],104)],1674); BOOM=Calque([([('MATCH DEMAIN',JA)],100)],300) if False else None
-COUV=im('Z0'); OMB=np.float32(1-.80*np.clip((YY-1330)/330,0,1)**1.2-.50*np.clip((520-YY)/420,0,1))[...,None]; COUV=np.uint8(COUV*OMB+np.float32(rgb(NUIT))*(1-OMB))
+TIT=Calque([([('LE BUFFET,',BL)],168),([("C'EST TOI.",JA)],196)],412,ecart=1.08,maxi=960); LOGO3=image(G3_+'logo_word.png',540,1530,400); APP3=Calque([([('FOOTZONE.APP',JA)],104)],1674); BOOM=Calque([([('MATCH DEMAIN',JA)],100)],300) if False else None
+COUV=im('Z0'); OMB=np.float32(1-.80*np.clip((YY-1240)/280,0,1)**1.2-.50*np.clip((520-YY)/420,0,1))[...,None]; COUV=np.uint8(COUV*OMB+np.float32(rgb(NUIT))*(1-OMB))
 def couverture(t):
     u=t-T6; v=t-T7; z=1.03+.27*(1-min(1,u/.13))**2-.03*min(1,u/1.5) if v<0 else 1.+.03*v/1.95; dx,dy=[a+b for a,b in zip(sec(t,T6,22,.25),sec(t,T7,38,.35))]; f=tf(COUV,z,540,1000,dx,dy)
     if u<.10: f=blanc(f,.8*(1-u/.10))
@@ -57,8 +57,8 @@ def image2(i):
     elif t<TV-e: f=appli(t)
     elif t<TR-e: n=int(round((t-TV)*24)); u=(t-TV)/(TR-TV); f=tf(CP[min(n,len(CP)-1)],1.10-.10*(1-(1-u)**3),540,960); f=blanc(f,.9*(1-(t-TV)/.16)) if t-TV<.16 else f
     elif t<TI-e:
-        u=t-TR; k=min(15,int(u*12+e)); f=tf(im('C%d'%k),1.+(.03 if t>=mot('part') else 0),540,960,*sec(t,mot('part'),18,.25)); f=blanc(f,.7*(1-u/.10)) if u<.10 else f; a_=(t-TR)-16/12.
-        if a_>=0: f=tf(im('C15'),1.+.10*min(1,a_/.5),470,900)
+        u=t-TR; k=min(27,int(u*12+e)); f=tf(im('C%d'%k),1.+(.03 if t>=mot('part') else 0),540,960,*sec(t,mot('part'),18,.25)); f=blanc(f,.7*(1-u/.10)) if u<.10 else f; a_=(t-TR)-28/12.
+        if a_>=0: f=tf(im('C27'),1.+.06*min(1,a_/.34),540,960)
     elif t<T6-e: k=0 if t<TK0 else min(10,int((t-TK0)/(TK1-TK0)*10+e)); u=(t-TI)/(T6-TI); f=tf(im('I%d'%k),1.+.05*u,520,1000,*(sec(t,TK1,14,.25)))
     else: f=couverture(t)
     SIG.pose(f)
