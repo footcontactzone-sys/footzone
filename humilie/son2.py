@@ -20,6 +20,8 @@ if VOIX:
             if q==w: G[int((a_-.03)*SR):int((b_+.05)*SR)]=np.maximum(G[int((a_-.03)*SR):int((b_+.05)*SR)],db(g))
     G[int(sh(13.75)*SR):int(sh(18.85)*SR)]*=db(1.2); vo*=lisse(G,.03)                            # blagues un peu plus fortes
     vo*=db(-17.5)/np.sqrt((vo[np.abs(lisse(np.abs(vo),.05))>.02]**2).mean())                     # voix à -17,5 dB en moyenne
+if VOIX:                                                                                        # « Footzone point app » : la fin de la prise est inaudible, on la remplace par une prise nette de la même voix
+    T6=decoupe.T6; i=int((T6-.06)*SR); vo[i-int(.02*SR):i]*=np.linspace(1,0,int(.02*SR)); vo[i:]=0; pa=wavfile.read(ICI+'point-app.wav')[1].astype(float); i=int(T6*SR); vo[i:i+len(pa)]+=pa*db(1.5)
 S=np.zeros((N,2)); F=np.zeros((N,2)); m_=np.zeros((N,2)); nm=lambda p:(lambda x:x/np.abs(x).max())(lire(p)); un=lambda x:x/np.abs(x).max(); T_=np.arange(N)/SR
 from scipy.signal import sosfilt,fftconvolve
 rg=np.random.default_rng(5); bp=lambda x,a,b,o=2:sosfilt(butter(o,[a/(SR/2),b/(SR/2)],'band',output='sos'),x); lp=lambda x,a,o=2:sosfilt(butter(o,a/(SR/2),'low',output='sos'),x); TT=lambda d:np.arange(int(d*SR))/SR
@@ -54,12 +56,13 @@ for i,a in enumerate((.08,.20,.31,.44,.56)): pose(F,po,V0+a,db(-19-i*.6))
 pose(F,un(impact(.5)),M0,db(-13)); r_=wh(.30,300,3000)[::-1]*np.linspace(.2,1,int(.30*SR)); pose(F,r_,F0-.22,db(-15)); pose(F,un(impact(.6)),F0,db(-11)); et=lambda x,f=520:np.stack([lp(x[:,c],f) for c in(0,1)],1); pose(F,un(et(np.repeat(impact(.3)[:,None],2,1),300)),IMP3,db(-7)); pose(F,un(et(ohhh(1.0,18,12),620)),IMP3-.10,db(-14))
 for a in(.10,.30,.78,.96): t=TT(.16); pose(F,un(sin(2*pi*cumsum(52+26*exp(-t*40))/SR)*exp(-t*24)),F0+a,db(-9))                                                  # coeur qui bat
 t=TT(F1-F0); pose(F,bord(sin(2*pi*3900*t),.05,.15),F0,db(-38))
-bo=nm(SFX+'vineboom1.mp3'); bo=bo[max(0,int(np.argmax(np.abs(bo)>.1))-200):]; pose(F,bo,mot('prénom')+.02,db(-9.5)); pose(F,nm(ICI+'../anim2/snipe.wav'),mot('cousins'),db(-9))
+bo=nm(SFX+'vineboom1.mp3'); bo=bo[max(0,int(np.argmax(np.abs(bo)>.1))-200):]; pose(F,bo,T7,db(-6.5)); pose(F,bord(ri[int(.4*SR):int(2.3*SR)],.05,.5),T7+.10,db(-12)); pose(F,un(impact(.4)),T6-.02,db(-14)); pose(F,bo,mot('prénom')+.02,db(-9.5)); pose(F,nm(ICI+'../anim2/snipe.wav'),mot('cousins'),db(-9))
 ah=nm(ICI+'../anim2/ahhh-seul.mp3'); e=np.interp(np.arange(len(ah))/SR,[0,.62,1.0],[1,1,.0]); pose(F,ah*e,T4+.02,db(-7))
 t=np.arange(int(.5*SR))/SR; bruit=rg.normal(0,1,len(t)); w2=sosfiltfilt(butter(2,[400/(SR/2),5000/(SR/2)],'band',output='sos'),bruit)*np.sin(np.pi*np.clip(t/.32,0,1))**2; w2/=np.abs(w2).max(); pose(F,w2,T5-.14,db(-17)); gr=np.sin(2*np.pi*np.cumsum(42+90*np.exp(-t*22))/SR)*np.exp(-t*9)*np.minimum(1,t/.002); pose(F,gr,T5+.12,db(-12))
 # musique : elle tape dès le rembobinage, se coupe net sur la chute, revient avec l'appli, s'étouffe pendant le flashback
 mu=lire(SFX+'musique-drill.mp3',2); mu=mu/np.sqrt((mu**2).mean())*db(-24.5); a_=np.zeros((N,2)); pose(a_,mu,P3,1.); b_=np.zeros((N,2)); pose(b_,mu,R0,1.)
 port=lambda a,b,x,y:np.clip((T_-a)/x,0,1)*np.clip((b-T_)/y,0,1); ev1=port(P3,IMP2,.04,.02); ev2=port(R0+.05,F0,.30,.03)+port(F1,FIN,.05,.7); m_=a_*ev1[:,None]+b_*ev2[:,None]+et(b_,240)*(port(F0,F1,.05,.05)*.8)[:,None]
+m_*=(1-port(T6-.10,T7,.10,.01))[:,None]                                                         # silence musique : on n'entend que « Footzone point app »
 env=lisse(np.abs(vo),.12); duck=1-.45*np.clip(env/.05,0,1); m_*=lisse(duck,.08)[:,None]
 F*=(1-.30*np.clip(lisse(np.abs(vo),.10)/.05,0,1))[:,None]                                         # la voix passe devant les bruitages
 x=vo[:,None]+S+F+m_; cr=np.abs(x).max(); LIM=db(-1.5)

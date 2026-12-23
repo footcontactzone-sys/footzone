@@ -43,7 +43,15 @@ if __name__=='__main__':
     import montage as MT; PIN2=image(G3+'logo_pin.png',540,1378,56); LOGO2=image(G3+'logo_word.png',540,1446,390); E1=Calque([([('ENVOIE ÇA À CELUI',BL)],122)],1186); E2=Calque([([("QUI T'A MIS ",BL),('DANS LE VENT',JA)],122)],1306)
     MENTION=Calque([([('appli gratuite',JA)],50)],216,cx=520,ombre=.75)
     def fin(t):
-        MT.ENV1,MT.ENV2,MT.PIN,MT.LOGO=E1,E2,PIN2,LOGO2; k=int((t-T5)*12+1e-6); f=affiche(t,pr(HM,k),pr(HR,14+(k%22 if k%22<12 else 22-k%22))); pop(GRAT,f,t-mot('point'),1.15); return f
+        MT.ENV1,MT.ENV2,MT.PIN,MT.LOGO=E1,E2,PIN2,LOGO2; k=int((t-T5)*12+1e-6); f=affiche(t,pr(HM,k),pr(HR,14+(k%22 if k%22<12 else 22-k%22))); return f
+    # image de fin = couverture de la vidéo (Kilyan, 23/12 17 h 39) : tout tient dans le carré visible de la grille du profil (y 240 à 1680)
+    COUV=cv2.imread(HD+'/couv.jpg'); OMB=np.float32(1-.80*np.clip((YY-1330)/330,0,1)**1.2-.55*np.clip((520-YY)/420,0,1)); COUV=np.uint8(COUV*OMB.reshape(H,-1,1)+np.float32(rgb(NUIT))*(1-OMB.reshape(H,-1,1)))
+    HUM2=Calque([([("IL T'A ",BL),('HUMILIÉ.',JA)],230)],424,maxi=1000); LOGO3=image(G3+'logo_word.png',540,1530,400); APP3=Calque([([('FOOTZONE.APP',JA)],104)],1674)
+    def couverture(t):
+        u=t-T6; v=t-T7; z=1.03+.27*(1-min(1,u/.13))**2-.03*min(1,u/1.5) if v<0 else 1.+.03*v/1.95; dx,dy=[a+b for a,b in zip(sec(t,T6,22,.25),sec(t,T7,38,.35))]; f=tf(COUV,z,540,1000,dx,dy)
+        if u<.10: f=blanc(f,.8*(1-u/.10))
+        if 0<=v<.12: f=blanc(f,.55*(1-v/.12))
+        pop(LOGO3,f,u-DAPP['footzone'],1.18); pop(APP3,f,u-DAPP['point'],1.22); pop(HUM2,f,v+.02,1.45); return f
     def image2(i):
         t=i/FPS; e=1e-6
         if t<B0-e: k=3 if t<.21-e else 4 if t<IMP-e else 5+int((t-IMP)*10+e); f=chute(k,t,IMP); f=tf(f,1.+.05*t/IMP,540,1000) if t<IMP-e else f; HUM.pose(f)
@@ -64,7 +72,8 @@ if __name__=='__main__':
         elif t<T4-e:
             AP.f=FF[int(t*8)%len(FF)]; f=AP.frame(t); a=[sec(t,mot('prénom')+.02,16,.3),sec(t,mot('cousins'),14,.22)]; dx,dy=[sum(q[j] for q in a) for j in(0,1)]; f=tf(f,1.012 if dx or dy else 1.,540,960,dx,dy)
         elif t<T5-e: k=int((t-T4)*12+e); f=tf(pr(HR,k),1.+.05*(t-T4)/(T5-T4),550,900,*sec(t,T4+5/12.,14,.35))
-        else: f=fin(t)
+        elif t<T6-e: f=fin(t)
+        else: f=couverture(t)
         SIG.pose(f)
         if R0-e<=t<T3-e or t>=T5-e: MENTION.pose(f)
         for a,b,c in S2:
