@@ -1060,6 +1060,8 @@ body,#app{background:var(--bg);}
 #screen-carte{padding-bottom:0;}
 
 /* ---------- bouton + : rond plein, sans halo ---------- */
+/* dans MyZone, le + est dans l'en-tête : flottant, il cachait les chiffres du profil */
+body[data-tab="profil"] #fabBtn{display:none;}
 .fab{width:56px;height:56px;right:16px;bottom:calc(84px + var(--sab));background:var(--accent);color:var(--on-accent);box-shadow:0 6px 18px rgba(0,0,0,.5);font-size:26px;}
 #assistBtn{background:#1c1f25!important;border:none!important;box-shadow:0 3px 12px rgba(0,0,0,.45);opacity:1!important;color:var(--accent);bottom:calc(84px + var(--sab))!important;}
 
@@ -3387,6 +3389,7 @@ function layoutBrandbars(){
     const C=document.createElement('div'); C.className='zone-title';
     C.innerHTML=`<svg class="brand-mark" viewBox="0 0 200 260" aria-hidden="true"><use href="#fzLogoS"></use></svg><h1>${zoneWord(a,b)}</h1>`;
     const R=document.createElement('div'); R.className='bb-side bb-right'; if(extra)R.appendChild(extra);
+    if(t==='profil')R.insertAdjacentHTML('afterbegin','<button class="bb-icon" id="btnPublier" title="Publier" aria-label="Publier un post" onclick="openCompose()"><i class="ic ic-plus"></i></button>');
     bar.append(L,C,R);
     if(maj){maj.classList.add('bb-sub');bar.after(maj);}
   });
@@ -5451,7 +5454,7 @@ async function loadMatchsCarte(force){
   if(!map||(!force&&state.mcT&&Date.now()-state.mcT<60000))return renderMatchsCarte(); state.mcT=Date.now();
   const {data,error}=await sb.from('matchs').select('id,debut,places,statut,score_a,score_b,created_by,terrain_id,terrains(nom,ville,departement,lat,lng),match_joueurs(count)')
     .gte('debut',new Date(Date.now()-14*864e5).toISOString()).order('debut').limit(400);
-  if(error||!data)return;
+  state.mcErr=!!error||!data; if(state.mcErr){state.mcT=0;return;}
   const ids=[...new Set(data.map(m=>m.created_by).filter(Boolean))], P=new Map();
   if(ids.length){const {data:ps}=await sb.from('profiles').select('id,pseudo,handle,avatar_url,is_bot').in('id',ids.slice(0,200));(ps||[]).forEach(p=>P.set(p.id,p));}
   state.matchsCarte=data.filter(m=>m.terrains&&!P.get(m.created_by)?.is_bot&&!isBlocked(m.created_by)).map(m=>({...m,n:m.match_joueurs?.[0]?.count||0,org:P.get(m.created_by)||null}));
@@ -5494,7 +5497,7 @@ function dessineMatchsCarte(attente){
   const html=`<div class="sheet-handle"></div>
     <div class="section-pad" style="display:flex;justify-content:space-between;align-items:center;"><div style="font-weight:800;font-size:16px;">Les matchs</div>${closeBtn}</div>
     <div class="section-pad" style="display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:10px;">${MC_ETATS.map(([k,l])=>`<button class="pill ${k===v?'active':''}" style="flex-shrink:0;font-size:12.5px;" onclick="setMcVue('${k}')">${l}${par[k].length?` ${par[k].length}`:''}</button>`).join('')}</div>
-    <div class="sheet-body section-pad" id="mcListe" style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">${L0.length?L0.slice(0,60).map(ligne).join(''):`<div style="font-size:13.5px;color:var(--text-dim);padding:14px 0;">${attente&&!state.mcT?'Chargement…':vide}</div>`}</div>`;
+    <div class="sheet-body section-pad" id="mcListe" style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">${L0.length?L0.slice(0,60).map(ligne).join(''):`<div style="font-size:13.5px;color:var(--text-dim);padding:14px 0;">${attente&&!state.matchsCarte.length?'Chargement…':state.mcErr?'Les matchs n\'ont pas pu se charger. <span style="color:var(--accent);cursor:pointer;" onclick="openMatchsCarte()">Réessayer</span>':vide}</div>`}</div>`;
   openSheet('sheetShare',html);
 }
 $all('#screen-carte .pill[data-filter]').forEach(p=>p.addEventListener('click',()=>{
@@ -7666,7 +7669,7 @@ const COACH=[
   {tab:'carte',sel:'#map',t:'Touche un terrain',d:'Sa fiche s\'ouvre : matchs prévus, avis, photos, stories et tchat du terrain.',pos:'center'},
   {tab:'carte',sel:'#chaudBtn',t:'Chaud ce soir 🔥',d:'Dis que t\'es dispo pour jouer aujourd\'hui. Dès que vous êtes 4 autour de ta ville, tout le monde reçoit une notif pour lancer le match.'},
   {tab:'carte',sel:'#btnMatchs',t:'Les matchs ⚽',d:'Tous les matchs à venir, en cours, passés ou annulés, avec le joueur qui les a lancés. Tu peux le rejoindre ou lui écrire.'},
-  {tab:'carte',sel:'#fabBtn',t:'Ajoute ce qui manque',d:'Sur la carte, le bouton + sert à ajouter un terrain. Sur les autres pages, à publier.'},
+  {tab:'carte',sel:'#fabBtn',t:'Ajoute ce qui manque',d:'Sur la carte, le bouton + sert à ajouter un terrain. Sur les autres pages, à publier. Dans MyZone, il est tout en haut.'},
   {tab:'carte',sel:'#bell-carte',t:'Tes notifications',d:'Un joueur rejoint ton match, un bravo, un résultat à confirmer : tout arrive ici.'},
   {tab:'carte',sel:'.navbtn[data-tab="debats"]',t:'ZoneDébat',d:'Débats, sondages, stories et les matchs qui cherchent des joueurs près de toi.'},
   {tab:'carte',sel:'.navbtn[data-tab="scroll"]',t:'Roulette',d:'Les meilleurs clips du foot amateur, à faire défiler. Double-tape pour liker.'},
