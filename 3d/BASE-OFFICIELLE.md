@@ -59,9 +59,16 @@ Enzo, Kévin, Lucas, Moussa, Jordan : `persos/groupe2/` (mode d'emploi dans son 
 - Une fiche peut ajuster une expression pour son perso : `expressions=dict(content=dict(...))`.
 - `gabarit=(largeur, hauteur)` dans une fiche : perso plus trapu ou plus fin (Kévin 1,13).
 
-## Retouches, coudes et course (23/12) : EN ATTENTE DE VALIDATION. Décors du lot 1 seulement après son accord.
+## Retouches, coudes et course (23/12) : retouches d'Enzo, Kévin et Lucas VALIDÉES à 13 h 32 ; coudes et course à refaire (voir plus bas).
 - Coudes : l'avant-bras se retournait d'un demi-tour quand le bras se pliait à fond. Corrigé dans `persos.py` (`charniere`, puis `coudes`), pour tous les persos. Contrôle : `python3 verif_coudes.py` (épaisseur gardée : 96 % au pire, 29 % avant). Les mouvements validés de Mehdi et Rayan sont inchangés.
 - Faire courir n'importe quel perso : `Coureur` dans `persos/groupe2/course2.py`. `poids=1.45` pour un perso lourd.
 - Cheveux longs qui suivent le mouvement : `longueurs=('locks',)` dans la fiche. Le ventre de Kévin suit aussi, avec un léger retard.
 - Cheveux fins (presque pas d'encre entre les mèches) : `teintees(..., fin=True)`.
 - Maillot + short : ajouter `sous_manche`, `sous_short`, `doublure` aux accessoires, sinon la peau ou la doublure peut dépasser en pleine course.
+
+## Bras simples (`bras.py`, 23/12) : essai sur Rayan seulement, EN ATTENTE DE VALIDATION
+- Demande de Kilyan (13 h 48) : une ligne qui s'affine de l'épaule au poignet, un seul angle doux dehors, un petit pli dedans, ni os ni muscle ; coude jamais plus large que le haut du bras ; manche environ 1,3 fois le bras, même bras levé.
+- Activer : `perso('rayan', bras='v2')`. Sans cette clé, rien ne change (les 12 et les vidéos terminées restent comme avant).
+- Test : `persos/groupe2/test_bras.py`, planche `bras_rayan.jpg`. S'il refuse : garder la version ronde du matin en réduisant juste la boule.
+- Après son accord : appliquer aux 12 (vestes et sweats à traiter), puis refaire la course en écartant un peu le coude et la main, pour toujours voir un bout d'avant-bras ou le poing de dos.
+- Décors et objets du lot 1 : `decors/LISEZMOI.md`.
