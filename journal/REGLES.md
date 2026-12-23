@@ -53,3 +53,8 @@ Il n'aime pas se répéter : relire avant chaque vidéo. Détails dans `../refer
 ## L'appli
 - Chaque nouvelle fonction met à jour, dans la même PR : l'assistant (`KB_PLUS`), « Quoi de neuf » (`fz_nouveautes`) et la visite guidée si besoin.
 - Monter la version du cache dans `sw.js` à chaque changement.
+
+## Ajouté le 23/12 à 21 h 40 (course de la bûche)
+- **Bras** : continu de l'épaule à la main sur toutes les images. Regarder chaque dessin d'un plan où un perso plie les bras, en grand, pas seulement une planche en petit. Lancer `3d/verif_manches.py` avant.
+- **Course** : toujours le trot validé (torse à 12°, `mouvements/trot.py`). Quand il court, il souffre un peu mais il n'a jamais l'air énervé (`peine(k)` dans `buche3d/course_buche.py`).
+- Quand un plan est refusé : recalculer seulement ce plan, le montrer, puis refaire la vidéo avec la même voix et le même montage.
