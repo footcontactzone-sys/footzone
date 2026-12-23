@@ -37,8 +37,8 @@ def sifflet(s):
     """sifflet de coach au bout d'un cordon rouge"""
     n,I=s.n,s.I; P=[]
     for sd in(-1,1):
-        u=np.linspace(0,1,14); X=sd*.36*(1-u)**.8+sd*.02; Z=8.12-1.05*u; P.append((np.array([AC.touche(s,s.dtop,A(a,0,b),A(0,-1,0))+A(0,-.045,0) for a,b in zip(X,Z)]),.036))
-    s.lie(B.tubes(P,B.mat(n+'cordon','#dc2626',rough=.7),n+'cordon',I+7),'chest'); c=P[0][0][-1]+A(-.02,-.07,-.17); q=B.grid((-.35,-.25,-.25),(.35,.25,.25),.018); p=q[0]; d=B.su(np.maximum(np.hypot(p[...,0]+.04,p[...,2])-.13,np.abs(p[...,1])-.085),B.box(p,(.13,0,.075),(.15,.075,.045),.02),.03); d=np.maximum(d,-np.maximum(np.hypot(p[...,0]+.04,p[...,2]-.12)-.05,np.abs(p[...,1])-.05)); v,f=B.mesh(d,q[1],.018); s.lie(B.obj(n+'sifflet',v+c,f,B.mat(n+'siff','#facc15',rough=.3,spec=.7),I+8),'chest')
+        u=np.linspace(0,1,14); X=sd*.36*(1-u)**.8+sd*.02; Z=8.12-1.05*u; P.append((np.array([AC.touche(s,s.dtop,A(a,0,b),A(0,-1,0))+A(0,-.062,0) for a,b in zip(X,Z)]),.036))
+    s.lie(B.tubes(P,B.mat(n+'cordon','#dc2626',rough=.7),n+'cordon',I+7),'top'); c=P[0][0][-1]+A(-.02,-.07,-.17); q=B.grid((-.35,-.25,-.25),(.35,.25,.25),.018); p=q[0]; d=B.su(np.maximum(np.hypot(p[...,0]+.04,p[...,2])-.13,np.abs(p[...,1])-.085),B.box(p,(.13,0,.075),(.15,.075,.045),.02),.03); d=np.maximum(d,-np.maximum(np.hypot(p[...,0]+.04,p[...,2]-.12)-.05,np.abs(p[...,1])-.05)); v,f=B.mesh(d,q[1],.018); s.lie(B.obj(n+'sifflet',v+c,f,B.mat(n+'siff','#facc15',rough=.3,spec=.7),I+8),'top')
 def dessin_paquet():
     """imprimé inventé : bandes, chips dessinées, mot « CHIPS » (aucune marque)"""
     from PIL import Image,ImageDraw,ImageFont; W,H=600,840; im=Image.new('RGB',(W,H),'#f97316'); d=ImageDraw.Draw(im); r=np.random.default_rng(3)

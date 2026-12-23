@@ -463,7 +463,7 @@ class Char:
         from scipy.spatial import cKDTree
         V,b=s.bas_; v=q['v']; V0=out.copy()
         if 'haut_' not in b: b['haut_']=np.where(b['v'][:,2]>4.0)[0]; me=b['o'].data; ix=np.empty(len(me.loops),np.int32); me.loops.foreach_get('vertex_index',ix); b['F']=ix.reshape(-1,4)
-        if 'our_' not in q: q['our_']=np.where((v[:,2]<6.0)&(np.abs(v[:,0])<1.15))[0]; r=v-A(0,.03,0); r[:,2]=0; ext=(q['n']*r).sum(1)>-.02; q['mg_']=np.where(ext,.13,.035) if s.c['type']!='sweat' else np.full(len(v),.05); q['pd_']=ss1(6.0,5.75,v[:,2])
+        if 'our_' not in q: q['our_']=np.where((v[:,2]<6.0)&(np.abs(v[:,0])<1.15))[0]; r=v-A(0,.03,0); r[:,2]=0; ext=(q['n']*r).sum(1)>-.02; q['mg_']=np.where(ext,.13,.035)*s.c.get('marge',1.) if s.c['type']!='sweat' else np.full(len(v),.05); q['pd_']=ss1(6.0,5.75,v[:,2])
         o,F=q['our_'],b['F']; fn=np.cross(V[F[:,2]]-V[F[:,0]],V[F[:,3]]-V[F[:,1]]); N=np.stack([np.bincount(F.ravel(),np.repeat(fn[:,k],4),len(V)) for k in range(3)],1); N/=np.linalg.norm(N,axis=1)[:,None]+1e-9; h=b['haut_']; T=cKDTree(V[h]); G=s.lisse.get(q['o'].name); PM=np.array(s.B['pelvis']); c0=PM[:3,:3]@A(0,.03,5.5)+PM[:3,3]; ax_=PM[:3,:3]@A(0,0,1)
         for tour in range(5):
             d,i=T.query(out[o],k=60); nl=N[h[i]].mean(1); i=i[:,:4]; n=N[h[i]].mean(1); n/=np.linalg.norm(n,axis=1)[:,None]+1e-9; e=((out[o]-V[h[i]].mean(1))*n).sum(1); w=out[o]-c0; w-=np.outer(w@ax_,ax_); w/=np.linalg.norm(w,axis=1)[:,None]+1e-9; w=.60*w+.60*nl; w/=np.linalg.norm(w,axis=1)[:,None]+1e-9; pen=np.where(d[:,0]<.75,np.clip(q['mg_'][o]-e,0,.55),0)*q['pd_'][o]/np.clip((n*w).sum(1),.45,1); D=np.zeros_like(out); D[o]=w*np.minimum(pen,.40)[:,None]
@@ -517,14 +517,17 @@ class Char:
         def bone(a0,b0,a,b,s0,s1):
             def fr(a,b,q): z=unit(b-a); x=unit(np.array(q,float)-z*np.dot(q,z)); M=np.eye(4); M[:3,0]=x; M[:3,1]=np.cross(z,x); M[:3,2]=z; M[:3,3]=a; return M
             return Matrix((fr(a,b,s1)@np.linalg.inv(fr(a0,b0,s0))).tolist())
+        def charniere(a,b,c,pole):
+            """sens « devant » du deuxième os (avant-bras, tibia), déduit du premier par la charnière : sans ça, articulation pliée à fond, le deuxième os se retournait d'un demi-tour et écrasait le coude"""
+            z,z2=unit(b-a),unit(c-b); q=-np.array(pole,float); x=unit(q-z*np.dot(q,z)); y=np.cross(z,x); x2=np.cross(y,z2); return x2 if np.linalg.norm(x2)>1e-3 else q
         bend={}; s.world={}
         for sd in(-1,1):
             k='l' if sd<0 else 'r'; tgt=np.array(P.get('hand'+k,(sd*.42,-.12,-3.18)),float); el=ss1(-.6,2.6,tgt[2])*.42; S=V3(B['chest'],J['s',sd]+A(-sd*el*.25,0,el)); T=V3(B['chest'],J['s',sd]+tgt); pole=D3(C,P.get('elb'+k,(sd*.35,1,-.2))); E,W=ik(S,T,L_BRAS,L_AV,pole)
-            B['up',sd]=bone(J['s',sd],J['e',sd],S,E,(0,-1,0),-pole); B['fore',sd]=bone(J['e',sd],J['w',sd],E,W,(0,-1,0),-pole); bend['e',sd]=1-np.dot(unit(E-S),unit(W-E))
+            B['up',sd]=bone(J['s',sd],J['e',sd],S,E,(0,-1,0),-pole); B['fore',sd]=bone(J['e',sd],J['w',sd],E,W,(0,-1,0),charniere(S,E,W,pole)); bend['e',sd]=1-np.dot(unit(E-S),unit(W-E))
             z=-unit(W-E); z=unit(z*.55-D3(C,P['handd'+k])) if 'handd'+k in P else z; y=-(np.asarray(P['paume'+k],float) if 'paume'+k in P else D3(C,P.get('handx'+k,(-sd*.9,-.45,0)))); y=unit(y-z*np.dot(y,z)); M=np.eye(4); M[:3,0]=np.cross(y,z); M[:3,1]=y; M[:3,2]=z; M[:3,3]=W
             for nm,o in s.hand[sd]: o.matrix_world=Matrix(M.tolist()); o.hide_render=(nm!=P.get('main'+k,'relax')) or not getattr(s,'on',True); s.main_=dict(getattr(s,'main_',{}),**{k:P.get('main'+k,'relax')})
             H=V3(B['pelvis'],J['h',sd]); f=P.get('foot'+k,(sd*.55,.06,0,0,sd*.16)); Fr=Matrix.Rotation(f[4],4,'Z')@Matrix.Rotation(f[3],4,'X'); An=V3(root,(f[0],f[1],f[2]+s.sol)); pk=D3(root,P.get('knee'+k,(sd*.18+math.sin(f[4])*.8,-1,0))); K,An=ik(H,An,L_CUI,L_TIB,pk)
-            B['th',sd]=bone(J['h',sd],J['k',sd],H,K,(0,-1,0),pk); B['sh',sd]=bone(J['k',sd],J['a',sd],K,An,(0,-1,0),pk); bend['k',sd]=1-np.dot(unit(K-H),unit(An-K)); up=D3(G,(0,0,-1)); bend['h',sd]=max(0,1-np.dot(up,unit(K-H)))
+            B['th',sd]=bone(J['h',sd],J['k',sd],H,K,(0,-1,0),pk); B['sh',sd]=bone(J['k',sd],J['a',sd],K,An,(0,-1,0),charniere(H,K,An,-np.asarray(pk,float))); bend['k',sd]=1-np.dot(unit(K-H),unit(An-K)); up=D3(G,(0,0,-1)); bend['h',sd]=max(0,1-np.dot(up,unit(K-H)))
             FM=Tr(An)@root.to_3x3().to_4x4()@Fr; te=P.get('toe'+k,0.)
             for o,v in s.foot[sd]:
                 q=v

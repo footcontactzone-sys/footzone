@@ -6,7 +6,7 @@ PERSO=dict(cle='jordan',longueurs=('locks',),nom='Jordan, le vanneur',age=22,tai
     sourcil=(.96,.012),sourcil_l=1.05,repos=dict(br=.028,cr=.030,cl=.012),oreille=1.02,
     fondu=dict(ligne=([-1.2,-.55,-.30,.05,.30,.60,.90,1.2],[.62,.58,.52,.50,.46,.34,.22,.16]),lf=.62,w=.62,yt=-.50,dt=.12,net=.045),
     type='maillot',top='#ec3f8f',topd='#5b1a73',pants='#2a1140',shoe='#a3e635',sole='#2a1140',sw='#2a1140',lacets='#ffffff',chaussettes='#ffffff',col='#ffb02e',ep_col=.062,cou=.300,coup=.345,
-    carrure=dict(ep=1.0,tx=.98,ta=.94,ha=.98,ty=.97,br=.98,cu=1.0),accessoires=[('sous_manche',),('numero',7),('short_large',),('chaine',),('boucle_oreille','#facc15',1),('boucle_oreille','#facc15',-1)],decals=[],expression='mdr',
+    carrure=dict(ep=1.0,tx=.98,ta=.94,ha=.98,ty=.97,br=.98,cu=1.0),accessoires=[('sous_manche',),('sous_short',),('numero',7),('short_large',),('chaine',),('boucle_oreille','#facc15',1),('boucle_oreille','#facc15',-1)],decals=[],expression='mdr',
     expressions=dict(content=dict(mw=.27,cl=.080,cr=.096,grin=.6)))
 SITU=dict(yaw=.30,hip=(0,.12,-.10),hipr=(.10,.0,.02),chest=(.34,.05,-.04),head=(-.30,.08,.10),handl=(.98,-1.42,-1.72),elbl=(-1,.35,-.1),mainl='relax',handdl=(1,.25,-.1),handxl=(0,1,0),handr=(1.05,-1.55,-.62),elbr=(1,.3,-.9),mainr='ouverte',handdr=(.65,-.65,.30),handxr=(-.5,-.3,.6),footl=(-.55,.10,0,0,-.22),footr=(.66,-.45,0,0,.26))
 @K.coiffe
@@ -38,6 +38,11 @@ def short_large(s,larg=.20,long=.62):
     """short large type streetball : plus ample et plus long, jusqu'au genou"""
     q=objet(s,'bas'); v=q['v']; z0=v[:,2].copy(); t=B.ss1(4.95,3.48,z0)
     for sd in(-1,1): m=v[:,0]*sd>0; H,G=s.J['h',sd],s.J['k',sd]; c=np.stack([np.interp(z0[m],[G[2],H[2]],[G[i]+sd*(.10 if i==0 else 0),H[i]]) for i in range(2)],1); d=v[m,:2]-c; d[:,0]=np.where(d[:,0]*sd<0,d[:,0]*(1+.05*t[m]),d[:,0]*(1+(larg+.10)*t[m])); d[:,1]*=1+larg*t[m]; v[m,:2]=c+d
+    # ourlet creux : l'intérieur du short remonte et reste sombre, on ne voit plus de disque autour du genou
+    at=q['o'].data.attributes['rest'].data; R=np.empty(len(v)*3,np.float32); at.foreach_get('vector',R); R=R.reshape(-1,3); creux=np.zeros(len(v))
+    for sd in(-1,1):
+        m=np.where((v[:,0]*sd>0)&(z0<3.72))[0]; c=v[m][z0[m]<3.62,:2].mean(0); a=np.arctan2(v[m,1]-c[1],v[m,0]-c[0]); r=np.hypot(v[m,0]-c[0],v[m,1]-c[1]); b=((a+np.pi)/(2*np.pi)*24).astype(int)%24; mx=np.array([r[b==i].max() if (b==i).any() else r.max() for i in range(24)]); mx=(np.roll(mx,1)+mx+np.roll(mx,-1))/3; ro=r/mx[b]; creux[m]=B.ss1(.90,.70,ro)*(z0[m]<3.68)
+    v[:,2]+=.75*creux; R[:,2]+=.9*B.ss1(.05,.35,creux); at.foreach_set('vector',R.ravel())
     v[:,2]-=long*B.ss1(5.0,3.48,z0)**1.15
 @AC.acc
 def chaine(s):

@@ -6,7 +6,7 @@ PERSO=dict(cle='lucas',nom='Lucas, le Nouveau',age=18,taille=1.78,yeux='lucas',
     sourcil=(.74,.018),repos=dict(bi=.022,ba=.25),oreille=1.17,
     fondu=dict(ligne=([-1.2,-.52,-.30,.05,.30,.60,.90,1.2],[.50,.36,.26,.24,.16,-.12,-.28,-.34]),lf=.64,w=.44,yt=-.50,dt=.13,net=.07),
     type='maillot',top='#8fd0f2',topd='#17315c',pants='#17315c',shoe='#f4f7fb',sole='#17315c',sw='#8fd0f2',lacets='#ef4444',chaussettes='#f1f6fb',col='#17315c',ep_col=.055,cou=.252,coup=.300,
-    carrure=dict(ep=.885,tx=.83,ta=.80,ha=.87,ty=.84,br=.76,cu=.80),accessoires=[('sous_manche',),('rousseur',),('numero',22,'#17315c'),('bracelets',)],decals=[],expression='timide')
+    carrure=dict(ep=.885,tx=.83,ta=.80,ha=.87,ty=.84,br=.76,cu=.80),accessoires=[('sous_manche',),('sous_short',),('rousseur',),('numero',22,'#17315c'),('bracelets',)],decals=[],expression='timide')
 SITU=dict(yaw=.24,hipr=(0,.05,.03),chest=(.12,-.03,-.03),head=(.16,.08,-.18),handl=(-.18,-.22,-3.12),handr=(-2.12,-1.12,-1.62),elbr=(1,.25,-.8),handdr=(-1,.30,-.12),handxr=(0,1,0),mainr='relax',footl=(-.42,.05,0,0,.12),footr=(.42,-.02,0,0,-.10))
 @K.coiffe
 def frange_texturee(s,ch,n,I,rng,c):

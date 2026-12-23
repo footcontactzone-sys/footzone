@@ -35,3 +35,8 @@ def sous_manche(s,k=.80):
     v=objet(s,'bras')['v']
     for sd in(-1,1): S,E_=s.J['s',sd],s.J['e',sd]; u=B.unit(E_-S); t=(v-S)@u; m=v[:,0]*sd>0; q=v-S-np.outer(t,u); v[m]-=(q*((1-k)*B.ss1(.95,.55,t))[:,None])[m]
 AC.TOUS['sous_manche']=sous_manche
+def sous_short(s,k=.80):
+    """la peau de la cuisse s'affine sous le short : elle ne perce plus l'ourlet quand le genou se plie"""
+    v=objet(s,'jambes')['v']; z=v[:,2].copy()
+    for sd in(-1,1): H,G=s.J['h',sd],s.J['k',sd]; m=v[:,0]*sd>0; c=np.stack([np.interp(z[m],[G[2],H[2]],[G[i],H[i]]) for i in(0,1)],1); v[m,:2]=c+(v[m,:2]-c)*(1-(1-k)*B.ss1(3.42,3.75,z[m]))[:,None]
+AC.TOUS['sous_short']=sous_short
