@@ -42,7 +42,7 @@ IMP3=F0+4/7.
 # 1. chute + foule
 pose(F,impact(),IMP,db(-5)); O=ohhh(1.5); pose(F,O,IMP+.08,db(-13)); ri=nm(SFX+'rires-foule.mp3'); pose(F,bord(ri[int(.4*SR):int(2.0*SR)],.05,.25),IMP+.16,db(-12))
 # 2. rembobinage, dribble (sons d'origine de la scène, recalés), chute entière
-rb=nm(SFX+'rembobinage.mp3'); pose(F,bord(rb[:int(.52*SR)],.005,.08),RW-.04,db(-11)); pose(S,def_(1.55,2.35),P3,db(-3)); pose(S,def_(2.683,3.35),FLASH-.15,db(-3))
+rb=nm(SFX+'rembobinage.mp3'); pose(F,bord(rb[:int(.52*SR)],.005,.08),RW-.10,db(-14)); pose(S,def_(1.55,2.35),P3,db(-3)); pose(S,def_(2.683,3.35),FLASH-.15,db(-3))
 pose(F,impact(),IMP2,db(-4.5)); pose(F,ohhh(1.35,24,8),IMP2+.07,db(-14)); pose(F,bord(ri[int(1.2*SR):int(2.9*SR)],.10,.7),IMP2+.22,db(-15.5))
 t=TT(1.35); ac=(sin(2*pi*5150*t)+.5*sin(2*pi*5163*t))*np.clip(t/.10,0,1)*np.clip((1.35-t)/.9,0,1)**1.5; pose(F,un(ac),D0-.05,db(-33))                             # oreilles qui sifflent
 # 3. vrai plan filmé : air du dehors, un petit choc à chaque coupe

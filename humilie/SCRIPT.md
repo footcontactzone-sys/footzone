@@ -40,3 +40,9 @@ Blancs entre les phrases raccourcis de 1,06 s au total (`coupes.json`, uniquemen
 3. `python3 montage.py sortie.mp4 ../3d/pretes/dribble-4s-hd.mp4 ../3d/pretes/humilie voix.mp3` (appelle `son.py`).
 - Téléphone : 864 px de large (80 %), à la même place du début à la fin. Un seul défilement de la liste.
 - Sons : scène 3D, boom sur « prénom », snipe et flash sur « cousins », « ahhh » sur le cri. Musique drill à partir de 4 s, sous la voix. Aucune saturation.
+
+## Règle sous-titres (Kilyan, 23/12 17 h 14 : « les sous-titres collent pas avec la voix »)
+- Dès que Mehdi parle, le texte à l'écran = ses mots exacts, dans l'ordre, sans en sauter. Pas de phrase d'affiche inventée pendant la voix.
+- Les gros titres (« IL T'A HUMILIÉ. », « DEVANT TOUT LE MONDE. ») sont permis seulement quand il ne parle pas : la voix démarre après (DV = 2,15 s).
+- Info en plus (« appli gratuite ») : petite mention à côté de l'adresse, jamais au format sous-titre.
+- Liste des sous-titres : `J_` dans montage2.py, calée sur les numéros de mots de voix.json. Comparer mot à mot avant d'envoyer.

@@ -2,7 +2,7 @@
 python3 montage2.py SORTIE.mp4 DOSSIER_HD FILM.mp4 voix.mp3 [--fixes 0,1.2]     DOSSIER_HD : chute/ foule/ drib/ hum/ (dessins stylés en jpg)"""
 import sys,os,glob,math; A_=sys.argv[1:]; FX_=None
 if '--fixes' in A_: q=A_.index('--fixes'); FX_=[float(x) for x in A_[q+1].split(',')]; del A_[q:q+2]
-OUT_,HD,FILM,VOIX_=A_[:4]; sys.argv=['x',OUT_,'-','-']; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from decoupe import *; from montage import *
+OUT_,HD,FILM,VOIX_=A_[:4]; sys.argv=['x',OUT_,'-','-']; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from decoupe import *; from montage import *; from temps import MOTS
 from decoupe import *
 if __name__=='__main__':
     def lis(p,k):
@@ -38,17 +38,18 @@ if __name__=='__main__':
     def chute(k,t,t0,z0=1.,z1=1.20):
         im=pr(CA,k); u=t-t0; z=z0 if u<0 else z1-(z1-z0)*.35*min(1,u/.45); dx,dy=sec(t,t0,34); f=tf(im,z,540,1330,dx,dy)
         return blanc(f,.72*(1-u/.085)) if 0<=u<.085 else f
-    HUM=Calque([([("IL T'A HUMILIÉ.",BL)],206)],430); DEV=Calque([([('DEVANT',BL)],150),([('TOUT LE MONDE.',JA)],172)],1290,ecart=1.08); MEH=Calque([([('MEHDI',JA)],330)],1470); VRAI=Calque([([('UNE VRAIE APPLI, ',BL),('GRATUITE',JA)],92)],1490); GRAT=Calque([([('APPLI GRATUITE',JA)],66)],1549)
+    HUM=Calque([([("IL T'A HUMILIÉ.",BL)],206)],430); DEV=Calque([([('DEVANT',BL)],150),([('TOUT LE MONDE.',JA)],172)],1290,ecart=1.08); MEH=Calque([([('MEHDI',JA)],330)],1470); VRAI=Calque([([('UNE VRAIE APPLI, ',BL),('GRATUITE',JA)],92)],1490); GRAT=Calque([([('FOOTZONE.APP',JA)],80)],1574)
     haut=lambda a,b='',t=112,y=345:Calque([([(a,BL),(b,JA)],t)],y); SAIS=haut('TU SAIS ','MÊME PAS'); COMM=haut('COMMENT IL ',"S'APPELLE",112,330); TRAU=haut('TON ','TRAUMATISME',128,372); FOOTZ=haut('AVEC ','FOOTZONE',138,372); ANON=haut("C'EST FINI ","L'ANONYMAT",112,362); VOTE=Calque([([('VOTÉS PAR ',BL)],116),([('LES GARS DU COIN',JA)],128)],1340,ecart=1.08)
     import montage as MT; PIN2=image(G3+'logo_pin.png',540,1378,56); LOGO2=image(G3+'logo_word.png',540,1446,390); E1=Calque([([('ENVOIE ÇA À CELUI',BL)],122)],1186); E2=Calque([([("QUI T'A MIS ",BL),('DANS LE VENT',JA)],122)],1306)
+    MENTION=Calque([([('appli gratuite',JA)],50)],216,cx=520,ombre=.75)
     def fin(t):
-        MT.ENV1,MT.ENV2,MT.PIN,MT.LOGO=E1,E2,PIN2,LOGO2; k=int((t-T5)*12+1e-6); f=affiche(t,pr(HM,k),pr(HR,14+(k%22 if k%22<12 else 22-k%22))); pop(GRAT,f,t-mot('app'),1.15); return f
+        MT.ENV1,MT.ENV2,MT.PIN,MT.LOGO=E1,E2,PIN2,LOGO2; k=int((t-T5)*12+1e-6); f=affiche(t,pr(HM,k),pr(HR,14+(k%22 if k%22<12 else 22-k%22))); pop(GRAT,f,t-mot('point'),1.15); return f
     def image2(i):
         t=i/FPS; e=1e-6
         if t<B0-e: k=3 if t<.21-e else 4 if t<IMP-e else 5+int((t-IMP)*10+e); f=chute(k,t,IMP); f=tf(f,1.+.05*t/IMP,540,1000) if t<IMP-e else f; HUM.pose(f)
         elif t<RW-e: u=t-B0; k=int(u*9+e)%10; dx,dy=sec(t,B0,18,.4); f=tf(pr(FB,k),1.02+.09*u/(RW-B0),560,1000,dx,dy); pop(DEV,f,u-.04,1.18)
         elif t<P3-e: n=int(round((t-RW)*24)); f=rembob([pr(FB,3),pr(FB,1),pr(CA,8),pr(CA,6),pr(CA,4),pr(CA,2),pr(DR,40),pr(DR,37),pr(DR,32),pr(DR,26)][min(n,9)],n)
-        elif t<P4_-e: f=pr(DR,18+min(11,int((t-P3)/(P4_-P3)*12+e)))
+        elif t<P4_-e: f=tf(pr(DR,18+min(11,int((t-P3)/(P4_-P3)*12+e))),1.+.05*(t-P3)/(P4_-P3),560,1150)
         elif t<CH-e:
             k=30+min(3,int((t-P4_)/(FLASH-P4_)*4+e)) if t<FLASH-e else 34 if t<FLASH+.08 else 35+min(6,int((t-FLASH-.083)/(CH-FLASH-.083)*7+e)); dx,dy=sec(t,FLASH,20,.25); f=tf(pr(DR,k),1.+(.03 if t>=FLASH else 0),540,960,dx,dy)
         elif t<D0-e: k=1+int((t-CH)*VC+e); f=chute(k,t,IMP2)
@@ -65,14 +66,20 @@ if __name__=='__main__':
         elif t<T5-e: k=int((t-T4)*12+e); f=tf(pr(HR,k),1.+.05*(t-T4)/(T5-T4),550,900,*sec(t,T4+5/12.,14,.35))
         else: f=fin(t)
         SIG.pose(f)
+        if R0-e<=t<T3-e or t>=T5-e: MENTION.pose(f)
         for a,b,c in S2:
             if a-e<=t<b-e: pop(c,f,t-a,1.12)
         u=t-mot('cousins')
         if 0<=u<.13: f=blanc(f,.8-.8*u/.13)
         return f
-    S2=[(RW,P3+.42,Calque([([('REGARDE BIEN.',BL)],132)],372)),(sh(3.08),D0,SAIS),(C0,R0,COMM),(mot('footzone')-.02,R1,FOOTZ),(R1,T3,ANON),(R1+.12,T3,VRAI),(V0+.04,V1,VOTE),(F0+.40,F1,TRAU)]
-    ph=lambda a,b:not(a>=V0-.02 and b<=V1+.02)
-    S2+=[(T3+.05,sh(8.74),sous('TU CHOISIS ','TON CITY')),(sh(8.74),sh(9.78),sous('TU REGARDES ','LE CLASSEMENT')),(sh(9.78),V0,sous('LES MEILLEURS ','DU TERRAIN')),(V1,M0,sous('PREMIER : ','MEHDI')),(F1,mot('rayan')-.04,sous('IL A ','UN PRÉNOM')),(mot('rayan')-.04,mot('trois'),sous('SEPTIÈME : ','RAYAN')),(mot('trois'),K0,sous('3 VOTES, ','QUE SES COUSINS')),(mot('il',2),T5,Calque([([('IL DEMANDE',BL)],118),([('LA REVANCHE',JA)],168)],1300,ecart=1.10))]
+    # sous-titres : mot pour mot ce que dit Mehdi (Kilyan, 23/12 17 h 14 : « ça dit pas la même chose »). (n° du 1er mot, n° du dernier, blanc, jaune, place)
+    W_=[(sh(m['start']),sh(m['end'])) for m in MOTS]; J_=[(0,0,'','WESH','h'),(1,5,'Y A TOUJOURS ','UN GARS','h'),(6,10,'AU CITY ','QUI TE MET','h'),(11,12,'','LA MISÈRE','h'),(13,17,'ET TU SAIS ','MÊME PAS','h'),(18,20,'COMMENT IL ',"S'APPELLE",'h'),(21,21,'','WALLAH','h'),(22,23,'AVEC ','FOOTZONE','h'),(24,25,"C'EST ",'FINI','h'),(26,27,"L'ANONYMAT ",'FRÈRE','h'),
+        (28,31,'TU CHOISIS ','TON CITY','p'),(32,35,'TU REGARDES ','LE CLASSEMENT','p'),(36,41,"ET T'AS LES MEILLEURS ",'DU TERRAIN','p'),(42,47,'VOTÉS PAR ','LES GARS DU COIN','v'),(48,48,'','PREMIER','p'),(49,49,'','MEHDI','m'),(50,52,'VOILÀ, TON ','TRAUMATISME','h'),(53,56,'IL A ','UN PRÉNOM','p'),(57,58,'RAYAN, ','SEPTIÈME','p'),(59,60,'','TROIS VOTES','p'),(61,63,'QUE ','SES COUSINS','p'),(64,64,'','MISKINE','h'),(65,69,'IL DEMANDE','LA REVANCHE DIRECT','r')]
+    S2=[]
+    for n,(a,b,x,y,pl) in enumerate(J_):
+        t0=W_[a][0]-.03; suiv=W_[J_[n+1][0]][0]-.03 if n+1<len(J_) else T5; t1=min(suiv,W_[b][1]+.45)
+        if pl=='m': continue                                                                    # « MEHDI » en grand : déjà posé sur le plan
+        c=dict(h=lambda:haut(x,y,118,352),p=lambda:sous(x,y),v=lambda:VOTE,r=lambda:Calque([([(x,BL)],118),([(y,JA)],150)],1300,ecart=1.10))[pl](); S2.append((t0,t1,c)); print('%5.2f-%5.2f  %s%s'%(t0,t1,x,y))
     if FX_ is not None:
         for t in FX_: cv2.imwrite('%s_%05.2f.jpg'%(OUT_[:-4],t),image2(int(round(t*FPS))),[1,92])
         sys.exit()
