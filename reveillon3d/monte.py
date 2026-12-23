@@ -33,7 +33,7 @@ def appli(t):
     else: g=fx('nouveau','cree',(t-A4)/.10)
     R=f[Y0:H,X0:X0+LE]; R[:]=np.uint8(g*TELG+R*(1-TELG)); DO(None,f,(BT[0],BT[1]-2),(t-A4+.26)/.36); DO(None,f,(201,700) if False else (201,470),(t-A2+.24)/.32) if False else None; BANDE3.pose(f); EXEMPLE.pose(f); return f
 MENTION=Calque([([('appli gratuite',JA)],50)],216,cx=520,ombre=.75); G3_=ICI2+'/../3d/'
-ACC=Calque([([('RÉVEILLON.',BL)],128),([('TONTON QUI TE DEMANDE',BL)],112),([('POUR LA DIXIÈME FOIS',BL)],112),([("SI T'AS UNE COPINE",JA)],150)],332,ecart=1.10,maxi=960)
+ACC=Calque([([('RÉVEILLON.',BL)],128),([('TONTON QUI TE DEMANDE',BL)],112),([('POUR LA DIXIÈME FOIS',BL)],112),([("SI T'AS UNE COPINE",JA)],150)],366,ecart=1.10,maxi=960)
 TIT=Calque([([('ALORS, ',BL),('LA COPINE ?',JA)],210)],420,maxi=1000); LOGO3=image(G3_+'logo_word.png',540,1530,400); APP3=Calque([([('FOOTZONE.APP',JA)],104)],1674); BOOM=Calque([([('MATCH DEMAIN',JA)],100)],300) if False else None
 COUV=im('z0'); OMB=np.float32(1-.80*np.clip((YY-1330)/330,0,1)**1.2-.50*np.clip((520-YY)/420,0,1))[...,None]; COUV=np.uint8(COUV*OMB+np.float32(rgb(NUIT))*(1-OMB))
 def couverture(t):

@@ -49,8 +49,8 @@ def plan(p,k):
     if p=='i':                                                                                  # le téléphone et le chrono sur la nappe : k = secondes de 0 à 10
         montre(M,False); montre(T,False); grat(3); c=A(-.62,-5.25,ZT); TEL.poser(np.array(Matrix.Translation((c[0],c[1],c[2]+.47))@Matrix.Rotation(.06,4,'Z')@Matrix.Rotation(-.13,4,'X')))
         for o in TEL.O: o.hide_render=False
-        for i,o in enumerate(CHR): o.hide_render=(1<=i<=11 and i-1!=k); o.matrix_world=Matrix.Translation((c[0]+.42,c[1]-.42,c[2]+.31))@Matrix.Rotation(-.10,4,'Z')@Matrix.Rotation(np.pi/2-.10,4,'X')
-        s.lights((-.5,-5.4,4.9),(0,1),.10); s.key.data.size=3; return dict(cam=(c[0]+.16,c[1]-3.35,ZT+.98),to=(c[0]+.15,c[1],ZT+.56),lens=52,focus=3.35,tel=np.array(TEL.M))
+        for i,o in enumerate(CHR): o.hide_render=(1<=i<=11 and i-1!=k); o.matrix_world=Matrix.Translation((c[0]+.37,c[1]-.36,c[2]+.225))@Matrix.Rotation(-.12,4,'Z')@Matrix.Rotation(np.pi/2-.10,4,'X')@Matrix.Scale(.70,4)
+        s.lights((.4,-3.5,6.6),(0,1),1.15); return dict(cam=(c[0]+.15,c[1]-3.35,ZT+.92),to=(c[0]+.14,c[1],ZT+.55),lens=50,focus=3.35,petit=.3,tel=np.array(TEL.M))
     if p=='z':                                                                                  # couverture : tonton se penche vers nous, Mehdi derrière, les mains sur la tête
         grat(3); s.lights((-1.,-8.5,6.2),(0,1),1.0); f=dict(GRIN,bl=.11,br=.02,gx=.05,gz=.05,mo=.17); Pt=dict(loc=(-1.45,-7.2,0),yaw=.12,hip=(0,0,-1.55),hipr=(.08,0,0),chest=(.14,.10,-.02),head=(-.10,.13,.02),face=f,mainl='relax',mainr='relax'); T.pose(attrape(T,Pt))
         Pm=assis(1.75,.2,hip=(0,0,-.85),chest=(.02,0,0),head=(-.06,-.05,.02),face=dict(EX['stress'],gx=0.,gz=0.,bi=.19,bo=-.07,es=1.14,mo=.15,net=0),handl=(.42,.05,2.02),elbl=(-1,-.2,0),handr=(-.42,.05,2.02),elbr=(1,-.2,0),mainl='ouverte',mainr='ouverte'); M.pose(attrape(M,Pm))
