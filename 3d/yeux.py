@@ -25,7 +25,10 @@ REGARDS=dict(
     # groupe 3 (Samira et Aminata : dans leur fiche, clé « visage »)
     sofiane=dict(ex=.362,el=.380,hu=.084,hb=.064,tilt=.010,ir=.104,irz=.006), # allongés, droits : concentré sur le ballon
     ibrahim=dict(ex=.372,el=.374,hu=.080,hb=.066,tilt=-.030,ir=.100,irz=.004),# coin qui descend, doux et fatigué
-    nassim=dict(ex=.368,el=.362,hu=.114,hb=.082,tilt=.018,ir=.112,irz=.008),  # grands, ronds, vifs
+    nassim=dict(ex=.368,el=.364,hu=.106,hb=.078,tilt=.018,ir=.112,irz=.008),  # grands, ronds, vifs
+    # groupe 4 (Fatou, Linh, Chloé : dans leur fiche, clé « visage »)
+    wei=dict(ex=.370,el=.376,hu=.074,hb=.060,tilt=.034,ir=.100,irz=.000,trait=1.55),   # amande fine et droite, calme
+    mathis=dict(ex=.362,el=.362,hu=.082,hb=.070,tilt=-.004,ir=.104,irz=.002,irc=('#3f6f86','#17303c')),   # enfoncés, gris bleu
     ines=dict(ex=.390,el=.390,hu=.100,hb=.080,tilt=.045,er=.290,ey=-.800,rx=.060,ir=.106,irz=.012,pointe=1.,encre='#07040c',trait=1.32,monte=.004,orbite=False,profil=None))
 def reglages(y): return dict(DEF,**(REGARDS[y] if isinstance(y,str) else y))
 def centre(q,sd): return np.array([sd*(q['ex']-q['rx']),q['ey']+q['er'],q['ez']])
@@ -89,7 +92,7 @@ class Yeux:
             e=etat(E,sd,s.q); O=s.o[sd]; bh=lambda u:bords(q,u,e); r_=1-min(1.,e['A'])
             U,Z=np.meshgrid(np.linspace(-1.05,1.05,nu),np.linspace(q['ez']-.140,q['ez']+.165,nz),indexing='ij'); U,Z=U.ravel(),Z.ravel(); X=sd*(q['ex']+U*q['el']/2); setv(O['oeil'],np.stack([X,globe(q,sd,X,Z),Z],-1)); h,_=bh(np.clip(U,-1,1)); s.teinte(O['oeil'],np.tile(lin(q['blanc'])*.62,(len(U),1))*(1-.42*ss1(.055,-.005,h-Z)-.18*ss1(.72,1.,np.abs(U)))[:,None])
             r=(np.arange(nr)+1)/nr; a=np.arange(na)/na*2*np.pi; R,T=[w.ravel() for w in np.meshgrid(r,a,indexing='ij')]; x0=sd*(q['ex']-.012+q['ix'])+e['gx']*.066; z0=q['ez']+q['irz']+e['gz']*.052; X=np.r_[x0+R*np.cos(T)*q['ir']*.97,x0]; Z=np.r_[z0+R*np.sin(T)*q['ir'],z0]; X=np.clip(X,sd*q['ex']-q['el']*.50,sd*q['ex']+q['el']*.50); Z=np.clip(Z,q['ez']-.135,q['ez']+.160); u=np.clip((np.abs(X)-q['ex'])/(q['el']/2),-1,1); h,_=bh(u); setv(O['iris'],np.stack([X,globe(q,sd,X,Z,.004),Z],-1))
-            R=np.r_[R,0]; k=ss1(.42,.52,R)[:,None]; b=ss1(.78,.96,R)[:,None]; C=lin('#080405')*(1-k)+lin('#52290f')*k; C=C*(1-b)+lin('#1e0d06')*b; C*=(1-.45*ss1(.05,-.01,h-Z))[:,None]; C*=(1+.55*np.clip(-np.r_[(np.sin(T)*R[:-1]),0],0,1)*k[:,0])[:,None]; s.teinte(O['iris'],C)
+            R=np.r_[R,0]; k=ss1(.42,.52,R)[:,None]; b=ss1(.78,.96,R)[:,None]; C=lin('#080405')*(1-k)+lin(q.get('irc',('#52290f',))[0])*k; C=C*(1-b)+lin(q.get('irc',('','#1e0d06'))[1])*b; C*=(1-.45*ss1(.05,-.01,h-Z))[:,None]; C*=(1+.55*np.clip(-np.r_[(np.sin(T)*R[:-1]),0],0,1)*k[:,0])[:,None]; s.teinte(O['iris'],C)
             for nm,dx,dy,rr in(('r1',.036,.040,.027),('r2',-.040,-.045,.012)): X=x0-e['gx']*.008+dx+rr*np.r_[np.cos(a),0]; Z=z0-e['gz']*.006+dy+rr*1.1*np.r_[np.sin(a),0]; setv(O[nm],np.stack([X,globe(q,sd,X,Z,.008),Z],-1))
             # traits : bord du haut, bord du bas, pli de la paupière, petites pointes (filles)
             L=lambda u,z,o:(lambda x:np.stack([x,globe(q,sd,x,z,o),z],-1))(sd*(q['ex']+u*q['el']/2)); V=[]; f_=q['pointe']; ref=(0,-1,0)

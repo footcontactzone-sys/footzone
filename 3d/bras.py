@@ -120,7 +120,7 @@ def fin(s):
     n=nor(V)
     for q in L:
         if 'cousu' not in q: d,i=cKDTree(T['v']).query(q['v'],k=8); w=1/(d+.015)**2; q['cousu']=(i,w/w.sum(1)[:,None])
-        i,w=q['cousu']; N=(n[i]*w[...,None]).sum(1); N/=np.linalg.norm(N,axis=1)[:,None]; P=(V[i]*w[...,None]).sum(1)+N*.016; q['o'].data.vertices.foreach_set('co',np.float32(P).ravel()); q['o'].data.update()
+        i,w=q['cousu']; N=(n[i]*w[...,None]).sum(1); N/=np.linalg.norm(N,axis=1)[:,None]; P=(V[i]*w[...,None]).sum(1)+N*q.get('ep',.016); q['o'].data.vertices.foreach_set('co',np.float32(P).ravel()); q['o'].data.update()
 def voisins(o,n,m):
     from scipy.sparse import coo_matrix,diags; ed=np.empty(len(o.data.edges)*2,np.int32); o.data.edges.foreach_get('vertices',ed); i,j=ed[::2],ed[1::2]; G=coo_matrix((np.ones(2*len(i)),(np.r_[i,j],np.r_[j,i])),(n,n)).tocsr()[m][:,m]; return diags(1/np.maximum(np.asarray(G.sum(1)).ravel(),1))@G
 def preparer(s):

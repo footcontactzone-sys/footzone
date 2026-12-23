@@ -32,7 +32,7 @@ def tete(p,q,yeux=True):
     a=q['joue']; m=q['menton']; d=su(d,su(ell(p,(a[0],a[1],a[2]),a[3:]),ell(p,(-a[0],a[1],a[2]),a[3:]),.01),.24); d=su(d,ell(p,m[:3],m[3:]),.10)
     for sd in(-1,1): d=ss(d,ell(p,(sd*(q['ex']+.015),q['ey']-.165,q['ez']+.005),(.285,.185,.155)),.17); d=ss(d,ell(p,(sd*(q['ex']+.345),q['ey']-.045,q['ez']+.01),(.20,.165,.135)),.11)       # orbite, puis rebord de la tempe en retrait
     return d
-def reglages_yeux(q): return YX.reglages(dict({k:q[k] for k in('ex','el','ez','hu','hb','tilt','er','ey','rx','ir','irz')},pointe=q.get('pointe',1.),encre=q.get('encre','#07040c'),trait=q.get('trait',1.32),monte=q.get('monte',.004),orbite=False,profil=None))
+def reglages_yeux(q): return YX.reglages(dict({k:q[k] for k in('ex','el','ez','hu','hb','tilt','er','ey','rx','ir','irz')},pointe=q.get('pointe',1.),encre=q.get('encre','#07040c'),trait=q.get('trait',1.32),monte=q.get('monte',.004),orbite=False,profil=None,**({'irc':q['irc']} if 'irc' in q else {})))
 def nez(p,q):
     k=q['nez']; P=[(-.865,.115,.052),(-.893+k['c'],-.03,.047),(-.952+k['c']-k['p']*.5,-.155-k['l']*.5,.050)]; tip=(-1.030-k['p'],-.268-k['l']); no=None
     for a,b in zip(P[:-1],P[1:]): t=cone(p,(0,a[0],a[1]),(0,b[0],b[1]),a[2]*k['dos'],b[2]*k['dos']); no=t if no is None else su(no,t,.05)

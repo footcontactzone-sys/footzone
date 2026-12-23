@@ -26,14 +26,14 @@ def colle(s,img,cx,cz,w,hh,dos=False,k=15):
 def numero(s,n,col='#ffffff'):
     p,r=chiffre(n,col); colle(s,p,0,7.02,.80*r,.80); colle(s,p,0,7.0,1.22*r,1.22,True)
 @acc
-def col_zip(s,col,fermeture='#f1f5f9'):
+def col_zip(s,col,fermeture='#f1f5f9',bas=False):
     """veste de survêt : col droit, fermeture éclair, sans capuche ni logo"""
     n,I=s.n,s.I
     for nom in('capuche','cord'):
         for q in [q for q in s.skinned if q['o'].name.split('.')[0]==n+nom]: s.skinned.remove(q); B.bpy.data.objects.remove(q['o'])
     V=[];M=72; th=np.linspace(.13,2*math.pi-.13,M)                                 # ouvert devant
-    for z,r1,r2,yc in((7.92,.50,.34,.02),(8.18,.50,.40,.05),(8.42,.475,.445,.085),(8.62,.465,.44,.095),(8.665,.445,.42,.095),(8.60,.42,.395,.09),(8.2,.42,.38,.08)): V.append(np.c_[np.sin(th)*r1,yc-np.cos(th)*r2,z+.10*(1-np.cos(th))/2*(z>8.3)])
-    s.lie(B.obj(n+'colz',np.vstack(V),B.grid_faces(7,M),B.mat(n+'colz',col,rough=.85,tissu='cotes',k=.8),I+5),'chest')
+    for z,r1,r2,yc in(((7.66,.50,.47,.06),) if bas else ())+((7.92,.50,.39 if bas else .34,.05 if bas else .02),(8.18,.50,.40,.05),(8.42,.475,.445,.085),(8.62,.465,.44,.095),(8.665,.445,.42,.095),(8.60,.42,.395,.09),(8.2,.42,.38,.08)): V.append(np.c_[np.sin(th)*r1,yc-np.cos(th)*r2,z+.10*(1-np.cos(th))/2*(z>8.3)])
+    s.lie(B.obj(n+'colz',np.vstack(V),B.grid_faces(8 if bas else 7,M),B.mat(n+'colz',col,rough=.85,tissu='cotes',k=.8),I+5),'chest')
     z=np.linspace(8.02,5.58,40); y=np.array([touche(s,s.dtop,A(0,0,q),A(0,-1,0))[1] for q in z])-.012; m=B.mat(n+'zip',fermeture,rough=.4); P=np.c_[0*z,y,z]; P=np.vstack([[[0,-.36,8.56],[0,-.42,8.30],[0,y[0]-.0,8.12]],P]); s.lie(B.tubes([(P,.036)],m,n+'zip',I),'top')
     s.lie(B.tubes([(A(0,-.375,8.46)+np.outer(np.linspace(0,1,5),[0,-.05,-.20]),np.array([.03,.045,.045,.05,.04]))],m,n+'tirette',I),'chest')
 @acc

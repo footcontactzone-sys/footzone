@@ -525,7 +525,7 @@ class Char:
             z,z2=unit(b-a),unit(c-b); q=-np.array(pole,float); x=unit(q-z*np.dot(q,z)); y=np.cross(z,x); x2=np.cross(y,z2); return x2 if np.linalg.norm(x2)>1e-3 else q
         bend={}; s.world={}
         for sd in(-1,1):
-            k='l' if sd<0 else 'r'; tgt=np.array(P.get('hand'+k,(sd*.42,-.12,-3.18)),float); el=ss1(-.6,2.6,tgt[2])*.42; S=V3(B['chest'],J['s',sd]+A(-sd*el*.25,0,el)); T=V3(B['chest'],J['s',sd]+tgt); pole=D3(C,P.get('elb'+k,(sd*.35,1,-.2))); E,W=ik(S,T,L_BRAS,L_AV,pole)
+            k='l' if sd<0 else 'r'; tgt=np.array(P.get('hand'+k,(sd*.42,-.12,-3.18)),float); el=ss1(-.6,2.6,tgt[2])*.42; S=V3(B['chest'],J['s',sd]+A(-sd*el*.25,0,el+P.get('epaules',0.))); T=V3(B['chest'],J['s',sd]+tgt); pole=D3(C,P.get('elb'+k,(sd*.35,1,-.2))); E,W=ik(S,T,L_BRAS,L_AV,pole)
             B['up',sd]=bone(J['s',sd],J['e',sd],S,E,(0,-1,0),-pole); B['fore',sd]=bone(J['e',sd],J['w',sd],E,W,(0,-1,0),charniere(S,E,W,pole)); bend['e',sd]=1-np.dot(unit(E-S),unit(W-E))
             z=-unit(W-E); z=unit(z*.55-D3(C,P['handd'+k])) if 'handd'+k in P else z; y=-(np.asarray(P['paume'+k],float) if 'paume'+k in P else D3(C,P.get('handx'+k,(-sd*.9,-.45,0)))); y=unit(y-z*np.dot(y,z)); M=np.eye(4); M[:3,0]=np.cross(y,z); M[:3,1]=y; M[:3,2]=z; M[:3,3]=W
             for nm,o in s.hand[sd]: o.matrix_world=Matrix(M.tolist()); o.hide_render=(nm!=P.get('main'+k,'relax')) or not getattr(s,'on',True); s.main_=dict(getattr(s,'main_',{}),**{k:P.get('main'+k,'relax')})

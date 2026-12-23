@@ -1,0 +1,22 @@
+"""Wei, le tireur : 29 ans, visage calme et régulier, cheveux noirs en volume avec une raie sur le côté, lunettes de sport."""
+from commun3 import *
+PERSO=dict(cle='wei',nom='Wei, le tireur',age=29,taille=1.76,yeux='wei',skin='#e6b88f',lip='#b56a5c',hc='#100d0d',blush=.24,hair='raie_volume',levres=1.0,cou_z=.0,
+    machoire=dict(gw=.815,gz=-.45,cz=-1.225,ov=(2.35,1.75),k=.10,ka=.31,ment=.225,ang=-.96,ecart=.368,joue=(1.02,1.04,.03),nez=dict(fond=1,l=.012,w=1.08,p=-.008,pt=.92,b=-.012,r=1.02,ar=.024)),tete=(.975,1.0,1.0),
+    sourcil=(.98,.012),sourcil_l=1.02,repos=dict(ba=-.35,bi=.004,cl=.012,cr=.012),oreille=1.0,
+    fondu=dict(ligne=([-1.2,-.55,-.30,.05,.30,.60,.90,1.2],[.58,.44,.34,.30,.22,.02,-.14,-.20]),lf=.66,w=.40,yt=-.52,dt=.12,net=.06),
+    type='maillot',top='#1d1f27',topd='#36e0c8',pants='#1d1f27',shoe='#36e0c8',sole='#0c0d11',sw='#0c0d11',lacets='#ffffff',chaussettes='#1d1f27',col='#36e0c8',ep_col=.066,cou=.295,coup=.340,
+    carrure=dict(ep=.98,tx=.96,ta=.92,br=.96),accessoires=[('lunettes','#e0413f','sport',.026)],decals=[],expression='concentration')
+@K.coiffe
+def raie_volume(s,ch,n,I,rng,c):
+    """raie à gauche de l'image, dessus relevé puis couché sur le côté, une mèche qui retombe au front ; côtés courts en dégradé"""
+    F=([-1.2,-.85,-.55,-.30,.05,.30,.60,.90,1.2],[.70,.66,.56,.46,.42,.34,.12,-.04,-.10]); L=[]; T=[lin(h) for h in('#0f0c0d','#1b1719','#282227','#131012')]; XR=-.34
+    for i,p in dirs(1500,-.35):
+        e=p[2]-ligne(p,F)
+        if e<0: continue
+        k=float(B.ss1(-.03,.36,e)); haut=float(B.ss1(.42,.98,p[2])); av=float(B.ss1(.30,-.45,p[1])); ar=float(B.ss1(.25,.75,p[1])); dr=p[0]>XR; j=rng.normal(0,.10,3); cote=float(B.ss1(.52,.85,abs(p[0])))
+        if dr: fl=lambda q,t,j=j,av=av,ar=ar,cote=cote:A(1.0*(1-.5*ar)*(1-.4*cote),-.62*av*(1-1.9*t)+.35*ar,-.25-.8*t*cote-.9*cote-.5*ar)+j; LL=(.26+.62*haut*(1-.45*ar)+.10*av)*rng.uniform(.8,1.15); h=(.020+(.03+.20*haut**1.2*(1-.4*ar))*k)*rng.uniform(.75,1.2)
+        else: fl=lambda q,t,j=j,ar=ar:A(-.55*(1-ar),.30,-1.-.2*t)+j; LL=(.16+.22*haut)*rng.uniform(.8,1.2); h=(.014+.040*k)*rng.uniform(.7,1.2)
+        P=flux(p,fl,LL,lambda t,h=h:.010+h*math.sin(min(1,t*1.05+.14)*math.pi*.80),16,-9,((.012+.022*k)*rng.uniform(.5,1.1),rng.uniform(3,6),rng.uniform(0,6))); P[:,2]=np.where(P[:,1]<-.55,np.maximum(P[:,2],rng.uniform(.50,.62)),P[:,2]); w=(.013+.024*k*(.5+.5*haut))*rng.uniform(.8,1.25); L.append((P,effile(16,w*.50,.5,.07,.4),effile(16,w,.5,.08,.4),nor(P[7]),T[i%4]*rng.uniform(.8,1.5)))
+    for g in range(9):                                                            # mèche en virgule sur le front
+        t=np.linspace(0,1,18); a=g/8; X=np.array([sur([-.22+.10*a+(.46+.06*a)*math.sin(u*1.7)+.02*g*u*.3,-.88+.10*abs(u-.5),.92-.30*u-(.16+.05*a)*u*u],.05+.15*math.sin(min(1,u+.12)*math.pi*.86)) for u in t]); w=.022*rng.uniform(.8,1.2); L.append((X,effile(18,w*.5,.45,.05,.45),effile(18,w,.45,.05,.45),nor(X[8]),T[g%4]*rng.uniform(.9,1.6)))
+    return [dessous(s,n,I,F,'#0c090a',.040,.40),teintees(L,n+'meches',I+2,rough=.36,spec=.6,M=5,fin=True)]

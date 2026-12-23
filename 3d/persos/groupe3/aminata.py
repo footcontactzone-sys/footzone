@@ -5,7 +5,7 @@ PERSO=dict(cle='aminata',longueurs=('tresses',),nom='Aminata, la buteuse',age=24
     visage=dict(wx=(.07,.250,.405,.560,.712,.838,.882,.892,.902),joue=(.485,-.60,-.300,.292,.252,.225),menton=(0.,-.760,-1.025,.205,.108,.108),
         ex=.394,el=.412,hu=.110,hb=.076,tilt=.074,ir=.108,nez=dict(p=-.006,l=-.010,w=1.52,r=1.16,c=.020,dos=1.14),lz=-.662,lw=.204,lh=.070,lb=.088,lp=.85,py=(-.60,-.752,-.858,-.838,-.876,-.888,-.894,-.888,-.900,-.950,-.940),sourire=.016,teinte=.55,bz0=.246,bfin=.280,barc=.066,bep=.023,bx=(.190,.672),encre='#050308',trait=1.42,monte=.004,blanc='#efe6da'),
     type='maillot',top='#a9efcb',topd='#0f4a3c',pants='#0f4a3c',shoe='#ff8f70',sole='#0f4a3c',sw='#0f4a3c',lacets='#ffffff',chaussettes='#a9efcb',col='#0f4a3c',ep_col=.070,
-    carrure=dict(ep=.83,tx=.87,ta=.80,ha=1.02,ty=.91,br=.78,cu=.99,buste=.10),main=.90,pied=.94,racines=racines(F,.006,.62),accessoires=[('numero',19,'#0f4a3c')],decals=[],expression='determinee')
+    carrure=dict(ep=.83,tx=.87,ta=.80,ha=1.02,ty=.91,br=.78,cu=.99,buste=.10),main=.90,pied=.94,racines=racines(F,.006,.62),accessoires=[('sous_manche',),('sous_short',),('doublure',),('numero',19,'#0f4a3c')],decals=[],expression='determinee')
 def natte(P,r,n,rng,col):
     """tresse à trois brins ronds, bien lisible"""
     u=np.linspace(0,1,len(P)); s=np.linspace(0,1,n); Q=np.stack([np.interp(s,u,np.asarray(P)[:,i]) for i in range(3)],1); T=np.gradient(Q,axis=0); T/=np.linalg.norm(T,axis=1)[:,None]+1e-9; a=np.cross(T,[.15,-1,.12]); a/=np.linalg.norm(a,axis=1)[:,None]+1e-9; b=np.cross(T,a); lon=np.linalg.norm(np.diff(Q,axis=0),axis=1).sum(); w=lon/(r*6.2)*2*math.pi; k=np.clip(s*12+.45,0,1)*np.clip((1-s)*10+.35,0,1); O=[]; ph=rng.uniform(0,6)
@@ -39,3 +39,9 @@ def tresses_fines(s,ch,n,I,rng,c):
     for i in range(46):                                                            # petits cheveux du bord, couchés
         sd=1 if i%2 else -1; y=-rng.uniform(.45,.90); x=sd*math.sqrt(max(.02,1-((y-.06)/1.02)**2))*.95; p=sur([x,y,ligne([0,y],F)+rng.uniform(-.02,.02)]); cr=rng.uniform(-.5,1.0); P=flux(p,lambda q,t,sd=sd,cr=cr:A(sd*.6,.5,-.45+cr*t),rng.uniform(.06,.12),lambda t:.004+.006*math.sin(t*3),9); w=.0055; G.append((P,effile(9,w*.7,.6,.2),effile(9,w,.6,.2),nor(P[4]),T[0]))
     O.append(teintees(G,n+'fins',I+2,M=4,fin=True)); return O
+
+SITU=dict(yaw=-.16,hipr=(-.03,.03,.02),chest=(-.12,.03,-.03),head=(-.10,-.06,.08),handl=(-1.15,-.75,1.05),elbl=(-1,.3,-.6),mainl='ouverte',handdl=(-.35,-.15,1),handxl=(.1,-1,0),handr=(1.15,-.75,1.05),elbr=(1,.3,-.6),mainr='ouverte',handdr=(.35,-.15,1),handxr=(-.1,-1,0),footl=(-.55,.45,.05,.25,-.18),footr=(.52,-.55,0,-.02,.16))
+def haut(x,y,z):
+    """grande écharpe vert sapin en biais, coups de pinceau et trait corail"""
+    m=TE.manche(x,y,z); t=1-m; d=x*.62+z*.78; o=(x*5.1-z*3.7).op('SINE')*.030+(x*11.+z*8.3).op('SINE')*.014; q=d+o; return [(t*(q-4.72).abs().inf(.30,.012),'#0f4a3c'),(t*(q-4.30).abs().inf(.050,.012),'#0f4a3c'),(t*(q-5.09).abs().inf(.026,.010),'#ff8f70'),(ourlet(x,y,z)*TE.bout(x,y,z).sup(.95),'#0f4a3c'),(ourlet(x,y,z)*(TE.bout(x,y,z)-.88).abs().inf(.018),'#ff8f70'),(z.inf(5.11),'#0f4a3c')]
+TE.T['aminata']=dict(haut=haut,short=TE.short('#a9efcb','#a9efcb','#ff8f70'),ch=TE.chausse('#0f4a3c','#ff8f70'))
