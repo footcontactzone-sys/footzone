@@ -4,9 +4,9 @@ from voir2 import *; import env; from env import texmat,quad,boxo; from vieux im
 def suppr(*noms):
     for o in list(bpy.data.objects):
         if o.name.split('.')[0] in noms: bpy.data.objects.remove(o)
-def rendre(s,sortie,cam,to,lens,seuils={},focus=None,petit=1.,ech=None,L=1080,H=1920,div=2,halos=(),tels=(),doux=(),k=1.,fin=3):
+def rendre(s,sortie,cam,to,lens,seuils={},focus=None,petit=1.,ech=None,L=1080,H=1920,div=2,halos=(),tels=(),doux=(),k=1.,fin=3,vider=False):
     if ech: s.S.cycles.samples=ech
-    s.camera(cam,to,lens); T='/tmp/dec.exr'; cc=s.render(T,L//div,H//div); cc.update(focus=focus or float(np.linalg.norm(A(*cam)-A(*to))),petit=petit); st=style(L,H,seuils=seuils,doux=doux); im=st.cl(st.grade(st.load(T),cc,fin)); p=st.load(T)
+    s.camera(cam,to,lens); T='/tmp/dec.exr'; cc=s.render(T,L//div,H//div); vider and bpy.ops.wm.read_factory_settings(use_empty=True); cc.update(focus=focus or float(np.linalg.norm(A(*cam)-A(*to))),petit=petit); st=style(L,H,seuils=seuils,doux=doux); im=st.cl(st.grade(st.load(T),cc,fin)); p=st.load(T)
     for h in halos: im=halo(st,im,p,cc,L,H,*h)
     for t in tels: im=t.coller(im,p['Object Index'],cc,L,H)
     cv2.imwrite(sortie,np.uint8(np.clip(im,0,1)*255)[...,::-1],[1,94]); print(sortie,flush=True)

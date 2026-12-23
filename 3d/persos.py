@@ -489,7 +489,7 @@ class Char:
         if n=='top':
             L=list(L); u=lambda sd:unit(J['e',sd]-J['s',sd]); bras=np.zeros(len(v))
             for sd in(-1,1):
-                t=(v-J['s',sd])@u(sd); a=(x*sd>1.0)*ss1(.0,.3,t); bras=np.maximum(bras,a); L.append((('manche',sd),a*(ss1(.35,1.15,t) if not sw else np.exp(-((t-(L_BRAS+.35))/.55)**2)*.6)))
+                t=(v-J['s',sd])@u(sd); a=(x*sd>1.0)*ss1(.0,.3,t); bras=np.maximum(bras,a); L.append((('manche',sd),a*(ss1(.35,1.15,t)*(.25 if s.c.get('bras')=='v2' else 1.) if not sw else np.exp(-((t-(L_BRAS+.35))/.55)**2)*.6)))
             if not sw: L.append(('ourlet',ss1(6.5,5.05,z)*(1-bras)))
         if n=='bas' and q['kind']=='legs':
             for sd in(-1,1): m=ss1(-.02,.10,x*sd); L.append((('jambe',sd),m*(ss1(4.9,3.5,z) if not sw else np.exp(-((z-1.75)/.7)**2)*.7)))

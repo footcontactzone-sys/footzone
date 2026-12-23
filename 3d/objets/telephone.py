@@ -28,20 +28,26 @@ class Telephone:
     def poser(s,M): s.M=np.array(M,float); [setattr(o,'matrix_world',Matrix(s.M.tolist())) for o in s.O]
     def main(s,peau='#bd8354',manche='#16803c',poignet='#0d4d25',I=10,bras=True,sd=1):
         """main gauche (sd=1) : paume derrière, pouce sur le bord, quatre doigts qui reviennent de l'autre côté"""
-        B=s.B; A=lambda *a:np.array(a,float); su=B.su; cone=B.cone; h=.011; p,lo,h=B.grid((-.44,-.17,-1.05),(.44,.36,.42),h)
-        d=B.box(p,(-.035,.125,-.20),(.165,.050,.190),.060); d=su(d,B.ell(p,(-.140,.120,-.300),(.115,.085,.165)),.08); d=su(d,B.ell(p,(.095,.130,-.310),(.100,.075,.17)),.08); d=su(d,cone(p,(-.03,.145,-.36),(-.03,.175,-.66),.135,.108),.12); d=su(d,cone(p,(-.03,.175,-.66),(-.05,.20,-1.2),.108,.125),.06)
-        doigts=[]
-        for i,(z,l,dz) in enumerate(((.075,1.02,.020),(-.045,1.06,.008),(-.163,1.02,-.004),(-.272,.93,-.014))):
-            a=A(.055,.120,z*.80-.05); b=A(.205,.108,z+dz*.3); c=A(.262*l**.2,.030,z+dz); e=A(.262-.014*(l<1),-.034,z+dz*1.4); f=A(.214-.010*(l<1),-.056,z+dz*1.6); g=su(su(su(cone(p,a,b,.054,.049),cone(p,b,c,.049,.044),.03),cone(p,c,e,.044,.040),.03),cone(p,e,f,.040,.032),.03); doigts.append(g); d=su(d,cone(p,a,b,.060,.054),.05)
+        B=s.B; A=lambda *a:np.array(a,float); su=B.su; cone=B.cone; h=.0036; p,lo,h=B.grid((-.42,-.14,-1.0),(.40,.34,.24),h)
+        d=B.box(p,(-.035,.120,-.20),(.160,.045,.180),.055); d=su(d,B.ell(p,(.095,.125,-.310),(.100,.070,.17)),.08); d=su(d,cone(p,(-.03,.140,-.36),(-.03,.170,-.66),.130,.106),.12); d=su(d,cone(p,(-.03,.170,-.66),(-.05,.19,-1.2),.106,.122),.06)
+        doigts=[]; bouts=[]
+        for z,r,dx,dz in((.052,.98,.000,.016),(-.042,1.02,.004,.006),(-.137,.98,.000,-.004),(-.226,.88,-.008,-.012)):          # quatre doigts fins : ils s'arrêtent au bord du téléphone
+            a=A(.055,.118,z*.85-.045); b=A(.205,.112,z+dz*.3); c=A(.268+dx,.046,z+dz); e=A(.273+dx,-.024,z+dz*1.3); f=A(.241+dx*.5,-.060,z+dz*1.5); g=su(su(cone(p,a,b,.050*r,.046*r),cone(p,b,c,.046*r,.0425*r),.03),cone(p,c,e,.0425*r,.0395*r),.025); g=su(g,cone(p,e,f,.0385*r,.0290*r),.018); doigts.append(g); bouts.append((e,f,r)); d=su(d,cone(p,a,b,.050*r,.046*r),.05)
         m=doigts[0]
-        for g in doigts[1:]: m=su(m,g,.005)
-        d=su(d,m,.022); T=[A(-.150,.105,-.330),A(-.262,.045,-.175),A(-.274,-.022,-.030),A(-.224,-.058,.080)]; po=su(su(cone(p,T[0],T[1],.082,.064),cone(p,T[1],T[2],.064,.056),.04),cone(p,T[2],T[3],.052,.038),.04); d=su(d,po,.045)
+        for g in doigts[1:]: m=su(m,g,.004)
+        d=su(d,m,.020)
+        # pouce : base large dans la paume, articulation, légère courbure, bout plus fin posé sur le bord
+        T=[A(-.090,.125,-.440),A(-.236,.078,-.235),A(-.281,.022,-.055),A(-.247,-.032,.085)]; po=su(B.ell(p,(-.120,.115,-.345),(.105,.078,.165)),cone(p,T[0],T[1],.100,.066),.07); po=su(po,B.ell(p,T[1],(.068,.066,.070)),.03); mi=(T[1]+T[2])/2+A(-.006,-.004,0); po=su(po,cone(p,T[1],mi,.063,.0520),.03); po=su(po,cone(p,mi,T[2],.0520,.0545),.03); q_=T[2]+(T[3]-T[2])*.45+A(-.007,-.003,0); po=su(po,cone(p,T[2],q_,.0535,.0510),.02); po=su(po,cone(p,q_,T[3],.0510,.0335),.02); d=su(d,po,.045); bouts.append((T[2],T[3],1.28))
         tel=B.box(p,(0,0,0),(L_/2-.004,EP/2-.003,H_/2),.02); d=np.maximum(d,-tel)                    # la peau épouse le téléphone, sans le traverser
-        v,f=B.mesh(d,lo,h); ix=((v-lo)/h).T; from scipy.ndimage import map_coordinates as mc; Q=np.sort(np.stack([mc(g,ix,order=1) for g in doigts]),0); pl=B.ss1(.030,.006,Q[1]-Q[0])*B.ss1(.05,.012,Q[0]); co=np.tile(B.lin(peau),(len(v),1)); co=np.c_[co*(1-.6*pl)[:,None],1-B.ss1(.3,.8,pl)]
+        # ongles : la peau est aplatie puis creusée d'un cheveu ; l'ongle est une couleur de la peau, pas un objet posé dessus
+        O=[]
+        for k,(e,f,r) in enumerate(bouts):
+            u=(f-e)/np.linalg.norm(f-e); n=A(.55,-.83,0) if k<4 else A(-.62,-.72,.30); n=n-u*(n@u); n/=np.linalg.norm(n); w=np.cross(n,u); la,lo_=.0200*r,.0235*r; ray=(.0290 if k<4 else .0262*1.28)*r if k<4 else .0375; c=f+u*(.0085 if k<4 else -.004)*r+n*(ray*.93); q=p-np.float32(c); U,W,N=q@np.float32(u),q@np.float32(w),q@np.float32(n); pl=(np.abs(W/la)**3+np.abs(U/lo_)**3)**(1/3); d=np.where((pl<1.5)&(np.abs(N)<.03),B.smax(d,(N+.35*W**2/la)+.0016*B.ss1(1.06,.94,pl)-.0060*B.ss1(1.0,1.5,pl),.004),d); O.append((c,u,w,n,la,lo_))
+        v,f=B.mesh(d,lo,h); ix=((v-lo)/h).T; from scipy.ndimage import map_coordinates as mc; Q=np.sort(np.stack([mc(g,ix,order=1) for g in doigts]),0); pl=B.ss1(.020,.004,Q[1]-Q[0])*B.ss1(.04,.010,Q[0]); co=np.tile(B.lin(peau),(len(v),1)); co=co*(1-.55*pl)[:,None]
+        for c,u,w,n,la,lo_ in O:
+            q=v-c; U,W,N=q@u,q@w,q@n; e=(np.abs(W/la)**3+np.abs(U/lo_)**3)**(1/3); pres=np.abs(N)<.022; on=(B.ss1(1.02,.90,e)*pres)[:,None]; bo=(np.exp(-((e-1.05)/.085)**2)*(np.abs(N)<.014)*np.clip(1.1-.35*(U/lo_),.6,1.3))[:,None]; lu=(np.exp(-((U-lo_*.80)/(.22*lo_))**2)*pres)[:,None]*on; co=co*(1-on)+(co*A(1.22,1.10,1.10)+A(.085,.055,.055))*on; co=co*(1-np.clip(.62*bo,0,.8))+lu*.07
+        co=np.c_[co,1-B.ss1(.3,.8,pl)]
         v[:,0]*=sd; f=[q[::-1] for q in f] if sd<0 else f; mp=B.mat('mainp',vcol=True,rough=.5,spec=.35); s.O.append(B.obj('mainp',v,f,mp,I+1,co))
-        on=B.mat('ongle','#dfa27c',rough=.35,spec=.5)                              # ongles
-        for i,(z,l,dz) in enumerate(((.075,1.02,.020),(-.045,1.06,.008),(-.163,1.02,-.004),(-.272,.93,-.014))):
-            x0=.240-.012*(l<1); p,lo,h=B.grid((x0-.05,-.13,z+dz*1.5-.04),(x0+.05,.0,z+dz*1.5+.04),.004); v,f=B.mesh(B.ell(p,(x0,-.083,z+dz*1.5),(.027,.009,.021)),lo,h); v[:,0]*=sd; f=[q[::-1] for q in f] if sd<0 else f; s.O.append(B.obj('ongle',v,f,on,I+1))
         if bras:
             for nom,a,b,r1,r2,c_,ti,k in(('poignetp',A(-.036,.180,-.70),A(-.044,.19,-.92),.160,.168,poignet,'cotes',5),('manchep',A(-.044,.19,-.88),A(-.25,.42,-3.3),.205,.34,manche,'molleton',4)):
                 lo_,hi_=np.minimum(a,b)-.45,np.maximum(a,b)+.45; p,lo,h=B.grid(tuple(lo_),tuple(hi_),.03 if k==4 else .015); u=(b-a)/np.linalg.norm(b-a); t=(p-np.float32(a))@np.float32(u); d=cone(p,a,b,r1,r2); d=d-(.035*np.exp(-((t-.25)/.3)**2)*B.pli(7*t+B.warp(p)*1.3) if k==4 else 0); d=np.maximum(d,-t); d=np.maximum(d,t-np.linalg.norm(b-a)) if k==5 else d; v,f=B.mesh(d,lo,h); v[:,0]*=sd; f=[q[::-1] for q in f] if sd<0 else f; o=B.obj(nom,v,f,B.mat(nom,c_,rough=.9,**(dict(tissu=ti) if k==4 else {})),I+k); B.patron(o,v,f,[(lambda C:np.ones(len(C),bool),a*A(sd,1,1),u*A(sd,1,1),.25,.25)]); s.O.append(o)

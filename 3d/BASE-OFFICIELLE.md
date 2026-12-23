@@ -66,9 +66,11 @@ Enzo, Kévin, Lucas, Moussa, Jordan : `persos/groupe2/` (mode d'emploi dans son 
 - Cheveux fins (presque pas d'encre entre les mèches) : `teintees(..., fin=True)`.
 - Maillot + short : ajouter `sous_manche`, `sous_short`, `doublure` aux accessoires, sinon la peau ou la doublure peut dépasser en pleine course.
 
-## Bras simples (`bras.py`, 23/12) : essai sur Rayan seulement, EN ATTENTE DE VALIDATION
-- Demande de Kilyan (13 h 48) : une ligne qui s'affine de l'épaule au poignet, un seul angle doux dehors, un petit pli dedans, ni os ni muscle ; coude jamais plus large que le haut du bras ; manche environ 1,3 fois le bras, même bras levé.
-- Activer : `perso('rayan', bras='v2')`. Sans cette clé, rien ne change (les 12 et les vidéos terminées restent comme avant).
-- Test : `persos/groupe2/test_bras.py`, planche `bras_rayan.jpg`. S'il refuse : garder la version ronde du matin en réduisant juste la boule.
-- Après son accord : appliquer aux 12 (vestes et sweats à traiter), puis refaire la course en écartant un peu le coude et la main, pour toujours voir un bout d'avant-bras ou le poing de dos.
-- Décors et objets du lot 1 : `decors/LISEZMOI.md`.
+## Bras simples (`bras.py`) : VALIDÉS par Kilyan le 23/12 à 14 h 47, appliqués aux 12
+- `perso(cle)` donne les nouveaux bras à tous (réglage à part, plus large, pour les sweats et vestes : `manche_longue`). `perso(cle, bras=None)` : anciens bras. Les vidéos terminées ne sont pas touchées.
+- Une ligne qui s'affine de l'épaule au poignet, un angle doux dehors, un petit pli dedans, ni os ni muscle ; manche environ 1,3 fois le bras.
+- Bandes de manche : dans le motif du tissu (`tenues.py`, `haut_karim`), jamais un objet posé dessus.
+- Course : coude et main écartés quand le bras part devant (`course2.py`), pour toujours voir un avant-bras ou un poing de dos. Test : `course_lucas_moussa.mp4`, en attente de son avis.
+- Main qui tient le téléphone (`objets/telephone.py`) : pouce à base large et articulation, ongles plats creusés dans la peau (couleur, pas un objet), doigts qui s'arrêtent au bord de l'écran.
+- City blindé (`decors/match.py`) : 6 contre 6, chasubles orange, regards vers le ballon, 10 qui attendent. BROUILLON envoyé le 23/12 : ne pas lancer le rendu final avant son accord sur les places.
+- Pas de lot 2 ni de groupe 3 sans son accord.

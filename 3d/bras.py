@@ -22,7 +22,7 @@ TL_=[-.4,0,.6,1.2,1.8,2.4,2.85,3.1,3.3]; RL_=[.400,.400,.388,.376,.350,.326,.316
 def forme(p,E,u1,f1,u2,f2,g,pli,long=False):
     """distance au bras posé, dessin simple : deux tubes qui s'affinent, un seul angle doux dehors, un petit pli dedans, jamais plus large que le haut du bras"""
     if long: ep=lambda t:doux(t,TL_,RL_)*(1-.06*pli*np.exp(-((t-L1)/.45)**2))*g; re=.350*g*(1-.06*pli)
-    else: ep=lambda t:doux(t,T0,R0_)*(1-.10*pli*np.exp(-((t-L1)/.45)**2))*(g+(1-g)*ss1(2.95,3.3,t))*np.interp(t,[.3,.6,.88,1.02],[.45,.62,.90,1.]); re=.222*g*(1-.10*pli)
+    else: ep=lambda t:doux(t,T0,R0_)*(1-.10*pli*np.exp(-((t-L1)/.45)**2))*(g+(1-g)*ss1(2.95,3.3,t))*np.interp(t,[.3,.6,.95,1.11],[.45,.62,.80,1.]); re=.222*g*(1-.10*pli)
     d1,s1=tube(p,E,u1,lambda s:ep(s+L1)); d2,s2=tube(p,E,u2,lambda s:ep(s+L1)); b=np.linalg.norm(p-E,axis=1)-re
     d1=np.where(s1>0,b,d1); d2=np.where(s2<0,b,d2); d=su(d1,d2,(.16-.11*pli)*g)
     if pli>.02: o=unit(u1-u2); d=su(d,np.linalg.norm(p-E-o*(.060*pli*g),axis=1)-(.160 if not long else .285)*g,.10*g)       # angle doux du coude
