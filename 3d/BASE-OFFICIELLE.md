@@ -87,3 +87,14 @@ Enzo, Kévin, Lucas, Moussa, Jordan : `persos/groupe2/` (mode d'emploi dans son 
 ## Validés le 23/12, 19 h 54
 - `decors/images/city_blinde.jpg` et `city_vide.jpg` : VERROUILLÉS, ne plus les changer.
 - Groupe 3 lancé : Sofiane, Samira, Aminata, Ibrahim, Nassim. D'abord les 5 visages (face et profil), accord de Kilyan, ensuite planches et image des 17.
+
+## CORRECTION À REPRENDRE : avant-bras qui disparaissent en course (23/12, 21 h 41)
+**Vu dans la bûche :** quand Mehdi court, l'avant-bras de son sweat disparaît et une main flotte.
+**Cause :** la base commune, réglage des manches longues (`bras.py`, fonction `poser`), pas la vidéo. Le bas de la manche suivait le bassin au lieu du buste : dès que le buste tourne ou se penche, la manche se repliait loin de la main.
+**Corrigé** dans `bras.py` pour tous les persos en manches longues : Mehdi, Karim, Kévin (et déjà Nassim, Ibrahim). Écart manche-main mesuré pendant un sprint : jusqu'à 1,83 avant, 0,19 partout après. Preuve : `persos/groupe3/manches_longues.jpg`.
+**À faire côté vidéos :** rien à changer dans les scripts. Récupérer la branche `studio`, puis recalculer les plans où un perso en manches longues court (pour la bûche : `python3 course_buche.py DOSSIER LARGEUR`, dessins C0 à C27, après avoir effacé les anciens `C*.pkl` du dossier). Les images déjà calculées gardent le défaut.
+Les maillots à manches courtes ne changent pas.
+
+## Groupe 3, 23/12, 21 h 41
+- VALIDÉS : Sofiane ; visages de face de Samira et d'Aminata.
+- Retouchés, en attente de validation (`persos/groupe3/retouches3.jpg`) : voile de Samira, tresses plaquées et profil d'Aminata, crâne d'Ibrahim, coiffure et capuche de Nassim. Pas de planche complète avant l'accord de Kilyan.

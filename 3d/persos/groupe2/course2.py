@@ -6,7 +6,7 @@ REGL=dict(enzo=dict(expression='effort'),kevin=dict(expression='effort',poids=1.
 class Coureur:
     """un perso de n'importe quelle taille sur les mouvements validés : tout le trajet est agrandi comme lui, les appuis restent donc fixes au sol"""
     def __init__(s,p,cle,allure='sprint'):          # allure : 'trot' (course normale) ou 'sprint' (25° maximum)
-        s.allure=allure; r=dict(REGL.get(cle,{})); e=r.pop('expression','concentration'); r.pop('buste',None); e='neutre' if allure=='trot' else e; s.p,s.cle=p,cle; s.O=np.array([0.,20.,0.]); s.a=Acteur(p,(0,20.),enchainer([course.sprint(8,expression=e,balle=False,**r) if allure=='sprint' else trot.clip(8,expression=e,**({'poids':1.05,'H0':-.28} if r.get('poids',1.)>1.2 else {}))])); s.e=e; g=p.c.get('gabarit',(1,1)); s.kx=p.k*g[0]
+        s.allure=allure; r=dict(REGL.get(cle,{})); e=r.pop('expression','concentration'); r.pop('buste',None); e='neutre' if allure=='trot' else e; s.p,s.cle=p,cle; s.O=np.array([0.,20.,0.]); s.a=Acteur(p,(0,20.),enchainer([course.sprint(8,expression=e,balle=False,**r) if allure=='sprint' else trot.clip(8,expression=e,**({'poids':1.05,'H0':-.28} if r.get('poids',1.)>1.2 else {}))])); s.e=e; g=p.c.get('gabarit',(1,1)); s.kx=getattr(p,'k',1.)*g[0]
         s.a.P0=s.a.P; s.a.P=s.P; s.cl=[T0+i for i in range(N)]; s.lag=s.a.simule(T0-4,T0+N+.5,s.cl)
     def P(s,t):
         q=Acteur.P(s.a,t); l=np.array(q['loc']); q['loc']=tuple(s.O+(l-s.O)*s.kx); f=s.p.expr(s.e); f.update(gx=0.,gz=-.05,clin=YX_.clin(t-T0,9,4)); q['face']=f
@@ -16,7 +16,7 @@ class Coureur:
         return q
 import yeux as YX_
 if __name__=='__main__' and sys.argv[1]=='calcul':
-    cle=sys.argv[2]; AL=os.environ.get('ALLURE','sprint'); s=scene(9); p=perso(cle); st=style(seuils={1:encre(cle)}); c_=Coureur(p,cle,AL); k=p.k; T='/tmp/crs_%s.exr'%cle
+    cle=sys.argv[2]; AL=os.environ.get('ALLURE','sprint'); s=scene(9); p=perso(cle); st=style(seuils={1:encre(cle)}); c_=Coureur(p,cle,AL); k=getattr(p,'k',1.); T='/tmp/crs_%s.exr'%cle
     for i in([int(a) for a in sys.argv[3:]] or range(N)):
         t=T0+i; q=c_.P(t); p.pose(dict(q,lag=c_.lag[c_.cl[i]])); y=c_.O[1]-c_.a.T('pf',t)*c_.kx; dv=A(13.5,-23,0) if i<N//2 else A(-15,20,0); to=A(0,y,5.0*k); cam=to+dv*k+A(0,0,1.2*k)
         s.camera(tuple(cam),tuple(to+(A(0,0,.55*k) if AL=='trot' else 0)),50 if AL!='trot' else 47); u=(to-cam)[:2]; s.lights((0,y,6),tuple(u),.85); cc=s.render(T,540,960); cc.update(focus=27*k,petit=.8); cv2.imwrite(D+'%s%02d.png'%(cle,i),cv2.resize(np.uint8(st.cl(st.grade(st.load(T),cc,3))*255)[...,::-1],(540,960),interpolation=cv2.INTER_AREA)); print(i,flush=True)

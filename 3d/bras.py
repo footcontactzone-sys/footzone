@@ -77,6 +77,7 @@ def poser(s,q,out,Mx):
             i=np.where(a_[sd]>1e-4)[0]
             if not len(i): continue
             a=a_[sd][i]; S,E0=s.J['s',sd],s.J['e',sd]; u=unit(E0-S); U=Mx['up',sd]; u1=U[:3,:3]@u; uc=C[:3,:3]@u; Sc=C[:3,:3]@S+C[:3,3]; Sp=U[:3,:3]@S+U[:3,3]; ax=np.cross(uc,u1); n=np.linalg.norm(ax); th=np.arctan2(n,uc@u1); ax=ax/n if n>1e-6 else A(1,0,0)
+            if sw: Xc=v[i]@C[:3,:3].T+C[:3,3]; X[i]=X[i]*(1-a)[:,None]+Xc*a[:,None]          # manche longue : l'avant-bras part du buste, jamais du bassin (sinon, buste tourné en course, la manche se replie loin de la main)
             p=tourne(X[i]-Sc,ax,a*th); t=t_[sd][i]
             if sw: X=manche_longue(s,q,sd,X,i,a,t,p,Sp,Sc,C,u,u1,ax,th,Mx); continue
             rad=p-np.outer(p@u1,u1); n_=np.linalg.norm(rad,axis=1); b=A(0,0,-1)-u1*(-u1[2]); couche=np.linalg.norm(b); cote=(rad/np.maximum(n_,1e-6)[:,None])@(b/max(couche,1e-6)); X[i]=Sp*a[:,None]+Sc*(1-a)[:,None]+p; X[i,2]+=ss1(.30,1.05,t)*a*couche*g*(-.004-.014*ss1(-.2,1.,cote))          # la manche repose sur le bras et tombe un peu dessous
