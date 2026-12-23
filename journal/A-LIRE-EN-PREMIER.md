@@ -10,6 +10,7 @@ Ce dossier sert à reprendre le projet dans n'importe quelle nouvelle conversati
 | `CALENDRIER.md` | ce qui sort et quand, avec les textes prêts à copier |
 | `3D.md` | persos, décors, objets, outils 3D et temps de calcul |
 | `TACHES-PROGRAMMEES.md` | ce qui tourne tout seul |
+| `CONVERSATION-AVIS-3D.md` | résumé de la conversation d'avis et de prompts 3D : décisions, leçons, prompts prêts |
 | `../voix/TEXTES.md` | toutes les voix de Mehdi et leur texte exact |
 
 ## Le projet en 5 lignes
@@ -47,4 +48,4 @@ Toujours `git pull --rebase` avant de pousser sur `studio` : plusieurs conversat
 3. 26/12 : regarder combien des comptes débloqués le 23/12 se sont connectés.
 4. 4/01 : messages sur les réseaux pour trouver des joueurs à Lyon. 5/01 : gagnants du concours.
 5. Vidéo « Blindé » 3D + vraie vie : script dans `../blinde3d/SCRIPT.md`, attend la validation de Kilyan (idée : 29/12 18 h).
-6. En 3D, attend l'avis de Kilyan : pouce, trot et sprint, nouveau cadrage du city vide et du city blindé.
+6. En 3D : pouce et trot validés, images finales du city faites (voir `CONVERSATION-AVIS-3D.md`). Groupe 3 après le Réveillon et la bûche.
