@@ -13,3 +13,8 @@ Sofiane, Samira, Aminata, Ibrahim, Nassim. Étape 1 : visages (`visages3.jpg`), 
 - Ibrahim : `crane=(hauteur, arrondi, bombé)` dans la fiche aplatit le dessus du crâne (utilisable par tous).
 - Nassim : coupe très courte peinte dans la matière, `sourcil_raye` (trait rasé qui suit les expressions), `capuche_plate`.
 - `python3 visages3.py samira aminata` : planche de quelques persos seulement.
+
+## Planches complètes (24/12, en attente de validation)
+- `python3 planches3.py calcul cle` puis `python3 planches3.py planche cle` : `<cle>.jpg` (4 vues, en pied face et dos, pose, 5 expressions). `essai` : quelques vues en petit.
+- Accessoires dans `commun3.py` : `gants_gardien`, `sous_maillot`, `brassard_cap`, `sac_sport`. `ourlet` : bord net des manches courtes. `ras_naturel` : cheveux ras au bord doux (Nassim).
+- Photo des 17 : `python3 groupe17.py calcul1|calcul2|calcul3 2300`, puis `python3 groupe17.py style groupe17.jpg`. Un rang à la fois, sinon la mémoire ne suffit pas.

@@ -99,3 +99,8 @@ Les maillots à manches courtes ne changent pas.
 ## Groupe 3, 23/12, 21 h 41
 - VALIDÉS : Sofiane ; visages de face de Samira et d'Aminata.
 - Retouchés, en attente de validation (`persos/groupe3/retouches3.jpg`) : voile de Samira, tresses plaquées et profil d'Aminata, crâne d'Ibrahim, coiffure et capuche de Nassim. Pas de planche complète avant l'accord de Kilyan.
+
+## Validés le 23/12, 22 h 37
+- Les 5 visages du groupe 3 et la correction des manches longues.
+- Groupe 3, EN ATTENTE de l'avis de Kilyan : planches complètes `persos/groupe3/{sofiane,samira,aminata,ibrahim,nassim}.jpg` et photo des 17 `persos/groupe3/groupe17.jpg`.
+- Pas de rendu HD ni de planche du groupe 4 sans son accord.
