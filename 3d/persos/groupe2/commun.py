@@ -40,3 +40,7 @@ def sous_short(s,k=.80):
     v=objet(s,'jambes')['v']; z=v[:,2].copy()
     for sd in(-1,1): H,G=s.J['h',sd],s.J['k',sd]; m=v[:,0]*sd>0; c=np.stack([np.interp(z[m],[G[2],H[2]],[G[i],H[i]]) for i in(0,1)],1); v[m,:2]=c+(v[m,:2]-c)*(1-(1-k)*B.ss1(3.42,3.75,z[m]))[:,None]
 AC.TOUS['sous_short']=sous_short
+def doublure(s):
+    """l'intérieur du maillot prend la couleur du bord de l'ourlet : plus de taches si la doublure dépasse un peu en pleine course"""
+    q=objet(s,'top'); at=q['o'].data.attributes['rest'].data; R=np.empty(3*len(q['v']),np.float32); at.foreach_get('vector',R); R=R.reshape(-1,3); d=R-np.float32([0,.03,0]); d[:,2]=0; d/=np.linalg.norm(d,axis=1)[:,None]+1e-6; i=np.where((R[:,2]<5.75)&(np.abs(R[:,0])<1.3)&((q['n']*d).sum(1)<.30))[0]; R[i,2]=5.02; at.foreach_set('vector',R.ravel())
+AC.TOUS['doublure']=doublure

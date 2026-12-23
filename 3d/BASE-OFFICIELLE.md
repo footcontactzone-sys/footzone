@@ -53,8 +53,15 @@ p.pose(dict(loc=(0,0,0), yaw=0., face=E))
 `persos_anciens_yeux.py` et `post_anciens_yeux.py` : base d'avant, yeux ronds, copie intacte. « Il t'a humilié » a été faite avec. Pour en recalculer une image, mettre en tête du script :
 `import sys, persos_anciens_yeux, post_anciens_yeux; sys.modules['persos']=persos_anciens_yeux; sys.modules['post']=post_anciens_yeux`
 
-## Groupe 2 (nuit du 22 au 23/12) : EN ATTENTE DE VALIDATION
-Enzo, Kévin, Lucas, Moussa, Jordan : `persos/groupe2/` (mode d'emploi dans son LISEZMOI). Ils se chargent comme les autres : `perso('enzo')`. Groupe 3 interdit avant l'accord de Kilyan.
+## Groupe 2 : validé par Kilyan le 23/12 à 9 h 30 (persos, numéros, accessoires, Inès surprise)
+Enzo, Kévin, Lucas, Moussa, Jordan : `persos/groupe2/` (mode d'emploi dans son LISEZMOI). Ils se chargent comme les autres : `perso('enzo')`. Pas de groupe 3 pour l'instant.
 - Nouvelles expressions utilisables par tous : `douleur`, `blase`, `timide`, `mur`, `mdr`.
 - Une fiche peut ajuster une expression pour son perso : `expressions=dict(content=dict(...))`.
 - `gabarit=(largeur, hauteur)` dans une fiche : perso plus trapu ou plus fin (Kévin 1,13).
+
+## Retouches, coudes et course (23/12) : EN ATTENTE DE VALIDATION. Décors du lot 1 seulement après son accord.
+- Coudes : l'avant-bras se retournait d'un demi-tour quand le bras se pliait à fond. Corrigé dans `persos.py` (`charniere`, puis `coudes`), pour tous les persos. Contrôle : `python3 verif_coudes.py` (épaisseur gardée : 96 % au pire, 29 % avant). Les mouvements validés de Mehdi et Rayan sont inchangés.
+- Faire courir n'importe quel perso : `Coureur` dans `persos/groupe2/course2.py`. `poids=1.45` pour un perso lourd.
+- Cheveux longs qui suivent le mouvement : `longueurs=('locks',)` dans la fiche. Le ventre de Kévin suit aussi, avec un léger retard.
+- Cheveux fins (presque pas d'encre entre les mèches) : `teintees(..., fin=True)`.
+- Maillot + short : ajouter `sous_manche`, `sous_short`, `doublure` aux accessoires, sinon la peau ou la doublure peut dépasser en pleine course.

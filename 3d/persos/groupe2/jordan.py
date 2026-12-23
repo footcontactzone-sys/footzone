@@ -6,7 +6,7 @@ PERSO=dict(cle='jordan',longueurs=('locks',),nom='Jordan, le vanneur',age=22,tai
     sourcil=(.96,.012),sourcil_l=1.05,repos=dict(br=.028,cr=.030,cl=.012),oreille=1.02,
     fondu=dict(ligne=([-1.2,-.55,-.30,.05,.30,.60,.90,1.2],[.62,.58,.52,.50,.46,.34,.22,.16]),lf=.62,w=.62,yt=-.50,dt=.12,net=.045),
     type='maillot',top='#ec3f8f',topd='#5b1a73',pants='#2a1140',shoe='#a3e635',sole='#2a1140',sw='#2a1140',lacets='#ffffff',chaussettes='#ffffff',col='#ffb02e',ep_col=.062,cou=.300,coup=.345,
-    carrure=dict(ep=1.0,tx=.98,ta=.94,ha=.98,ty=.97,br=.98,cu=1.0),accessoires=[('sous_manche',),('sous_short',),('numero',7),('short_large',),('chaine',),('boucle_oreille','#facc15',1),('boucle_oreille','#facc15',-1)],decals=[],expression='mdr',
+    carrure=dict(ep=1.0,tx=.98,ta=.94,ha=.98,ty=.97,br=.98,cu=1.0),accessoires=[('sous_manche',),('sous_short',),('doublure',),('numero',7),('short_large',),('chaine',),('boucle_oreille','#facc15',1),('boucle_oreille','#facc15',-1)],decals=[],expression='mdr',
     expressions=dict(content=dict(mw=.27,cl=.080,cr=.096,grin=.6)))
 SITU=dict(yaw=.30,hip=(0,.12,-.10),hipr=(.10,.0,.02),chest=(.34,.05,-.04),head=(-.30,.08,.10),handl=(.98,-1.42,-1.72),elbl=(-1,.35,-.1),mainl='relax',handdl=(1,.25,-.1),handxl=(0,1,0),handr=(1.05,-1.55,-.62),elbr=(1,.3,-.9),mainr='ouverte',handdr=(.65,-.65,.30),handxr=(-.5,-.3,.6),footl=(-.55,.10,0,0,-.22),footr=(.66,-.45,0,0,.26))
 @K.coiffe

@@ -6,7 +6,7 @@ PERSO=dict(cle='enzo',longueurs=('nuque',),nom='Enzo, le blessé imaginaire',age
     sourcil=(.92,.005),sourcil_l=1.02,repos=dict(bi=.030,bo=-.012,cl=-.006),oreille=.98,
     fondu=dict(ligne=([-1.2,-.52,-.30,.05,.30,.50,.70,1.2],[.58,.50,.42,.40,.30,.02,-.30,-.40]),lf=.62,w=.50,yt=-.50,dt=.15,net=.07),
     type='maillot',top='#12b5a5',topd='#0b3b46',pants='#0b3b46',shoe='#ff7a59',sole='#1f2937',sw='#0b3b46',lacets='#ffffff',chaussettes='#12b5a5',col='#0b3b46',ep_col=.060,cou=.288,coup=.335,
-    carrure=dict(ep=.97,tx=.95,ta=.92,ty=.94,br=.92,cu=.96),accessoires=[('sous_manche',),('sous_short',),('numero',3),('attelle',),('strap',),('boucle_oreille','#e5e7eb',1)],decals=[],expression='douleur')
+    carrure=dict(ep=.97,tx=.95,ta=.92,ty=.94,br=.92,cu=.96),accessoires=[('sous_manche',),('sous_short',),('doublure',),('numero',3),('attelle',),('strap',),('boucle_oreille','#e5e7eb',1)],decals=[],expression='douleur')
 @K.coiffe
 def mulet_moderne(s,ch,n,I,rng,c):
     """dessus court et texturé vers l'avant, tempes dégradées, longueurs souples dans la nuque ; racines foncées, longueurs décolorées"""
