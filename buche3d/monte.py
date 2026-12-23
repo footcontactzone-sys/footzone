@@ -3,7 +3,7 @@ import sys,os,json,math,subprocess; ICI2=os.path.dirname(os.path.abspath(__file_
 if '--fixes' in ARGV: q=ARGV.index('--fixes'); FX=[float(x) for x in ARGV[q+1].split(',')]; del ARGV[q:q+2]
 OUT_,HD,CITY=ARGV[:3]; sys.argv=['x',OUT_,'-','-']; sys.path.insert(0,ICI2+'/../humilie'); from montage import *; import montage as MT; ICI=ICI2+'/'
 sys.path.insert(0,ICI2); from cadence import *
-e=1e-6; DEBUT,CADX=os.environ.get('DEBUT','1'),os.environ.get('CADX','1300')
+e=1e-6; DEBUT,CADX=os.environ.get('DEBUT','11.35'),os.environ.get('CADX',"'2050-1250*min(t/0.9,1)'")
 IM={}
 def im(n):
     if n not in IM: i=cv2.imread('%s/%s.jpg'%(HD,n)); IM[n]=i if i is None or i.shape[:2]==(H,W) else cv2.resize(i,(W,H),interpolation=cv2.INTER_CUBIC)
@@ -18,7 +18,7 @@ def sec(t,t0,a=26.,d=.30):
     k=a*(1-u/d)**2; n=int(round(u*24)); return k*(1 if n%2 else -1),k*.8*(1 if (n//2)%2 else -1)
 blanc=lambda f,a:cv2.addWeighted(f,1-a,np.full_like(f,255),a,0)
 OMBH=np.float32(1-.62*np.clip((820-YY)/520,0,1)**.8)[...,None]; ombre_haut=lambda f,k=1.:np.uint8(f*(1-k*(1-OMBH)))
-# vrai city filmé la nuit (Pexels 16009028)
+# vrai city filmé la nuit (Pexels 17393780, ils courent rejoindre le buteur)
 n_=int(round((TR-TV)*24))+2; r=subprocess.run(['ffmpeg','-v','error','-ss',DEBUT,'-i',CITY,'-t',str(n_/24+.3),'-vf','fps=24,crop=1215:2160:CADX:0,scale=1080:1920:flags=lanczos,eq=contrast=1.08:saturation=1.15:brightness=.02'.replace('CADX',CADX),'-f','rawvideo','-pix_fmt','bgr24','-'],capture_output=True).stdout; CP=np.frombuffer(r,np.uint8).reshape(-1,H,W,3)
 # appli : même téléphone que « Il t'a humilié »
 def cap_(n):
