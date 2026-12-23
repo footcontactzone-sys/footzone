@@ -5,8 +5,8 @@ ENERVE,SURPRIS=B.EXPR['enerve'],B.EXPR['surprise']
 def config(cle):
     if cle in GROUPE2: import importlib; return dict(importlib.import_module(cle).PERSO)
     return dict(dict(mehdi=P0.MEHDI,rayan=P0.RAYAN)[cle]) if cle in('mehdi','rayan') else dict(fiche(cle),yeux=cle)
-def perso(cle,id=1):
+def perso(cle,id=1,**plus):
     """n'importe quel perso validé, prêt à animer : p.pose(dict(..., face=dict(p.passage('neutre','enerve',k),clin=…,gx=…)))"""
-    if cle=='ines': import ines; return Perso(ines.config(),id)
-    c=config(cle); return Perso(c,id) if 'cle' in c else B.Char(dict(c,id=id))
+    if cle=='ines': import ines; return Perso(dict(ines.config(),**plus),id)
+    c=dict(config(cle),**plus); return Perso(c,id) if 'cle' in c else B.Char(dict(c,id=id))
 def encre(cle): return {'mehdi':.085,'rayan':.026,'ines':1.}.get(cle) or seuil(config(cle))

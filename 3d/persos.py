@@ -254,6 +254,7 @@ def melange(a,b,k):
 unit_=lambda n:n/(np.linalg.norm(n,axis=1)[:,None]+1e-9)
 # ------------------------------------------------------------------ corps
 L_BRAS,L_AV,L_CUI,L_TIB=1.80,1.50,2.46,2.50
+import bras
 class Char:
     def __init__(s,cfg):
         s.c=cfg; s.id=cfg['id']; I=s.I=s.id*10; n=s.n=cfg['name']; s.rng=np.random.default_rng(5); sk=s.sk=lin(cfg['skin']); hc=lin(cfg['hc']); s.skinned=[]; s.hand={1:[],-1:[]}; s.foot={1:[],-1:[]}
@@ -535,6 +536,7 @@ class Char:
                 if peau and (te or getattr(s,'toe',{}).get(sd)): setv(o,q)
                 o.matrix_world=FM
             s.toe=getattr(s,'toe',{}); s.toe[sd]=te; s.world['a',sd]=An; s.world['k',sd]=K; s.world['h',sd]=H; s.world['f',sd]=np.array(FM)
+        if s.c.get('bras')=='v2' and not hasattr(s,'bras_'): s.bras_=1; bras.preparer(s)
         s.B=B; Mx={b:np.array(m) for b,m in B.items()}; lag=P.get('lag') or {}
         if not peau: return
         for q in sorted(s.skinned,key=lambda q:q['kind']=='top'):
@@ -542,6 +544,7 @@ class Char:
             for j,cr,tn in q['plis']: b=min(bend[j],1.5); v=v+q['n']*((cr*min(b*1.5,1.0)+tn*min(b,1.))[:,None])
             if q['kind']=='cou': pass
             Ms=np.stack([Mx[b] for b in q['B']]); out=np.einsum('nb,bij,nj->ni',q['W'],Ms[:,:3,:3],v,optimize=True)+q['W']@Ms[:,:3,3]; out=s.coudes(q,v,out,Mx,bend)
+            if s.c.get('bras')=='v2': out=bras.poser(s,q,out,Mx)
             if lag:
                 for k_,w_ in s.souple(q): out=out+w_[:,None]*np.asarray(lag[k_]) if k_ in lag else out
             if q['kind']=='legs' and q['o'].name.split('.')[0]==s.n+'bas': s.bas_=(out,q)
