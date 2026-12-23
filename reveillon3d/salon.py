@@ -8,7 +8,7 @@ from voir2 import *; import expressions,env; from env import texmat,quad,boxo; f
 FIC=lambda p,e:DOS+'/%s.%s'%(p,e); SEUIL={1:.085,2:.10}
 def ecran(im,pp,cc,n):
     """vraie capture de l'appli dans le téléphone : démarrage, puis la carte dès la 4e seconde"""
-    from telephone import Telephone; t=Telephone.__new__(Telephone); t.M=np.array(cc['tel']); k=int(n[1:]); c=cv2.imread(D3+'/objets/captures/carte-lyon.png')
+    from telephone import Telephone; t=Telephone.__new__(Telephone); t.M=np.array(cc['tel']); k=int(n[1:]); c=cv2.imread(ICI0+'/cap/carte-lyon.png')
     if k<4: q=cv2.imread(ICI0+'/cap/demarrage.png'); h=int(q.shape[1]*c.shape[0]/c.shape[1]); f=np.zeros((h,q.shape[1],3),np.uint8)+q[2:3,2:3]; y=(h-q.shape[0])//2; f[y:y+q.shape[0]]=q; c=f
     t.cap=c; return t.coller(np.clip(im,0,1).astype(np.float32),pp['Object Index'],cc,1080,1920)
 if 'style' in ARG:

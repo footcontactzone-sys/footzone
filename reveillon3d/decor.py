@@ -13,7 +13,7 @@ W_[470:482]=(240,214,178); W_[482:]=(20,46,64);
 for x in range(0,1400,100): cv2.rectangle(W_,(x+14,512),(x+86,672),(30,62,82),4,cv2.LINE_AA)
 quad('mur',[(-34,9,0),(34,9,0),(34,9,30),(-34,9,30)],texmat('mur',np.uint8(W_),rough=.9),141); quad('sol',[(-60,-60,0),(60,-60,0),(60,9,0),(-60,9,0)],mt('sol','#4a2620',rough=.7),142)
 # --- fenêtre : le city vide sous les projecteurs (image validée)
-im=cv2.imread(D3+'/decors/images/vide.jpg')[...,::-1]; h_,w_=im.shape[:2]; c_=im[int(h_*.18):int(h_*.80)]; X0,X1,Z0,Z1=4.3,10.9,6.4,14.6; c_=c_[:,int(w_*.0):]; r_=(X1-X0)/(Z1-Z0); hh=c_.shape[0]; ww=min(c_.shape[1],int(hh*r_)); x_=(c_.shape[1]-ww)//2; VU=c_[:,x_:x_+ww].copy()
+im=cv2.imread(ICI0+'/vue_city.jpg')[...,::-1]; h_,w_=im.shape[:2]; c_=im[int(h_*.18):int(h_*.80)]; X0,X1,Z0,Z1=4.3,10.9,6.4,14.6; c_=c_[:,int(w_*.0):]; r_=(X1-X0)/(Z1-Z0); hh=c_.shape[0]; ww=min(c_.shape[1],int(hh*r_)); x_=(c_.shape[1]-ww)//2; VU=c_[:,x_:x_+ww].copy()
 quad('vue',[(X0,8.9,Z0),(X1,8.9,Z0),(X1,8.9,Z1),(X0,8.9,Z1)],texmat('vue',np.zeros_like(VU),em=VU,strength=.95),143)
 fb=mt('cadre','#f3e7d3',rough=.6)
 for c,q in(((X0-.2,8.7,(Z0+Z1)/2),(.45,.5,Z1-Z0+.8)),((X1+.2,8.7,(Z0+Z1)/2),(.45,.5,Z1-Z0+.8)),(((X0+X1)/2,8.7,Z1+.2),(X1-X0+.8,.5,.45)),(((X0+X1)/2,8.55,Z0-.25),(X1-X0+1.4,.9,.45)),(((X0+X1)/2,8.75,(Z0+Z1)/2),(.2,.35,Z1-Z0)),(((X0+X1)/2,8.75,Z0+(Z1-Z0)*.62),(X1-X0,.35,.2))): boxo('cadre',c,q,fb,144)

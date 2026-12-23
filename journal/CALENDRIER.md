@@ -1,13 +1,10 @@
 # Calendrier et textes prêts (rien ne part sans le « go » de Kilyan)
 
-## 24/12, 13 h : Réveillon (ni wallah ni zarma)
-Vidéo refaite en 3D dans la nuit du 23 au 24/12. Fichier et textes : `../reveillon3d/LEGENDES.md`. Secours si besoin : `footzone-reveillon-24-12.mp4` (ancienne version 2D).
+## 24/12, 13 h : Réveillon en 3D (ni wallah ni zarma)
+Vidéo et textes : `../reveillon3d/LEGENDES.md`. Secours : `footzone-reveillon-24-12.mp4` (ancienne version 2D).
 
-## 25/12, 13 h : La bûche (ni wallah ni zarma)
-`footzone-buche-noel-25-12.mp4`. Texte proposé :
-> T'as mangé trois bûches et la dinde entière, frère. Ton corps c'est plus un corps, c'est un buffet 😭 Tague celui qui va demander les vestiaires au bout de 2 minutes 👇
-> 📍 Appli gratuite, rien à télécharger : footzone.app
-> #foot #city #citystade #footamateur #footzone
+## 25/12, 13 h : La bûche en 3D (ni wallah ni zarma)
+Vidéo et textes : `../buche3d/LEGENDES.md`. Secours : `footzone-buche-noel-25-12.mp4` (ancienne version 2D).
 
 ## 26/12 : lancement du concours
 1. Avant 10 h : fusionner la PR 65 et lancer son SQL.

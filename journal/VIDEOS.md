@@ -21,8 +21,8 @@ Lancement 1 à 3, tuto 3 étapes, Les galères du city ép. 1 à 14, Blindé 1 �
 | 22/12 | Classement du city (13 h), Avis de recherche Karim (18 h) | `footzone-classement-du-city.mp4`, `footzone-avis-de-recherche-karim.mp4` | publiées |
 | 23/12 13 h | Hommage à l'organisateur | `footzone-hommage-organisateur.mp4` | publiée |
 | 23/12 19 h | **Il t'a humilié (1re vidéo en 3D)** | `footzone-il-ta-humilie-v6-23-12.mp4` + `-couverture.jpg` | publiée sur Instagram et Facebook |
-| 24/12 13 h | Réveillon | voir CALENDRIER.md | refaite en 3D |
-| 25/12 13 h | La bûche | `footzone-buche-noel-25-12.mp4` | prête (2D) |
+| 24/12 13 h | Réveillon en 3D | `footzone-reveillon-3d-24-12.mp4` + `-couverture.jpg` | prête, attend le « go » |
+| 25/12 13 h | La bûche en 3D | `footzone-buche-3d-25-12.mp4` + `-couverture.jpg` | attend le « go » |
 | 26/12 | Annonce du concours, puis carrousel | `footzone-concours-annonce-26-12.mp4`, `concours-v2/` | prêts |
 
 ## Où sont les outils de chaque style

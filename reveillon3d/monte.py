@@ -22,7 +22,7 @@ OMBH=np.float32(1-.62*np.clip((820-YY)/520,0,1)**.8)[...,None]; ombre_haut=lambd
 n_=int(round((TA-TC)*24))+2; r=subprocess.run(['ffmpeg','-v','error','-ss','2','-i',CITY,'-t',str(n_/24+.3),'-vf','fps=24,crop=1215:2160:1250:0,scale=1080:1920:flags=lanczos,eq=contrast=1.12:saturation=1.25:brightness=.03','-f','rawvideo','-pix_fmt','bgr24','-'],capture_output=True).stdout; CP=np.frombuffer(r,np.uint8).reshape(-1,H,W,3)
 # appli : même téléphone que « Il t'a humilié »
 def cap_(n):
-    i=cv2.imread(ICI2+'/cap/%s.png'%n) if n!='carte' else cv2.imread(ICI2+'/../3d/objets/captures/carte-lyon.png'); i=cv2.resize(i,(LE,int(i.shape[0]*LE/i.shape[1])),interpolation=cv2.INTER_AREA if i.shape[1]>LE else cv2.INTER_CUBIC); f=np.zeros((H-Y0,LE,3),np.uint8)+i[-3:-2,3:4]; f[:min(len(i),H-Y0)]=i[:H-Y0]; return f
+    i=cv2.imread(ICI2+'/cap/%s.png'%n) if n!='carte' else cv2.imread(ICI2+'/cap/carte-lyon.png'); i=cv2.resize(i,(LE,int(i.shape[0]*LE/i.shape[1])),interpolation=cv2.INTER_AREA if i.shape[1]>LE else cv2.INTER_CUBIC); f=np.zeros((H-Y0,LE,3),np.uint8)+i[-3:-2,3:4]; f[:min(len(i),H-Y0)]=i[:H-Y0]; return f
 CAPS={n:cap_(n) for n in('demarrage','carte','chauds','nouveau','cree')}; d_=cv2.imread(ICI2+'/cap/demarrage.png'); BT=json.load(open(ICI2+'/cap/info.json'))['box']
 fl=np.uint8(cv2.resize(cv2.GaussianBlur(cv2.resize(im('e3'),(W//6,H//6),interpolation=cv2.INTER_AREA),(0,0),5),(W,H))*.50); TELF,TELM=telephone(fl); TELG=TELM[Y0:H,X0:X0+LE]; DO=Appli.doigt
 def appli(t):

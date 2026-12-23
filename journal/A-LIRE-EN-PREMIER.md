@@ -11,6 +11,7 @@ Ce dossier sert à reprendre le projet dans n'importe quelle nouvelle conversati
 | `3D.md` | persos, décors, objets, outils 3D et temps de calcul |
 | `TACHES-PROGRAMMEES.md` | ce qui tourne tout seul |
 | `CONVERSATION-AVIS-3D.md` | résumé de la conversation d'avis et de prompts 3D : décisions, leçons, prompts prêts |
+| `CONVERSATION-*.md` | le résumé de chaque autre conversation FootZone |
 | `../voix/TEXTES.md` | toutes les voix de Mehdi et leur texte exact |
 
 ## Le projet en 5 lignes
@@ -44,8 +45,12 @@ Toujours `git pull --rebase` avant de pousser sur `studio` : plusieurs conversat
 
 ## À faire bientôt
 1. **Avant le 26/12 à 10 h : fusionner la PR 65, puis lancer `supabase/migration-verif-2026-12-23.sql`.** Sinon la notif du concours promet 2 maillots sans condition, alors que le règlement dit 1 maillot dès 10 participants et 2 dès 20.
-2. 24/12 13 h : vidéo du réveillon (refaite en 3D). 25/12 13 h : la bûche. 26/12 : concours.
+2. 24/12 13 h : réveillon en 3D (`../reveillon3d/LEGENDES.md`). 25/12 13 h : la bûche en 3D (`../buche3d/LEGENDES.md`). 26/12 : concours.
 3. 26/12 : regarder combien des comptes débloqués le 23/12 se sont connectés.
 4. 4/01 : messages sur les réseaux pour trouver des joueurs à Lyon. 5/01 : gagnants du concours.
 5. Vidéo « Blindé » 3D + vraie vie : script dans `../blinde3d/SCRIPT.md`, attend la validation de Kilyan (idée : 29/12 18 h).
 6. En 3D : pouce et trot validés, images finales du city faites (voir `CONVERSATION-AVIS-3D.md`). Groupe 3 après le Réveillon et la bûche.
+
+## Pour que chaque conversation se sauvegarde
+À coller dans chaque autre conversation FootZone :
+> Écris un résumé complet de cette conversation (décisions, règles, ce qui est validé, ce qui attend mon avis, ce qui reste à faire, prompts utiles) dans journal/CONVERSATION-NOM.md, branche studio du dépôt footcontactzone-sys/footzone. Le dépôt est public : aucune clé, aucun email, aucun chiffre privé, aucun nom de proche. Fais git pull --rebase avant de pousser.
