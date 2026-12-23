@@ -5,6 +5,7 @@
 ## Ce qu'on peut faire sur FootZone
 - Trouver un city stade ou un terrain de foot gratuit près de chez soi (carte, éclairage, revêtement, accès).
 - Créer un match et indiquer combien de joueurs il manque, ou rejoindre un match près de chez soi.
+- Matchs sur la carte : un bouton ballon montre les matchs à venir, en cours, passés ou annulés, et le joueur qui les a lancés.
 - « Chaud ce soir » : dire qu'on est dispo pour jouer ; à 4 joueurs dans la même zone (ville et département, ou Île-de-France), tout le monde est prévenu.
 - Classement des joueurs (buts, passes, victoires) par terrain et par ville, et carte joueur à partager.
 - ZoneTribune : scores et classements de la Ligue 1, de la Ligue des champions et des grands championnats, pronos 1/N/2 et ligues de pronos entre potes.
