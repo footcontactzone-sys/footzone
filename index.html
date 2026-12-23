@@ -1487,6 +1487,8 @@ html.coach-on #consentBar,html.coach-on #installNudge,html.coach-on #momentAd,ht
     <div id="signupFields" style="display:none;flex-direction:column;gap:10px;margin-bottom:10px;">
       <input id="auPseudo" class="auth-in" placeholder="Prénom ou pseudo (ex : Alex M.)" maxlength="40">
       <input id="auHandle" class="auth-in" placeholder="Identifiant unique (ex : alex_foot)" maxlength="24" autocapitalize="none">
+      <div><input id="auVille" class="auth-in" placeholder="Ta ville, pour les matchs autour de toi" maxlength="60" autocomplete="off" oninput="searchAuVille(this.value)">
+      <div id="auVilleRes" style="display:flex;flex-direction:column;gap:4px;margin-top:4px;"></div></div>
       <div style="font-size:13px;color:var(--text-dim);display:flex;flex-direction:column;gap:8px;padding:2px 2px 0;">
         <label style="display:flex;gap:8px;align-items:center;"><input type="radio" name="auAge" value="15"> J'ai 15 ans ou plus</label>
         <label style="display:flex;gap:8px;align-items:center;"><input type="radio" name="auAge" value="moins"> J'ai moins de 15 ans et l'accord d'un parent</label>
@@ -1852,7 +1854,7 @@ function openPrivacy(){
     <div class="sheet-handle"></div>
     <div class="section-pad" style="display:flex;justify-content:space-between;align-items:center;"><div style="font-weight:800;font-size:16px;">Confidentialité et données</div>${closeBtn}</div>
     <div class="sheet-body section-pad" style="font-size:13.5px;line-height:1.5;color:var(--text-dim);display:flex;flex-direction:column;gap:10px;margin-top:8px;">
-      <div class="card" style="padding:12px;"><b style="color:var(--text);">Ce que FootZone enregistre</b><br>Ton email, ton profil (pseudo, ville, poste, photos), ce que tu publies, tes matchs et tes votes sur les résultats. Ta position sert à centrer la carte et, si tu pointes au terrain, à vérifier que tu es à moins de 300 m : elle n'est jamais enregistrée, seule l'heure du pointage l'est. Si tu actives les notifications, l'adresse technique de ton navigateur est gardée pour te les envoyer. En cas de bug, l'appli envoie le message d'erreur et le modèle de ton navigateur, effacés après 30 jours.</div>
+      <div class="card" style="padding:12px;"><b style="color:var(--text);">Ce que FootZone enregistre</b><br>Ton email, ton profil (pseudo, ville, poste, photos), ce que tu publies, tes matchs et tes votes sur les résultats. À la création du compte, l'endroit d'où tu arrives (TikTok, Instagram, un pote…), sauf si tu as moins de 15 ans. Ta position sert à centrer la carte et, si tu pointes au terrain, à vérifier que tu es à moins de 300 m : elle n'est jamais enregistrée, seule l'heure du pointage l'est. Si tu actives les notifications, l'adresse technique de ton navigateur est gardée pour te les envoyer. En cas de bug, l'appli envoie le message d'erreur et le modèle de ton navigateur, effacés après 30 jours.</div>
       <div class="card" style="padding:12px;"><b style="color:var(--text);">Mesure d'audience anonyme</b><br>Si tu l'acceptes, l'appli compte les ouvertures de terrains et de zones avec seulement le lieu, le jour et l'heure, sans ton compte ni aucun identifiant. Désactivée pour les moins de 15 ans.
         <button class="pill ${on?'active':''}" style="width:100%;justify-content:center;margin-top:10px;${on?greenBtn:''}" onclick="setConsent(${!on});openPrivacy()">${on?'<i class="ic ic-check"></i> Activée — désactiver':'Activer la mesure anonyme'}</button></div>
       <div class="card" style="padding:12px;"><b style="color:var(--text);">Statistiques et partenaires</b><br>FootZone peut vendre des statistiques de fréquentation (par exemple « terrains les plus fréquentés le samedi à Lyon ») à des villes, des clubs ou des marques. Ce sont uniquement des chiffres regroupant au moins 10 personnes : aucune donnée personnelle n'est jamais vendue. Les annonces sont choisies selon la zone, sans suivi de ta navigation.</div>
@@ -2156,10 +2158,13 @@ async function shareCarte(){const b=state.carteBlob;if(!b)return;const f=new Fil
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:'Ma carte FootZone 🃏 footzone.app'});return;}catch(e){if(e.name==='AbortError')return;}}
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ma-carte-footzone.png';a.click();toast('Image enregistrée : ajoute-la à ta story');}
 // ===== Chaud ce soir 🔥 : les joueurs dispo aujourd'hui dans ta ville (jamais de position GPS) =====
+const IDF=['75','77','78','91','92','93','94','95'], CHAUDS_MIN=4;
+const zoneDeps=d=>IDF.includes(d)?IDF:d?[d]:[];
+const zoneNom=()=>{const p=state.profile||{};return IDF.includes(p.departement)?'en Île-de-France':p.ville?(/^[aeiouyhéèêàâîô]/i.test(p.ville)?'autour d\'':'autour de ')+p.ville:'autour de toi';};
 function finJournee(){const d=new Date();d.setHours(23,59,0,0);return d.toISOString();}
 async function loadChauds(){
   const v=state.profile?.ville; state.chauds=state.chauds||[];
-  if(uid()&&v){const {data}=await sb.from('chauds').select('user_id,ville,jusqu_a').ilike('ville',v).gt('jusqu_a',new Date().toISOString()).limit(300);
+  if(uid()&&v){const {data}=await sb.from('chauds').select('user_id,ville,jusqu_a')[state.profile.departement?'in':'ilike'](state.profile.departement?'departement':'ville',state.profile.departement?zoneDeps(state.profile.departement):v).gt('jusqu_a',new Date().toISOString()).limit(300);
     const L=data||[]; let P=[]; if(L.length)P=(await sb.from('profiles').select('id,pseudo,handle,avatar_url,is_bot').in('id',L.map(x=>x.user_id))).data||[];
     const pm={};P.forEach(p=>pm[p.id]=p); state.chauds=L.map(x=>({...x,p:pm[x.user_id]||{}})).filter(x=>!x.p.is_bot);}
   renderChaudBtn();
@@ -2174,13 +2179,13 @@ async function openChauds(){
   await loadChauds(); const L=state.chauds||[], moi=L.some(x=>x.user_id===uid()), n=L.length;
   const T=(state.terrains||[]).filter(t=>(t.ville||'').toLowerCase()===v.toLowerCase()&&['city','libre','universite'].includes(t.type)).slice(0,4);
   openSheet('sheetShare',`<div class="sheet-handle"></div>
-    <div class="section-pad" style="display:flex;justify-content:space-between;align-items:center;"><div style="font-weight:800;font-size:16px;">🔥 Chaud ce soir à ${esc(v)}</div>${closeBtn}</div>
+    <div class="section-pad" style="display:flex;justify-content:space-between;align-items:center;"><div style="font-weight:800;font-size:16px;">🔥 Chaud ce soir ${esc(zoneNom())}</div>${closeBtn}</div>
     <div class="sheet-body section-pad" style="display:flex;flex-direction:column;gap:10px;margin-top:6px;">
-      <div style="font-size:13.5px;color:var(--text-dim);line-height:1.45;">Dis que t'es dispo pour jouer aujourd'hui. Dès que vous êtes 6 à ${esc(v)}, tout le monde reçoit une notif pour lancer le match. Ça s'efface tout seul à minuit.</div>
+      <div style="font-size:13.5px;color:var(--text-dim);line-height:1.45;">Dis que t'es dispo pour jouer aujourd'hui. Dès que vous êtes ${CHAUDS_MIN} ${esc(zoneNom())}, tout le monde reçoit une notif pour lancer le match. Ça s'efface tout seul à minuit.</div>
       <button class="pill active" style="width:100%;justify-content:center;font-size:15px;padding:12px;${moi?'':greenBtn}" onclick="toggleChaud()">${moi?'Je ne suis plus dispo':'🔥 Je suis chaud ce soir'}</button>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;"><b>${n} joueur${n>1?'s':''} chaud${n>1?'s':''}</b><span style="font-size:12px;color:var(--text-faint);">${n<6?`encore ${6-n} pour la notif de groupe`:'assez pour un match ⚽'}</span></div>
-      <div style="height:8px;border-radius:5px;background:var(--bg-card-2);overflow:hidden;"><div style="height:100%;width:${Math.min(100,n/6*100)}%;background:var(--accent);"></div></div>
-      ${L.length?`<div style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto;">${L.map(x=>`<div class="card" style="padding:8px 10px;display:flex;align-items:center;gap:10px;cursor:pointer;" onclick="closeSheets();openUser('${x.user_id}')">${avatarHtml(x.p.avatar_url,'','width:34px;height:34px;flex-shrink:0;')}<b style="flex:1;min-width:0;font-size:14px;">${esc(x.p.pseudo||'Joueur')}${x.user_id===uid()?' (toi)':''}</b><span style="font-size:12px;color:var(--text-faint);">@${esc(x.p.handle||'')}</span></div>`).join('')}</div>`:''}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;"><b>${n} joueur${n>1?'s':''} chaud${n>1?'s':''}</b><span style="font-size:12px;color:var(--text-faint);">${n<CHAUDS_MIN?`encore ${CHAUDS_MIN-n} pour la notif de groupe`:'assez pour un match ⚽'}</span></div>
+      <div style="height:8px;border-radius:5px;background:var(--bg-card-2);overflow:hidden;"><div style="height:100%;width:${Math.min(100,n/CHAUDS_MIN*100)}%;background:var(--accent);"></div></div>
+      ${L.length?`<div style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto;">${L.map(x=>`<div class="card" style="padding:8px 10px;display:flex;align-items:center;gap:10px;cursor:pointer;" onclick="closeSheets();openUser('${x.user_id}')">${avatarHtml(x.p.avatar_url,'','width:34px;height:34px;flex-shrink:0;')}<b style="flex:1;min-width:0;font-size:14px;">${esc(x.p.pseudo||'Joueur')}${x.user_id===uid()?' (toi)':''}</b><span style="font-size:12px;color:var(--text-faint);">${esc(x.ville||'')}</span></div>`).join('')}</div>`:''}
       ${n>=2?`<div style="font-weight:800;margin-top:6px;">Lancer le match</div>${T.length?T.map(t=>`<div class="card" style="padding:10px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;" onclick="chaudMatch('${t.id}')"><i class="ic ic-pin"></i><span style="flex:1;font-weight:700;font-size:13.5px;">${esc(t.nom)}</span><span style="font-size:12px;color:var(--accent);font-weight:800;">Créer ›</span></div>`).join(''):`<div style="font-size:13px;color:var(--text-dim);">Choisis un city sur la carte puis « Créer un match ».</div>`}`:''}
       <button class="pill" style="width:100%;justify-content:center;" onclick="shareChaud()"><i class="ic ic-share"></i> Chauffer mes potes</button>
     </div>`);
@@ -2569,6 +2574,12 @@ async function shareRecap(){
 // ===== Concours du Nouvel An : 2 répliques de maillot à gagner (26/12 → 4/01) =====
 const CONCOURS={debut:'2026-12-26T00:00:00+01:00',fin:'2027-01-05T00:00:00+01:00'};
 function concoursVisible(){const n=Date.now();return n>=Date.parse(CONCOURS.debut)-5*864e5&&n<Date.parse(CONCOURS.fin)+4*864e5;}
+// d'où arrive le joueur : ?src=… sinon l'appli ou le site d'avant. Gardé seulement s'il crée un compte (15 ans et plus)
+(()=>{try{if(lsGet('fz_src'))return;const q=new URLSearchParams(location.search),r=document.referrer||'',u=navigator.userAgent;
+  let s=(q.get('src')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,20);
+  if(!s&&q.get('p'))s='pote';
+  if(!s)s=/tiktok/i.test(r)||/musical_ly|BytedanceWebview|TikTok/i.test(u)?'tiktok':/instagram/i.test(r)||/Instagram/.test(u)?'insta':/facebook|fb\.com/i.test(r)||/FBAN|FBAV/.test(u)?'fb':/\/\/(t\.co|x\.com|(www\.)?twitter\.com)/i.test(r)?'x':/\/\/([a-z]+\.)?(google|bing|duckduckgo|ecosia|qwant)\./i.test(r)?'recherche':'';
+  if(s)lsSet('fz_src',s);}catch(e){}})();
 function monLienInvite(){const h=state.profile?.handle;return APP_URL+(h?'?p='+encodeURIComponent(h):'?src=invite');}
 // lien d'un pote (?p=identifiant) : gardé jusqu'à l'inscription, puis relié une seule fois côté serveur
 (()=>{try{const p=new URLSearchParams(location.search).get('p');if(p&&/^[a-z0-9_]{3,24}$/i.test(p)&&!lsGet('fz_parrain'))lsSet('fz_parrain',p.toLowerCase());}catch(e){}})();
@@ -2870,7 +2881,7 @@ function openNotifSettings(){
     <div class="sheet-body section-pad" style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
       <div class="card" style="padding:13px 14px;display:flex;align-items:center;gap:12px;border-color:rgba(34,197,94,.35);"><i class="ic ic-bell"></i><span style="flex:1;font-size:14px;">Notifications même appli fermée<br><small style="color:var(--text-faint);">${pushSupported()?'Sur cet appareil':(isIOS&&!isStandalone()?'Installe d\'abord l\'appli sur l\'écran d\'accueil':'Non disponible sur ce navigateur')}</small></span>
         <button class="pill ${lsGet('fz_push')==='oui'?'active':''}" style="font-size:12px;${lsGet('fz_push')==='oui'?greenBtn:''}" onclick="togglePush()">${lsGet('fz_push')==='oui'?'Activé':'Activer'}</button></div>
-      <div class="card" style="padding:13px 14px;display:flex;align-items:center;gap:12px;"><i class="ic ic-ball"></i><span style="flex:1;font-size:14px;">Nouveaux matchs dans ma ville${state.profile?.ville?` (${esc(state.profile.ville)})`:''}</span>
+      <div class="card" style="padding:13px 14px;display:flex;align-items:center;gap:12px;"><i class="ic ic-ball"></i><span style="flex:1;font-size:14px;">Nouveaux matchs autour de moi<br><small style="color:var(--text-faint);">${state.profile?.ville?`${esc(state.profile.ville)} et ${IDF.includes(state.profile.departement)?'toute l\'Île-de-France':'ton département'}`:'Ajoute ta ville dans ton profil'}</small></span>
         <button class="pill ${ville?'active':''}" style="font-size:12px;${ville?greenBtn:''}" onclick="toggleVilleNotif()">${ville?'Activé':'Désactivé'}</button></div>
       <div class="card" style="padding:13px 14px;display:flex;align-items:center;gap:12px;"><i class="ic ic-clock"></i><span style="flex:1;font-size:14px;">Matchs proposés pour moi<br><small style="color:var(--text-faint);">Mer. et ven. soir, sam. et dim. aprèm</small></span>
         <button class="pill ${prop?'active':''}" style="font-size:12px;${prop?greenBtn:''}" onclick="togglePropNotif()">${prop?'Activé':'Désactivé'}</button></div>
@@ -3069,18 +3080,43 @@ async function saveNewPassword(){
   closeSheets(); toast('Mot de passe modifié ');
 }
 // Comptes créés via Google, Discord, GitHub ou lien magique : on complète le profil une fois
-async function resolveVille(txt){
+async function resolveVille(txt,choix){
   txt=(txt||'').trim(); if(!txt)return null;
-  const g=window._edGeo||{}; if(g.ville&&norm(g.ville)===norm(txt))return g;
+  const g=choix||window._edGeo||{}; if(g.ville&&norm(g.ville)===norm(txt))return g;
   const res=await fetch(`https://geo.api.gouv.fr/communes?nom=${encodeURIComponent(txt)}&fields=nom,codeDepartement,codeRegion&boost=population&limit=1`).then(r=>r.json()).catch(()=>[]);
   return res[0]?{ville:res[0].nom,departement:res[0].codeDepartement,region:res[0].codeRegion}:null;
 }
+// suggestions de ville dans l'inscription (même liste que le profil)
+function searchAuVille(q){
+  clearTimeout(window._auvT);
+  window._auvT=setTimeout(async()=>{
+    const box=$('#auVilleRes'); if(!box)return; if(q.trim().length<2){box.innerHTML='';return;}
+    const res=await fetch(`https://geo.api.gouv.fr/communes?nom=${encodeURIComponent(q)}&fields=nom,codeDepartement,codeRegion&boost=population&limit=4`).then(r=>r.json()).catch(()=>[]);
+    window._auVilles=Array.isArray(res)?res:[];
+    box.innerHTML=window._auVilles.map((c,i)=>`<div class="card" style="padding:9px 12px;cursor:pointer;font-size:13.5px;" onclick="pickAuVille(${i})"><i class="ic ic-building"></i> ${esc(c.nom)} <span style="color:var(--text-faint);">(${esc(c.codeDepartement)})</span></div>`).join('');
+  },300);
+}
+function pickAuVille(i){const c=window._auVilles[i];window._auGeo={ville:c.nom,departement:c.codeDepartement,region:c.codeRegion};$('#auVille').value=c.nom;$('#auVilleRes').innerHTML='';}
+// ville donnée à l'inscription : reprise même si le lien du mail s'ouvre dans un autre navigateur
+async function reprendreVille(){
+  const m=state.me?.user_metadata||{}; if(!state.profile||state.profile.departement||!m.ville||!m.departement)return;
+  const {error}=await sb.from('profiles').update({ville:m.ville,departement:m.departement,region:m.region||null}).eq('id',uid());
+  if(!error)await loadProfile();
+}
+// « Où joues-tu ? » : attend que l'écran soit libre au lieu d'abandonner si une autre fenêtre est ouverte
+function demanderVille(n=0){
+  if(!state.profile||state.profile.departement||state.profile.is_bot||n>40)return;
+  const pris=$('.sheet.show')||$('.fz-confirm')||$('#intro')||$('#coach')||$('#authScreen').style.display==='flex';
+  if(pris)return setTimeout(()=>demanderVille(n+1),3000);
+  openCityPrompt();
+}
 function openCityPrompt(){
-  window._edGeo={};
+  const z=state.zone&&state.zone.kind==='ville'&&state.zone.dep?state.zone:null;   // ville de la carte proposée, le joueur valide
+  window._edGeo=z?{ville:z.nom,departement:z.dep,region:z.reg||null}:{};
   openSheet('sheetSettings',`<div class="sheet-handle"></div>
-    <div class="section-pad"><div style="font-weight:800;font-size:16px;"><i class="ic ic-pin"></i> Où joues-tu ?</div><div style="font-size:13px;color:var(--text-dim);margin-top:4px;">Ta ville sert aux classements et aux matchs près de chez toi (métropole et outre-mer).</div></div>
+    <div class="section-pad"><div style="font-weight:800;font-size:16px;"><i class="ic ic-pin"></i> Où joues-tu ?</div><div style="font-size:13px;color:var(--text-dim);margin-top:4px;">Sans ta ville, FootZone ne peut pas te prévenir quand un match se crée près de chez toi.</div></div>
     <div class="sheet-body section-pad" style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
-      <input id="edVille" maxlength="60" placeholder="Ta ville (ex : Saint-Pierre, Lyon…)" autocomplete="off" style="${inputStyle}" oninput="searchEdVille(this.value)">
+      <input id="edVille" maxlength="60" value="${esc(z?z.nom:'')}" placeholder="Ta ville (ex : Saint-Pierre, Lyon…)" autocomplete="off" style="${inputStyle}" oninput="searchEdVille(this.value)">
       <div id="edVilleRes" style="display:flex;flex-direction:column;gap:4px;"></div>
       <div id="cpMsg" style="font-size:12.5px;color:var(--amber);min-height:16px;"></div>
       <button class="pill active" style="width:100%;justify-content:center;${greenBtn}" onclick="saveCityPrompt()">Valider</button>
@@ -5062,11 +5098,14 @@ $('#auSubmit').onclick=async()=>{
       if(taken){msg.textContent='Cet identifiant est déjà pris.';return;}
       const age=document.querySelector('input[name="auAge"]:checked')?.value;
       if(!age){msg.textContent='Indique ton âge pour continuer.';return;}
+      const villeTxt=$('#auVille').value.trim(); if(!villeTxt){authMsg('Indique ta ville : c\'est ce qui te montre les matchs et les joueurs autour de toi.');return;}
       if(!$('#auCgu').checked){msg.textContent='Accepte les conditions d\'utilisation pour continuer.';return;}
-      lsSet('fz_pending_profile',JSON.stringify({age_15plus:age==='15',cgu_ok_at:new Date().toISOString(),consent_stats:age==='15'&&lsGet('fz_consent')==='oui'}));
-      const {data,error}=await sb.auth.signUp({email,password,options:{data:{pseudo,handle,...(lsGet('fz_parrain')?{parrain:lsGet('fz_parrain')}:{})},emailRedirectTo:APP_URL}});
+      const geo=await resolveVille(villeTxt,window._auGeo);
+      if(!geo&&state.auVilleKo!==villeTxt){state.auVilleKo=villeTxt;authMsg('Ville introuvable : choisis-la dans la liste. Tu joues hors de France ? Touche encore « Créer mon compte ».');return;}
+      lsSet('fz_pending_profile',JSON.stringify({...(geo||{}),age_15plus:age==='15',cgu_ok_at:new Date().toISOString(),consent_stats:age==='15'&&lsGet('fz_consent')==='oui'}));
+      const {data,error}=await sb.auth.signUp({email,password,options:{data:{pseudo,handle,...(geo||{}),...(age==='15'&&lsGet('fz_src')?{src:lsGet('fz_src')}:{}),...(lsGet('fz_parrain')?{parrain:lsGet('fz_parrain')}:{})},emailRedirectTo:APP_URL}});
       if(error)throw error;
-      if(!data.session){clearTimeout(slow);setAuthMode('login');authMsg('<b>Compte créé !</b> Ouvre l\'email de FootZone et touche le lien de confirmation, puis connecte-toi ici. <b>L\'email peut mettre quelques minutes à arriver</b> : regarde aussi dans les spams. <b class="au-link" onclick="resendConfirm()">Renvoyer l\'email</b>','ok');}
+      if(!data.session){lsSet('fz_attente_mail',email);clearTimeout(slow);setAuthMode('login');authMsg('<b>Compte créé !</b> Ouvre l\'email de FootZone et touche le lien de confirmation, puis connecte-toi ici. <b>L\'email peut mettre quelques minutes à arriver</b> : regarde aussi dans les spams. <b class="au-link" onclick="resendConfirm()">Renvoyer l\'email</b>','ok');}
     }else{
       const {error}=await sb.auth.signInWithPassword({email,password});
       if(error)throw error;
@@ -5122,6 +5161,15 @@ function needAuth(msg){
   return false;
 }
 $('#auGuest').onclick=()=>{$('#authScreen').style.display='none';};
+// compte créé sur ce téléphone mais email jamais confirmé : on l'aide à finir au lieu de le perdre
+function reprendreInscription(){
+  if(!lsGet('fz_pending_profile')||lsGet('fz_had_account')||state.repriseVue||/[?&](post|match|terrain|joueur)=/.test(location.search))return;
+  const vues=+(lsGet('fz_reprise')||0); if(vues>=3)return; lsSet('fz_reprise',String(vues+1));   // 3 fois maximum, puis on n'insiste plus
+  state.repriseVue=true; if($('#intro'))introClose();
+  $('#authScreen').style.display='flex'; setAuthMode('login');
+  const m=lsGet('fz_attente_mail'); if(m&&!$('#auEmail').value)$('#auEmail').value=m;
+  authMsg('<b>Ton compte est presque prêt.</b> Entre ton mot de passe pour te connecter. Si l\'appli te demande de confirmer, touche le lien reçu par mail (regarde dans les spams). <b class="au-link" onclick="resendConfirm()">Renvoyer l\'email</b>','ok');
+}
 let bootedFor='init';
 sb.auth.onAuthStateChange((event,session)=>{
   if(event==='PASSWORD_RECOVERY')setTimeout(openNewPassword,600);
@@ -5134,7 +5182,7 @@ async function bootApp(){
   setTimeout(hideSplash,1600);   // sécurité : normalement caché dès que la carte a ses terrains
   $('#authScreen').style.display='none';
   const guest=!state.me;
-  if(!guest)lsSet('fz_had_account','1');
+  if(!guest){lsSet('fz_had_account','1');try{localStorage.removeItem('fz_attente_mail');}catch(e){}}
   if(guest)setTimeout(installNudge,10000); else nudgeOut(false);
   if(guest&&!lsGet('fz_intro_done')&&!location.hash.includes('access_token')&&!/[?&](post|match|terrain|joueur)=/.test(location.search)){
     if(lsGet('fz_had_account')){lsSet('fz_intro_done','1');setTimeout(()=>{$('#authScreen').style.display='flex';setAuthMode('login');},0);}
@@ -5155,11 +5203,13 @@ async function bootApp(){
     const pend=lsGet('fz_pending_profile');
     if(pend){try{await sb.from('profiles').update(JSON.parse(pend)).eq('id',uid());await loadProfile();}catch(e){}}
   }
+  if(!guest)await reprendreVille().catch(()=>{});
   if(!guest)lierParrain().catch(()=>{});
+  if(guest)reprendreInscription();
   majConcoursBanner();
   loadAnnonces().catch(()=>{}); showConsentBar();
   if(needsOnboarding())setTimeout(openOnboarding,900);
-  else if(!guest&&state.profile&&!state.profile.departement&&!state.profile.is_bot)setTimeout(()=>{if(state.profile&&!state.profile.departement&&!$('.sheet.show'))openCityPrompt();},2600);
+  else if(!guest&&state.profile&&!state.profile.departement&&!state.profile.is_bot)setTimeout(demanderVille,2600);
   await fillRankZone();
   await Promise.all([terr,loadFeed(),renderRanking(),guest?null:loadConvos()]);
   if(!guest)subscribeMessages();
@@ -7548,7 +7598,7 @@ const COACH=[
   {tab:'carte',sel:'#mapSearch',t:'Cherche un terrain',d:'Tape un nom de terrain, une ville, un département ou une région.'},
   {tab:'carte',sel:'.map-filters',t:'Filtre par catégorie',d:'City, Five, Club, Univ., Libre service. « À créer » montre les terrains pas encore sur FootZone.'},
   {tab:'carte',sel:'#map',t:'Touche un terrain',d:'Sa fiche s\'ouvre : matchs prévus, avis, photos, stories et tchat du terrain.',pos:'center'},
-  {tab:'carte',sel:'#chaudBtn',t:'Chaud ce soir 🔥',d:'Dis que t\'es dispo pour jouer aujourd\'hui. Dès que vous êtes 6 dans ta ville, tout le monde reçoit une notif pour lancer le match.'},
+  {tab:'carte',sel:'#chaudBtn',t:'Chaud ce soir 🔥',d:'Dis que t\'es dispo pour jouer aujourd\'hui. Dès que vous êtes 4 autour de ta ville, tout le monde reçoit une notif pour lancer le match.'},
   {tab:'carte',sel:'#fabBtn',t:'Ajoute ce qui manque',d:'Sur la carte, le bouton + sert à ajouter un terrain. Sur les autres pages, à publier.'},
   {tab:'carte',sel:'#bell-carte',t:'Tes notifications',d:'Un joueur rejoint ton match, un bravo, un résultat à confirmer : tout arrive ici.'},
   {tab:'carte',sel:'.navbtn[data-tab="debats"]',t:'ZoneDébat',d:'Débats, sondages, stories et les matchs qui cherchent des joueurs près de toi.'},
@@ -7632,11 +7682,13 @@ const KB_PLUS=[
   {k:['nouveau','nouveaute','nouveautes','quoi de neuf','mise a jour','nouvelle fonction'],a:'Toutes les nouveautés de FootZone sont dans « Quoi de neuf ». Tu reçois aussi une notif à chaque nouvelle fonction.',act:[['Quoi de neuf',"closeSheets();openNouveautes()"]]},
   {k:['ligue','ligues','pronos entre potes','defi','défi','classement pronos'],a:'Dans ZoneTribune, onglet <b>Ligues</b> : crée ta ligue de pronos, envoie le lien à tes potes, et chaque bon prono 1 / N / 2 rapporte 1 point. Classement de la semaine et depuis le début.',act:[['Ouvrir les ligues',"closeSheets();state.tribTab='pronos';showTab('tribune')"]]},
   {k:['carte joueur','carte fut','ma carte','note','story'],a:'Dans MyZone, touche <b>🃏 Ma carte joueur</b> : ta carte façon FUT avec ta note, tes matchs, buts, passes et victoires, prête à partager en story.',act:[['Voir ma carte',"closeSheets();showTab('profil');setTimeout(openCarteJoueur,400)"]]},
-  {k:['chaud','chauds','dispo','disponible','ce soir','personne pour jouer','trouver des joueurs'],a:'Touche <b>🔥 Chaud ce soir</b> sur la carte : tu dis que t\'es dispo aujourd\'hui. Dès que vous êtes 6 dans ta ville, tout le monde reçoit une notif pour lancer le match. Ça s\'efface tout seul à minuit.',act:[['Je suis chaud',"closeSheets();showTab('carte');openChauds()"]]},
+  {k:['chaud','chauds','dispo','disponible','ce soir','personne pour jouer','trouver des joueurs'],a:'Touche <b>🔥 Chaud ce soir</b> sur la carte : tu dis que t\'es dispo aujourd\'hui. Dès que vous êtes 4 autour de ta ville (ton département, ou toute l\'Île-de-France), tout le monde reçoit une notif pour lancer le match. Ça s\'efface tout seul à minuit.',act:[['Je suis chaud',"closeSheets();showTab('carte');openChauds()"]]},
   {k:['tribune','zonetribune','ligue 1','ligue des champions','classement pro','prono','pronostic','ma compo','compo des fans','match pro','matchs pros'],a:'Les matchs pros sont dans ZoneTribune (l\'icône stade en bas) : scores en direct, classements, meilleurs buteurs. Avant un match, vote 1 / N / 2 et fais ta compo : la compo des fans montre le 11 le plus choisi.',act:[['Ouvrir ZoneTribune',"closeSheets();showTab('tribune')"]]},
   {k:['tutoriel','presentation','tuto','visite','aide'],a:'Je peux te remontrer la présentation de l\'appli ou te faire la visite guidée avec des flèches.',act:[['Revoir la présentation','openIntro(true)'],['Visite guidée','closeSheets();startCoachTour()']]},
 ];
 KB_PLUS.push(
+  {k:['ma ville','changer de ville','ville profil','matchs autour','match pres de chez moi','departement','ile de france','pourquoi pas de notif','aucune notif'],a:'FootZone te prévient quand un match se crée dans ta ville, dans ton département, ou dans toute l\'Île-de-France si tu y joues. Pour ça, il faut ta ville dans ton profil. Tu peux couper ces notifs dans la cloche → Réglages.',act:[['Mettre ma ville','closeSheets();openCityPrompt()']]},
+  {k:['email','mail','confirmation','confirmer','lien mail','pas recu','spam','compte pas active'],a:'Si l\'appli te demande de confirmer ton email, touche le lien reçu par mail, puis connecte-toi. Rien reçu ? Regarde dans les spams, ou touche « Renvoyer l\'email » sur l\'écran de connexion.'},
   {k:['concours','maillot','gagner','nouvel an','lot','cadeau','jeu concours'],a:'<b>Concours du Nouvel An</b> (26 décembre → 4 janvier) : jusqu\'à 2 répliques de maillot du club de ton choix à gagner (1 dès 10 participants, 2 dès 20). Une pour celui qui fait inscrire le plus de potes avec son lien perso (un pote compte quand il joue son 1er match validé), une pour le joueur qui gagne le plus de points pendant le concours. Gratuit, sans achat. Le règlement est sur la page du concours.',act:[['Voir le concours','closeSheets();openConcours()']]},
   {k:['palier','paliers','participants','debloque','combien de joueurs','seuil'],a:'Les maillots se débloquent selon le nombre de participants (1 match validé ou 1 pote validé pendant le concours) : <b>1 maillot dès 10 participants, 2 dès 20</b>. Le compteur est en direct sur la page du concours : plus tu invites de potes, plus vite ça se débloque.',act:[['Voir le concours','closeSheets();openConcours()']]},
   {k:['egalite','ex aequo','premier','departager','date classement','atteint'],a:'Dans le concours, à égalité, c\'est celui qui a atteint son score en premier qui passe devant : la date et l\'heure sont écrites sous chaque nom (l\'heure du match validé qui lui a donné ce score).',act:[['Voir le concours','closeSheets();openConcours()']]},
