@@ -1,0 +1,50 @@
+# FootZone : à lire en premier (sauvegarde du 23/12/2026, 19 h 30)
+Ce dossier sert à reprendre le projet dans n'importe quelle nouvelle conversation, même si la mémoire de Claude est pleine.
+**À dire à Claude dans une nouvelle conversation :** « Lis le dossier journal/ de la branche studio du dépôt footcontactzone-sys/footzone, puis reprends. »
+
+| Fichier | Contenu |
+|---|---|
+| `REGLES.md` | toutes les règles de Kilyan (vidéos, voix, persos, textes, publication) |
+| `APPLI.md` | ce que fait l'appli, son histoire (PR 1 à 65), les SQL, ce qui reste |
+| `VIDEOS.md` | toutes les vidéos, publiées ou prévues, avec leurs fichiers |
+| `CALENDRIER.md` | ce qui sort et quand, avec les textes prêts à copier |
+| `3D.md` | persos, décors, objets, outils 3D et temps de calcul |
+| `TACHES-PROGRAMMEES.md` | ce qui tourne tout seul |
+| `../voix/TEXTES.md` | toutes les voix de Mehdi et leur texte exact |
+
+## Le projet en 5 lignes
+- FootZone = appli web gratuite de foot amateur : https://footzone.app. Carte des city, matchs, classements, messages, débats.
+- Dépôt : `footcontactzone-sys/footzone` (public). Appli = `index.html` + `sw.js` + SQL dans `supabase/`.
+- Cible : gars de 17 à 34 ans qui jouent au city, France, d'abord Lyon.
+- Vidéos : voix off de Mehdi, drôle, persos 3D, publiées sur TikTok, Instagram et Facebook.
+- Lancement en novembre 2026. Plus de 100 inscrits depuis le 13/12.
+
+## Les branches
+| Branche | Rôle |
+|---|---|
+| `main` | l'appli en ligne. Protégée : une pull request, puis Kilyan clique sur Merge |
+| `studio` | outils vidéo, 3D, voix, règles, ce journal |
+| `media` | les vidéos finales, avec un lien direct pour les publier |
+| `rendus-3d` | images de calcul temporaires |
+
+Toujours `git pull --rebase` avant de pousser sur `studio` : plusieurs conversations y travaillent.
+
+## Qui fait quoi
+- Claude publie sur Instagram et Facebook (outil Windsor) **seulement après le « go » de Kilyan, vidéo par vidéo**.
+- Kilyan publie sur TikTok, poste les commentaires et les épingle.
+- Kilyan fusionne les pull requests et lance les SQL dans Supabase.
+
+## Sécurité, sans exception
+- Aucune clé, aucun mot de passe, aucun numéro de carte dans une conversation ni dans ce dépôt (il est public). Les clés vont dans la table privée `pro_secrets` ou les secrets Supabase.
+- Jamais la clé `service_role`. Ne pas activer le blocage d'IP de Brevo.
+- Les emails des joueurs ne se copient nulle part et ne servent ni à la pub ni au concours.
+- Rien n'est acheté sans en parler avant.
+- Enregistrements d'écran : cacher noms, visages, photos et position.
+
+## À faire bientôt
+1. **Avant le 26/12 à 10 h : fusionner la PR 65, puis lancer `supabase/migration-verif-2026-12-23.sql`.** Sinon la notif du concours promet 2 maillots sans condition, alors que le règlement dit 1 maillot dès 10 participants et 2 dès 20.
+2. 24/12 13 h : vidéo du réveillon (refaite en 3D). 25/12 13 h : la bûche. 26/12 : concours.
+3. 26/12 : regarder combien des comptes débloqués le 23/12 se sont connectés.
+4. 4/01 : messages sur les réseaux pour trouver des joueurs à Lyon. 5/01 : gagnants du concours.
+5. Vidéo « Blindé » 3D + vraie vie : script dans `../blinde3d/SCRIPT.md`, attend la validation de Kilyan (idée : 29/12 18 h).
+6. En 3D, attend l'avis de Kilyan : pouce, trot et sprint, nouveau cadrage du city vide et du city blindé.

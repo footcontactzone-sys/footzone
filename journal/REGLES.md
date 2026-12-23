@@ -1,0 +1,55 @@
+# Toutes les règles de Kilyan (regroupées le 23/12/2026)
+Il n'aime pas se répéter : relire avant chaque vidéo. Détails dans `../references/` (BASE, ACCROCHES, VRAIE-VIE, MARKETING, STYLE-VISUELS).
+
+## Le début
+- **La voix de Mehdi part à la première image.** Jamais de scène muette au début (23/12 : « il parle trop tard, on a déjà perdu l'audience »).
+- 1re image = action + gros titre. Le titre = la première phrase de Mehdi, écrite en entier.
+- La phrase d'accroche parle à quelqu'un qui ne connaît pas FootZone : tu, ton pote, ton groupe. Drôle, exagérée, un peu choquante. Jamais un titre d'émission.
+- Pas trop rapide : environ 0,8 à 1 s par plan. Pour gagner du temps, on enlève un plan, on n'accélère pas.
+- FootZone et « appli gratuite » avant 8 s. « footzone.app » visible du début à la fin.
+
+## La voix et les textes
+- Voix : Mehdi (ElevenLabs, eleven_v4), jamais de « ! » dans le texte envoyé. Les mots forts sont montés à la main au montage.
+- **Les sous-titres disent exactement les mots de Mehdi**, dans l'ordre, au bon moment. Pas de phrase d'affiche pendant qu'il parle.
+- La voix passe toujours devant la musique. Un peu plus forte sur les blagues.
+- « Footzone point app » à la fin : musique coupée, chaque mot au même volume (le « app » sort souvent trop bas).
+- Ton : faux JT, surnoms en cascade, stats absurdes, mangas et jeux vidéo, questions au public. Argot : wesh, sah, wallah, miskine, frère, hein. « Zarma » relance ou termine une phrase, jamais seul.
+- Dire **city**, jamais « five ». Ne pas parler de La Réunion.
+- 24 et 25 décembre : ni « wallah » ni « zarma ». Noël seulement ces deux jours-là : beaucoup de joueurs sont musulmans.
+- Pas de fausse promesse. Joueurs inventés : petite mention « Exemple ».
+- « Pas besoin de télécharger : tu cliques sur le lien et t'es dedans en 10 secondes. »
+
+## L'image
+- Tout passe en 3D : persos, décors, objets. Le 2D ne marche plus.
+- On doit comprendre que c'est une vraie appli dans la vraie vie, pas un jeu ni un dessin animé : au moins un vrai plan filmé, un vrai téléphone, le vrai écran de l'appli.
+- Téléphone grand (environ 80 % de la largeur), toujours à la même place. Rien d'écrit sur l'écran. Un seul défilement. L'élément cité est au milieu et ne bouge pas.
+- Toujours prendre les derniers persos de la branche studio.
+- Vrais décors variés (city, rue, snack, salon, vestiaire). Fonds abstraits réservés aux pubs. Jamais quelqu'un qui dort dehors.
+- Le gros titre ne cache jamais un dribble ni un visage. La voix nomme le vrai geste.
+- Quand Mehdi parle en voix off, aucun perso ne bouge la bouche.
+- Vrai logo FootZone, jamais redessiné. Pas de gros contour noir autour des textes.
+- Pas de visage de joueur pro, pas de logo de club ni de marque.
+- Sous-titres assez hauts pour ne pas être cachés par la légende TikTok.
+
+## La fin
+- Une affiche de fin neuve pour chaque vidéo.
+- **La dernière image sert de couverture** : scène forte + gros titre + logo + footzone.app, tout entre y 240 et y 1680, tenue environ 2 s.
+- « Envoie ça à… » ou une question qui fait commenter.
+
+## Le son
+- Vine boom et « snipe » (avec flash blanc) sur les punchlines, « ahhh » dans un blanc. Le « ahhh » et « allez ferme ta gueule » sont deux sons séparés.
+- Musique adaptée à chaque vidéo, style quartier. Pas de musique protégée.
+- Chaque bruitage a un effet à l'image.
+
+## Durée, horaires, publication
+- 20 à 30 s, c'est bien. Au moins 4 h entre deux vidéos.
+- 18 h en semaine. Vacances : on teste aussi 13 h.
+- Toujours préparer la prochaine vidéo à l'avance.
+- Donner les textes des 3 réseaux et les commentaires à épingler avec la vidéo.
+
+## Photos et carrousels
+- Style promo validé : `../references/STYLE-VISUELS.md` et `../carrousel/slides2.html`. Réservé aux images, pas aux vidéos.
+
+## L'appli
+- Chaque nouvelle fonction met à jour, dans la même PR : l'assistant (`KB_PLUS`), « Quoi de neuf » (`fz_nouveautes`) et la visite guidée si besoin.
+- Monter la version du cache dans `sw.js` à chaque changement.

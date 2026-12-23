@@ -1,0 +1,36 @@
+# Toutes les vidéos FootZone
+Fichiers : branche `media`, dossier `media/`. Lien direct pour publier : `https://raw.githubusercontent.com/footcontactzone-sys/footzone/<commit>/media/<fichier>`. Textes des voix : `../voix/TEXTES.md`.
+
+## Avant décembre
+Lancement 1 à 3, tuto 3 étapes, Les galères du city ép. 1 à 14, Blindé 1 à 4, spéciaux (GTA 6, Black Friday). La plus vue de novembre : « Blindé ».
+
+## Décembre 2026
+| Date | Vidéo | Fichier | État |
+|---|---|---|---|
+| 7/12 | JT du city (grève), Avis de recherche (ballon) | `jt-du-city-greve.mp4`, `avis-de-recherche-ballon.mp4` | publiées |
+| 9/12 | Blindé 5 | `blinde-5.mp4` | publiée |
+| 12/12 | Blindé 6 « 1 degré » (la plus vue de toutes) | `blinde-6.mp4` | publiée |
+| 13/12 | Spécial OL-OM, galères ép. 15 « 13 balles » | `special-ol-om.mp4`, `galeres-15-13-balles.mp4` | publiées |
+| 14/12 | 100 joueurs | `100-joueurs.mp4` | publiée |
+| 15/12 | JT flash spécial (carte joueur, ligues) | `jt-flash-special.mp4` | publiée |
+| 16/12 | Galères ép. 16 « Le faux chaud » | `galeres-16-faux-chaud.mp4` | publiée |
+| 17/12 | Plus de Ligue 1 jusqu'au 2 janvier | `plus-de-ligue1.mp4` | prévue ce jour-là |
+| 19/12 | Il a lâché GTA, Chaud ce soir (vacances) | `il-a-lache-gta.mp4`, `chaud-ce-soir-vacances.mp4` | prévues ce jour-là |
+| 20/12 | Il manque 2 gars | `footzone-il-manque-2-gars.mp4` | faite le 20/12 |
+| 21/12 | Le canapé | `footzone-canape-vacances.mp4` | publiée |
+| 22/12 | Classement du city (13 h), Avis de recherche Karim (18 h) | `footzone-classement-du-city.mp4`, `footzone-avis-de-recherche-karim.mp4` | publiées |
+| 23/12 13 h | Hommage à l'organisateur | `footzone-hommage-organisateur.mp4` | publiée |
+| 23/12 19 h | **Il t'a humilié (1re vidéo en 3D)** | `footzone-il-ta-humilie-v6-23-12.mp4` + `-couverture.jpg` | publiée sur Instagram et Facebook |
+| 24/12 13 h | Réveillon | voir CALENDRIER.md | refaite en 3D |
+| 25/12 13 h | La bûche | `footzone-buche-noel-25-12.mp4` | prête (2D) |
+| 26/12 | Annonce du concours, puis carrousel | `footzone-concours-annonce-26-12.mp4`, `concours-v2/` | prêts |
+
+## Où sont les outils de chaque style
+- 3D actuel : `../3d/` (persos, décors), `../humilie/` (montage complet d'une vidéo : image, son, sous-titres).
+- 2D d'avant : `../anim2/` (`build.py <config.json> <scenes.js> <sortie.mp4>`).
+- Carrousels : `../carrousel/`. Musiques et bruitages : `../sfx/`.
+
+## Ce qu'on a appris
+- Les gens partent dans la 1re seconde : voix, action et gros titre tout de suite.
+- Le format « conversation de groupe » et le 2D plaisent moins. Les galères où on se reconnaît marchent le mieux.
+- Les gens abandonnent quand il faut installer quelque chose : toujours dire que ça s'ouvre dans le navigateur.

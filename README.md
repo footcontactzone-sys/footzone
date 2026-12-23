@@ -1,4 +1,6 @@
 # Studio FootZone — sauvegarde des outils de montage
+> **Nouvelle conversation ? Commencer par `journal/A-LIRE-EN-PREMIER.md`** : état du projet, règles, calendrier, tout ce qu'on a fait.
+
 Branche de secours : scripts, réglages, mèmes et bruitages des vidéos.
 À chaque nouvelle vidéo ou nouvel outil, Claude commit ici. Au début d'une session, si l'espace de travail est vide : `git clone -b studio` puis reprendre.
 - montage/make.py <config.json> : plans réels + sous-titres CapCut + mèmes dans les blancs de voix + vine boom / ahhh + musique synthétisée
