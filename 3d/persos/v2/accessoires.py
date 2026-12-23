@@ -55,7 +55,7 @@ def peau_col(s):
 def chasubles(s,cols,sd=1):
     """chasubles d'entraînement : deux sur l'épaule, une poignée dans la main"""
     for j,col in enumerate(cols[:2]):
-        N,M=44,11; xc=sd*(.70+.03*j); w=.62-.04*j; zc=7.55; V=[]; rng=np.random.default_rng(7+j)
+        N,M=44,11; xc=sd*(.70+.03*j); w=.62-.04*j; zc=7.55; V=[]; bon=None; rng=np.random.default_rng(7+j)
         for i in range(N):
             u=i/(N-1); 
             for k in range(M):
@@ -63,7 +63,8 @@ def chasubles(s,cols,sd=1):
                 if l<0: O,d=A(x,.05,zc+l),A(0,-1,0)
                 elif l<1.15: q=l/1.15*math.pi; O,d=A(x,.05,zc),A(0,-math.cos(q),math.sin(q))
                 else: O,d=A(x,.05,zc-(l-1.15)),A(0,1,0)
-                V.append(touche(s,s.dtop,O,d)+d*(.045+.055*(1-j)+.035*(1+math.sin(a*17+u*3+j*2))))
+                p_=touche(s,s.dtop,O,d); r_=float((p_-O)@d); r_=(bon or .45) if r_>1.6 else r_; bon=r_; p_=O+d*r_          # à côté du corps : le tissu pend droit (avant, il partait à l'horizontale)
+                V.append(p_+d*(.045+.055*(1-j)+.035*(1+math.sin(a*17+u*3+j*2))))
         V=np.array(V); V=np.vstack([V,V]); n_=N*M; F=B.grid_faces(N,M); c0=A(xc,.05,zc); q=V[n_:]-c0; q[:,0]*=0; V[n_:]-=q/np.linalg.norm(q,axis=1)[:,None]*.045; F2=[tuple(i+n_ for i in f[::-1]) for f in F]; bo=[i*M for i in range(N)]; br=[i*M+M-1 for i in range(N)]; hh=list(range(M)); hb=list(range((N-1)*M,N*M))
         for L in(bo,br,hh,hb): F2+=[(a,b,b+n_,a+n_) for a,b in zip(L[:-1],L[1:])]
         s.lie(B.obj(s.n+'chasuble',V,F+F2,B.mat(s.n+'chas%d'%j,col,rough=.8,tissu='mesh'),s.I+(7 if j else 5)),'chest')

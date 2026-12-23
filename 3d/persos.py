@@ -551,6 +551,7 @@ class Char:
             if 'bande' in q['o'].name and hasattr(s,'bas_'): out=s.coudre(q)
             if q['kind']=='top' and hasattr(s,'bas_'): out=s.par_dessus(q,out)
             setv(q['o'],out)
+        if s.c.get('bras')=='v2': bras.fin(s)
         s.face.pose(P.get('face',{}))
         for o in s.face.parts: o.matrix_world=HD
         if 'cheveux' in lag:                                                       # cheveux : léger retard sur la tête

@@ -41,7 +41,8 @@ def haut_ines(x,y,z):
 def haut_theo(x,y,z):
     m=manche(x,y,z); d=x*.72+(z-6.95)*.69; return [((1-m)*d.abs().inf(.33),'#1e3a5f'),(m*bout(x,y,z).sup(1.0),'#1e3a5f')]
 def haut_karim(x,y,z):
-    q=z+x.abs()*.16; return [(q.sup(7.62),'#f1f5f9'),(q.sup(7.80),'#7f1d1d')]
+    q=z+x.abs()*.16; d=bout(x,y,z); e=(x.abs()-1.14)*.839+(z-7.86)*.545; b=(y-.05).abs().inf(.085,.012)*d.sup(.86)*d.inf(2.72)*e.sup(.0)*x.abs().sup(1.3)          # b : bande de manche, dans le tissu (jamais décollée)
+    return [(q.sup(7.62),'#f1f5f9'),(q.sup(7.80),'#7f1d1d'),(b,'#f1f5f9')]
 def short(bord,cote,pip):
     def f(x,y,z):
         p=x.abs()+z*.15; return [(p.sup(.955+.525),cote),((p-1.465).abs().inf(.020),pip),(z.inf(3.60),bord),((z-3.665).abs().inf(.016),pip)]
