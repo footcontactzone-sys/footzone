@@ -35,7 +35,7 @@ B,src=brancher('persos.py','persos_base',[
     ('d=ss(d,ell(p,(s*.37,-1.075,-.03),(.36,.215,.29)),.13); d=ss(d,ell(p,(s*.36,-.975,-.02),(.2,.13,.17)),.12)',"ec=M.get('ecart',.36); d=ss(d,ell(p,(s*(ec+.01),-1.075,-.03),(.36,.215,.29)),.13); d=ss(d,ell(p,(s*ec,-.975,-.02),(.2,.13,.17)),.12)",1),
     ('no=su(cone(p,(.006,-.835,.20)',"no=NEZ(p,HM) if 'nez' in HM or 'nezf' in HM else su(cone(p,(.006,-.835,.20)",1),
     ('no=su(no,ell(p,(.112,-.965,-.41),(.105,.10,.076)),.014); no=su(no,ell(p,(-.127,-.965,-.41),(.095,.10,.072)),.014);',"no=no if 'nez' in HM or 'nezf' in HM else su(su(no,ell(p,(.112,-.965,-.41),(.105,.10,.076)),.014),ell(p,(-.127,-.965,-.41),(.095,.10,.072)),.014);",1),
-    ('.055-.035*ss1(-.27,-.38,p[...,2]))\n',".055-.035*ss1(-.27,-.38,p[...,2]))\n        if 'barbe' in c: d=d-c['barbe'].get('vol',.05)*BARBE(p[...,0],p[...,1],p[...,2],c,HM)\n",1),
+    ('.055-.035*ss1(-.27,-.38,p[...,2]))\n',".055-.035*ss1(-.27,-.38,p[...,2]))\n        if 'barbe' in c: d=d-c['barbe'].get('vol',.05)*BARBE(p[...,0],p[...,1],p[...,2],c,HM)\n        if 'crane' in c: d=smax(d,(p[...,2]+c['crane'][2]*p[...,0]**2-c['crane'][0])*.95,c['crane'][1])\n",1),
     ('e=ell(p,(sd*.99,.08,-.05),(.13,.24,.32))',"oq=c.get('oreille',1.); e=ell(p,(sd*(.96+.03*oq),.08,-.05),(.13*oq,.24*oq,.32*oq))",1),
     ("HM=dict(MACH,**c.get('machoire',{}))","HM=dict(MACH,**c.get('machoire',{})); s.OT=OT+A(0,0,c.get('cou_z',0.)); s.HM=HM; s.TT=np.array(c.get('tete',(1,1,1)),float); s.ec=HM.get('ecart',.36); s.ox,s.oz,s.inc=c.get('oeil',(1,1,0)); s.sb,s.sz=c.get('sourcil',(1,0)); s.lev=c.get('levres',1.)",1),
     ('dessous=(cz+.01+(','dessous=(cz+M.get("rc",0.)*ax**2+.01+(',1),

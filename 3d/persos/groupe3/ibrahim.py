@@ -2,9 +2,9 @@
 from commun3 import *
 PERSO=dict(cle='ibrahim',nom='Ibrahim, qui sort du boulot',age=30,taille=1.84,yeux='ibrahim',
     skin='#9a6540',lip='#8f5145',hc='#17100c',blush=.16,hair='crane_barbe',levres=1.14,
-    machoire=dict(gw=.845,gz=-.50,cz=-1.225,ov=(2.45,1.85),k=.11,ka=.33,ment=.235,ang=-1.0,ecart=.364,joue=(1.05,1.12,.0),nez=dict(fond=1,l=.022,w=1.18,p=.004,pt=1.08,b=.010,r=1.12,ar=.042,az=.050)),tete=(1.0,1.02,1.015),
+    machoire=dict(gw=.845,gz=-.50,cz=-1.225,ov=(2.45,1.85),k=.11,ka=.33,ment=.235,ang=-1.0,ecart=.364,joue=(1.05,1.12,.0),nez=dict(fond=1,l=.022,w=1.18,p=.004,pt=1.08,b=.010,r=1.12,ar=.042,az=.050)),tete=(1.0,1.02,1.0),crane=(1.005,.42,.13),
     sourcil=(1.02,.012),sourcil_l=.98,repos=dict(lu=.035,cl=.012,cr=.012,bi=.012),oreille=1.05,
-    fondu=dict(ligne=([-1.2,-.55,-.30,.05,.30,.60,.90,1.2],[.58,.46,.34,.30,.20,-.02,-.16,-.22]),lf=.62,w=.34,yt=-.52,dt=.14,net=.10,d=.26),barbe=dict(d=.96,vol=.070,h=-.015,fondu=.15,patte=.80,mou=.92,loin=2.2),beard='pleine',
+    fondu=dict(ligne=([-1.2,-.55,-.30,.05,.30,.60,.90,1.2],[.58,.46,.34,.30,.20,-.02,-.16,-.22]),lf=.60,w=.44,yt=-.52,dt=.14,net=.06,d=.80),barbe=dict(d=.96,vol=.070,h=-.015,fondu=.15,patte=.80,mou=.92,loin=2.2),beard='pleine',
     type='sweat',zip=1,top='#22304a',topd='#ff8a1f',pants='#22304a',shoe='#8a5a34',sole='#1a1512',sw='#1a1512',lacets='#e8c27a',cou=.345,coup=.375,
     carrure=dict(ep=1.08,tx=1.09,ta=1.08,ty=1.06,br=1.10,cu=1.05),accessoires=[('col_zip','#ff8a1f','#e5e7eb')],decals=[],expression='neutre')
 @K.coiffe
