@@ -91,9 +91,11 @@ class Acteur:
     # --- retards des tissus et des cheveux (ressorts amortis, 240 pas/s)
     def ancres(s):
         ch=s.ch; J=ch.J; w=lambda b,p:np.array(ch.B[b]@Vector(p)); d={'capuche':w('chest',(0,.95,7.95)),'cord':w('chest',(0,-.75,7.1)),'ourlet':w('pelvis',(0,-.1,5.1)),'cheveux':np.array(ch.HD@Vector((0,.1,1.35 if ch.c['type']=='sweat' else .1)))}
+        if 'longueurs' in ch.c: d['longueurs']=np.array(ch.HD@Vector((0,.45,-.35)))
+        if any('bidon_' in q for q in ch.skinned): d['bidon']=w('chest',(0,-.9,6.4))
         for sd in(-1,1): d['manche',sd]=w(('up',sd),J['s',sd]+(J['e',sd]-J['s',sd])*(.65 if ch.c['type']!='sweat' else 1.)); d['jambe',sd]=w(('th',sd) if ch.c['type']!='sweat' else ('sh',sd),(sd*.5,0,3.55) if ch.c['type']!='sweat' else (sd*.5,0,1.7))
         return d
-    REG=dict(capuche=(13,.42,1.8,.30),cord=(10.5,.24,2.2,.42),ourlet=(12,.40,2.0,.24),cheveux=(17,.40,1.6,.085),manche=(15,.45,1.8,.13),jambe=(14,.45,1.7,.15))
+    REG=dict(longueurs=(11.,.26,1.7,.34),bidon=(15.,.30,1.2,.10),capuche=(13,.42,1.8,.30),cord=(10.5,.24,2.2,.42),ourlet=(12,.40,2.0,.24),cheveux=(17,.40,1.6,.085),manche=(15,.45,1.8,.13),jambe=(14,.45,1.7,.15))
     def simule(s,t0,t1,cles):
         """-> {t: {nom: décalage monde}}"""
         X=V=None; out={}; dt=1/240; n=int(round((t1-t0)/12/dt)); An=[]; ts=t0+np.arange(n+1)*dt*12

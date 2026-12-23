@@ -44,6 +44,10 @@ def edges(p,s):
         SE=np.where(idx<20,.085,.026); lm_=cv2.dilate(np.where((idx%10==1),lum(p['Diffuse Color']),0).astype(np.float32),np.ones((15,15),np.uint8)); i1,i2=idx,np.roll(idx,1,1 if dx else 0); fondu=(idx>=10)&(idx<30)&(i1//10==i2//10)&(((i1%10==1)&(i2%10==2)&(lm_<SE))|((i1%10==2)&(i2%10==1)&(np.roll(lm_,1,1 if dx else 0)<SE))); di=di&~fondu; dz=np.where(fondu|((i1==90)&(i2==90)),0,dz)   # cheveux / peau rasée foncée : pas de trait
         e=np.maximum(e,di*sst(.012,.05,dz)*1.+di*np.where((np.maximum(idx,np.roll(idx,1,1 if dx else 0))>=10)&(np.minimum(idx,np.roll(idx,1,1 if dx else 0))<30),.95,.55)); e=np.maximum(e,sst(.05,.12,dz)); en=np.maximum(en,sst(.16,.5,dn)); ia,ib=idx,np.roll(idx,1,1 if dx else 0); hd=lambda q:(q>=10)&(q<30)&(q%10<=3); tete=np.maximum(tete,(hd(ia)&hd(ib)).astype(np.float32))
     ch=cv2.dilate((((idx>=10)&(idx<30))|(idx==97)).astype(np.uint8),np.ones((3,3),np.uint8))>0; fen=((cv2.dilate(((idx==94)|(idx==93)).astype(np.uint8),np.ones((9,9),np.uint8))>0)|((z>30)&(idx<100)))&~ch; e=np.where(fen,e*.0,e); en=np.where(fen,0,en); e[0]=e[:,0]=en[0]=en[:,0]=0; zm=cv2.erode(z,np.ones((3,3),np.uint8))*min(1,28/s); far=sst(75,25,zm); en=en*(1-cv2.dilate(p['Plat'],np.ones((7,7),np.uint8))) if 'Plat' in p else en
+    if 'cou' in p:                                                               # cheveux fins (marqués .90) : contour gardé, très peu d'encre entre les mèches
+        fi=(idx%10==2)&(idx>=10)&(idx<90)&(np.abs(p['cou']-.90)<.035)
+        if fi.any():
+            fi=cv2.morphologyEx(fi.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((5,5),np.uint8)); meme=((idx%10==2)|(idx%10==1))&(idx>=10)&(idx<90); de=cv2.erode((meme|(fi>0)).astype(np.uint8),np.ones((3,3),np.uint8))>0; k_=np.where(fi>0,np.where(de,.16,.80),1.).astype(np.float32); e=e*k_; en=en*np.where(fi>0,.12,1.)
     return e*(.12+.88*far),en*sst(34,9,zm),tete
 FONT={}
 def font(s):

@@ -1,6 +1,6 @@
 """Enzo, le blessé imaginaire : mulet moderne décoloré, genouillère, n° 3."""
 from commun import *
-PERSO=dict(cle='enzo',nom='Enzo, le blessé imaginaire',age=21,taille=1.77,yeux='enzo',
+PERSO=dict(cle='enzo',longueurs=('nuque',),nom='Enzo, le blessé imaginaire',age=21,taille=1.77,yeux='enzo',
     skin='#dfa883',lip='#bd6a60',hc='#4a3020',blush=.42,hair='mulet_moderne',levres=1.08,
     machoire=dict(gw=.775,gz=-.46,cz=-1.275,ov=(1.9,1.62),k=.09,ka=.30,ment=.165,ang=-.95,ecart=.355,joue=(.96,.94,.05),nez=dict(l=.035,w=.88,p=.030,pt=.84,b=.0,r=.90,u=.030)),tete=(.965,1.0,1.025),
     sourcil=(.92,.005),sourcil_l=1.02,repos=dict(bi=.030,bo=-.012,cl=-.006),oreille=.98,
@@ -10,21 +10,23 @@ PERSO=dict(cle='enzo',nom='Enzo, le blessé imaginaire',age=21,taille=1.77,yeux=
 @K.coiffe
 def mulet_moderne(s,ch,n,I,rng,c):
     """dessus court et texturé vers l'avant, tempes dégradées, longueurs souples dans la nuque ; racines foncées, longueurs décolorées"""
-    sourcils(s,'#4a3020',n); L=[]; F=([-1.2,-.85,-.55,-.25,.05,.28,.45,.65,.9,1.2],[.69,.67,.66,.68,.66,.52,.10,-.30,-.48,-.52]); br,bl=lin('#6b4526'),lin('#e6c070')
-    for i,p in dirs(560,-.1):                                                      # dessus : mèches larges, en paquets, longueurs inégales
+    sourcils(s,'#4a3020',n); L=[]; F=([-1.2,-.85,-.55,-.25,.05,.28,.45,.65,.9,1.2],[.69,.67,.66,.68,.66,.52,.10,-.30,-.48,-.52]); br=lin('#2a190c'); TONS=[lin(h) for h in('#dcb878','#cda466','#e8cc94','#b98f55','#d6b073')]
+    def teinte(N,h,t0,t1): return degrade(N,br*rng.uniform(.8,1.3),TONS[rng.integers(5)]*rng.uniform(.90,1.06),t0,t1)*(1 if h<.5 else .92)
+    for i,p in dirs(1500,-.1):                                                     # dessus : mèches fines, implantation souple vers l'avant
         e=p[2]-ligne(p,F)-.10*float(B.ss1(.55,.9,abs(p[0])))
         if e<0: continue
-        y=p[1]; k=float(B.ss1(-.04,.30,e)); pl=float(B.ss1(.98,.50,abs(p[0]))); av=float(B.ss1(.42,-.10,y)); j=rng.normal(0,.20,3); haut=float(B.ss1(.60,1.05,p[2])); sg=np.sign(p[0]+rng.normal(0,.3))
-        LL=((.34+.30*k)*av+(.36+.20*k)*(1-av))*rng.uniform(.7,1.25)*(.55+.45*pl); fl=lambda q,t,j=j,av=av,sg=sg:np.array([.30*sg*(1-t),-1.*av+.8*(1-av),-.10*av-.55*(1-av)-.45*t*av])+j*(1-.4*t); h=(.025+(.085+.13*haut)*k*pl)*rng.uniform(.6,1.3); P=flux(p,fl,LL,lambda t,h=h:.014+h*math.sin(min(1,t*1.1+.14)*math.pi*.76),15,-9,(.05*k,rng.uniform(4,7),rng.uniform(0,6))); P[:,2]=np.maximum(P[:,2],np.where(P[:,1]<-.45,rng.uniform(.40,.56),-9)); w=(.030+.056*k)*rng.uniform(.75,1.2)
-        L.append((P,effile(15,w*.50,.55,.06,.4),effile(15,w,.55,.07,.4),nor(P[7]),degrade(15,br*rng.uniform(.8,1.3),bl*rng.uniform(.80,1.08),.05,.42)))
-    G=[]                                                                           # nuque : paquets souples qui se terminent en pointe, longueurs différentes
-    for r_,(nb,z0,l0) in enumerate(((11,.62,1.55),(11,.28,1.40),(9,-.05,1.12))):
+        y=p[1]; k=float(B.ss1(-.04,.30,e)); pl=float(B.ss1(.98,.50,abs(p[0]))); av=float(B.ss1(.42,-.10,y)); g=math.sin(p[0]*7.1+p[1]*5.3)*.24; j=np.array([g,g*.5,0])+rng.normal(0,.10,3); haut=float(B.ss1(.60,1.05,p[2])); sg=np.sign(p[0]+rng.normal(0,.2))
+        LL=((.36+.30*k)*av+(.42+.22*k)*(1-av))*rng.uniform(.75,1.2)*(.55+.45*pl)*(1+float(B.ss1(.05,.55,y))*rng.uniform(.1,1.5)); fl=lambda q,t,j=j,av=av,sg=sg:np.array([.30*sg*(1-t),-1.*av+.8*(1-av),-.10*av-.60*(1-av)-.50*t*av])+j*(1-.3*t); h=(.022+(.070+.11*haut)*k*pl)*rng.uniform(.6,1.2); P=flux(p,fl,LL,lambda t,h=h:.012+h*math.sin(min(1,t*1.1+.14)*math.pi*.78),16,-9,(.035*k,rng.uniform(4,6),p[0]*4+rng.uniform(0,1.5))); P[:,2]=np.maximum(P[:,2],np.where(P[:,1]<-.45,rng.uniform(.40,.56),-9)); w=(.020+.022*k)*rng.uniform(.7,1.2)
+        L.append((P,effile(16,w*.55,.55,.05,.5),effile(16,w,.55,.05,.5),nor(P[7]),teinte(16,rng.uniform(),.24,.92)))
+    G=[]                                                                           # nuque : boucles lâches ; les mèches voisines ondulent ensemble et se resserrent vers la pointe
+    for r_,(nb,z0,l0) in enumerate(((13,.66,1.62),(13,.36,1.46),(12,.06,1.24),(10,-.18,1.0))):
         for g in range(nb):
-            a=math.radians(-62+124*(g+.5*(r_%2))/(nb-1)); p=sur([math.sin(a)*.95,.06+math.cos(a)*1.0,z0+.10*math.cos(a)]); x0=p[0]; lon=l0*rng.uniform(.80,1.22)*(1-.22*abs(math.sin(a))); on,ph,fr=rng.uniform(.030,.060),rng.uniform(0,6),rng.uniform(5.5,7.5); t=np.linspace(0,1,26)
-            C=flux(p,lambda q,t:np.array([.10*q[0],.10+.25*t,-1.]),lon,lambda t,r_=r_:.055+.050*(2-r_)*.6+.03*math.sin(t*3),26,-.05); C[:,1]+=.26*t**2.4; C[:,0]+=.06*np.sign(x0)*t**2+on*np.sin(t*fr+ph)*t; tn=rng.uniform(.84,1.08)
-            for m in range(4):                                                     # chaque paquet : 4 mèches qui se rejoignent en bas
-                d=(m-1.5)*.050; X=C.copy(); lat=np.array([math.cos(a),-math.sin(a),0]); X+=lat*(d*(1-.82*t**1.4))[:,None]*1.0+np.outer(np.sin(t*5+m*2+ph)*.012,[1,0,0]); c1=int(26*rng.uniform(.84,1.)); w=.050*np.clip(t*7+.35,0,1)*(1-.90*t**2.2)+.004; G.append((X[:c1],w[:c1]*.55,w[:c1],np.array([math.sin(a),math.cos(a),0.]),degrade(26,br*rng.uniform(.9,1.2),bl*tn*rng.uniform(.93,1.06),.02,.30)[:c1]))
-    return [dessous(s,n,I,F,'#6b4526',.045,.34,.34),teintees(L,n+'meches',I+2),teintees(G,n+'nuque',I+2)]
+            a=math.radians(-64+128*(g+.5*(r_%2))/(nb-1)); p=sur([math.sin(a)*.95,.06+math.cos(a)*1.0,z0+.10*math.cos(a)]); x0=p[0]; lon=l0*rng.uniform(.80,1.20)*(1-.20*abs(math.sin(a))); N=30; t=np.linspace(0,1,N); ph=a*2.6+r_*.9+rng.uniform(-.4,.4); fr=rng.uniform(6.2,7.4); am=rng.uniform(.060,.095)
+            C=flux(p,lambda q,t:np.array([.10*q[0],.10+.25*t,-1.]),lon,lambda t,r_=r_:.045+.030*(3-r_)+.035*math.sin(t*3),N,-.05); lat=np.array([math.cos(a),-math.sin(a),0]); C[:,1]+=.20*t**2.2; C[:,0]+=.05*np.sign(x0)*t**2; C+=np.outer(am*np.sin(t*fr+ph)*t**.8,lat); C+=np.outer(.045*np.cos(t*fr+ph)*t,[math.sin(a),math.cos(a),0])
+            for m in range(8):
+                d=(m-3.5)*.029+rng.uniform(-.008,.008); q=rng.uniform(0,6); X=C+np.outer(d*(1-.86*t**1.7)+.016*np.sin(t*rng.uniform(5,9)+q)*t,lat)+np.outer(.020*math.sin(m*2.4+g)*(1-.4*t),[math.sin(a),math.cos(a),0]); X[:,2]+=.05*math.sin(m*1.9+g)*t; c1=int(N*rng.uniform(.90,1.)); u=np.linspace(0,1,c1); w=.0245*rng.uniform(.75,1.2)*np.clip(u*8+.4,0,1)*(1-u**2.6)**.8+.0025
+                G.append((X[:c1],w*.60,w,np.array([math.sin(a),math.cos(a),0.]),teinte(N,rng.uniform(),.12,.62)[:c1]))
+    return [dessous(s,n,I,F,'#3a2412',.045,.34,.34),teintees(L,n+'meches',I+2,rough=.42,M=6,fin=True),teintees(G,n+'nuque',I+2,rough=.42,M=6,fin=True)]
 @AC.acc
 def attelle(s,sd=1):
     """genouillère : manchon côtelé, anneau de rotule, deux sangles et leurs attaches"""
@@ -33,8 +35,11 @@ def attelle(s,sd=1):
     for i,z in enumerate(np.linspace(K_[2]+.62,K_[2]-.60,N)):                      # suit la vraie forme de la jambe
         q=X[abs(X[:,2]-z)<.05]; c=q.mean(0); a=np.arctan2(q[:,1]-c[1],q[:,0]-c[0]); r=np.hypot(q[:,0]-c[0],q[:,1]-c[1]); ix=np.argsort(a); rr=np.interp(th,np.r_[a[ix]-2*np.pi,a[ix],a[ix]+2*np.pi],np.tile(r[ix],3)); rr=np.convolve(np.r_[rr[-4:],rr,rr[:4]],np.ones(9)/9,'valid')+.060+.012*(1 if i in(0,1,N-2,N-1) else 0); V.append(np.c_[c[0]+np.cos(th)*rr,c[1]+np.sin(th)*rr,np.full(M,z)]); R.append(np.c_[np.cos(th),np.sin(th),np.full(M,z)])
     V=np.array(V); s.lie(B.obj(s.n+'gen',V.reshape(-1,3),B.tube_faces(N,M)[:-2],m,s.I+5,rest=np.vstack(R)),'legs')
-    surf=lambda ang,z:np.array([np.interp(z,V[::-1,0,2],V[::-1,int(round(ang/(2*np.pi)*M))%M,k]) for k in(0,1,2)])
-    T=np.linspace(0,2*np.pi,40); P=np.array([surf(-np.pi/2-sd*.14+.62*np.cos(t),K_[2]+.02+.235*np.sin(t)) for t in T]); P[:,1]-=.018; s.lie(B.tubes([(P,.034)],m2,s.n+'rotule',s.I+5),'legs')
+    def surf(ang,z):
+        f=(ang/(2*np.pi)*M)%M; i=int(f); g=lambda i:np.array([np.interp(z,V[::-1,0,2],V[::-1,i%M,k]) for k in(0,1,2)]); return g(i)*(1-f+i)+g(i+1)*(f-i)
+    T=np.linspace(0,2*np.pi*1.06,58); P=[]                                          # anneau fermé : les deux bouts se recouvrent, et il reste posé sur la surface tout autour
+    for h in T: q=surf(-np.pi/2-sd*.14+.62*np.cos(h),K_[2]+.02+.235*np.sin(h)); P.append(q+B.unit(np.r_[q[:2]-V[:,:,:2].mean((0,1)),0])*.026)
+    s.lie(B.tubes([(np.array(P),.036)],m2,s.n+'rotule',s.I+5),'legs')
     for z0 in(.44,-.42):
         W=[]
         for a in np.linspace(0,2*np.pi,49)[:-1]:

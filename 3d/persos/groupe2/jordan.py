@@ -1,6 +1,6 @@
 """Jordan, le vanneur : locks mi-longues bien séparées, côtés dégradés, short large, n° 7."""
 from commun import *
-PERSO=dict(cle='jordan',nom='Jordan, le vanneur',age=22,taille=1.82,yeux='jordan',
+PERSO=dict(cle='jordan',longueurs=('locks',),nom='Jordan, le vanneur',age=22,taille=1.82,yeux='jordan',
     skin='#77482c',lip='#96503f',hc='#1a100b',blush=.16,hair='locks_milongues',levres=1.20,
     machoire=dict(gw=.770,gz=-.44,cz=-1.205,ov=(2.0,1.65),k=.10,ka=.30,ment=.185,ang=-.93,ecart=.360,joue=(1.02,1.12,.09),nez=dict(l=-.012,w=1.12,p=.004,pt=.98,b=.0,r=1.06,ar=.040,az=.045)),tete=(.975,1.0,1.015),
     sourcil=(.96,.012),sourcil_l=1.05,repos=dict(br=.028,cr=.030,cl=.012),oreille=1.02,

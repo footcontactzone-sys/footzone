@@ -482,15 +482,31 @@ class Char:
         if 'souple' in q: return q['souple']
         v=q['v']; x,y,z=v.T; n=q['o'].name[len(s.n):].split('.')[0]; L=[]; sw=s.c['type']=='sweat'; J=s.J
         if n=='capuche': L=[('capuche',ss1(.05,1.0,y))]
+        if 'bidon_' in q: L=[('bidon',q['bidon_'])]
+        if n in('cordon','sifflet'): L=[('cord',ss1(8.0,6.9,z)*.6)]
         if n=='cord': L=[('cord',ss1(8.2,7.15,z))]
         if n=='top':
-            u=lambda sd:unit(J['e',sd]-J['s',sd]); bras=np.zeros(len(v))
+            L=list(L); u=lambda sd:unit(J['e',sd]-J['s',sd]); bras=np.zeros(len(v))
             for sd in(-1,1):
                 t=(v-J['s',sd])@u(sd); a=(x*sd>1.0)*ss1(.0,.3,t); bras=np.maximum(bras,a); L.append((('manche',sd),a*(ss1(.35,1.15,t) if not sw else np.exp(-((t-(L_BRAS+.35))/.55)**2)*.6)))
             if not sw: L.append(('ourlet',ss1(6.5,5.05,z)*(1-bras)))
         if n=='bas' and q['kind']=='legs':
             for sd in(-1,1): m=ss1(-.02,.10,x*sd); L.append((('jambe',sd),m*(ss1(4.9,3.5,z) if not sw else np.exp(-((z-1.75)/.7)**2)*.7)))
         q['souple']=L; return L
+    def coudes(s,q,v,out,Mx,bend):
+        """coude rond même bras plié à fond : autour du coude, la peau TOURNE (rayon gardé) au lieu d'être moyennée entre les deux os (ce qui l'aplatissait)"""
+        for sd in(-1,1):
+            if ('up',sd) not in q['B'] or ('fore',sd) not in q['B'] or bend['e',sd]<.02: continue
+            a,b=q['B'].index(('up',sd)),q['B'].index(('fore',sd)); wu,wf=q['W'][:,a],q['W'][:,b]; m=np.where((wu>1e-4)&(wf>1e-4))[0]
+            if not len(m): continue
+            U,F_=Mx['up',sd],Mx['fore',sd]; E=J_=s.J['e',sd]; E=U[:3,:3]@J_+U[:3,3]; R=F_[:3,:3]@U[:3,:3].T; th=math.acos(np.clip((np.trace(R)-1)/2,-1,1)); ax=np.array([R[2,1]-R[1,2],R[0,2]-R[2,0],R[1,0]-R[0,1]])
+            if np.linalg.norm(ax)<1e-5: continue
+            ax=unit(ax); w=wu[m]+wf[m]; f=wf[m]/w; X=v[m]; p=X@U[:3,:3].T+U[:3,3]-E
+            # pointe du coude : l'os ressort un peu derrière quand le bras se plie
+            u=unit(s.J['e',sd]-s.J['s',sd]); d=X-J_; t=d@u; rad=d-np.outer(t,u); n=rad/np.maximum(np.linalg.norm(rad,axis=1),1e-6)[:,None]; dehors=unit(np.cross(U[:3,:3]@u,ax)); no=n@U[:3,:3].T; k=np.clip(no@dehors,0,1)**2*np.exp(-(t/.20)**2)*min(1.,bend['e',sd])*(.050 if q['kind']=='bras' else 0.); p=p+no*k[:,None]
+            c,s_=np.cos(f*th)[:,None],np.sin(f*th)[:,None]; r=p*c+np.cross(ax,p)*s_+np.outer(p@ax,ax)*(1-c)+E
+            X4=np.c_[X,np.ones(len(m))]; out[m]+=w[:,None]*r-wu[m][:,None]*(X4@U.T)[:,:3]-wf[m][:,None]*(X4@F_.T)[:,:3]
+        return out
     def pose(s,P,peau=True):
         J=s.J; R=lambda e:(Matrix.Rotation(e[2],4,'Z')@Matrix.Rotation(e[0],4,'X')@Matrix.Rotation(e[1],4,'Y')); Tr=Matrix.Translation; V3=lambda M,v:np.array(M@Vector(v)); D3=lambda M,v:np.array(M.to_3x3()@Vector(v))
         root=Tr(P.get('loc',(0,0,0)))@Matrix.Rotation(P.get('yaw',0),4,'Z'); G=root@Tr(J['pelvis']+np.array(P.get('hip',(0,0,0)),float))@R(P.get('hipr',(0,0,0))); B={'pelvis':G@Tr(-J['pelvis'])}
@@ -522,7 +538,7 @@ class Char:
             v=q['v']
             for j,cr,tn in q['plis']: b=min(bend[j],1.5); v=v+q['n']*((cr*min(b*1.5,1.0)+tn*min(b,1.))[:,None])
             if q['kind']=='cou': pass
-            Ms=np.stack([Mx[b] for b in q['B']]); out=np.einsum('nb,bij,nj->ni',q['W'],Ms[:,:3,:3],v,optimize=True)+q['W']@Ms[:,:3,3]
+            Ms=np.stack([Mx[b] for b in q['B']]); out=np.einsum('nb,bij,nj->ni',q['W'],Ms[:,:3,:3],v,optimize=True)+q['W']@Ms[:,:3,3]; out=s.coudes(q,v,out,Mx,bend)
             if lag:
                 for k_,w_ in s.souple(q): out=out+w_[:,None]*np.asarray(lag[k_]) if k_ in lag else out
             if q['kind']=='legs' and q['o'].name.split('.')[0]==s.n+'bas': s.bas_=(out,q)
@@ -537,6 +553,13 @@ class Char:
                 if 'curls' in o.name or 'braids' in o.name:
                     if not hasattr(s,'chv'): v=getv(o).astype(float); s.chv=(v,ss1(.95,1.55,np.linalg.norm(v-A(0,.05,0),axis=1)) if 'curls' in o.name else ss1(.50,-.05,v[:,2])*ss1(.6,1.0,v[:,1]))
                     setv(o,s.chv[0]+s.chv[1][:,None]*d)
+        if 'longueurs' in lag:                                                     # locks, nuque du mulet : les pointes suivent avec un retard, sans rentrer dans le crâne
+            d=np.linalg.inv(np.array(HD)[:3,:3])@np.asarray(lag['longueurs'])
+            for o in s.face.parts:
+                if not any(o.name.split('.')[0].endswith(k) for k in s.c['longueurs']): continue
+                s.lg_=getattr(s,'lg_',{})
+                if o.name not in s.lg_: v=getv(o).astype(float); s.lg_[o.name]=(v,ss1(.55,-1.05,v[:,2])**1.3,np.linalg.norm((v-A(0,.06,.12))/A(1.,1.06,1.05),axis=1))
+                v,w,r0=s.lg_[o.name]; q=v+w[:,None]*d; c0=A(0,.06,.12); R0=A(1.,1.06,1.05); e=(q-c0)/R0; r1=np.linalg.norm(e,axis=1); m=(r1<np.minimum(r0,1.03))&(q[:,2]>-.55); q[m]=c0+e[m]*(np.minimum(r0,1.03)/np.maximum(r1,1e-6))[m][:,None]*R0; setv(o,q)
         s.H0=np.array(HD); s.Mx_=(Mx['neck'],Mx['chest']); s.peau_tete()
         if hasattr(s.face,'paup'): s.face.suite()
     def peau_tete(s):

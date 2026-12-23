@@ -4,12 +4,12 @@ import numpy as np,math
 import coiffures as K,accessoires as AC,tenues as TE
 from coiffures import flux,effile,dirs,sur,nor,unit,ligne,ruban,boucle
 B=K.B; A=lambda *a:np.array(a,float); lin=lambda h:B.lin(h)
-def teintees(L,nom,idx,rough=.45,spec=.5,M=8):
+def teintees(L,nom,idx,rough=.45,spec=.5,M=8,fin=False):
     """mèches plates avec leur couleur : L = [(points, épaisseur, largeur, normale, couleur (n,3) ou (3,))]"""
     V=[];F=[];C=[];k=0
     for P,r1,r2,ref,co in L:
         v=B.sweep(P,r1,r2,M,ref) if np.ndim(ref)==1 else ruban(P,r1,r2,M,ref); V.append(v); F+=[tuple(i+k for i in q) for q in B.tube_faces(len(P),M)]; k+=len(v); C.append(np.repeat(np.broadcast_to(co,(len(P),3)),M,0))
-    return B.obj(nom,np.vstack(V),F,B.mat(nom,vcol=True,rough=rough,spec=spec),idx,np.vstack(C))
+    return B.obj(nom,np.vstack(V),F,B.mat(nom,vcol=True,rough=rough,spec=spec),idx,np.vstack(C) if not fin else np.c_[np.vstack(C),np.full(k,.90)])          # fin : cheveux fins, presque pas d'encre entre les mèches
 def degrade(n,a,b,t0,t1): return np.asarray(a)[None]*(1-B.ss1(t0,t1,np.linspace(0,1,n)))[:,None]+np.asarray(b)[None]*B.ss1(t0,t1,np.linspace(0,1,n))[:,None]
 def sourcils(s,hexa,n):
     """sourcils d'une autre couleur que les cheveux"""

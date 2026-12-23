@@ -2,12 +2,12 @@
 from commun import *
 PERSO=dict(cle='kevin',nom='Kévin, le coach de canapé',age=31,taille=1.73,yeux='kevin',
     skin='#dda07c',lip='#b3645a',hc='#3a271c',blush=.75,hair='sous_casquette',levres=.95,
-    machoire=dict(gw=.905,gz=-.52,cz=-1.17,ov=(2.5,1.9),k=.13,ka=.38,ment=.225,ang=-1.02,ecart=.345,joue=(1.10,1.24,-.06),nez=dict(l=-.005,w=1.16,p=.015,pt=1.10,b=.0,r=1.22,u=.012)),gabarit=(1.13,1.0),tete=(1.035,.97,1.02),
+    machoire=dict(gw=.905,gz=-.52,cz=-1.17,ov=(2.5,1.9),k=.13,ka=.38,ment=.225,ang=-1.02,ecart=.345,joue=(1.09,1.15,-.10),nez=dict(l=-.005,w=1.16,p=.015,pt=1.10,b=.0,r=1.22,u=.012)),gabarit=(1.13,1.0),tete=(1.035,.97,1.02),
     sourcil=(1.05,.005),sourcil_l=.94,repos=dict(lu=.035,bi=-.008,cl=-.004),oreille=1.08,
-    fondu=dict(ligne=([-1.2,-.52,-.30,.10,.45,.8,1.2],[.40,.32,.22,.20,.02,-.26,-.34]),lf=.62,w=.34,yt=-.50,dt=.12,net=.07),barbe=dict(d=.85,vol=.012,h=.02,patte=.9,mou=.9,fondu=.30),
+    fondu=dict(ligne=([-1.2,-.52,-.30,.10,.45,.8,1.2],[.40,.32,.22,.20,.02,-.26,-.34]),lf=.62,w=.34,yt=-.50,dt=.12,net=.07),barbe=dict(d=0.,vol=.0,h=.02,patte=.9,mou=.9,fondu=.30),
     type='sweat',zip=1,top='#e8dcc4',topd='#7c4a21',pants='#8b93a1',shoe='#c98a4b',sole='#f5efe2',sw='#7c4a21',lacets='#f8fafc',cou=.372,coup=.362,
     carrure=dict(ep=1.10,tx=1.16,ta=1.50,ha=1.24,ty=1.26,br=1.18,cu=1.24,ventre=.10),
-    accessoires=[('col_zip','#7c4a21','#f8fafc'),('poches','#7c4a21','#f8fafc'),('casquette2','#2c4a7c','#e8dcc4'),('sifflet',),('paquet',),('bidon',)],decals=[],expression='blase',expressions=dict(content=dict(mw=.29,cl=.110,cr=.120,grin=.7,ll=.30)),
+    accessoires=[('barbe3j',),('col_zip','#7c4a21','#f8fafc'),('poches','#7c4a21','#f8fafc'),('casquette2','#2c4a7c','#e8dcc4'),('sifflet',),('paquet',),('bidon',)],decals=[],expression='blase',expressions=dict(content=dict(mw=.29,cl=.110,cr=.120,grin=.7,ll=.30)),
     pose0=dict(mainl='poing',handl=(-.40,-.75,-2.72),elbl=(-1,.7,-.1),handdl=(0,0,-1),handxl=(.35,-1,0)))
 SITU=dict(yaw=.18,hipr=(0,.03,.03),chest=(-.05,-.03,.05),head=(-.02,-.07,.10),mainl='poing',handl=(-.30,-1.15,-2.10),elbl=(-1,.6,-.3),handdl=(0,-.15,-1),handxl=(.35,-1,0),handr=(.40,-1.55,-.85),elbr=(1,.4,-.8),mainr='ouverte',handdr=(.75,-.60,.25),handxr=(-.15,-.35,1),footl=(-.72,.06,0,0,-.30),footr=(.70,-.15,0,0,.30))
 @K.coiffe
@@ -68,4 +68,14 @@ TE.T['kevin']=dict(haut=haut,pan=pantalon)
 def bidon(s,k=.40):
     """petit ventre bien rond sous la veste"""
     for q in s.skinned:
-        v=q['v']; x,y,z=v.T; dessus=np.interp(z,[5.2,6.40,7.5],[-1,0,1]); v[:,1]-=k*np.clip(1-dessus**2-(x/1.02)**2,0,1)**.85*B.ss1(.25,-.25,y)*(np.abs(x)<1.02)
+        v=q['v']; x,y,z=v.T.copy(); dessus=np.interp(z,[5.2,6.40,7.5],[-1,0,1]); g=np.clip(1-dessus**2-(x/1.02)**2,0,1)**.85*B.ss1(.25,-.25,y)*(np.abs(x)<1.02); v[:,1]-=k*g
+        if g.max()>.05 and 'pelvis' in q['B']: q['bidon_']=g
+@AC.acc
+def barbe3j(s):
+    """barbe de trois jours : petits points de poils, la peau garde exactement le même teint que le cou et les mains"""
+    def fn(nt,x,y,z,v):
+        N,L=nt.nodes.new,nt.links.new; ax=x.abs(); av=(y*-1).sup(.18,.14); joue=(z+ax*.34).inf(-.50,.09); lev=((x*x*18.)+((z+.77)*(z+.77)*130.)).sup(1.,.25); bas=z.sup(-1.42,.08); zone=av*joue*lev*bas; O=[]
+        for ech,r,part,c in((24.,.30,.62,(.50,.38,.33)),(33.,.30,.55,(.58,.46,.41))):
+            n=N('ShaderNodeTexVoronoi'); n.inputs['Scale'].default_value=ech; L(v,n.inputs['Vector']); sp=N('ShaderNodeSeparateColor'); L(n.outputs['Color'],sp.inputs[0]); d=TE.V(nt,n.outputs['Distance']); a=TE.V(nt,sp.outputs[0]); O.append(((d*-1+r).sup(0.,.05)*(zone*part-a).sup(0.,.05),c))
+        return O
+    peau_visage(s,fn)

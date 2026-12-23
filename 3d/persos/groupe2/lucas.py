@@ -2,7 +2,7 @@
 from commun import *
 PERSO=dict(cle='lucas',nom='Lucas, le Nouveau',age=18,taille=1.78,yeux='lucas',
     skin='#f0c3a4',lip='#cf8076',hc='#a8481a',blush=.62,hair='frange_texturee',levres=.90,
-    machoire=dict(gw=.735,gz=-.40,cz=-1.225,ov=(1.75,1.55),k=.08,ka=.28,ment=.150,ang=-.90,ecart=.372,joue=(.94,.86,.05),nez=dict(l=-.030,w=.92,p=.012,pt=.86,b=-.012,r=.94,u=.045)),tete=(.945,.99,1.0),
+    machoire=dict(gw=.735,gz=-.40,cz=-1.185,ov=(2.05,1.68),k=.08,ka=.28,ment=.190,ang=-.90,ecart=.372,joue=(.94,.86,.05),nez=dict(l=-.030,w=.92,p=.012,pt=.86,b=-.012,r=.94,u=.045)),tete=(.945,.99,1.0),cou_z=-.13,
     sourcil=(.74,.018),repos=dict(bi=.022,ba=.25),oreille=1.17,
     fondu=dict(ligne=([-1.2,-.52,-.30,.05,.30,.60,.90,1.2],[.50,.36,.26,.24,.16,-.12,-.28,-.34]),lf=.64,w=.44,yt=-.50,dt=.13,net=.07),
     type='maillot',top='#8fd0f2',topd='#17315c',pants='#17315c',shoe='#f4f7fb',sole='#17315c',sw='#8fd0f2',lacets='#ef4444',chaussettes='#f1f6fb',col='#17315c',ep_col=.055,cou=.252,coup=.300,
