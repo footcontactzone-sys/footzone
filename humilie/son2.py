@@ -41,12 +41,11 @@ def ohhh(d=1.1,n=22,graine=3):
     h=TT(.7); ir=np.stack([lp(r.normal(0,1,len(h)),3600)*exp(-h*7) for _ in(0,1)],1); ir/=np.sqrt((ir**2).sum(0)); w=np.stack([fftconvolve(L[:,c],ir[:,c])[:len(t)] for c in(0,1)],1); return un(L+.45*w*np.abs(L).max()/np.abs(w).max())
 sc=lire(SCENE,2); def_=lambda a,b:np.stack([bord(sc[int(a*SR):int(b*SR),c]) for c in(0,1)],1)
 IMP3=F0+4/7.
-# 1. chute + foule
-pose(F,impact(),IMP,db(-5)); O=ohhh(1.5); pose(F,O,IMP+.08,db(-13)); ri=nm(SFX+'rires-foule.mp3'); pose(F,bord(ri[int(.4*SR):int(2.0*SR)],.05,.25),IMP+.16,db(-12))
-# 2. rembobinage, dribble (sons d'origine de la scène, recalés), chute entière
-rb=nm(SFX+'rembobinage.mp3'); pose(F,bord(rb[:int(.52*SR)],.005,.08),RW-.10,db(-14)); pose(S,def_(1.55,2.35),P3,db(-3)); pose(S,def_(2.683,3.35),FLASH-.15,db(-3))
-pose(F,impact(),IMP2,db(-4.5)); pose(F,ohhh(1.35,24,8),IMP2+.07,db(-14)); pose(F,bord(ri[int(1.2*SR):int(2.9*SR)],.10,.7),IMP2+.22,db(-15.5))
-t=TT(1.35); ac=(sin(2*pi*5150*t)+.5*sin(2*pi*5163*t))*np.clip(t/.10,0,1)*np.clip((1.35-t)/.9,0,1)**1.5; pose(F,un(ac),D0-.05,db(-33))                             # oreilles qui sifflent
+# 1. chute sous la voix (elle parle dès la 1re image), rembobinage, dribble (sons d'origine de la scène, recalés)
+ri=nm(SFX+'rires-foule.mp3'); pose(F,impact(),IMP,db(-10)); rb=nm(SFX+'rembobinage.mp3'); pose(F,bord(rb[:int(.30*SR)],.005,.08),RW-.04,db(-17)); pose(S,def_(1.55,2.30),P3,db(-3)); pose(S,def_(2.683,3.35),FLASH-.15,db(-3))
+# 2. il se tait 0,7 s : le city explose
+pose(F,impact(),B0-.10,db(-5)); pose(F,ohhh(1.35,24,8),B0-.04,db(-11)); pose(F,bord(ri[int(.4*SR):int(2.6*SR)],.03,1.1),B0+.02,db(-9))
+t=TT(1.35); ac=(sin(2*pi*5150*t)+.5*sin(2*pi*5163*t))*np.clip(t/.10,0,1)*np.clip((1.35-t)/.9,0,1)**1.5; pose(F,un(ac),D0-.05,db(-36))                             # oreilles qui sifflent
 # 3. vrai plan filmé : air du dehors, un petit choc à chaque coupe
 t=TT(T3-R0); pose(F,bord(un(lp(rg.normal(0,1,len(t)),700,1)),.15,.2),R0,db(-33)); wh=lambda d,a,b:un(bp(rg.normal(0,1,int(d*SR)),a,b)*np.sin(pi*np.clip(TT(d)/d,0,1))**2)
 for a in(R0-.12,R1-.10,V0-.10,V1-.08): pose(F,wh(.26,500,5200),a,db(-19))
@@ -61,7 +60,7 @@ ah=nm(ICI+'../anim2/ahhh-seul.mp3'); e=np.interp(np.arange(len(ah))/SR,[0,.62,1.
 t=np.arange(int(.5*SR))/SR; bruit=rg.normal(0,1,len(t)); w2=sosfiltfilt(butter(2,[400/(SR/2),5000/(SR/2)],'band',output='sos'),bruit)*np.sin(np.pi*np.clip(t/.32,0,1))**2; w2/=np.abs(w2).max(); pose(F,w2,T5-.14,db(-17)); gr=np.sin(2*np.pi*np.cumsum(42+90*np.exp(-t*22))/SR)*np.exp(-t*9)*np.minimum(1,t/.002); pose(F,gr,T5+.12,db(-12))
 # musique : elle tape dès le rembobinage, se coupe net sur la chute, revient avec l'appli, s'étouffe pendant le flashback
 mu=lire(SFX+'musique-drill.mp3',2); mu=mu/np.sqrt((mu**2).mean())*db(-24.5); a_=np.zeros((N,2)); pose(a_,mu,P3,1.); b_=np.zeros((N,2)); pose(b_,mu,R0,1.)
-port=lambda a,b,x,y:np.clip((T_-a)/x,0,1)*np.clip((b-T_)/y,0,1); ev1=port(P3,IMP2,.04,.02); ev2=port(R0+.05,F0,.30,.03)+port(F1,FIN,.05,.7); m_=a_*ev1[:,None]+b_*ev2[:,None]+et(b_,240)*(port(F0,F1,.05,.05)*.8)[:,None]
+port=lambda a,b,x,y:np.clip((T_-a)/x,0,1)*np.clip((b-T_)/y,0,1); ev1=port(P3,B0-.10,.04,.02); ev2=port(R0+.05,F0,.30,.03)+port(F1,FIN,.05,.7); m_=a_*ev1[:,None]+b_*ev2[:,None]+et(b_,240)*(port(F0,F1,.05,.05)*.8)[:,None]+et(a_,300)*(port(D0-.2,R0+.05,.3,.1)*.8)[:,None]
 m_*=(1-port(T6-.10,T7,.10,.01))[:,None]                                                         # silence musique : on n'entend que « Footzone point app »
 env=lisse(np.abs(vo),.12); duck=1-.45*np.clip(env/.05,0,1); m_*=lisse(duck,.08)[:,None]
 F*=(1-.30*np.clip(lisse(np.abs(vo),.10)/.05,0,1))[:,None]                                         # la voix passe devant les bruitages

@@ -43,7 +43,7 @@ Blancs entre les phrases raccourcis de 1,06 s au total (`coupes.json`, uniquemen
 
 ## Règle sous-titres (Kilyan, 23/12 17 h 14 : « les sous-titres collent pas avec la voix »)
 - Dès que Mehdi parle, le texte à l'écran = ses mots exacts, dans l'ordre, sans en sauter. Pas de phrase d'affiche inventée pendant la voix.
-- Les gros titres (« IL T'A HUMILIÉ. », « DEVANT TOUT LE MONDE. ») sont permis seulement quand il ne parle pas : la voix démarre après (DV = 2,15 s).
+- Les gros titres (« IL T'A HUMILIÉ. ») sont permis seulement quand il ne parle pas : donc à la fin, jamais au début.
 - Info en plus (« appli gratuite ») : petite mention à côté de l'adresse, jamais au format sous-titre.
 - Liste des sous-titres : `J_` dans montage2.py, calée sur les numéros de mots de voix.json. Comparer mot à mot avant d'envoyer.
 
@@ -52,3 +52,9 @@ Blancs entre les phrases raccourcis de 1,06 s au total (`coupes.json`, uniquemen
 - Tout tient entre y 240 et y 1680 (la grille du profil coupe le haut et le bas).
 - « Footzone point app » : musique coupée pendant la phrase, chaque mot au même volume (le « app » d'ElevenLabs sort souvent 8 dB trop bas), un peu ralenti. Prise nette réutilisable : humilie/point-app.wav (même voix de Mehdi).
 - Scène 3D de la couverture : 3d/couv6.py (mode --atelier : les persos restent chargés entre deux réglages), retouches 3d/couv6_retouche.py.
+
+## Règle début (Kilyan, 23/12 18 h 38 : « il parle trop tard, on a déjà perdu l'audience »)
+- La voix part à la 1re image (0,03 s). Jamais de scène muette au début.
+- Le gros titre de la 1re image = la 1re phrase de Mehdi, écrite en entier (lisible sans le son).
+- Garder quand même des plans d'environ 0,8 à 1 s : pour gagner du temps on enlève un plan, on n'accélère pas.
+- Un blanc court (0,7 s) après la punchline est permis si l'image et le son explosent (la foule), sans texte dessus.
