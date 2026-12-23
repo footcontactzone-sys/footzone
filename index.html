@@ -635,6 +635,11 @@ mark{background:rgba(34,197,94,.3);color:inherit;border-radius:3px;padding:0 1px
 .near-row{display:flex;gap:12px;overflow-x:auto;padding:10px 16px 4px;scrollbar-width:none;}
 .near-row::-webkit-scrollbar{display:none;}
 .near-item{flex:0 0 70px;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:var(--text);cursor:pointer;padding:0;}
+.mc-n{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--accent);color:#08170d;font-size:11px;font-weight:800;line-height:18px;text-align:center;}
+.mc-pin{position:absolute;left:0;bottom:0;transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;gap:5px;height:26px;padding:0 9px;border-radius:13px;font-size:12px;font-weight:800;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.55);}
+.mc-pin::after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-5px;border:5px solid transparent;border-top-color:#fff;border-bottom:0;}
+.mc-avenir{background:#22c55e;color:#08170d}.mc-encours{background:#f59e0b;color:#1a1000}.mc-fini{background:#334155;color:#e5e7eb}.mc-annule{background:#3a3e45;color:#cbd5e1}.mc-annule b{text-decoration:line-through;}
+.mc-live{width:8px;height:8px;border-radius:50%;background:#b91c1c;animation:mcLive 1.2s infinite alternate}@keyframes mcLive{to{opacity:.25}}@media (prefers-reduced-motion:reduce){.mc-live{animation:none}}
 .near-ring{width:62px;height:62px;border-radius:50%;padding:3px;box-sizing:border-box;background:conic-gradient(var(--accent) calc(var(--p,0)*1%),rgba(255,255,255,.14) 0);display:flex;}
 .near-in{flex:1;border-radius:50%;background:#14284b;border:2px solid var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;}
 .near-ring.add{background:rgba(255,255,255,.08);border:1px dashed rgba(255,255,255,.3);align-items:center;justify-content:center;font-size:24px;color:var(--accent);}
@@ -1017,13 +1022,14 @@ body,#app{background:var(--bg);}
 }
 .map-filters .pill.active{background:var(--text)!important;color:var(--bg)!important;}
 .map-filters .dot{width:8px;height:8px;}
-#btnLocate,#btnPlan,#btnSat{
+#btnMatchs,#btnLocate,#btnPlan,#btnSat{
   width:44px!important;height:44px!important;padding:0!important;flex:none!important;
   border-radius:22px!important;background:#1c1f25!important;border:none!important;
   box-shadow:0 3px 12px rgba(0,0,0,.45);font-size:12.5px!important;font-weight:700;gap:0!important;
 }
-#btnLocate{font-size:20px!important;}
-#btnLocate,#btnPlan,#btnSat{justify-content:center!important;align-items:center!important;}
+#btnMatchs,#btnLocate{font-size:20px!important;}
+#btnMatchs{overflow:visible!important;contain:none!important;}#btnMatchs .mc-n{font-size:11px!important;}
+#btnMatchs,#btnLocate,#btnPlan,#btnSat{justify-content:center!important;align-items:center!important;}
 #btnPlan{border-radius:22px 22px 0 0!important;border-bottom:1px solid rgba(255,255,255,.08)!important;}
 #btnSat{border-radius:0 0 22px 22px!important;margin-top:-8px;}
 #mapHint{background:#1c1f25!important;border:none!important;box-shadow:0 3px 12px rgba(0,0,0,.45);height:40px;border-radius:20px!important;font-size:14px;font-weight:600;color:var(--text);}
@@ -1530,6 +1536,7 @@ html.coach-on #consentBar,html.coach-on #installNudge,html.coach-on #momentAd,ht
       <button class="pill" onclick="cancelPin()">Annuler</button>
     </div>
     <div style="position:absolute;bottom:calc(164px + var(--sab));right:16px;z-index:20;display:flex;flex-direction:column;gap:8px;">
+      <button class="navbtn card" id="btnMatchs" style="width:44px;height:44px;color:var(--text);position:relative;" title="Les matchs" aria-label="Voir les matchs créés, en cours, passés ou annulés" onclick="openMatchsCarte()"><i class="ic ic-ball"></i><span id="btnMatchsN" class="mc-n" hidden></span></button>
       <button class="navbtn card" id="btnLocate" style="width:44px;height:36px;color:var(--text);" title="Me localiser" aria-label="Me localiser"><i class="ic ic-locate"></i></button>
       <button class="navbtn card" id="btnPlan" style="width:44px;height:36px;color:var(--text);">Plan</button>
       <button class="navbtn card" id="btnSat" style="width:44px;height:36px;color:var(--text-dim);">Sat.</button>
@@ -2026,7 +2033,8 @@ async function createMatch(){
   await sb.from('match_joueurs').insert((ms||[]).map(m=>({match_id:m.id,user_id:uid()})));
   if(n>1)toast(`${n} matchs créés, un par semaine`);
   track('match_cree',{terrain_id:t.id,ville:t.ville,departement:t.departement,region:t.region});
-  closeSheets(); toast('Match créé Partage-le pour compléter l\'équipe');
+  loadMatchsCarte(true).catch(()=>{});
+  closeSheets(); toast('Match créé. Partage-le pour compléter l\'équipe');
   openTerrain(t.id); setTimeout(()=>renderTerrainSheet('matchs'),50);
   setTimeout(()=>momentAd('apres_match'),900); suggestPush();
 }
@@ -2204,6 +2212,7 @@ async function shareChaud(){const link=APP_URL+'?chaud=1',text=`🔥 Je suis cha
   if(navigator.share){try{await navigator.share({title:'Chaud ce soir',text,url:link});return;}catch(e){if(e.name==='AbortError')return;}}
   try{await navigator.clipboard.writeText(text+' '+link);toast('Message copié, colle-le à tes potes');}catch(e){prompt('Copie ce message :',text+' '+link);}}
 function refreshMatchViews(){
+  loadMatchsCarte(true).catch(()=>{});
   if($('#zoneMatchs')&&state.zoneRows)loadZoneMatchs(state.zoneRows);
   else if(state.currentTerrain)renderTerrainSheet('matchs');
 }
@@ -5213,7 +5222,7 @@ async function bootApp(){
   await fillRankZone();
   await Promise.all([terr,loadFeed(),renderRanking(),guest?null:loadConvos()]);
   if(!guest)subscribeMessages();
-  installBells(); loadNotifs().catch(()=>{}); loadChauds().catch(()=>{}); setTimeout(()=>checkNouveautes().catch(()=>{}),2500); subscribeNotifs(); openDeepLink().catch(()=>{}); syncPush();
+  installBells(); loadNotifs().catch(()=>{}); loadChauds().catch(()=>{}); loadMatchsCarte(true).catch(()=>{}); setTimeout(()=>checkNouveautes().catch(()=>{}),2500); subscribeNotifs(); openDeepLink().catch(()=>{}); syncPush();
   loadAppConfig().catch(()=>{}); loadFollowing().catch(()=>{}).then(()=>loadStories().catch(()=>{}));
   if(!guest&&state.justSignedIn){state.justSignedIn=false;state.located=true;setTimeout(askLocation,500);}
   else if(!state.located){state.located=true;locateQuiet(!!$('#intro'));}
@@ -5234,7 +5243,7 @@ function showTabFast(btn){
 }
 // chargement des données : réservé à la page sur laquelle on s'arrête
 function loadTab(t){
-  if(t==='carte'&&map)setTimeout(()=>map.invalidateSize(),80);
+  if(t==='carte'&&map){setTimeout(()=>map.invalidateSize(),80);loadMatchsCarte().catch(()=>{});}
   if(t==='debats')loadFeed();
   if(t==='actu')loadActu();
   if(t==='tribune')loadTribune();
@@ -5430,6 +5439,63 @@ function renderMarkers(){
     m.on('click',()=>openTerrain(t.id)); return m;
   });
   if(clusterLayer.addLayers)clusterLayer.addLayers(mks); else mks.forEach(m=>clusterLayer.addLayer(m));
+}
+/* ---------- Les matchs sur la carte : à venir, en cours, passés, annulés, et qui les a lancés ---------- */
+const MC_ETATS=[['avenir','À venir'],['encours','En cours'],['fini','Passés'],['annule','Annulés']], MC_DUREE=2*3600e3;
+state.matchsCarte=[]; state.mcVue='avenir'; let matchLayer=null;
+function etatMatch(m){const t=new Date(m.debut).getTime(),n=Date.now();
+  return m.statut==='annule'?'annule':m.statut==='joue'||m.statut==='conteste'?'fini':t>n?'avenir':t+MC_DUREE>n?'encours':'fini';}
+function mcQuand(d){const x=new Date(d),n=new Date(),j=Math.round((new Date(x).setHours(0,0,0,0)-new Date(n).setHours(0,0,0,0))/864e5),h=x.getHours()+'h'+(x.getMinutes()?String(x.getMinutes()).padStart(2,'0'):'');
+  return (j===0?'auj.':j===1?'demain':j===-1?'hier':`${JOURS.at(x.getDay())} ${x.getDate()} ${MOIS.at(x.getMonth())}`)+' '+h;}
+async function loadMatchsCarte(force){
+  if(!map||(!force&&state.mcT&&Date.now()-state.mcT<60000))return renderMatchsCarte(); state.mcT=Date.now();
+  const {data,error}=await sb.from('matchs').select('id,debut,places,statut,score_a,score_b,created_by,terrain_id,terrains(nom,ville,departement,lat,lng),match_joueurs(count)')
+    .gte('debut',new Date(Date.now()-14*864e5).toISOString()).order('debut').limit(400);
+  if(error||!data)return;
+  const ids=[...new Set(data.map(m=>m.created_by).filter(Boolean))], P=new Map();
+  if(ids.length){const {data:ps}=await sb.from('profiles').select('id,pseudo,handle,avatar_url,is_bot').in('id',ids.slice(0,200));(ps||[]).forEach(p=>P.set(p.id,p));}
+  state.matchsCarte=data.filter(m=>m.terrains&&!P.get(m.created_by)?.is_bot&&!isBlocked(m.created_by)).map(m=>({...m,n:m.match_joueurs?.[0]?.count||0,org:P.get(m.created_by)||null}));
+  renderMatchsCarte();
+}
+function renderMatchsCarte(){
+  const L0=state.matchsCarte, b=$('#btnMatchsN'), n=L0.filter(m=>['avenir','encours'].includes(etatMatch(m))).length;
+  if(b){b.hidden=!n;b.textContent=n>99?'99+':n;}
+  if(!map)return;
+  if(!matchLayer){
+    matchLayer=L.markerClusterGroup?L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:60,disableClusteringAtZoom:14,
+      iconCreateFunction:c=>{const k=c.getAllChildMarkers().some(x=>x.options.etat==='encours')?'encours':c.getAllChildMarkers().some(x=>x.options.etat==='avenir')?'avenir':state.mcVue;
+        return L.divIcon({className:'',iconSize:[0,0],html:`<div class="mc-pin mc-${k}"><i class="ic ic-ball"></i>${c.getChildCount()} matchs</div>`});}}):L.layerGroup();
+    matchLayer.addTo(map);
+  }
+  matchLayer.clearLayers();
+  const vus=new Set(['avenir','encours',state.mcVue]), par=new Map();
+  L0.forEach(m=>{const e=etatMatch(m);if(!vus.has(e))return;const k=m.terrain_id+e;par.has(k)?par.get(k).plus++:par.set(k,{m,e,plus:0});});
+  const mks=[...par.values()].map(({m,e,plus})=>{
+    const txt=e==='annule'?`<b>${esc(mcQuand(m.debut))}</b> annulé`:e==='fini'?(m.score_a!=null?`${m.score_a} - ${m.score_b}`:'passé'):e==='encours'?`En cours · ${m.n}/${m.places}`:`${esc(mcQuand(m.debut))} · ${m.n}/${m.places}`;
+    const k=L.marker([m.terrains.lat,m.terrains.lng],{etat:e,zIndexOffset:e==='encours'?1500:e==='avenir'?1200:600,icon:L.divIcon({className:'',iconSize:[0,0],iconAnchor:[0,34],html:`<div class="mc-pin mc-${e}">${e==='encours'?'<span class="mc-live"></span>':''}${txt}${plus?` +${plus}`:''}</div>`})});
+    k.on('click',()=>voirMatch(m.terrain_id)); return k;});
+  matchLayer.addLayers?matchLayer.addLayers(mks):mks.forEach(k=>matchLayer.addLayer(k));
+}
+async function voirMatch(tid){closeSheets();showTab('carte');await goTerrain(tid);setTimeout(()=>renderTerrainSheet('matchs'),300);}
+function setMcVue(v){state.mcVue=v;renderMatchsCarte();dessineMatchsCarte();}
+async function openMatchsCarte(){dessineMatchsCarte(true);await loadMatchsCarte(true);if($('#mcListe'))dessineMatchsCarte();}
+function dessineMatchsCarte(attente){
+  const par={avenir:[],encours:[],fini:[],annule:[]}; state.matchsCarte.forEach(m=>par[etatMatch(m)].push(m));
+  const zone=zoneDeps(state.profile?.departement), v=state.mcVue, L0=par[v];
+  L0.sort((a,b)=>(zone.includes(b.terrains.departement)-zone.includes(a.terrains.departement))||(v==='avenir'||v==='encours'?new Date(a.debut)-new Date(b.debut):new Date(b.debut)-new Date(a.debut)));
+  const vide={avenir:'Aucun match prévu pour l\'instant. Touche un city sur la carte et lance le premier.',encours:'Personne ne joue en ce moment.',fini:'Aucun match ces 14 derniers jours.',annule:'Aucun match annulé ces 14 derniers jours.'}[v];
+  const ligne=m=>{const o=m.org, moi=m.created_by===uid(), info=v==='annule'?'Annulé : ne te déplace pas':v==='fini'?(m.score_a!=null?`Score ${m.score_a} - ${m.score_b}`:'Score pas saisi'):m.n>=m.places?'Complet':`Il manque ${m.places-m.n} joueur${m.places-m.n>1?'s':''}`;
+    return `<div class="card" style="padding:12px;">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><b style="font-size:14px;${v==='annule'?'text-decoration:line-through;color:var(--text-dim);':''}">${esc(quand(m.debut))}</b><span class="pill" style="font-size:12px;">${m.n}/${m.places}</span></div>
+      <div style="font-size:13px;margin-top:3px;"><i class="ic ic-pin"></i> ${esc(m.terrains.nom||'Terrain')}${m.terrains.ville?` <span style="color:var(--text-faint);">· ${esc(m.terrains.ville)}</span>`:''}</div>
+      <div style="font-size:12.5px;color:${v==='annule'?'var(--amber)':'var(--text-dim)'};margin-top:3px;">${info}</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:10px;">${o?`<span onclick="closeSheets();openUser('${o.id}')" style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;cursor:pointer;">${avatarHtml(o.avatar_url,'','width:28px;height:28px;flex-shrink:0;')}<span style="font-size:12.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Lancé par <b>${moi?'toi':esc(o.pseudo||'un joueur')}</b></span></span>`:'<span style="flex:1;"></span>'}
+        ${o&&!moi?`<button class="pill" style="font-size:12px;" onclick="startDM('${o.id}')"><i class="ic ic-mail"></i> Écrire</button>`:''}<button class="pill ${v==='avenir'?'active':''}" style="font-size:12px;${v==='avenir'?greenBtn:''}" onclick="voirMatch('${m.terrain_id}')">Voir</button></div></div>`;};
+  const html=`<div class="sheet-handle"></div>
+    <div class="section-pad" style="display:flex;justify-content:space-between;align-items:center;"><div style="font-weight:800;font-size:16px;">Les matchs</div>${closeBtn}</div>
+    <div class="section-pad" style="display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:10px;">${MC_ETATS.map(([k,l])=>`<button class="pill ${k===v?'active':''}" style="flex-shrink:0;font-size:12.5px;" onclick="setMcVue('${k}')">${l}${par[k].length?` ${par[k].length}`:''}</button>`).join('')}</div>
+    <div class="sheet-body section-pad" id="mcListe" style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">${L0.length?L0.slice(0,60).map(ligne).join(''):`<div style="font-size:13.5px;color:var(--text-dim);padding:14px 0;">${attente&&!state.mcT?'Chargement…':vide}</div>`}</div>`;
+  openSheet('sheetShare',html);
 }
 $all('#screen-carte .pill[data-filter]').forEach(p=>p.addEventListener('click',()=>{
   state.mapFilter=p.dataset.filter;
@@ -7599,6 +7665,7 @@ const COACH=[
   {tab:'carte',sel:'.map-filters',t:'Filtre par catégorie',d:'City, Five, Club, Univ., Libre service. « À créer » montre les terrains pas encore sur FootZone.'},
   {tab:'carte',sel:'#map',t:'Touche un terrain',d:'Sa fiche s\'ouvre : matchs prévus, avis, photos, stories et tchat du terrain.',pos:'center'},
   {tab:'carte',sel:'#chaudBtn',t:'Chaud ce soir 🔥',d:'Dis que t\'es dispo pour jouer aujourd\'hui. Dès que vous êtes 4 autour de ta ville, tout le monde reçoit une notif pour lancer le match.'},
+  {tab:'carte',sel:'#btnMatchs',t:'Les matchs ⚽',d:'Tous les matchs à venir, en cours, passés ou annulés, avec le joueur qui les a lancés. Tu peux le rejoindre ou lui écrire.'},
   {tab:'carte',sel:'#fabBtn',t:'Ajoute ce qui manque',d:'Sur la carte, le bouton + sert à ajouter un terrain. Sur les autres pages, à publier.'},
   {tab:'carte',sel:'#bell-carte',t:'Tes notifications',d:'Un joueur rejoint ton match, un bravo, un résultat à confirmer : tout arrive ici.'},
   {tab:'carte',sel:'.navbtn[data-tab="debats"]',t:'ZoneDébat',d:'Débats, sondages, stories et les matchs qui cherchent des joueurs près de toi.'},
@@ -7687,6 +7754,7 @@ const KB_PLUS=[
   {k:['tutoriel','presentation','tuto','visite','aide'],a:'Je peux te remontrer la présentation de l\'appli ou te faire la visite guidée avec des flèches.',act:[['Revoir la présentation','openIntro(true)'],['Visite guidée','closeSheets();startCoachTour()']]},
 ];
 KB_PLUS.push(
+  {k:['matchs sur la carte','voir les matchs','match en cours','match annule','matchs annules','matchs passes','qui a lance','qui a cree le match','organisateur','ecrire a l organisateur'],a:'Sur la carte, le bouton ballon à droite montre tous les matchs : <b>à venir</b> en vert, <b>en cours</b> en orange, passés et annulés en gris. Chaque match dit qui l\'a lancé : touche son nom pour voir son profil, ou « Écrire » pour lui parler.',act:[['Voir les matchs',"closeSheets();showTab('carte');setTimeout(openMatchsCarte,300)"]]},
   {k:['ma ville','changer de ville','ville profil','matchs autour','match pres de chez moi','departement','ile de france','pourquoi pas de notif','aucune notif'],a:'FootZone te prévient quand un match se crée dans ta ville, dans ton département, ou dans toute l\'Île-de-France si tu y joues. Pour ça, il faut ta ville dans ton profil. Tu peux couper ces notifs dans la cloche → Réglages.',act:[['Mettre ma ville','closeSheets();openCityPrompt()']]},
   {k:['email','mail','confirmation','confirmer','lien mail','pas recu','spam','compte pas active'],a:'Si l\'appli te demande de confirmer ton email, touche le lien reçu par mail, puis connecte-toi. Rien reçu ? Regarde dans les spams, ou touche « Renvoyer l\'email » sur l\'écran de connexion.'},
   {k:['concours','maillot','gagner','nouvel an','lot','cadeau','jeu concours'],a:'<b>Concours du Nouvel An</b> (26 décembre → 4 janvier) : jusqu\'à 2 répliques de maillot du club de ton choix à gagner (1 dès 10 participants, 2 dès 20). Une pour celui qui fait inscrire le plus de potes avec son lien perso (un pote compte quand il joue son 1er match validé), une pour le joueur qui gagne le plus de points pendant le concours. Gratuit, sans achat. Le règlement est sur la page du concours.',act:[['Voir le concours','closeSheets();openConcours()']]},

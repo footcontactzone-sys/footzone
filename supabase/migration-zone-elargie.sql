@@ -1,5 +1,6 @@
 -- FOOTZONE — Zone élargie : les joueurs sont prévenus des matchs de leur département (ou de toute l'Île-de-France), plus seulement de leur ville
 -- Pourquoi : la plus grosse ville a 6 joueurs. Un match à Aubervilliers n'était annoncé ni à Paris, ni à Colombes, ni à Noisy-le-Sec.
+-- Prévient aussi les joueurs inscrits quand un match est annulé.
 -- À coller dans Supabase > SQL Editor > Run (après la fusion de la PR). N'efface rien.
 
 -- 1) Même zone = même ville, ou même département, ou deux départements d'Île-de-France
@@ -122,11 +123,32 @@ begin
   return new;
 end; $$;
 
--- 5) Annonce dans « Quoi de neuf » (envoie la notif à tous les joueurs)
+-- 5) Match annulé : les joueurs inscrits sont prévenus (personne ne se déplace pour rien)
+create or replace function public.fz_match_annule() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.statut = 'annule' and coalesce(old.statut, '') <> 'annule' and new.debut > now() - interval '1 hour' then
+    insert into notifications (user_id, type, titre, corps, match_id, terrain_id)
+    select mj.user_id, 'rappel', '❌ Match annulé : ' || coalesce(t.nom, 'ton terrain'),
+           'Le match du ' || to_char(new.debut at time zone 'Europe/Paris', 'DD/MM à HH24"h"MI') || ' n''aura pas lieu, ne te déplace pas. Regarde les autres matchs sur la carte.',
+           new.id, new.terrain_id
+    from match_joueurs mj left join terrains t on t.id = new.terrain_id
+    where mj.match_id = new.id and mj.user_id is distinct from new.created_by
+      and not exists (select 1 from notifications x where x.user_id = mj.user_id and x.match_id = new.id and x.titre ilike '%annul%');
+  end if;
+  return new;
+exception when others then
+  return new;
+end; $$;
+revoke execute on function public.fz_match_annule() from public, anon, authenticated;
+drop trigger if exists zz_match_annule on public.matchs;
+create trigger zz_match_annule after update of statut on public.matchs for each row execute function public.fz_match_annule();
+
+-- 6) Annonce dans « Quoi de neuf » : une seule notif pour toutes les nouveautés
 insert into public.fz_nouveautes (cle, titre, corps, onglet)
-values ('zone-elargie', 'Les matchs autour de toi 📍',
-        'FootZone te prévient maintenant des matchs de tout ton département, et de toute l''Île-de-France si tu y joues. Vérifie que ta ville est bien dans ton profil, sinon on ne peut pas te prévenir.',
-        'profil')
+values ('zone-elargie', 'Les matchs autour de toi ⚽',
+        'Nouveau bouton ballon sur la carte : les matchs à venir, en cours, passés ou annulés, et qui les a lancés. FootZone te prévient aussi des matchs de tout ton département, ou de toute l''Île-de-France si tu y joues. Vérifie que ta ville est dans ton profil.',
+        'carte')
 on conflict (cle) do nothing;
 
 -- Vérification : joueurs joignables par zone (sans les bots)
