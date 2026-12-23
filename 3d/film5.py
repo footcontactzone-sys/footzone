@@ -17,7 +17,7 @@ def ombre(v,qui):
     for a,q in((m,'m'),(r,'r')): L+=[o for o in a.ch.tout() if not o.hide_render and len(o.data.polygons)>30] if q in qui else []
     for o in L:
         V=getv(o)@np.array(o.matrix_world)[:3,:3].T+np.array(o.matrix_world)[:3,3]; Q=pr(V.astype(float)); me=o.data; n4=np.empty(len(me.polygons),np.int32); me.polygons.foreach_get('loop_total',n4); ix=np.empty(len(me.loops),np.int32); me.loops.foreach_get('vertex_index',ix)
-        F=ix.reshape(-1,4) if (n4==4).all() else np.array([p.vertices[:4] for p in me.polygons if len(p.vertices)==4])
+        st_=np.r_[0,np.cumsum(n4)[:-1]]; F=ix.reshape(-1,4) if (n4==4).all() else ix[st_[:,None]+np.minimum(np.arange(4)[None],n4[:,None]-1)]      # quads et triangles (bras simples)
         for p in np.int32(np.clip(Q[F],-4000,8000)*16): cv2.fillConvexPoly(O_,p,255,cv2.LINE_AA,4)
     return cv2.resize(cv2.morphologyEx(O_,cv2.MORPH_CLOSE,np.ones((5,5),np.uint8)),(w,h),interpolation=cv2.INTER_AREA).astype(np.float32)/255
 def poser(I):

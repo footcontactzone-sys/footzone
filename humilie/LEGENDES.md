@@ -1,5 +1,5 @@
 # Légendes « Il t'a humilié » : mercredi 23/12 à 18 h, seulement après le « go » de Kilyan
-Vidéo : branche media, commit 20db8e535a0c4fcaa9b3d4d00fd6360947f84974, media/footzone-il-ta-humilie-23-12.mp4 (1080×1920, 23,9 s).
+Vidéo v2 (nouveaux persos) : branche media, commit 04f721fb76c2f42f84d7c45c5fe664757a9d38ac, media/footzone-il-ta-humilie-v2-23-12.mp4 (1080×1920, 23,9 s). Ancienne version gardée : commit 20db8e535a0c4fcaa9b3d4d00fd6360947f84974, media/footzone-il-ta-humilie-23-12.mp4.
 
 ## TikTok (publié par Kilyan)
 Il te met dans le vent, il rentre chez lui, et personne connaît son nom wallah 😭 Rayan, 3 votes, que ses cousins, miskine. Envoie ça à celui qui t'a humilié 👇

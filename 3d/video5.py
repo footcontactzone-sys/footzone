@@ -2,7 +2,7 @@
 python3 video5.py DOSSIER LARGEUR [images] [--minutes 8]   largeur 540 = test, 720 = HD. S'arrête proprement après le temps donné ; relancer la même commande pour continuer."""
 import sys,time as _t; T0=_t.time(); MAXI=1e9
 if '--minutes' in sys.argv: q=sys.argv.index('--minutes'); MAXI=60*float(sys.argv[q+1]); del sys.argv[q:q+2]
-from plans5 import *; import film5 as F
+from plans5 import *; import film5 as F; from nettoie_decor import nettoie
 os.makedirs(D,exist_ok=True); PL=plans(); LISTE=[(p,i,I) for p in PL for i,I in enumerate(p['images'])]; K=eval('list(%s)'%sys.argv[3]) if len(sys.argv)>3 else range(48)
 sys.stdout.reconfigure(line_buffering=True)
 # retards des tissus : une seule simulation par perso, relue à chaque image
@@ -41,7 +41,7 @@ def sauve(f,**k): np.savez(f[:-4]+'_tmp.npz',**k); os.rename(f[:-4]+'_tmp.npz',f
 def decor_fixe(nom,v,W_,H_,bord=None):
     f='%s/decor%s.npz'%(D,nom)
     if not os.path.exists(f):
-        t=time.time(); cadre_cam(v); lumiere(v); voir('',False); cam_decor(True); P,_=rendre(W_,H_,bord,28); sauve(f,**{k:q.astype(np.float32 if k in('Depth','Object Index') else np.float16) for k,q in P.items()}); print('DECOR',nom,round(time.time()-t,1),'s')
+        t=time.time(); cadre_cam(v); lumiere(v); voir('',False); cam_decor(True); P,_=rendre(W_,H_,bord,28); P=nettoie(P); sauve(f,**{k:q.astype(np.float32 if k in('Depth','Object Index') else np.float16) for k,q in P.items()}); print('DECOR',nom,round(time.time()-t,1),'s')
     return {k:q.astype(np.float32) for k,q in np.load(f).items()}
 class DecorMobile:
     """plan 1 : la caméra recule avec Mehdi. Le décor est calculé une fois (vue large + pelouse vue du dessus) puis replacé en 3D pour chaque image"""

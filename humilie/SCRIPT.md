@@ -1,4 +1,21 @@
-# « Il t'a humilié » (24 s) : VALIDÉ par Kilyan le 22/12 à 14 h 26, avec corrections
+# v2 (23/12, 14 h 15) : « faut choquer ». Montage et mise en scène refaits, même voix
+Demande de Kilyan : améliorer le montage et la mise en scène, avec les nouveaux designs. En attente de son « go ».
+
+| Temps | Image | Pourquoi |
+|---|---|---|
+| 0 à 0,4 s | la chute, vue du dessus : Rayan s'écrase tête en bas vers nous | on voit enfin l'humiliation, dès la 1re image |
+| 0,4 à 1,1 s | les gars du city explosent (Jordan, Yanis, Karim, Kévin, l'Ancien, Lucas) : « DEVANT TOUT LE MONDE. » | la honte, c'est le public |
+| 1,1 à 3,6 s | rembobinage, passement, crochet sur « misère », chute entière | on comprend ce qui s'est passé |
+| 3,6 à 4,9 s | étalé vu du ciel, puis son visage au sol, il ferme les yeux | silence, oreilles qui sifflent |
+| 4,9 à 7,2 s | vrai plan filmé : un gars sur son téléphone, « une vraie appli, gratuite » | règle VRAIE-VIE |
+| 7,2 à 18 s | vraie appli, coupée toutes les 3 s au plus : vote des gars du coin, visage de Mehdi, flashback rouge sur « traumatisme », Rayan au sol sur « miskine » | plus jamais 11 s de téléphone figé |
+| 18 à 23,9 s | cri, affiche « Match retour », « Appli gratuite » | |
+
+Fabriquer : `3d/chute6.py` (chute), `3d/foule6.py` (foule et vote), `3d/neuf.py video5.py` (dribble), `3d/neuf.py humilie5.py` (cri, affiche), puis `montage2.py` (image) qui appelle `son2.py` (son). Instants partagés : `decoupe.py`. Les photos du classement sont les nouveaux persos (`app.js`).
+Piège : avec les nouveaux yeux, un décor calculé à part garde des morceaux de visage au sol. `3d/nettoie_decor.py` les efface (déjà branché dans `video5.py`).
+
+---
+# v1 : « Il t'a humilié » (24 s) : VALIDÉ par Kilyan le 22/12 à 14 h 26, avec corrections
 Sortie visée : mercredi 23/12 à 18 h. Si ce n'est pas prêt : 27/12, en refaisant la capture (`app.js`), car le bandeau du concours change le 26/12. Rien n'est publié sans son « go » après visionnage.
 
 ## Voix (une seule prise, générée le 22/12)
