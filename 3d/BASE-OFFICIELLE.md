@@ -83,3 +83,7 @@ Enzo, Kévin, Lucas, Moussa, Jordan : `persos/groupe2/` (mode d'emploi dans son 
 ## Validés le 23/12, 19 h 01
 - Pouce, trot, bande dorée de Moussa, places du city.
 - City vide et city blindé : images finales dans `decors/images/`. Pas de lot 2 ni de groupe 3 sans l'accord de Kilyan.
+
+## Validés le 23/12, 19 h 54
+- `decors/images/city_blinde.jpg` et `city_vide.jpg` : VERROUILLÉS, ne plus les changer.
+- Groupe 3 lancé : Sofiane, Samira, Aminata, Ibrahim, Nassim. D'abord les 5 visages (face et profil), accord de Kilyan, ensuite planches et image des 17.

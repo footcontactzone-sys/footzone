@@ -19,7 +19,7 @@ DEF=dict(
     nez=dict(p=0.,l=0.,w=1.,r=1.,c=.014,dos=1.05),
     lz=-.655,lw=.185,lh=.054,lb=.064,lp=1.,sourire=.014,teinte=.64,
     bz0=.235,barc=.062,bfin=.245,bep=.025,bx=(.185,.66),oreille=.80,taches=0,grain_b=0,
-    ouv=0.,dents=0.,plis=0.,ride=0.)          # expression : ouverture de la bouche, dents, plis du sourire, ride entre les sourcils
+    ouv=0.,dents=0.,plis=0.,ride=0.,ov=0.,jo=0.,brl=0.,brr=0.)          # expression : ouverture de la bouche, dents, plis du sourire, ride entre les sourcils
 def bouche_(q,x):
     """bords haut et bas de l'ouverture de la bouche (ov : ovale, pour la surprise)"""
     t=np.clip(np.abs(x)/q['lw'],0,1); o=q.get('ov',0.); z=q['lz']+q['sourire']*t**2*(1-o); k=(np.clip(1-t**2.6,0,1)**.75*(1-o)+np.sqrt(np.clip(1-t*t,0,1))*o)*q['ouv']; return z+(.30+.12*o)*k,z-(.70-.12*o)*k
@@ -72,7 +72,7 @@ class FaceF(B.Face):
             r=np.random.default_rng(4)
             for _ in range(q['taches']): a_,b_=r.uniform(-.56,.56),r.normal(-.225,.055); mix(.60*ss1(1.3,.5,((x-a_)**2+(z-b_)**2)/r.uniform(.010,.017)**2)*(y<-.55),sk*np.array([.50,.36,.28]))
         if q['grain_b']: mix(.9*ss1(1.3,.6,((x-.235)**2+(z+.545)**2)/.015**2)*(y<-.6),sk*.20)
-        mix(cheveux.densite(x,y,z),hc*.8); o_=ss1(-1.62,-1.24,z)*ss1(.12,-.30,y)*(1-masque); nz=np.zeros((len(v),3)); w4=v[f]; fn=np.cross(w4[:,2]-w4[:,0],w4[:,3]-w4[:,1]); [np.add.at(nz,f[:,k_],fn) for k_ in range(4)]; nz/=np.linalg.norm(nz,axis=1)[:,None]+1e-9
+        mix((c.get('racines') or cheveux.densite)(x,y,z),hc*.8); o_=ss1(-1.62,-1.24,z)*ss1(.12,-.30,y)*(1-masque); nz=np.zeros((len(v),3)); w4=v[f]; fn=np.cross(w4[:,2]-w4[:,0],w4[:,3]-w4[:,1]); [np.add.at(nz,f[:,k_],fn) for k_ in range(4)]; nz/=np.linalg.norm(nz,axis=1)[:,None]+1e-9
         col*=1-np.maximum(.45*o_,.40*ss1(-.55,-.92,nz[:,2])*ss1(.05,-.35,y)*(z<-.9)*masque)[:,None]; bord=1-(1-masque)*(1-ss1(.10,.48,ax)*ss1(-1.85,-1.40,z))
         s.v0=v.astype(float); s.local=s.v0; s.col0=np.c_[col,bord].astype(np.float32); s.LP=sk*(1-q['teinte'])+lin(c['lip'])*q['teinte']; s.hc=hc; s.c=c; s.omb_l=np.clip(1-np.maximum(.45*o_,.40*ss1(-.55,-.92,nz[:,2])*ss1(.05,-.35,y)*(z<-.9)*masque),0,1); s.il=np.where((ax<.36)&(z<-.42)&(z>-1.02)&(y<-.66))[0]; s.iv=np.where((y<-.35)&(z<.05)&(z>-1.1))[0]; s.head=B.obj(n+'head',v,f,ch.mskin,I+1,np.c_[col,bord]); P.append(s.head)
         s.traits_(P,n,I,sk); s.oreilles(P,n,I,sk,p,dore,lo,h,oq)
@@ -102,7 +102,7 @@ class FaceF(B.Face):
     def regle(s,o,L,M=6): B.setv(o,np.vstack([B.sweep(p,r*.55,r,M,(0,-1,0)) for p,r in L]))
     def pose(s,E):
         """réglages (expression) -> visage. Accepte les réglages de la base (bi, mw, mo…) ou ceux d'Inès (bz0, lw…)"""
-        E=E if 'bz0' in E else traduire(E); s.E=E; q=dict(s.q,**{k:E[k] for k in PROPRES}); q['lw']=max(q['lw'],.06); q['ouv']=max(0.,q['ouv']); s.qe=q; o=float(ss1(0,.045,q['ouv'])); wj=float(np.clip(q['jo'],0,1)); s.Y=s.Yn+s.Yo*o+s.Yj*wj; sk=s.sk
+        E=E if 'bz0' in E else traduire(E); s.E=E; q=dict(s.q,**{k:s.q[k]+E[k]-NEUTRE_F[k] for k in PROPRES}); q['lw']=max(q['lw'],.06); q['ouv']=max(0.,q['ouv']); s.qe=q; o=float(ss1(0,.045,q['ouv'])); wj=float(np.clip(q['jo'],0,1)); s.Y=s.Yn+s.Yo*o+s.Yj*wj; sk=s.sk
         # peau : pommettes, lèvres aplaties quand la bouche s'ouvre
         v=s.v0.copy(); w=v[s.iv]; v[s.iv,1]+=map_coordinates(s.Yo*o+s.Yj*wj,[(w[:,0]+1)/.02,(w[:,2]+1.4)/.02],order=1,mode='nearest'); s.local0=v; s.local=v+s.paup.deplace(E)
         # couleur des lèvres

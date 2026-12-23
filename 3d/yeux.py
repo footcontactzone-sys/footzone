@@ -22,6 +22,10 @@ REGARDS=dict(
     lucas=dict(ex=.376,el=.350,hu=.106,hb=.086,tilt=.016,ir=.110,irz=.006),   # ronds et écartés : curieux, un peu perdu
     moussa=dict(ex=.384,el=.372,hu=.066,hb=.056,tilt=.030,ir=.096,irz=.002),  # étroits, droits : calme qui impose
     jordan=dict(ex=.364,el=.384,hu=.090,hb=.054,tilt=.052,ir=.102,irz=.008),  # longs, rieurs, coin qui remonte
+    # groupe 3 (Samira et Aminata : dans leur fiche, clé « visage »)
+    sofiane=dict(ex=.362,el=.380,hu=.084,hb=.064,tilt=.010,ir=.104,irz=.006), # allongés, droits : concentré sur le ballon
+    ibrahim=dict(ex=.372,el=.374,hu=.080,hb=.066,tilt=-.030,ir=.100,irz=.004),# coin qui descend, doux et fatigué
+    nassim=dict(ex=.368,el=.362,hu=.114,hb=.082,tilt=.018,ir=.112,irz=.008),  # grands, ronds, vifs
     ines=dict(ex=.390,el=.390,hu=.100,hb=.080,tilt=.045,er=.290,ey=-.800,rx=.060,ir=.106,irz=.012,pointe=1.,encre='#07040c',trait=1.32,monte=.004,orbite=False,profil=None))
 def reglages(y): return dict(DEF,**(REGARDS[y] if isinstance(y,str) else y))
 def centre(q,sd): return np.array([sd*(q['ex']-q['rx']),q['ey']+q['er'],q['ez']])
