@@ -6,7 +6,7 @@ PERSO=dict(cle='moussa',nom='Moussa, défenseur',age=27,taille=1.95,yeux='moussa
     sourcil=(1.16,-.012),repos=dict(lu=.03,bi=-.018,ba=-.35),oreille=.96,
     fondu=dict(ligne=([-1.2,-.55,-.30,.05,.30,.60,.90,1.2],[.60,.50,.38,.34,.24,.02,-.14,-.20]),lf=.60,w=.42,yt=-.52,dt=.09,net=.030),barbe=dict(d=1.0,vol=.085,h=.03,fondu=.16,patte=1.,loin=2.6),beard='pleine',
     type='maillot',top='#343b46',topd='#d9a521',pants='#1c2027',shoe='#d9a521',sole='#1c2027',sw='#1c2027',lacets='#1c2027',chaussettes='#343b46',col='#d9a521',ep_col=.070,cou=.392,coup=.405,
-    carrure=dict(ep=1.15,tx=1.14,ta=1.05,ha=1.06,ty=1.12,br=1.26,cu=1.17,buste=.05),accessoires=[('sous_manche',),('numero',5,'#f5d36b'),('brassard2',),('protege',)],decals=[],expression='mur',expressions=dict(content=dict(mw=.30,cl=.125,cr=.135,grin=.8,ll=.32,bi=.04),mur=dict(moue=0.)))
+    carrure=dict(ep=1.15,tx=1.14,ta=1.05,ha=1.06,ty=1.12,br=1.26,cu=1.17,buste=.05),accessoires=[('sous_manche',),('numero',5,'#f5d36b'),('brassard2',),('protege',)],decals=[],expression='mur',expressions=dict(content=dict(mw=.255,mo=.120,ol=1.35,teeth=1,cl=.085,cr=.090,grin=.7,ll=.30,bi=.05,jaw=.2),mur=dict(moue=0.)))
 SITU=dict(yaw=.16,hipr=(0,.0,.0),chest=(-.04,0,0),head=(.05,-.03,-.04),handr=(-1.28,-1.02,-1.42),elbr=(1,.05,-.6),handdr=(-1,-.05,.10),handxr=(.0,1,.1),mainr='relax',handl=(1.20,-1.28,-1.18),elbl=(-1,.05,-.6),handdl=(1,-.05,.05),handxl=(0,1,.1),mainl='relax',footl=(-.86,.06,0,0,-.28),footr=(.86,.06,0,0,.28))
 @K.coiffe
 def waves360(s,ch,n,I,rng,c):
