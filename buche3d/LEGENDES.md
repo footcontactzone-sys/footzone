@@ -1,5 +1,5 @@
 # La bûche en 3D : vendredi 25/12 à 13 h, seulement après le « go » de Kilyan (ni wallah ni zarma)
-Vidéo : `media/footzone-buche-3d-25-12.mp4`. Couverture : `media/footzone-buche-3d-couverture.jpg` (= la dernière image).
+Vidéo : `media/footzone-buche-3d-25-12.mp4`. Couverture : `media/footzone-buche-3d-couverture.jpg` (= la dernière image). Commit de `media` : `457b304d825039597a2d06ea9692ddd536258f04`.
 
 ## TikTok (publié par Kilyan)
 Trois bûches, une dinde entière, et ton ventre a maintenant sa propre adresse postale, frère 😭

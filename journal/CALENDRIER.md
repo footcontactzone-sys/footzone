@@ -1,10 +1,10 @@
 # Calendrier et textes prêts (rien ne part sans le « go » de Kilyan)
 
 ## 24/12, 13 h : Réveillon en 3D (ni wallah ni zarma)
-Vidéo et textes : `../reveillon3d/LEGENDES.md`. Secours : `footzone-reveillon-24-12.mp4` (ancienne version 2D).
+Prête. Vidéo et textes : `../reveillon3d/LEGENDES.md`. Commit de `media` : `6a2af7d2048fdbfb517026688bb3ac06cb131d11`. Secours : `footzone-reveillon-24-12.mp4` (ancienne version 2D).
 
 ## 25/12, 13 h : La bûche en 3D (ni wallah ni zarma)
-Vidéo et textes : `../buche3d/LEGENDES.md`. Secours : `footzone-buche-noel-25-12.mp4` (ancienne version 2D).
+Prête. Vidéo et textes : `../buche3d/LEGENDES.md`. Commit de `media` : `457b304d825039597a2d06ea9692ddd536258f04`. Secours : `footzone-buche-noel-25-12.mp4` (ancienne version 2D).
 
 ## 26/12 : lancement du concours
 1. Avant 10 h : fusionner la PR 65 et lancer son SQL.
