@@ -112,8 +112,16 @@ Les maillots à manches courtes ne changent pas.
 - **Preuve** : `persos/epaules.jpg` (Mehdi et Aminata : un bras levé, salut, deux bras levés, mains derrière la tête, bras à l'horizontale ; face, trois quarts, dos). Refaire la planche : `python3 planche_epaules.py SORTIE.jpg [cle …]`.
 - **Images déjà calculées** avec un bras levé : elles gardent l'ancien défaut, il faut recalculer ces plans.
 
-## Réglage « encrage » du style (24/12, 9 h) : EN ATTENTE DU CHOIX DE KILYAN, NE PAS APPLIQUER
-- **Demande** : moins de points, plus d'ombres, plus de variété. Trois dosages : léger, moyen, fort. Image à choisir : `encrage_essai.jpg`.
+## Réglage « encrage » du style : CHOISI PAR KILYAN LE 24/12, 10 h 23. OBLIGATOIRE POUR TOUTES LES PROCHAINES VIDÉOS
+- **MOYEN** : réglage normal, partout.
+- **LÉGER** : scènes calmes ou de jour, et toujours pour les filles et les jeunes (19 ans et moins).
+- **FORT** : seulement une punchline ou un moment de tension, 1 à 2 secondes.
+- **Dans un script** : après chaque `p.pose(P)` et le calcul, `cc.update(encrage=dict(scene='nuit'), persos=[encrage.infos(p,P['face'])], recul=distance)`. Le dosage suit la scène (`calme`, `jour`, `nuit`, `tension`, `punchline`) et le perso, sans rien d'autre à régler.
+- **Vêtements** : une seule grande ombre simple, sur le buste, sous le bras. Jamais de taches sur le ventre ou la manche.
+- **Vidéos déjà finies** : ne pas les recalculer. Sans la clé `encrage`, l'ancien style reste identique.
+
+### Détail du réglage
+- **Demande** : moins de points, plus d'ombres, plus de variété. Trois dosages comparés dans `encrage_essai.jpg` (image du choix, avant la retouche des vêtements).
 - **Où** : `encrage.py`, appelé par `post.py` seulement si `cc['encrage']` existe. Sans cette clé, l'image est identique au pixel près à l'ancien réglage (vérifié sur Mehdi, Aminata et le tonton). Aucune vidéo finie n'est à recalculer.
 - **Règles** : au moins 70 % de la peau sans motif (mesuré : `cc['mesure']={}` avant le style, lire `libre`) ; points seulement le long de l'ombre ; ombre nette d'un côté, sous les cheveux, le menton et les bras ; raies fines dans la partie la plus sombre ; 2 à 4 traits selon l'expression, aucun sur un visage calme, très légers avec `doux=True` (filles et jeunes) ; tissu : raies ou points, jamais les deux.
 - **Distance** : réglée toute seule d'après la taille de la tête à l'image. **Scène** : `calme`, `nuit`, `tension`, `punchline`.

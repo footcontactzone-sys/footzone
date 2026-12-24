@@ -48,5 +48,6 @@ g.pose_fixe(t)             # True : rien n'a bougé, on peut recopier l'image d'
 - Téléphone : avant `Geste`, faire `c=telephone_poche.clip(); tel=c['prepare'](perso, B, 'carte-lyon.png')`. L'écran montre toujours une vraie capture : après le style, `tel.coller(...)` si l'écran est visible.
 - Ballon : `clip(ballon_=False)` pour marcher les mains libres.
 - Nouveau réglage de pose, utilisable partout : `epaules` (+ monte, - tombe).
-- Film court (1 s par geste, 360p, fond uni) : `python3 gestes_mehdi.py calcul`, puis `python3 gestes_mehdi.py film mouvements/gestes_mehdi.mp4`. Il garde 12 images sur 24 par geste, donc c'est plus rapide que le geste complet.
-- À revoir : l'épaule, dès que la correction de la base commune (conversation Footzone) est en place.
+- Film court (360p, fond uni, encrage moyen) : `python3 gestes_mehdi.py calcul mehdi arret regard telephone`, puis `python3 gestes_mehdi.py film mouvements/gestes_mehdi.mp4 mehdi arret regard telephone`.
+- 24/12, 10 h 23, refaits à la demande de Kilyan (en attente de validation) : `arret_net` (ballon sous le bras, épaules et tête qui tombent), `regard_sourire` (sourire à la moitié du geste, dents visibles, jamais de bouche noire), `telephone_poche` (poche du jogging, poignet dans l'axe de l'avant-bras).
+- Téléphone : 7,7 x 15,8 cm, taille d'un vrai grand smartphone. On règle le bras (`_bras`) et l'avant-bras (`_avant`) ; la main et le téléphone suivent, donc le poignet reste droit.
