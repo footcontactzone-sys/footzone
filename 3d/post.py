@@ -91,11 +91,13 @@ def grade(p,c,i):
     sh=((1-sst(.05,.55,Ln))*(1-((idx%10<=1)&(char>.5)&(lum(em)>.0015))))[...,None]; col=col*(1-sh*np.float32([.25,.42,.0]))+sh*alb*np.float32([.045,.02,.13])*1.4+sh*np.float32([.010,.004,.035])*np.where((idx%10==1)*char>.5,cl(lum(alb)/.03),1.)[...,None]; col+=em*.75
     fog=(1-np.exp(-cl(z-26,0)/210))[...,None]*.62; col=col*(1-fog)+hexc('#4b2a9a')**2.2*fog*1.05+hexc('#ff3f86')**2.2*fog*.22*(YY/H)[...,None]
     col=col*(1-.72*(char*((idx%10)==3)*(lum(em)<.05)))[...,None]; s=1-np.exp(-col*1.55); s=cl(s)**(1/2.2); g=lum(s)[...,None]; s=cl(g+(s-g)*1.28)
+    s0=s                                                                         # image sans motif (réglage « encrage », voir encrage.py)
     # trame hexagonale dans les demi-tons
     d=cl(.92-Ln*1.05); pet=c.get('petit',0.); HC=HP if pet>.5 else HA; k10=idx%10; oeil=char*((k10==3)|((k10<=1)&(lum(em)>.0015))); vis=char*(k10<=2); HX=HC*hero+HB*(1-hero); dots=sst(-.06,.06,d*.98-HX)*sst(.06,.3,d)*(1-sst(.86,.97,d)); ds=dots*(.34*hero+.26*(1-hero))*(1-oeil)*(1-(.45+.25*pet)*vis); s=s*(1-ds[...,None])+(s*np.float32([.42,.22,.74])+np.float32([.05,0,.10]))*ds[...,None]
     hl=sst(1.12,1.7,L)*char*(1-oeil)*(k10!=2)*sst(.010,.028,lum(alb)); hd=sst(-.05,.05,hl*.62-HC)*(.42-.25*pet*vis); s=s*(1-hd[...,None])+cl(s*1.25+.16)*hd[...,None]
     # hachures dans l'ombre profonde des persos
     ha=np.abs(((XX*.82+YY*.57+BRUSH*5)/13)%1-.5)*2; hh=sst(.62,.78,ha)*sst(.30,.12,Ln)*hero*.55*(1-c.get('lisse',0.))*(1-.85*(k10==1))*(1-oeil); s=s*(1-hh[...,None])+hexc('#0a0626')*hh[...,None]
+    if c.get('encrage'): import encrage; s=encrage.poser(__import__('types').SimpleNamespace(**{k_:globals()[k_] for k_ in('W','H','hexc','lum')}),s0,s,p,c,idx,hero,oeil)
     sk=sky(c['cam'],c['lens'],c.get('decal',(0,0))); s=s*A[...,None]+sk*(1-A[...,None])
     # décalage d'impression : plus c'est loin du point, plus les couleurs se séparent (remplace le flou)
     foc=c['focus']; m=cl(np.abs(np.log(np.maximum(z,.5)/foc))-.35,0,1.6)/1.6*(1-.92*hero); m=np.where(A<.5,.35,m); m=cv2.GaussianBlur(m.astype(np.float32),(0,0),3); k=(9+c.get('glitch',0)*26)

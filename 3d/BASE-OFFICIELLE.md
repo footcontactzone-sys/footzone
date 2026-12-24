@@ -111,3 +111,11 @@ Les maillots à manches courtes ne changent pas.
 - **Bras baissés** : la fonction ne fait rien. Course, trot, bras le long du corps et bras croisés sont identiques au point près (écart 0,0000 mesuré sur Mehdi, Rayan, Karim, Kévin et Théo).
 - **Preuve** : `persos/epaules.jpg` (Mehdi et Aminata : un bras levé, salut, deux bras levés, mains derrière la tête, bras à l'horizontale ; face, trois quarts, dos). Refaire la planche : `python3 planche_epaules.py SORTIE.jpg [cle …]`.
 - **Images déjà calculées** avec un bras levé : elles gardent l'ancien défaut, il faut recalculer ces plans.
+
+## Réglage « encrage » du style (24/12, 9 h) : EN ATTENTE DU CHOIX DE KILYAN, NE PAS APPLIQUER
+- **Demande** : moins de points, plus d'ombres, plus de variété. Trois dosages : léger, moyen, fort. Image à choisir : `encrage_essai.jpg`.
+- **Où** : `encrage.py`, appelé par `post.py` seulement si `cc['encrage']` existe. Sans cette clé, l'image est identique au pixel près à l'ancien réglage (vérifié sur Mehdi, Aminata et le tonton). Aucune vidéo finie n'est à recalculer.
+- **Règles** : au moins 70 % de la peau sans motif (mesuré : `cc['mesure']={}` avant le style, lire `libre`) ; points seulement le long de l'ombre ; ombre nette d'un côté, sous les cheveux, le menton et les bras ; raies fines dans la partie la plus sombre ; 2 à 4 traits selon l'expression, aucun sur un visage calme, très légers avec `doux=True` (filles et jeunes) ; tissu : raies ou points, jamais les deux.
+- **Distance** : réglée toute seule d'après la taille de la tête à l'image. **Scène** : `calme`, `nuit`, `tension`, `punchline`.
+- **En animation** : motifs accrochés à la tête et aux os. Garder `cc['lumiere']` et `cc['recul']` fixes pendant un plan.
+- Refaire l'essai : `python3 essai_encrage.py calcul`, puis `python3 essai_encrage.py planche encrage_essai.jpg`.

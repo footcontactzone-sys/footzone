@@ -1,0 +1,95 @@
+"""ENCRAGE : réglage du style « moins de points, plus d'ombres » (24/12). EN ATTENTE du choix de dosage de Kilyan. Sans la clé cc['encrage'], post.py ne change rien : l'ancien réglage reste le réglage par défaut.
+    p.pose(P); cc=s.render(...); cc['persos']=[encrage.infos(p,face,doux=fille ou jeune)]      # après chaque pose, un par perso visible
+    cc['encrage']=dict(dosage='moyen', scene='nuit')        dosage : leger, moyen, fort        scene : calme, nuit, tension, punchline
+    cc['lumiere']=(x,y,z)                                   direction vers la lumière, à garder la même pendant tout un plan (sinon : en haut à gauche de la caméra)
+    cc['recul']=distance                                    distance caméra-perso retenue pour la taille des motifs : à fixer si la caméra avance pendant le plan
+Les motifs sont accrochés à la peau et au tissu (repère de la tête et des os) : ils suivent le perso, sans glisser ni scintiller."""
+import math,cv2,numpy as np
+A=lambda *a:np.array(a,float); unit=lambda v:v/np.linalg.norm(v); cl=lambda x,a=0.,b=1.:np.clip(x,a,b)
+def ss(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
+DOSAGES=dict(leger=dict(seuil=-.02,ombre=.80,raies=.30,points=.45,traits=.50,bande=.09,decor=.35),moyen=dict(seuil=.10,ombre=.92,raies=.60,points=.75,traits=.75,bande=.13,decor=.55),fort=dict(seuil=.20,ombre=1.,raies=.90,points=1.,traits=1.,bande=.16,decor=.80))
+SCENES=dict(calme=dict(raies=.15,points=.25,ombre=.85,couleur=1.),nuit=dict(raies=1.,points=1.,ombre=1.,couleur=1.),tension=dict(raies=1.35,points=.6,ombre=1.05,couleur=1.),punchline=dict(raies=1.1,points=1.5,ombre=1.05,couleur=1.18))
+def infos(p,face=None,doux=False):
+    """ce que le style a besoin de savoir d'un perso posé : repère de la tête et des os (à mettre dans cc['persos'], après p.pose)"""
+    S=np.eye(4); q=p.skinned[0]['o']; S=np.array(q.matrix_world,float); J=p.J; B=p.B; O=[]
+    def os(n,b,a,c,r): O.append((n,S@np.array(B[b],float),np.array(J[a] if not isinstance(a,np.ndarray) else a,float),np.array(J[c] if not isinstance(c,np.ndarray) else c,float),r))
+    v=lambda *a:np.array(a,float); os('cou','neck',v(0,.08,8.0),v(0,.02,8.75),.33); os('buste','chest',v(0,.03,6.3),v(0,.03,7.9),.85); os('bassin','pelvis',v(0,.03,5.0),v(0,.03,6.0),.80)
+    for sd in(-1,1): os('bras%d'%sd,('up',sd),('s',sd),('e',sd),.34); os('avant%d'%sd,('fore',sd),('e',sd),('w',sd),.28); os('cuisse%d'%sd,('th',sd),('h',sd),('k',sd),.48); os('tibia%d'%sd,('sh',sd),('k',sd),('a',sd),.36)
+    return dict(id=p.c['id'],HD=np.array(p.HD,float),os=O,face=dict(face or {}),doux=bool(doux),k=float(getattr(p,'k',1.)))
+def traits(f):
+    """2 à 4 petits traits selon l'expression, dans le repère de la tête (azimut, hauteur). Visage calme : aucun."""
+    if 'bz0' in f: d=float(f['bfin']-f['bz0']); f=dict(fur=max(float(f['ride']),.6 if d>.07 else 0.),bi=-.1 if d>.07 else 0.,grin=float(f['plis']))          # visages des filles : autres noms de réglages
+    g=lambda k:float(f.get(k) or 0); L=[]; n=lambda *P:np.array(P,float)
+    if g('fur')>=.3 and g('bi')<0: L+=[n((-.055,.21),(-.040,.29),(-.050,.38)),n((.060,.19),(.050,.27),(.065,.34))]             # entre les sourcils
+    if g('fro')>.4 or g('bi')>.09: L+=[n((-.24,.44),(-.05,.47),(.13,.45)),n((-.13,.53),(.02,.55),(.16,.53))]                    # front plissé
+    if g('grin')>=.3 or g('mw')>.23: d=g('mw')+.10; L+=[n((-d-.01,-.42),(-d-.075,-.54),(-d-.055,-.68)),n((d+.01,-.42),(d+.075,-.54),(d+.055,-.68))]      # coins de bouche
+    if g('ll')>.4: L+=[n((.60,-.02),(.70,.01),(.79,.06))]                                                                        # coin de l'oeil qui rit
+    if g('fur')>=.6 and len(L)<4: L+=[n((.52,-.36),(.60,-.44),(.65,-.54))]                                                       # joue
+    return L[:4]
+def propre(o,mini):
+    """enlève les miettes d'ombre et bouche les petits trous : une ombre d'un seul tenant"""
+    for inv in(0,1):
+        b=((o<.5) if inv else (o>.5)).astype(np.uint8); n,lb,sta,_=cv2.connectedComponentsWithStats(b); pt=np.zeros(n,bool); pt[1:]=sta[1:,4]<mini*(.5 if inv else 1); g=cv2.dilate(pt[lb].astype(np.uint8),np.ones((5,5),np.uint8))>0; o=np.where(g&((o<=.5) if 0 else True),1. if inv else 0.,o) if pt.any() else o
+    return o
+def poser(m,s0,s,p,c,idx,hero,oeil):
+    """s0 : image peinte sans aucun motif ; s : la même avec l'ancienne trame. Rend l'image avec les ombres nettes, les raies et les points à leur place."""
+    E=c['encrage']; D=dict(DOSAGES[E.get('dosage','moyen')]); S=SCENES[E.get('scene','nuit')]
+    for q in('raies','points','ombre'): D[q]=D[q]*S[q]
+    W,H=m.W,m.H; z=np.minimum(p['Depth'],900).astype(np.float32); h,w=z.shape; I=np.round(p['Object Index']); R=c['cam'][:3,:3]; T=c['cam'][:3,3]; f=c['lens']/24*h; Lu=unit(A(*c['lumiere'])) if 'lumiere' in c else unit(-.70*R[:,0]+.50*R[:,2]+A(0,0,.78))
+    out=s0.copy(); halo=np.zeros((h,w),np.float32); mesure=c.get('mesure',{}); M_o=np.zeros((H,W),np.float32); M_r=M_o.copy(); M_p=M_o.copy(); M_t=M_o.copy(); TR=np.ones((H,W,3),np.float32); PEAU=M_o.copy()
+    ys,xs=np.mgrid[0:h,0:w].astype(np.float32)
+    def monde(x,y,z_,f_,w_,h_): d=np.stack([(x+.5-w_/2)/f_,-(y+.5-h_/2)/f_,-np.ones_like(x)],-1); return T+z_[...,None]*(d@R.T)
+    perso_=(I>=10)&(I<90)
+    for q in c.get('persos',()):
+        mk=(I//10==q['id'])&perso_
+        if mk.sum()<20: continue
+        k=q['k']; HD=q['HD']; Hi=np.linalg.inv(HD); eh=np.linalg.norm(HD[:3,0]); zt=max(.5,float(-((HD[:3,3]-T)@R[:,2]))); hp=2.25*eh*(c['lens']/24)/zt; gros=float(ss(.17,.24,hp)); moy=float(ss(.075,.12,hp)); y0,y1,x0,x1=[int(v) for v in(max(0,np.where(mk.any(1))[0][0]-3),min(h,np.where(mk.any(1))[0][-1]+4),max(0,np.where(mk.any(0))[0][0]-3),min(w,np.where(mk.any(0))[0][-1]+4))]
+        X,Y=xs[mk],ys[mk]; P=monde(X,Y,z[mk],f,w,h); N=p['Normal'][mk].astype(float); N/=np.linalg.norm(N,axis=1)[:,None]+1e-6; loc=P@Hi[:3,:3].T+Hi[:3,3]; K=(I[mk]%10); nz=p['Normal'].astype(np.float32); tis=(mk&(I%10>=4)).astype(np.float32); sg=(2.2+5.5*gros)*h/675; bt=cv2.GaussianBlur(tis,(0,0),sg)+1e-4; Nt=(cv2.GaussianBlur(nz*tis[...,None],(0,0),sg)/bt[...,None])[mk]; N=np.where((K>=4)[:,None],Nt,N); N/=np.linalg.norm(N,axis=1)[:,None]+1e-6; tete=(K<=3)&(loc[:,2]>-1.30)&(np.linalg.norm(loc[:,:2],axis=1)<1.7)
+        # visage : ombre dessinée d'une seule pièce (normales d'un ovale simple, plus un peu du vrai relief)
+        el=loc/A(.95,1.02,1.25)**2; el=el@HD[:3,:3].T; el/=np.linalg.norm(el,axis=1)[:,None]+1e-6; t_=(tete&(K<=1))[:,None]; Nd=N*(1-.80*t_)+el*.80*t_; Nd/=np.linalg.norm(Nd,axis=1)[:,None]+1e-6; nl=Nd@Lu; ns=np.where(t_[:,0],el@Lu,nl)                    # ns : sans le nez ni les plis, pour placer les points
+        # ombre portée : on marche vers la lumière et on regarde si quelque chose du perso passe devant (menton, cheveux, bras)
+        por=np.zeros(len(P)); zz=np.where(mk,z,1e3)
+        for j in range(1,31):
+            a=(.05+.062*j)*k; Q=P+N*.02*k+Lu*a-T; zq=-(Q@R[:,2]); u=np.round((Q@R[:,0])/zq*f+w/2-.5).astype(int); v=np.round(-(Q@R[:,1])/zq*f+h/2-.5).astype(int); ok=(u>=0)&(u<w)&(v>=0)&(v<h); zs=np.full(len(P),1e3); zs[ok]=zz[v[ok],u[ok]]; por=np.maximum(por,((zq>zs+.05*k)&(zq<zs+1.1*k)).astype(float))
+        def carte(v,fl):
+            """valeurs du perso lissées, puis agrandies sans déborder sur le décor"""
+            a=np.zeros((h,w),np.float32); a[mk]=v; b=mk.astype(np.float32); r=[cv2.resize(cv2.GaussianBlur(i,(0,0),fl)[y0:y1,x0:x1],((x1-x0)*W//w,(y1-y0)*H//h),interpolation=cv2.INTER_LINEAR) for i in(a,b)]; return r[0]/np.maximum(r[1],1e-3)
+        fl=max(.7,h/675*(.8+1.5*gros)); g_=carte(nl,fl); n_=carte(ns,fl*1.5); o_=carte(por,fl*np.where(gros>.5,1.5,1.)); Z_=carte(z[mk],.7); sy,sx=slice(y0*H//h,y0*H//h+g_.shape[0]),slice(x0*W//w,x0*W//w+g_.shape[1]); id_=idx[sy,sx]; mm=(id_//10==q['id'])&(id_<90); kk=id_%10; pe=mm&(kk<=1); ch=mm&(kk==2); ti=mm&(kk>=4)
+        se=D['seuil']-(.06 if q['doux'] else 0); d_=.016+.03*(1-gros); sv=np.where(ti,se-.09,se); forme=ss(sv+d_,sv-d_,g_); port=ss(.42,.58,o_); cv=np.zeros_like(g_); hh_=cv2.GaussianBlur(ch.astype(np.float32),(0,0),1.5+3.5*gros); dv=(-A(Lu@R[:,0],-Lu@R[:,1])*A(1,1)); dv=dv/np.linalg.norm(dv)*A(.6,1); dv=dv*.105*eh*(c['lens']/24*H)/zt
+        for j in range(1,9): cv=np.maximum(cv,cv2.warpAffine(hh_,np.float32([[1,0,dv[0]*j/8],[0,1,dv[1]*j/8]]),(hh_.shape[1],hh_.shape[0])))
+        port=np.maximum(port,ss(.40,.60,cv)*pe*ss(.26,.36,carte(np.where(tete,loc[:,2],-9.),1.)))                                      # ombre des cheveux sur la peau, juste dessous
+        omb=np.maximum(forme,port)*mm*(1-ch*.35); omb=propre(omb,(W//90)**2*(1.+6*gros)); prof=np.maximum(ss(se-.16,se-.52,g_),port*ss(se+.35,se-.05,g_))*mm
+        # repère accroché au perso, pixel par pixel (seulement où il y a un motif)
+        zone=mm&((prof>.02)|((g_<se+D['bande']+.02)&(g_>se-.05)))&(moy>0)&~ch
+        ra,po=np.zeros_like(g_),np.zeros_like(g_)
+        if zone.any():
+            yy,xx=np.where(zone); PP=monde(xx.astype(np.float32)+sx.start,yy.astype(np.float32)+sy.start,Z_[zone],c['lens']/24*H,W,H); l=PP@Hi[:3,:3].T+Hi[:3,3]; kz=kk[zone]; th=(kz<=3)&(l[:,2]>-1.30)&(np.linalg.norm(l[:,:2],axis=1)<1.7); U,V,RR=np.zeros(len(l)),np.zeros(len(l)),np.ones(len(l)); best=np.full(len(l),1e9)
+            for n,Mo,a,b,r in q['os']:
+                Mi=np.linalg.inv(Mo); e=PP@Mi[:3,:3].T+Mi[:3,3]; ax=unit(b-a); t=(e-a)@ax; Lg=np.linalg.norm(b-a); d=np.linalg.norm(e-a-np.outer(np.clip(t,0,Lg),ax),axis=1)/r; g1=unit(np.cross(ax,A(0,1,.01))); g2=np.cross(ax,g1); az=np.arctan2((e-a)@g1,-((e-a)@g2)*np.sign(g2[1] or 1)*-1); i=d<best; best=np.where(i,d,best); U=np.where(i,az,U); V=np.where(i,t*k,V); RR=np.where(i,r*k,RR)
+            az=np.arctan2(l[:,0],-l[:,1]-.0); U=np.where(th,az,U); V=np.where(th,l[:,2]*eh,V); RR=np.where(th,.95*eh,RR)
+            px=(c['lens']/24*H)/c.get('recul',zt); pas=lambda n_:2**(round(math.log2(n_*(H/1350)**.5/px)*2)/2)                  # pas du motif en unités du monde, par paliers : il ne change pas pendant un petit zoom
+            def tour(pp): return np.maximum(4,np.round(2*np.pi*RR/pp))                                             # nombre entier de motifs autour du corps : pas de couture
+            pr=pas(11.); n=tour(pr*1.35); ph=U/(2*np.pi)*n+V/pr*.74; tri=np.abs((ph%1)-.5)*2; aa=1.6/(pr*px); ep=.24+.34*prof[zone]; ra[zone]=ss(1-ep-aa,1-ep+aa,tri)*ss(.10,.30,prof[zone])
+            pp=pas(13.); n=tour(pp); a_=U/(2*np.pi)*n; b_=V/pp; s3=math.sqrt(3); hx=np.full(len(l),9.)
+            for ox,oy in((0,0),(.5,s3/2)): e1=(a_-ox)-np.round(a_-ox); e2=((b_-oy)/s3-np.round((b_-oy)/s3))*s3; hx=np.minimum(hx,np.hypot(e1,e2))
+            t=(g_[zone]-se)/D['bande']; ry=.45*np.clip(1-t,0,1)**.8*(t>-.6)*(1-forme[zone])*ss(D['bande']*2.2,D['bande']*1.5,n_[zone]-se)*np.where(th,ss(-1.02,-.72,l[:,2]),1); a2=.9/(pp*px); po[zone]=ss(ry+a2,ry-a2,hx)*(ry>.06)*(1-port[zone])
+        tr=np.zeros_like(g_)
+        if gros>0:
+            lf=traits(q['face'])
+            if lf:
+                yy,xx=np.where(pe); PP=monde(xx.astype(np.float32)+sx.start,yy.astype(np.float32)+sy.start,Z_[pe],c['lens']/24*H,W,H); l=PP@Hi[:3,:3].T+Hi[:3,3]; q_=np.stack([np.arctan2(l[:,0],-l[:,1])*.95,l[:,2]],1); val=np.zeros(len(l)); un=1/(eh*(c['lens']/24*H)/zt)
+                for C in lf:
+                    t=np.linspace(0,1,14)[:,None]; B=(1-t)**2*C[0]+2*t*(1-t)*(2*C[1]-.5*C[0]-.5*C[2])+t*t*C[2]; dd=np.linalg.norm(q_[:,None]-B[None],axis=2); j=dd.argmin(1); r=.0150*np.sin(np.pi*(.10+.80*j/13))**.8*(.65 if q['doux'] else 1.); val=np.maximum(val,ss(r+un,r-un,dd[np.arange(len(l)),j]))
+                tr[pe]=val*(l[:,1]<-.1)*(l[:,2]>-1.05)
+        # dosage selon la distance : gros plan tout ; plan moyen ombre et très peu de points ; de loin aplats et une ombre
+        w_r=np.where(pe,gros,gros)*D['raies']; w_p=np.where(pe,gros+(1-gros)*moy*.35,0.)*D['points']
+        if E.get('tissu','raies')=='points': w_r=np.where(ti,0,w_r); w_p=np.where(ti,(gros+(1-gros)*moy*.5)*D['points'],w_p)
+        oe=1-cl(cv2.GaussianBlur(oeil[sy,sx].astype(np.float32),(0,0),1.6)*1.7); ma=lambda A_,v:A_.__setitem__((sy,sx),np.maximum(A_[sy,sx],v)); ma(M_o,omb*oe*D['ombre']); ma(M_r,ra*w_r*oe); ma(M_p,po*w_p*oe); ma(M_t,tr*gros*D['traits']*(.38 if q['doux'] else 1.)*oe)
+        TR[sy,sx]=np.where(pe[...,None],np.float32([.60,.47,.56]),np.where(ch[...,None],np.float32([.62,.60,.72]),np.float32([.50,.47,.64])))*mm[...,None]+TR[sy,sx]*(1-mm[...,None])
+        if pe.any(): mesure[q['id']]=dict(tete=round(hp,3),libre=round(float(1-((ra*w_r>.08)|(po*w_p>.08))[pe].mean()),3),ombre=round(float((omb>.5)[pe].mean()),3),traits=len(traits(q['face'])) if gros else 0)
+        cx=HD[:3,:3]@A(0,0,0)+HD[:3,3]-T; zc=-(cx@R[:,2]); halo=np.maximum(halo,np.exp(-np.maximum(0,np.hypot(xs-(cx@R[:,0]/zc*f+w/2),ys-(-(cx@R[:,1])/zc*f+h/2))/(1.35*eh/zc*f)-1)**2/.55)) if zc>.5 else halo
+    bi=cv2.bilateralFilter(out.astype(np.float32),0,.10,max(2.,W/300)); ti_=(((idx>=10)&(idx<90)&(idx%10>=4))*.8).astype(np.float32); ti_=cv2.GaussianBlur(ti_,(0,0),1.)[...,None]; out=out*(1-ti_)+bi*ti_          # la trame du tissu s'efface : un seul motif à la fois, les numéros restent nets
+    M_o=np.minimum(M_o,1); out=out*(1-M_o[...,None])+out*TR*M_o[...,None]; enc=m.hexc('#0a0626')
+    pt=out*TR*.94+np.float32([.02,0,.035]); a=M_p[...,None]*.85; out=out*(1-a)+pt*a; a=(M_r*.62)[...,None]; out=out*(1-a)+(out*.35+enc*.65)*a; a=(M_t*.92)[...,None]; out=out*(1-a)+enc*a
+    if S['couleur']!=1: g=m.lum(out)[...,None]; out=cl(g+(out-g)*S['couleur'])
+    hl=cv2.resize(halo.astype(np.float32),(W,H))[...,None]; dec=s0+(s-s0)*D['decor']*(1-.85*hl); per=(cv2.GaussianBlur(((idx>=10)&(idx<90)).astype(np.float32),(0,0),.8))[...,None]; bal=(idx==97)[...,None]; return np.where(bal,s,dec*(1-per)+out*per).astype(np.float32)
