@@ -156,5 +156,6 @@ Les maillots à manches courtes ne changent pas.
 ## GROUPE 4 : 5 GARS (décision de Kilyan, 24/12 à 14 h 30 : 85 % du public est masculin)
 - Wei, Mathis, Hugo (26 ans, l'ailier), Bilal (21 ans, le dribbleur), Ravi (27 ans, le milieu). Fiches : `persos/groupe4/`.
 - Fatou, Linh et Chloé : fiches gardées dans `persos/groupe4/de_cote/`. NE PAS les faire, NE PAS les supprimer.
-- Visages : `persos/groupe4/visages4.jpg`, EN ATTENTE de l'avis de Kilyan. Pas de planche complète avant son accord.
+- Visages des 5 validés par Kilyan le 24/12 à 15 h 50, ainsi que les coiffures de Bilal et Ravi.
+- Coiffures refaites de Hugo, Mathis et Wei : `persos/groupe4/coiffures4.jpg`, EN ATTENTE de son avis. Pas de planche complète de ces trois-là avant son accord.
 - Bord des cheveux jamais droit (golfes aux tempes) : `persos/groupe4/commun4.py`, pour éviter l'effet casque ou bonnet.
