@@ -4,7 +4,7 @@
 PUBLIÉE à 13 h sur Instagram et Facebook (ne pas republier). TikTok : Kilyan. Vidéo et textes : `../reveillon3d/LEGENDES.md`. Commit de `media` : `528f08200e280baa0af3557e811ee831a3403d31`.
 
 ## 25/12, 13 h : La bûche en 3D (ni wallah ni zarma)
-Consigne de Kilyan (24/12, 15 h 50) : v3 si elle est validée avant le 25/12 à 11 h, sinon « go » pour la v2 à 13 h sur Insta et Facebook.
+Consigne de Kilyan (24/12, 16 h 53) : la v3 est validée. La v4 (mains corrigées) part à sa place seulement s'il la valide avant le 25/12 à 11 h. Sinon, « go » pour la v3 à 13 h sur Insta et Facebook. Jamais la v2.
 Vidéos, couvertures et textes : `../buche3d/LEGENDES.md`.
 
 ## 26/12 : lancement du concours

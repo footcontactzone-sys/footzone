@@ -41,7 +41,7 @@ def gauche(h):
     w=np.linspace(0,3,13); X=np.stack([PI(np.arange(4),np.array(POUCE)[:,q])(w) for q in range(3)],1); Y=PI(np.arange(4),RP)(w); po=cone(p,X[0],X[1],Y[0],Y[1])
     for q in range(1,12): po=np.minimum(po,cone(p,X[q],X[q+1],Y[q],Y[q+1]))
     d=su(d,po,.050); u=un(X[-1]-X[-3]); n=A(.80,.55,0); n=un(n-u*(n@u)); c=X[-1]-u*.004+n*(RP[3]*.95); d=ongle(d,p,c,u,n,.0345,.0400); O.append((c,u,n,.0345,.0400)); plis.append((POUCE[2],un(POUCE[3]-POUCE[1]),RP[2]))
-    v,f=mesh(d,lo,h); ix=((v-lo)/h).T; q=np.stack([mc(g,ix,order=1) for g in doigts]); Q=np.sort(q,0); bas=ss1(-.49,-.62,v[:,2]); alpha=1-.80*(q.argmin(0)%2)*bas; trait=ss1(.020,.002,Q[1]-Q[0])*ss1(.045,.010,Q[0])*bas; co=np.ones((len(v),3)); pl=np.zeros((len(v),3))
+    v,f=mesh(d,lo,h); ix=((v-lo)/h).T; q=np.stack([mc(g,ix,order=1) for g in doigts]); Q=np.sort(q,0); bas=ss1(-.49,-.62,v[:,2]); alpha=1-.58*(q.argmin(0)%2)*ss1(-.48,-.69,v[:,2]); trait=ss1(.020,.002,Q[1]-Q[0])*ss1(.045,.010,Q[0])*bas; co=np.ones((len(v),3)); pl=np.zeros((len(v),3))
     pm=ss1(.0,-.03,v[:,1]); x,y,z=v.T; lig=np.maximum(np.exp(-((z+.455+.35*(x+.02)**2-.10*x)/.008)**2)*ss1(.17,.10,x)*ss1(-.21,-.15,x),np.exp(-((np.hypot((x-.20)/.155,(z+.235)/.215)-1)/.045)**2)*ss1(-.15,-.20,z)*ss1(.20,.10,x)); co*=(1-.26*lig*pm)[:,None]       # deux lignes légères dans la paume
     for c,u,r in plis: q=v-c; s=q@u; R=np.linalg.norm(q-s[:,None]*u,axis=1); co*=(1-.16*np.exp(-(s/.007)**2)*ss1(r*1.5,r*1.2,R))[:,None]
     for c,u,n,la,lo_ in O:

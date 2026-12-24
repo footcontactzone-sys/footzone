@@ -112,7 +112,7 @@ Les maillots à manches courtes ne changent pas.
 - **Preuve** : `persos/epaules.jpg` (Mehdi et Aminata : un bras levé, salut, deux bras levés, mains derrière la tête, bras à l'horizontale ; face, trois quarts, dos). Refaire la planche : `python3 planche_epaules.py SORTIE.jpg [cle …]`.
 - **Images déjà calculées** avec un bras levé : elles gardent l'ancien défaut, il faut recalculer ces plans.
 
-## MAIN AU REPOS CORRIGÉE, NE PAS REFAIRE (24/12, 17 h 40, demande de Kilyan)
+## MAIN AU REPOS CORRIGÉE, NE PAS REFAIRE (24/12, 17 h 20, demande de Kilyan)
 - **Ce qui change** : pouce du côté de l'index, le long de la main, un peu écarté, son bout ne touche rien (plus de petit trou noir) ; 4 doigts un peu pliés, séparés par un seul trait fin ; ongles posés dans la peau ; dos arrondi et deux lignes légères dans la paume.
 - **Sens** : avant, la main gauche était sur le bras droit et l'inverse. Bras qui pend : paume vers la cuisse, pouce devant. Contrôlé avec un détecteur de mains entraîné sur de vraies photos : gauche et droite, paume et dos, reconnues à chaque fois.
 - **Où** : `mains_repos.py` (une seule forme, la droite est le miroir de la gauche), appelé par `persos.py`. Elle s'applique toute seule à tous les persos dès que `mainl` ou `mainr` vaut `'relax'` (valeur par défaut). Rien à changer dans les scripts.
