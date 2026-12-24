@@ -1,5 +1,7 @@
-"""TRAIT : contours plus fins et vivants (24/12). EN ATTENTE du choix de Kilyan. Sans la clé cc['trait'], post.py garde l'ancien contour, au pixel près.
-    cc['trait']=.70        épaisseur par rapport à l'ancien contour : .70 (un peu plus fin), .50 (fin), .35 (très fin)
+"""TRAIT : contours plus fins et vivants. FIN (-50 %) choisi par Kilyan le 24/12 : il se met tout seul dès que cc['encrage'] existe. Sans encrage, post.py garde l'ancien contour, au pixel près.
+    cc['trait']=.50        pour forcer une autre épaisseur ; None : ancien contour
+Le contour ne descend jamais sous 2 pixels en 1080p, même de loin ou dans une foule.
+Rien ne dépend du numéro de l'image ni de l'écran : le trait suit le perso, il ne tremble pas.
 On garde exactement le même dessin : chaque trait est aminci sur son axe. Plus épais du côté de l'ombre et sous les formes, plus fin du côté de la lumière ; l'intérieur toujours plus fin que le contour.
 S'utilise avec le réglage « encrage » (la lumière et les ombres viennent de là)."""
 import cv2,numpy as np
@@ -16,19 +18,21 @@ def elague(k,n):
 def axes(I,u):
     """axe continu de chaque trait et sa demi-épaisseur, lissée le long du trait"""
     from skimage.morphology import skeletonize
-    b=(I>.5).astype(np.uint8); d=cv2.distanceTransform(b,cv2.DIST_L2,5); k=elague(skeletonize(b>0).astype(np.uint8),int(round(6*u))); n,lb,sta,_=cv2.connectedComponentsWithStats(k,connectivity=8); k=(k>0)&(sta[:,4]>=9*u)[lb]; kf=k.astype(np.float32); sg=6*u; hw=cv2.GaussianBlur(d*kf,(0,0),sg)/np.maximum(cv2.GaussianBlur(kf,(0,0),sg),1e-4); return k,hw
+    b=(I>.5).astype(np.uint8); d=cv2.distanceTransform(b,cv2.DIST_L2,5); k=elague(skeletonize(b>0).astype(np.uint8),int(round(6*u))); n,lb,sta,_=cv2.connectedComponentsWithStats(k,connectivity=8); k=(k>0)&(sta[:,4]>=16*u)[lb]; kf=k.astype(np.float32); sg=6*u; hw=cv2.GaussianBlur(d*kf,(0,0),sg)/np.maximum(cv2.GaussianBlur(kf,(0,0),sg),1e-4); return k,hw
 def poser(m,s,E,N,p,c,idx,hero,char,TT,MI):
-    W,H=m.W,m.H; f0=float(c['trait']); per=((idx>=10)&(idx<90)).astype(np.uint8); u=W/1080
+    W,H=m.W,m.H; f0=float(c['trait']); tenu=(idx>=96)&(idx<=99); per=(((idx>=10)&(idx<90))|tenu).astype(np.uint8);          # ballon et téléphone : même trait que le perso
+    u=W/1080
     # côté lumière / côté ombre du contour : direction du bord comparée à la lumière vue à l'écran
     R=c['cam'][:3,:3]; L=c.get('_lumiere'); L=np.array(L if L is not None else -.7*R[:,0]+.5*R[:,2]+np.array([0,0,.78])); l2=np.array([L@R[:,0],-(L@R[:,1])]); l2=l2/(np.linalg.norm(l2)+1e-6)
-    ids=[int(i) for i in np.unique(idx//10) if 1<=i<9]; sd=np.full((H,W),-1e3,np.float32); cote=np.zeros((H,W),np.float32)
+    ids=[int(i) for i in np.unique(idx//10) if 1<=i<9]+([9] if tenu.any() else []); sd=np.full((H,W),-1e3,np.float32); cote=np.zeros((H,W),np.float32)
     for i in ids:
-        M=((idx//10==i)&(per>0)).astype(np.uint8); M=(cv2.GaussianBlur(M.astype(np.float32),(0,0),1.4*u)>.5).astype(np.uint8); q=np.where(M>0,cv2.distanceTransform(M,cv2.DIST_L2,5)-.5,.5-cv2.distanceTransform(1-M,cv2.DIST_L2,5)); g=cv2.GaussianBlur(M.astype(np.float32),(0,0),7*u); gx,gy=cv2.Sobel(g,cv2.CV_32F,1,0),cv2.Sobel(g,cv2.CV_32F,0,1); n=np.hypot(gx,gy)+1e-5; k=-(gx*l2[0]+gy*l2[1])/n; plus=np.abs(q)<np.abs(sd); sd=np.where(plus,q,sd); cote=np.where(plus,k,cote)          # k=1 : bord éclairé, -1 : bord à l'ombre
+        M=(tenu if i==9 else (idx//10==i)&(per>0)).astype(np.uint8); M=(cv2.GaussianBlur(M.astype(np.float32),(0,0),1.4*u)>.5).astype(np.uint8); q=np.where(M>0,cv2.distanceTransform(M,cv2.DIST_L2,5)-.5,.5-cv2.distanceTransform(1-M,cv2.DIST_L2,5)); g=cv2.GaussianBlur(M.astype(np.float32),(0,0),7*u); gx,gy=cv2.Sobel(g,cv2.CV_32F,1,0),cv2.Sobel(g,cv2.CV_32F,0,1); n=np.hypot(gx,gy)+1e-5; k=-(gx*l2[0]+gy*l2[1])/n; plus=np.abs(q)<np.abs(sd); sd=np.where(plus,q,sd); cote=np.where(plus,k,cote)          # k=1 : bord éclairé, -1 : bord à l'ombre
     omb=c.get('_ombre',np.zeros((H,W),np.float32)); omb=cv2.GaussianBlur(omb.astype(np.float32),(0,0),6*u); k10=idx%10; peau=cv2.GaussianBlur(((k10<=1)&(per>0)).astype(np.float32),(0,0),4*u)
-    I=np.maximum(E,N).astype(np.float32); k,hw=axes(I,u); sd=cv2.GaussianBlur(np.clip(sd,-60,60),(0,0),1.1*u); pres=np.abs(sd)<4*u; W0=float(np.median(hw[k&pres])) if (k&pres).sum()>40 else 3.*u          # W0 : demi-épaisseur de l'ancien contour
-    vit=1+.10*np.sin(cv2.GaussianBlur(m.BRUSH,(0,0),12*u)*4)                         # petite variation, comme une main qui appuie plus ou moins
+    I=np.maximum(E,N).astype(np.float32); k,hw=axes(I,u); sd=cv2.GaussianBlur(np.clip(sd,-60,60),(0,0),1.1*u); pres=np.abs(sd)<4*u; W0=3.*u          # demi-épaisseur de l'ancien contour (6 pixels en 1080p), fixe pour ne pas varier d'une image à l'autre
+    pt=[q['HD'][:3,3]-c['cam'][:3,3] for q in c.get('persos',())][:1]; dx,dy=(0.,0.) if not pt else (float(pt[0]@R[:,0]/-(pt[0]@R[:,2])*c['lens']/24*H),float(pt[0]@R[:,1]/(pt[0]@R[:,2])*c['lens']/24*H)); br=cv2.warpAffine(cv2.GaussianBlur(m.BRUSH,(0,0),12*u),np.float32([[1,0,dx],[0,1,dy]]),(W,H),borderMode=cv2.BORDER_REFLECT)          # accrochée au perso
+    vit=1+.10*np.sin(br*4)                         # petite variation, comme une main qui appuie plus ou moins
     # contour extérieur : suit exactement le bord du perso, là où l'ancien dessin en avait un
-    lieu=ss(.18,.42,cv2.GaussianBlur(cv2.dilate((I>.35).astype(np.uint8),np.ones((5,5),np.uint8)).astype(np.float32),(0,0),2*u)); mo_=(1-.36*cote)*vit; ou=(np.abs(sd)<1)&(lieu>.9); mo_=mo_/(float(mo_[ou].mean()) if ou.sum()>40 else 1.); la=np.maximum(W0*f0*mo_,.62*u)          # en moyenne, exactement l'épaisseur demandée
+    lieu=ss(.18,.42,cv2.GaussianBlur(cv2.dilate((I>.35).astype(np.uint8),np.ones((5,5),np.uint8)).astype(np.float32),(0,0),2*u)); mo_=(1-.36*cote)*vit; ou=(np.abs(sd)<1)&(lieu>.9); mo_=mo_/(float(mo_[ou].mean()) if ou.sum()>40 else 1.); la=np.maximum(W0*f0*mo_,1.0*u)          # en moyenne, exactement l'épaisseur demandée
     ex=cl(la-np.abs(sd+.15*la)+.5)*lieu
     # traits intérieurs : même axe que l'ancien, toujours plus fins que le contour
     ki=k&(np.abs(sd)>W0*.9+1.2*u)&(sd>0); D=cv2.distanceTransform((~ki).astype(np.uint8),cv2.DIST_L2,5); D=cv2.GaussianBlur(np.minimum(D,40),(0,0),.8*u); li=np.minimum(hw,W0*1.1)*f0*(DEDANS+(VISAGE-DEDANS)*cl(peau*1.6))*(.88+.34*omb)*vit; li=np.maximum(li,.50*u); inn=cl(li-D+.75)*(sd>-1)

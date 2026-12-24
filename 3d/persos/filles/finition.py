@@ -12,7 +12,7 @@ def styler(st,chemin,cc,filles=(1,),ep=4.2,melange=False,n=3):
     fo=cv2.resize((idx>=90).astype(np.float32)+(idx<10),(st.W,st.H)); tr=cv2.GaussianBlur(((fo>.25)&(cv2.erode(M,e(1))>0)).astype(np.float32),(0,0),1.)[...,None]; s=s*(1-tr)+st.hexc('#54301f')*tr       # jamais de décor visible entre les mèches
     vt=((s[...,1]>s[...,0]*.98)&(cv2.erode(M,e(2))>0)).astype(np.float32); vt=np.clip(cv2.GaussianBlur(cv2.dilate(vt,e(1)),(0,0),1.)*1.3,0,1)[...,None]; s=s*(1-vt)+st.hexc('#54301f')*vt       # ni reflet vert
     s=meches(st,s,p,Q>0,M,ep)
-    d=np.where(M>0,cv2.distanceTransform(M,cv2.DIST_L2,5),-cv2.distanceTransform(1-M,cv2.DIST_L2,5)); lg=np.clip(ep*(.5+.10*st.BRUSH)*(cc.get('trait') or 1.)+.6-np.abs(d),0,1); lg=cv2.GaussianBlur(lg.astype(np.float32),(0,0),.7)[...,None]*.93; return st.cl(s*(1-lg)+st.hexc('#0a0626')*lg)
+    d=np.where(M>0,cv2.distanceTransform(M,cv2.DIST_L2,5),-cv2.distanceTransform(1-M,cv2.DIST_L2,5)); lg=np.clip(ep*(.5+.10*st.BRUSH)*(cc.get('trait',.5 if cc.get('encrage') else None) or 1.)+.6-np.abs(d),0,1); lg=cv2.GaussianBlur(lg.astype(np.float32),(0,0),.7)[...,None]*.93; return st.cl(s*(1-lg)+st.hexc('#0a0626')*lg)
 def meches(st,s,p,Q,M,ep):
     """encre entre les mèches bouclées : une ligne par frontière de mèche, plus fine là où une boucle passe devant elle-même"""
     from scipy.ndimage import distance_transform_edt as edt

@@ -105,14 +105,14 @@ def grade(p,c,i):
     # halo
     gl=cv2.resize(cl(s-.72)*3.0+cl(up(p['Emission'][...,:3])*.10,0,.8),(W//4,H//4),interpolation=cv2.INTER_AREA); gl=cv2.GaussianBlur(gl,(0,0),4)*.5+cv2.GaussianBlur(gl,(0,0),16)*.7; s=1-(1-cl(s))*(1-cl(cv2.resize(gl,(W,H))*.42))
     # encre vivante
-    e,en,tt=edges(p,max(c['focus'],1)); TT=up(cv2.dilate(tt,np.ones((3,3),np.uint8)),cv2.INTER_LINEAR); wx=noise(i*7+1,60,1.5); wy=noise(i*7+2,60,1.5); E=up(e.astype(np.float32),cv2.INTER_LINEAR); N=up(en.astype(np.float32),cv2.INTER_LINEAR)
-    N0=N; E=cv2.dilate(E,np.ones((3,3),np.uint8))*hero+E*(1-hero); prs=.5+.18*BRUSH; E=sst(prs-.22,prs+.22,(EB:=cv2.GaussianBlur(cv2.remap(E,XX+wx,YY+wy,1),(0,0),1.5)*1.55))*sst(.08,.3,EB); N=sst(.42,.8,cv2.GaussianBlur(cv2.remap(N,XX+wx,YY+wy,1),(0,0),1.1)*1.3)*.75*char
+    e,en,tt=edges(p,max(c['focus'],1)); TT=up(cv2.dilate(tt,np.ones((3,3),np.uint8)),cv2.INTER_LINEAR); wx=noise(i*7+1,60,1.5); wy=noise(i*7+2,60,1.5); TRT=c.get('trait',.5 if c.get('encrage') else None); wx,wy=(wx*0,wy*0) if TRT else (wx,wy); E=up(e.astype(np.float32),cv2.INTER_LINEAR); N=up(en.astype(np.float32),cv2.INTER_LINEAR)
+    N0=N; E=cv2.dilate(E,np.ones((3,3),np.uint8))*hero+E*(1-hero); prs=.5+.18*BRUSH*(0 if TRT else 1); E=sst(prs-.22,prs+.22,(EB:=cv2.GaussianBlur(cv2.remap(E,XX+wx,YY+wy,1),(0,0),1.5)*1.55))*sst(.08,.3,EB); N=sst(.42,.8,cv2.GaussianBlur(cv2.remap(N,XX+wx,YY+wy,1),(0,0),1.1)*1.3)*.75*char
     fin=c.get('petit',0.)
     if fin: E1=up(e.astype(np.float32),cv2.INTER_LINEAR); E1=sst(.42,.72,cv2.GaussianBlur(cv2.remap(E1,XX+wx*.4,YY+wy*.4,1),(0,0),.8)*1.15)*.85; E=E*(1-TT*fin)+E1*TT*fin; ch2=cv2.GaussianBlur(char*(k10==2),(0,0),1.); N=N*(1-.5*TT*fin*(1-ch2))+ch2*fin*.55*sst(.22,.6,cv2.GaussianBlur(N0,(0,0),.7)*1.25)*char
     mi=c.get('mince'); MI=0.
     if mi:                                                                       # petits persos au loin (au-delà de mi) : contour fin, visages et maillots lisibles
         MI=hero*sst(mi*.92,mi*1.04,z); TI=cv2.erode(((idx>=10)&(idx<90)&(k10<=3)).astype(np.uint8),np.ones((5,5),np.uint8)).astype(np.float32); gr=e.shape[0]>=H; E2=sst(*((.20,.52) if gr else (.34,.70)),cv2.GaussianBlur(cv2.remap(up(e.astype(np.float32),cv2.INTER_LINEAR),XX+wx*.25,YY+wy*.25,1),(0,0),.8 if gr else .7)*1.15)*.92*(1-.88*TI); MI=np.maximum(MI,cv2.dilate(MI,np.ones((19,19),np.uint8))); E=E*(1-MI)+E2*MI; N=N*(1-.60*MI)*(1-.7*MI*TI)
-    if c.get('trait'): import trait; return trait.poser(__import__('types').SimpleNamespace(**{k_:globals()[k_] for k_ in('W','H','hexc','lum','shift','BRUSH')}),s,E,N,p,c,idx,hero,char,TT,MI)
+    if TRT: import trait; c['trait']=TRT; return trait.poser(__import__('types').SimpleNamespace(**{k_:globals()[k_] for k_ in('W','H','hexc','lum','shift','BRUSH')}),s,E,N,p,c,idx,hero,char,TT,MI)
     ink=np.maximum(E,N); c['ink']=ink; c['hero']=hero; EG=E*char*(1-.75*TT)*(1-.95*MI); g2=shift(EG,-7,4)*(1-E); s=s*(1-g2[...,None]*.6)+hexc('#19e68c')*g2[...,None]*.6; g3=shift(EG,7,-4)*(1-E); s=s*(1-g3[...,None]*.5)+hexc('#ff2e88')*g3[...,None]*.5
     s=s*(1-ink[...,None]*.93)+hexc('#0a0626')*ink[...,None]*.93
     return s

@@ -36,7 +36,11 @@ class Geste:
         s.lag=X().simule(-4,s.n+.2,[float(i) for i in(T or range(s.n))]); return s
     def poser(s,t,sc=None):
         s.p.toe={-1:1.,1:1.}                                                        # oblige à reposer les orteils à plat (la simulation les laissait pliés)
-        s.p.pose(dict(s.P(t),lag=s.lag.get(float(t),{}))); s.apres(s,t,sc) if s.apres else None
+        q=s.P(t); L=dict(s.lag.get(float(t),{}))
+        if 'cord' in L:                                                            # les cordons pendent devant le tissu, jamais dedans
+            s.p.pose(dict(q),False); C=np.array(s.p.B['chest'])[:3,:3]; v=C.T@np.asarray(L['cord'],float); v[1]=min(v[1],0.); L['cord']=C@v
+            s.p.toe={-1:1.,1:1.}
+        s.p.pose(dict(q,lag=L)); s.apres(s,t,sc) if s.apres else None
     def pose_fixe(s,t):
         """rien n'a bougé depuis l'image précédente"""
         if t<1: return False

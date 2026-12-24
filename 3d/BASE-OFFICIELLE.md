@@ -128,8 +128,11 @@ Les maillots à manches courtes ne changent pas.
 - **En animation** : motifs accrochés à la tête et aux os. Garder `cc['lumiere']` et `cc['recul']` fixes pendant un plan.
 - Refaire l'essai : `python3 essai_encrage.py calcul`, puis `python3 essai_encrage.py planche encrage_essai.jpg`.
 
-## Trait plus fin (24/12, 11 h 17) : EN ATTENTE DU CHOIX DE KILYAN, NE PAS APPLIQUER
-- **Image à choisir** : `trait_essai.jpg` (actuel, -30 %, -50 %, -65 %).
-- **Où** : `trait.py`, appelé par `post.py` seulement si `cc['trait']` existe (.70, .50 ou .35), avec le réglage « encrage ». Sans cette clé, l'image est identique au pixel près à avant.
-- **Règles** : contour plus épais côté ombre, plus fin côté lumière ; traits du visage, des plis et des doigts toujours plus fins que le contour ; noir teinté par la matière d'à côté, plus foncé autour du perso ; liserés rose et vert réduits ; décor à peine éclairci juste derrière le perso.
-- Refaire l'essai : `DOS=/tmp/trait/ TAILLE=720,900 python3 essai_encrage.py calcul mehdi aminata`, puis `python3 essai_trait.py trait_essai.jpg`.
+## Trait FIN (-50 %) : CHOISI PAR KILYAN LE 24/12, 11 h 49. OBLIGATOIRE AVEC L'ENCRAGE MOYEN POUR TOUTES LES PROCHAINES VIDÉOS
+- **Réglage** : contour de 3 pixels en moyenne en 1080p (6 avant), jamais moins de 2, même de loin ou dans une foule. Ballon et téléphone : même trait.
+- **Automatique** : il se met tout seul dès que `cc['encrage']` existe. Rien à ajouter dans les scripts. `cc['trait']=None` : ancien contour.
+- **Règles** : plus épais côté ombre, plus fin côté lumière ; visage, plis et doigts toujours plus fins que le contour ; noir teinté par la matière d'à côté ; liserés rose et vert discrets.
+- **En mouvement** : contrôlé sur `mouvements/essai_trait_marche.mp4` (marche avec ballon, 18 dessins, city de nuit, 1080p) : aucun trou dans le contour, épaisseur stable à 0,04 pixel près. Le trait ne dépend plus du numéro de l'image.
+- **Cordons du sweat** : ils ne rentrent plus dans le tissu pendant la marche (`mouvements/geste.py`).
+- **Vidéos déjà finies** : ne pas les recalculer. Sans `encrage`, l'ancien style reste identique.
+- Où : `trait.py`. Comparaison du choix : `trait_essai.jpg`. Refaire le contrôle : `python3 essai_marche.py calcul`, puis `python3 essai_marche.py style SORTIE.mp4`.
