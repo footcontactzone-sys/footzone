@@ -30,7 +30,7 @@ SITU=dict(yaw=.22,hipr=(.02,.05,.05),chest=(.10,-.05,-.06),head=(-.02,.06,-.16),
 BALLON=(.52,-1.40)          # sous la semelle droite (repère du perso)
 def haut(x,y,z):
     """moitié crème, moitié noir, manches inversées ; un éclair vermillon court du ventre à l'ourlet ; damier discret ton sur ton"""
-    m=manche4(x,y,z); t=1-m; zz=((z/.62).frac()-.5).abs()*.52-.13; d=x-zz*z.inf(6.55,.05); no=d.sup(0.,.012); a=(((x+z)/.36).frac()-.5).abs().inf(.25,.03); g=(m*x.inf(0.)).max(t*no); return [(g,'#17171c'),(t*no*a*z.inf(6.9,.4),'#24242c'),(t*(1-no)*a*z.inf(6.9,.4),'#e9ddc4'),(t*z.inf(6.52)*d.abs().inf(.062),'#ff4a2b'),(m*(TE.bout(x,y,z)-.90).abs().inf(.045),'#ff4a2b'),(z.inf(5.13),'#ff4a2b')]
+    m=manche4(x,y,z); t=1-m; zz=((z/.62).frac()-.5).abs()*.52-.13; d=x-zz*z.inf(6.55,.05); no=d.sup(0.,.012); a=(((x+z)/.36).frac()-.5).abs().inf(.25,.03); g=(m*x.inf(0.)).max(t*no); return [(g,'#17171c'),(t*no*a*z.inf(6.9,.4),'#24242c'),(t*(1-no)*a*z.inf(6.9,.4),'#e9ddc4'),(t*z.inf(6.52)*d.abs().inf(.062),'#ff4a2b'),(ourlet(x,y,z)*TE.bout(x,y,z).sup(.84),'#ff4a2b'),(z.inf(5.13),'#ff4a2b')]
 def manche4(x,y,z): return TE.manche(x,y,z)
 def bas(x,y,z):
     """chaussettes mi-crème, mi-noires"""

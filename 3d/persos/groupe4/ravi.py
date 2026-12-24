@@ -22,9 +22,9 @@ def coiffe_arriere(s,ch,n,I,rng,c):
 SITU=dict(yaw=-.20,hipr=(0,-.03,-.04),chest=(.04,.06,.05),head=(-.03,-.08,.16),handr=(.62,-1.55,.20),elbr=(1,.2,-.9),mainr='ouverte',handdr=(.12,-.40,.92),handxr=(-.1,-1,-.35),handl=(-.95,-1.15,-1.75),elbl=(-1,.45,-.35),mainl='ouverte',handdl=(-.55,-.80,.05),handxl=(.3,-.1,.9),footl=(-.55,-.35,0,-.02,-.20),footr=(.55,.55,.10,.30,.25))
 BALLON=(-1.50,-.75)
 def haut(x,y,z):
-    """vert olive, facettes crème et olive noir qui se resserrent vers le bas, un trait safran en biais sur la poitrine"""
+    """vert olive, facettes crème et olive noir qui se resserrent vers le bas, un trait safran en biais qui passe d'une manche à l'autre, dans le tissu"""
     m=TE.manche(x,y,z); t=1-m; a=((x/.40).frac()-.5).abs(); n=((z/.40).frac()); lo=((6.45-z)/1.35).max(0.).min(1.); f=(a*2-n).abs()*0+(n-(a*2)).sup(.0,.03); d=z+x*.30
-    return [(t*f*z.inf(6.40),'#66722a'),(t*(n-(a*2)*1.0).sup(.62,.03)*z.inf(6.40),'#e6d9b4'),(t*(n+(1-lo)*1.1-(a*2)).inf(.55,.03)*z.inf(6.0),'#23290f'),(t*(d-7.72).abs().inf(.050),'#ffab1f'),(t*(d-7.60).abs().inf(.028),'#23290f'),(m*(TE.bout(x,y,z)-.62).sup(0.),'#23290f'),(m*(TE.bout(x,y,z)-.60).abs().inf(.028),'#ffab1f'),(z.inf(5.12),'#ffab1f')]
+    return [(t*f*z.inf(6.40),'#66722a'),(t*(n-(a*2)*1.0).sup(.62,.03)*z.inf(6.40),'#e6d9b4'),(t*(n+(1-lo)*1.1-(a*2)).inf(.55,.03)*z.inf(6.0),'#23290f'),((d-7.70).abs().inf(.055),'#ffab1f'),(ourlet(x,y,z)*(TE.bout(x,y,z)-.62).sup(0.),'#23290f'),(ourlet(x,y,z)*(TE.bout(x,y,z)-.60).abs().inf(.028),'#ffab1f'),(z.inf(5.12),'#ffab1f')]
 def bas(x,y,z):
     """trois cerceaux crème fins sous un revers safran"""
     return [(z.sup(1.82),'#ffab1f'),(((z/.13).frac()-.5).abs().inf(.18,.03)*z.sup(1.30)*z.inf(1.69),'#e6d9b4')]

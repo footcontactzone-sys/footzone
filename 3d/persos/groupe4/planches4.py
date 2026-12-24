@@ -2,7 +2,8 @@
 import sys,os; I4=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[I4,I4+'/../groupe3',I4+'/../groupe2',I4+'/../filles',I4+'/../..']
 from voir3 import *; import importlib,encrage; D='/tmp/p4/'; os.makedirs(D,exist_ok=True)
 RIRE=dict(bi=.02,bo=.01,ba=.25,lu=.16,ll=.24,mw=.262,mo=.120,ol=1.30,teeth=1,cl=.070,cr=.074,grin=.5,jaw=.22,nas=.3)
-PX=dict(bilal=('provocation','REGARDE ÇA','content','provocation'),ravi=('joie','BIEN JOUÉ',RIRE,RIRE)); NOMS=dict(bilal='BILAL, LE DRIBBLEUR',ravi='RAVI, LE MILIEU')          # expression du perso, son nom, « content », expression en situation
+DET=dict(bi=.0,bo=.02,bl=-.02,br=.03,ba=.1,lu=.20,ll=.10,mw=.215,cl=.018,cr=.058,grin=.12)          # détendu, petit sourire en coin
+PX=dict(bilal=('provocation','REGARDE ÇA','content','provocation'),ravi=('joie','BIEN JOUÉ',RIRE,RIRE),hugo=('provocation','TROP TARD','content',RIRE),mathis=('mdr','TROP DRÔLE','content',DET),wei=('concentration','EN PLEINE LUCARNE','content',DET)); NOMS=dict(bilal='BILAL, LE DRIBBLEUR',ravi='RAVI, LE MILIEU',hugo="HUGO, L'AILIER",mathis='MATHIS',wei='WEI, LE TIREUR')          # expression du perso, son nom, « content », expression en situation
 def liste(c): e,_,co,si=PX[c]; return [('face','face','neutre'),('q','q','neutre'),('profil','profil','neutre'),('dos','dos','neutre'),('enerve','face','enerve'),('surprise','face','surprise'),('content','face',co),('perso','face',e),('pied','pied','neutre'),('pdos','pdos','neutre'),('situ','pied',si)]
 def une(s,p,st,c,nom,w,ex,larg):
     k=p.k; pied=w in PIED; M=importlib.import_module(c); P=dict(M.SITU) if nom=='situ' else {}; f=dict(p.expr('neutre'),**ex) if isinstance(ex,dict) else p.expr(ex)

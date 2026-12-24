@@ -9,6 +9,7 @@ A=lambda *a:np.array(a,float); unit=lambda v:v/np.linalg.norm(v); cl=lambda x,a=
 def ss(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
 DOSAGES=dict(leger=dict(seuil=-.02,ombre=.80,raies=.30,points=.45,traits=.50,bande=.09,decor=.35),moyen=dict(seuil=.10,ombre=.92,raies=.60,points=.75,traits=.75,bande=.13,decor=.55),fort=dict(seuil=.20,ombre=1.,raies=.90,points=1.,traits=1.,bande=.16,decor=.80))
 SCENES=dict(calme=dict(raies=.30,points=.40,ombre=.90,couleur=1.),jour=dict(raies=.15,points=.40,ombre=.90,couleur=1.),nuit=dict(raies=1.,points=1.,ombre=1.,couleur=1.),tension=dict(raies=1.05,points=.6,ombre=1.,couleur=1.),punchline=dict(raies=1.,points=1.1,ombre=1.,couleur=1.18))
+def _lum(h): return sum(k*int(h[i:i+2],16)/255 for k,i in((.30,1),(.59,3),(.11,5)))
 def infos(p,face=None,doux=None):
     """ce que le style a besoin de savoir d'un perso posé : repère de la tête et des os (à mettre dans cc['persos'], après p.pose)"""
     doux=bool(p.c.get('femme') or 'visage' in p.c or p.c.get('age',30)<=19) if doux is None else doux          # filles et jeunes : reconnus tout seuls
@@ -16,7 +17,7 @@ def infos(p,face=None,doux=None):
     def os(n,b,a,c,r): O.append((n,S@np.array(B[b],float),np.array(J[a] if not isinstance(a,np.ndarray) else a,float),np.array(J[c] if not isinstance(c,np.ndarray) else c,float),r))
     v=lambda *a:np.array(a,float); os('cou','neck',v(0,.08,8.0),v(0,.02,8.75),.33); os('buste','chest',v(0,.03,6.3),v(0,.03,7.9),.85); os('bassin','pelvis',v(0,.03,5.0),v(0,.03,6.0),.80)
     for sd in(-1,1): os('bras%d'%sd,('up',sd),('s',sd),('e',sd),.34); os('avant%d'%sd,('fore',sd),('e',sd),('w',sd),.28); os('cuisse%d'%sd,('th',sd),('h',sd),('k',sd),.48); os('tibia%d'%sd,('sh',sd),('k',sd),('a',sd),.36)
-    return dict(id=p.c['id'],HD=np.array(p.HD,float),os=O,face=dict(face or {}),doux=bool(doux),k=float(getattr(p,'k',1.)))
+    return dict(id=p.c['id'],HD=np.array(p.HD,float),os=O,face=dict(face or {}),doux=bool(doux),k=float(getattr(p,'k',1.)),clair=p.c.get('type')!='sweat' and _lum(p.c.get('pants','#000000'))>.55)          # clair : short clair, ombre plus douce entre les jambes
 def traits(f):
     """2 à 4 petits traits selon l'expression, dans le repère de la tête (azimut, hauteur). Visage calme : aucun."""
     if 'bz0' in f: d=float(f['bfin']-f['bz0']); f=dict(fur=max(float(f['ride']),.6 if d>.07 else 0.),bi=-.1 if d>.07 else 0.,grin=float(f['plis']))          # visages des filles : autres noms de réglages
@@ -103,6 +104,9 @@ def poser(m,s0,s,p,c,idx,hero,oeil):
         for g__,ga in((mm&(kk==4),.85),(ti&(kk!=4),.35)):                               # vêtements : une grande forme simple sous le bras
             if ga!=.85 and jambe is not None: g__=g__&~jambe[1]
             if g__.any(): omb=np.where(g__,grande_forme(np.maximum(ss(sv+.12,sv-.12,g_),port)*(haut if ga==.85 else 1),g__*(tronc>.5) if ga==.85 else g__,tp*(.20-.10*gros),ga),omb)
+        if jambe is not None and q.get('clair'):                                          # short clair : bande adoucie, plus de tache entre les jambes
+            Bb=np.linalg.inv(q['os'][2][1]); lb=P@Bb[:3,:3].T+Bb[:3,3]; lx,lz=carte(np.abs(lb[:,0]),1.),carte(lb[:,2],1.); sf=max(1.,.15*tp); cour=ti&(kk!=4)&(lz>3.45); m_=(cour*ss(.84,.66,lx)).astype(np.float32); fm=cour.astype(np.float32); fb=cv2.GaussianBlur(fm*(lx<.80),(0,0),sf); zo=out[sy,sx]; fl_=cv2.GaussianBlur(zo*(fm*(lx<.80))[...,None],(0,0),sf)/np.maximum(fb,.02)[...,None]; m_*=ss(5.35,5.05,lz)*.92; out[sy,sx]=zo*(1-m_[...,None])+fl_*m_[...,None]
+            jambe=(np.where(cour,cv2.GaussianBlur(jambe[0].astype(np.float32),(0,0),sf)*.34,jambe[0]),jambe[1])
         if jambe is not None: omb=np.where(jambe[1],jambe[0],omb); omb=np.where(ti&(kk!=4)&~jambe[1]&(carte(np.array([1. if v<0 else 0. for v in (P@np.linalg.inv(q['os'][2][1])[2,:3]+np.linalg.inv(q['os'][2][1])[2,3]-4.9)]),1.)>.5),0,omb)          # chaussures : aplat, pas d'ombre qui saute
         omb=propre(omb,(W//90)**2*(1.+6*gros)); prof=np.maximum(ss(se-.16,se-.52,g_),port*ss(se+.35,se-.05,g_))*mm
         # repère accroché au perso, pixel par pixel (seulement où il y a un motif)

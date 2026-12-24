@@ -157,8 +157,10 @@ Les maillots à manches courtes ne changent pas.
 - Wei, Mathis, Hugo (26 ans, l'ailier), Bilal (21 ans, le dribbleur), Ravi (27 ans, le milieu). Fiches : `persos/groupe4/`.
 - Fatou, Linh et Chloé : fiches gardées dans `persos/groupe4/de_cote/`. NE PAS les faire, NE PAS les supprimer.
 - Visages des 5 validés par Kilyan le 24/12 à 15 h 50, ainsi que les coiffures de Bilal et Ravi.
-- Coiffures refaites de Hugo, Mathis et Wei : `persos/groupe4/coiffures4.jpg`, EN ATTENTE de son avis. Pas de planche complète de ces trois-là avant son accord.
+- Coiffures de Hugo, Mathis et Wei validées par Kilyan le 24/12 à 16 h 46 (`coiffures4.jpg`). Mèches des tempes de Hugo refaites ensuite, plus fines et plus souples.
 - Bord des cheveux jamais droit (golfes aux tempes) : `persos/groupe4/commun4.py`, pour éviter l'effet casque ou bonnet.
-- Planches complètes de Bilal (`bilal.jpg`) et Ravi (`ravi.jpg`) dans `persos/groupe4/`, EN ATTENTE de l'avis de Kilyan. Outil : `planches4.py` (style normal).
+- Planches complètes de Bilal (`bilal.jpg`) et Ravi (`ravi.jpg`) dans `persos/groupe4/` : validées par Kilyan le 24/12 à 16 h 46, puis retouchées à sa demande (barre jaune de Ravi dans le tissu, d'une manche à l'autre ; bords de manches de Bilal unis). Outil : `planches4.py` (style normal).
 - Tenues : Bilal n° 17, moitié crème moitié noir, éclair vermillon ; Ravi n° 6, vert olive, facettes crème, traits safran. Aucun logo.
 - Moustache en poils : `commun4.suit_la_levre`, elle suit la lèvre dans toutes les expressions.
+- Short clair : `encrage.py` adoucit tout seul la bande d'ombre entre les jambes (elle ressemblait à une tache).
+- Motif de manche : utiliser `ourlet(x,y,z)` (commun3) et non `TE.manche` pour les bords, sinon la doublure se mélange au revers.
