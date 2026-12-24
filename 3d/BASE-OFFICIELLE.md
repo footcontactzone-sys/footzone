@@ -112,6 +112,15 @@ Les maillots à manches courtes ne changent pas.
 - **Preuve** : `persos/epaules.jpg` (Mehdi et Aminata : un bras levé, salut, deux bras levés, mains derrière la tête, bras à l'horizontale ; face, trois quarts, dos). Refaire la planche : `python3 planche_epaules.py SORTIE.jpg [cle …]`.
 - **Images déjà calculées** avec un bras levé : elles gardent l'ancien défaut, il faut recalculer ces plans.
 
+## MAIN AU REPOS CORRIGÉE, NE PAS REFAIRE (24/12, 17 h 40, demande de Kilyan)
+- **Ce qui change** : pouce du côté de l'index, le long de la main, un peu écarté, son bout ne touche rien (plus de petit trou noir) ; 4 doigts un peu pliés, séparés par un seul trait fin ; ongles posés dans la peau ; dos arrondi et deux lignes légères dans la paume.
+- **Sens** : avant, la main gauche était sur le bras droit et l'inverse. Bras qui pend : paume vers la cuisse, pouce devant. Contrôlé avec un détecteur de mains entraîné sur de vraies photos : gauche et droite, paume et dos, reconnues à chaque fois.
+- **Où** : `mains_repos.py` (une seule forme, la droite est le miroir de la gauche), appelé par `persos.py`. Elle s'applique toute seule à tous les persos dès que `mainl` ou `mainr` vaut `'relax'` (valeur par défaut). Rien à changer dans les scripts.
+- **Pas touché** : poing, main ouverte, main à moitié ouverte (`demi`), main qui tient le téléphone. Écart 0,0 mesuré sur les trois premières.
+- **À SAVOIR** : poing, main ouverte et `demi` ont encore l'ancien sens (gauche et droite inversées : quand un perso salue, son pouce part vers l'extérieur). Ne pas les corriger sans l'accord de Kilyan.
+- **Preuve** : `persos/mains_repos.jpg` (gros plan des deux mains) et `persos/mains_repos_persos.jpg` (Moussa, Enzo, Jordan, Lucas, Nassim : leur pose, puis bras qui pendent). Refaire la planche : `python3 planche_mains.py SORTIE.jpg [cle …]`.
+- **Images déjà calculées** : elles gardent l'ancienne main, il faut recalculer ces plans.
+
 ## Réglage « encrage » du style : CHOISI PAR KILYAN LE 24/12, 10 h 23. OBLIGATOIRE POUR TOUTES LES PROCHAINES VIDÉOS
 - **MOYEN** : réglage normal, partout.
 - **LÉGER** : scènes calmes ou de jour, et toujours pour les filles et les jeunes (19 ans et moins).
