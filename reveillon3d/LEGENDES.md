@@ -1,6 +1,8 @@
 # Réveillon 3D : jeudi 24/12 à 13 h, seulement après le « go » de Kilyan (ni wallah ni zarma)
 Vidéo : branche media, commit 6a2af7d2048fdbfb517026688bb3ac06cb131d11, `media/footzone-reveillon-3d-24-12.mp4` (24 s). Couverture : `media/footzone-reveillon-3d-couverture.jpg` (la dernière image).
 
+**v2 (24/12, 2 h, épaules corrigées dans le plan du salut, la fin et la couverture)** : `media/footzone-reveillon-3d-24-12-v2.mp4` + `media/footzone-reveillon-3d-couverture-v2.jpg`, commit de `media` `528f08200e280baa0af3557e811ee831a3403d31`. À publier seulement si Kilyan la valide avant 11 h ; sinon la version actuelle (commit `6a2af7d2048fdbfb517026688bb3ac06cb131d11`) part à 13 h, « go » donné.
+
 ## TikTok (publié par Kilyan)
 Tonton va te demander si t'as une copine 10 fois. Mamie va te resservir 3 fois. Y a qu'une excuse qui marche : « j'ai match demain » 😭
 Envoie ça à celui qui va se faire cuisiner ce soir 👇
