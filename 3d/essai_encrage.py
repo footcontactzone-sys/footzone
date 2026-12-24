@@ -1,7 +1,7 @@
 """Essai du réglage « encrage » (moins de points, plus d'ombres) : avant / léger / moyen / fort, en gros plan, plan moyen et de loin.
 python3 essai_encrage.py calcul [mehdi aminata tonton]      calcule 3 images par perso dans /tmp/encrage (une fois)
 python3 essai_encrage.py planche SORTIE.jpg                 met en style, sans rien recalculer"""
-import sys,os,pickle; D3=os.path.dirname(os.path.abspath(__file__)); D='/tmp/encrage/'; os.makedirs(D,exist_ok=True); CLES=('mehdi','aminata','tonton'); PLANS=('gros','moyen','loin'); W0,H0=540,675
+import sys,os,pickle; D3=os.path.dirname(os.path.abspath(__file__)); D=os.environ.get('DOS','/tmp/encrage/'); os.makedirs(D,exist_ok=True); CLES=('mehdi','aminata','tonton'); PLANS=('gros','moyen','loin'); W0,H0=[int(v) for v in os.environ.get('TAILLE','540,675').split(',')]
 sys.path[:0]=[D3+'/persos/groupe3',D3+'/persos/groupe2',D3+'/persos',D3]
 VIS=dict(mehdi='concentration',aminata='determinee',tonton='mdr')
 if __name__=='__main__' and sys.argv[1]=='calcul':
@@ -24,11 +24,12 @@ if __name__=='__main__' and sys.argv[1]=='calcul':
 COL=(('AVANT',None),('LÉGER','leger'),('MOYEN','moyen'),('FORT','fort'))
 def styles():
     os.chdir(D3+'/persos/groupe2'); global np,cv2,finition,ST
-    import numpy as np,cv2; import voir3 as v3; import finition; S0=dict(mehdi=.085,tonton=.10,aminata=1.); ST={c:v3.propre(v3.style(W0*2,H0*2,seuils={1:S0[c]},doux=(1,) if c=='aminata' else ())) for c in CLES}
+    import numpy as np,cv2; import voir3 as v3; import finition; S0=dict(mehdi=.085,tonton=.10,aminata=1.); ST={c:v3.propre(v3.style(1080,1350,seuils={1:S0[c]},doux=(1,) if c=='aminata' else ())) for c in CLES}
 def une(c,pl,dose,scene='nuit',**plus):
     cc=dict(pickle.load(open(D+c+'_'+pl+'.pkl','rb')),**plus); st=ST[c]
+    global MES; MES={}
     if dose: cc.update(encrage=dict(dosage=dose,scene=scene),mesure={})
-    im=finition.styler(st,D+c+'_'+pl+'.exr',cc,(1,)) if c=='aminata' else st.grade(st.load(D+c+'_'+pl+'.exr'),dict(cc,lisse=.6) if c=='tonton' else cc,3); return np.uint8(np.clip(im,0,1)*255)[...,::-1].copy(),{k:{a:float(b) for a,b in v.items()} for k,v in cc.get('mesure',{}).items()}
+    cc['mesure_trait']=MES; im=finition.styler(st,D+c+'_'+pl+'.exr',cc,(1,)) if c=='aminata' else st.grade(st.load(D+c+'_'+pl+'.exr'),dict(cc,lisse=.6) if c=='tonton' else cc,3); return np.uint8(np.clip(im,0,1)*255)[...,::-1].copy(),{k:{a:float(b) for a,b in v.items()} for k,v in cc.get('mesure',{}).items()}
 if __name__=='__main__' and sys.argv[1]=='planche':
     SOR=os.path.abspath(sys.argv[2]); styles(); from PIL import Image,ImageDraw,ImageFont; F=lambda n:ImageFont.truetype(D3+'/polices/Anton-Regular.ttf',n); w=560; gx=14; HT=dict(gros=600,moyen=600,loin=400); CR=dict(gros=(150,110,800),moyen=(110,130,940),loin=(150,330,620)); NP=dict(gros='GROS PLAN',moyen='PLAN MOYEN',loin='DE LOIN'); X0=70; IM=Image.new('RGB',(X0+4*(w+gx),130+3*(3*(600+gx)-200+30)),'#0b0e14'); d=ImageDraw.Draw(IM); y=130
     for j,(t,_) in enumerate(COL): d.text((X0+j*(w+gx)+w/2,66),t,font=F(70),fill='#fff',anchor='mm')

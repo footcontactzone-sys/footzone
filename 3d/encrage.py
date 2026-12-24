@@ -105,7 +105,7 @@ def poser(m,s0,s,p,c,idx,hero,oeil):
         if pe.any(): mesure[q['id']]=dict(tete=round(hp,3),libre=round(float(1-((ra*w_r>.08)|(po*w_p>.08))[pe].mean()),3),ombre=round(float((omb>.5)[pe].mean()),3),traits=len(traits(q['face'])) if gros else 0)
         cx=HD[:3,:3]@A(0,0,0)+HD[:3,3]-T; zc=-(cx@R[:,2]); halo=np.maximum(halo,np.exp(-np.maximum(0,np.hypot(xs-(cx@R[:,0]/zc*f+w/2),ys-(-(cx@R[:,1])/zc*f+h/2))/(1.35*eh/zc*f)-1)**2/.55)) if zc>.5 else halo
     bi=cv2.bilateralFilter(out.astype(np.float32),0,.10,max(2.,W/300)); ti_=(((idx>=10)&(idx<90)&(idx%10>=4))*.8).astype(np.float32); ti_=cv2.GaussianBlur(ti_,(0,0),1.)[...,None]; out=out*(1-ti_)+bi*ti_          # la trame du tissu s'efface : un seul motif à la fois, les numéros restent nets
-    M_o=np.minimum(M_o,1); out=out*(1-M_o[...,None])+out*TR*M_o[...,None]; enc=m.hexc('#0a0626')
+    M_o=np.minimum(M_o,1); c['_ombre']=M_o; c['_lumiere']=Lu; out=out*(1-M_o[...,None])+out*TR*M_o[...,None]; enc=m.hexc('#0a0626')
     pt=out*TR*.94+np.float32([.02,0,.035]); a=M_p[...,None]*.85; out=out*(1-a)+pt*a; a=(M_r*.62)[...,None]; out=out*(1-a)+(out*.35+enc*.65)*a; a=(M_t*.92)[...,None]; out=out*(1-a)+enc*a
     if S['couleur']!=1: g=m.lum(out)[...,None]; out=cl(g+(out-g)*S['couleur'])
     hl=cv2.resize(halo.astype(np.float32),(W,H))[...,None]; dec=s0+(s-s0)*D['decor']*(1-.85*hl); per=(cv2.GaussianBlur(((idx>=10)&(idx<90)).astype(np.float32),(0,0),.8))[...,None]; bal=(idx==97)[...,None]; return np.where(bal,s,dec*(1-per)+out*per).astype(np.float32)

@@ -1,0 +1,45 @@
+"""TRAIT : contours plus fins et vivants (24/12). EN ATTENTE du choix de Kilyan. Sans la clé cc['trait'], post.py garde l'ancien contour, au pixel près.
+    cc['trait']=.70        épaisseur par rapport à l'ancien contour : .70 (un peu plus fin), .50 (fin), .35 (très fin)
+On garde exactement le même dessin : chaque trait est aminci sur son axe. Plus épais du côté de l'ombre et sous les formes, plus fin du côté de la lumière ; l'intérieur toujours plus fin que le contour.
+S'utilise avec le réglage « encrage » (la lumière et les ombres viennent de là)."""
+import cv2,numpy as np
+cl=lambda x,a=0.,b=1.:np.clip(x,a,b)
+def ss(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
+DEDANS=.68; VISAGE=.55          # épaisseur des traits intérieurs, puis de ceux du visage et des doigts, par rapport au contour
+def elague(k,n):
+    """enlève les petites barbes de l'axe (moins de n pixels) sans raccourcir les vrais traits"""
+    V=np.float32([[1,1,1],[1,0,1],[1,1,1]]); q=k.copy(); T=[]
+    for _ in range(n): v=cv2.filter2D(q.astype(np.float32),-1,V); e=(q>0)&(v<=1); T.append(e); q=np.where(e,0,q).astype(np.uint8)
+    v=cv2.filter2D(q.astype(np.float32),-1,V); b=((q>0)&(v<=1)).astype(np.uint8); r=b.copy()
+    for _ in range(n): r=cv2.dilate(r,np.ones((3,3),np.uint8))&k
+    return q|r
+def axes(I,u):
+    """axe continu de chaque trait et sa demi-épaisseur, lissée le long du trait"""
+    from skimage.morphology import skeletonize
+    b=(I>.5).astype(np.uint8); d=cv2.distanceTransform(b,cv2.DIST_L2,5); k=elague(skeletonize(b>0).astype(np.uint8),int(round(6*u))); n,lb,sta,_=cv2.connectedComponentsWithStats(k,connectivity=8); k=(k>0)&(sta[:,4]>=9*u)[lb]; kf=k.astype(np.float32); sg=6*u; hw=cv2.GaussianBlur(d*kf,(0,0),sg)/np.maximum(cv2.GaussianBlur(kf,(0,0),sg),1e-4); return k,hw
+def poser(m,s,E,N,p,c,idx,hero,char,TT,MI):
+    W,H=m.W,m.H; f0=float(c['trait']); per=((idx>=10)&(idx<90)).astype(np.uint8); u=W/1080
+    # côté lumière / côté ombre du contour : direction du bord comparée à la lumière vue à l'écran
+    R=c['cam'][:3,:3]; L=c.get('_lumiere'); L=np.array(L if L is not None else -.7*R[:,0]+.5*R[:,2]+np.array([0,0,.78])); l2=np.array([L@R[:,0],-(L@R[:,1])]); l2=l2/(np.linalg.norm(l2)+1e-6)
+    ids=[int(i) for i in np.unique(idx//10) if 1<=i<9]; sd=np.full((H,W),-1e3,np.float32); cote=np.zeros((H,W),np.float32)
+    for i in ids:
+        M=((idx//10==i)&(per>0)).astype(np.uint8); M=(cv2.GaussianBlur(M.astype(np.float32),(0,0),1.4*u)>.5).astype(np.uint8); q=np.where(M>0,cv2.distanceTransform(M,cv2.DIST_L2,5)-.5,.5-cv2.distanceTransform(1-M,cv2.DIST_L2,5)); g=cv2.GaussianBlur(M.astype(np.float32),(0,0),7*u); gx,gy=cv2.Sobel(g,cv2.CV_32F,1,0),cv2.Sobel(g,cv2.CV_32F,0,1); n=np.hypot(gx,gy)+1e-5; k=-(gx*l2[0]+gy*l2[1])/n; plus=np.abs(q)<np.abs(sd); sd=np.where(plus,q,sd); cote=np.where(plus,k,cote)          # k=1 : bord éclairé, -1 : bord à l'ombre
+    omb=c.get('_ombre',np.zeros((H,W),np.float32)); omb=cv2.GaussianBlur(omb.astype(np.float32),(0,0),6*u); k10=idx%10; peau=cv2.GaussianBlur(((k10<=1)&(per>0)).astype(np.float32),(0,0),4*u)
+    I=np.maximum(E,N).astype(np.float32); k,hw=axes(I,u); sd=cv2.GaussianBlur(np.clip(sd,-60,60),(0,0),1.1*u); pres=np.abs(sd)<4*u; W0=float(np.median(hw[k&pres])) if (k&pres).sum()>40 else 3.*u          # W0 : demi-épaisseur de l'ancien contour
+    vit=1+.10*np.sin(cv2.GaussianBlur(m.BRUSH,(0,0),12*u)*4)                         # petite variation, comme une main qui appuie plus ou moins
+    # contour extérieur : suit exactement le bord du perso, là où l'ancien dessin en avait un
+    lieu=ss(.18,.42,cv2.GaussianBlur(cv2.dilate((I>.35).astype(np.uint8),np.ones((5,5),np.uint8)).astype(np.float32),(0,0),2*u)); mo_=(1-.36*cote)*vit; ou=(np.abs(sd)<1)&(lieu>.9); mo_=mo_/(float(mo_[ou].mean()) if ou.sum()>40 else 1.); la=np.maximum(W0*f0*mo_,.62*u)          # en moyenne, exactement l'épaisseur demandée
+    ex=cl(la-np.abs(sd+.15*la)+.5)*lieu
+    # traits intérieurs : même axe que l'ancien, toujours plus fins que le contour
+    ki=k&(np.abs(sd)>W0*.9+1.2*u)&(sd>0); D=cv2.distanceTransform((~ki).astype(np.uint8),cv2.DIST_L2,5); D=cv2.GaussianBlur(np.minimum(D,40),(0,0),.8*u); li=np.minimum(hw,W0*1.1)*f0*(DEDANS+(VISAGE-DEDANS)*cl(peau*1.6))*(.88+.34*omb)*vit; li=np.maximum(li,.50*u); inn=cl(li-D+.75)*(sd>-1)
+    bord=ss(-.02,.02,ex-inn).astype(np.float32); bord=np.maximum(bord,ss(.02,.2,ex)); zone=cv2.GaussianBlur(cv2.dilate(per,np.ones((27,27),np.uint8)).astype(np.float32),(0,0),1.5); A=np.maximum(ex,inn)*zone+I*(1-zone)*(1-ss(.2,.6,zone)); c.setdefault('mesure_trait',{})['t']=dict(ancien=2*W0,contour=2*float(np.mean(la[(np.abs(sd)<1)&(lieu>.9)])),dedans=2*float(np.mean(li[ki])) if ki.any() else 0)
+    fin=cl(f0/.5*.5+.62,.80,1.)                                                   # un trait très fin reste lisible
+    A=A.astype(np.float32); al=A*(.93*bord+.90*(1-bord)*fin)
+    # couleur : noir teinté par la matière d'à côté, plus foncé autour du perso
+    w_=((per>0)&(I<.35)).astype(np.float32); sg=5*u; C=cv2.GaussianBlur(s.astype(np.float32)*w_[...,None],(0,0),sg)/(cv2.GaussianBlur(w_,(0,0),sg)[...,None]+1e-3); Y=m.lum(C)[...,None]+.03; T=cl(C/Y,0,3.2); T=T*.75+.25; noir=m.hexc('#0a0626'); int_=cl(T*(.105-.025*cl(peau))[...,None]); ext=noir*.62+cl(T*.050)*.38; vu=cl(cv2.GaussianBlur(w_,(0,0),sg)*6)[...,None]; int_=int_*vu+noir*(1-vu); col=int_*(1-bord[...,None])+ext*bord[...,None]; col=col*zone[...,None]+noir*(1-zone[...,None])
+    c['ink']=A; c['hero']=hero
+    # liserés d'impression rose et vert : plus fins et plus discrets
+    r=.55+.25*f0; q=max(3,round(7*(.45+.55*f0)*u)); e_=E*0+A*char*bord*(1-.75*TT)*(1-.95*MI); g2=m.shift(e_,-q,round(q*.57))*(1-A); g3=m.shift(e_,q,-round(q*.57))*(1-A); s=s*(1-g2[...,None]*.6*r)+m.hexc('#19e68c')*g2[...,None]*.6*r; s=s*(1-g3[...,None]*.5*r)+m.hexc('#ff2e88')*g3[...,None]*.5*r
+    # le perso reste détaché : le décor s'éclaircit à peine juste derrière lui
+    ho=np.exp(-np.maximum(0,-sd)/(16*u))*(sd<0)*(per==0)*.16*(1-MI*.4); s=s*(1-ho[...,None])+(s*.55+m.hexc('#8a86c8')*.55)*ho[...,None]
+    return s*(1-al[...,None])+col*al[...,None]

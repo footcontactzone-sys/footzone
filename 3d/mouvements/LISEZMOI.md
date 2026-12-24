@@ -49,5 +49,5 @@ g.pose_fixe(t)             # True : rien n'a bougé, on peut recopier l'image d'
 - Ballon : `clip(ballon_=False)` pour marcher les mains libres.
 - Nouveau réglage de pose, utilisable partout : `epaules` (+ monte, - tombe).
 - Film court (360p, fond uni, encrage moyen) : `python3 gestes_mehdi.py calcul mehdi arret regard telephone`, puis `python3 gestes_mehdi.py film mouvements/gestes_mehdi.mp4 mehdi arret regard telephone`.
-- 24/12, 10 h 23, refaits à la demande de Kilyan (en attente de validation) : `arret_net` (ballon sous le bras, épaules et tête qui tombent), `regard_sourire` (sourire à la moitié du geste, dents visibles, jamais de bouche noire), `telephone_poche` (poche du jogging, poignet dans l'axe de l'avant-bras).
+- 24/12, 10 h 23, VALIDÉS par Kilyan le 24/12 à 11 h 17 : `arret_net` (ballon sous le bras, épaules et tête qui tombent), `regard_sourire` (sourire à la moitié du geste, dents visibles, jamais de bouche noire), `telephone_poche` (poche du jogging, poignet dans l'axe de l'avant-bras).
 - Téléphone : 7,7 x 15,8 cm, taille d'un vrai grand smartphone. On règle le bras (`_bras`) et l'avant-bras (`_avant`) ; la main et le téléphone suivent, donc le poignet reste droit.

@@ -115,7 +115,7 @@ Les maillots à manches courtes ne changent pas.
 ## Réglage « encrage » du style : CHOISI PAR KILYAN LE 24/12, 10 h 23. OBLIGATOIRE POUR TOUTES LES PROCHAINES VIDÉOS
 - **MOYEN** : réglage normal, partout.
 - **LÉGER** : scènes calmes ou de jour, et toujours pour les filles et les jeunes (19 ans et moins).
-- **FORT** : seulement une punchline ou un moment de tension, 1 à 2 secondes.
+- **FORT** : seulement une punchline ou un moment de tension, 1 à 2 secondes. Fille ou jeune sur une punchline : MOYEN (confirmé le 24/12).
 - **Dans un script** : après chaque `p.pose(P)` et le calcul, `cc.update(encrage=dict(scene='nuit'), persos=[encrage.infos(p,P['face'])], recul=distance)`. Le dosage suit la scène (`calme`, `jour`, `nuit`, `tension`, `punchline`) et le perso, sans rien d'autre à régler.
 - **Vêtements** : une seule grande ombre simple, sur le buste, sous le bras. Jamais de taches sur le ventre ou la manche.
 - **Vidéos déjà finies** : ne pas les recalculer. Sans la clé `encrage`, l'ancien style reste identique.
@@ -127,3 +127,9 @@ Les maillots à manches courtes ne changent pas.
 - **Distance** : réglée toute seule d'après la taille de la tête à l'image. **Scène** : `calme`, `nuit`, `tension`, `punchline`.
 - **En animation** : motifs accrochés à la tête et aux os. Garder `cc['lumiere']` et `cc['recul']` fixes pendant un plan.
 - Refaire l'essai : `python3 essai_encrage.py calcul`, puis `python3 essai_encrage.py planche encrage_essai.jpg`.
+
+## Trait plus fin (24/12, 11 h 17) : EN ATTENTE DU CHOIX DE KILYAN, NE PAS APPLIQUER
+- **Image à choisir** : `trait_essai.jpg` (actuel, -30 %, -50 %, -65 %).
+- **Où** : `trait.py`, appelé par `post.py` seulement si `cc['trait']` existe (.70, .50 ou .35), avec le réglage « encrage ». Sans cette clé, l'image est identique au pixel près à avant.
+- **Règles** : contour plus épais côté ombre, plus fin côté lumière ; traits du visage, des plis et des doigts toujours plus fins que le contour ; noir teinté par la matière d'à côté, plus foncé autour du perso ; liserés rose et vert réduits ; décor à peine éclairci juste derrière le perso.
+- Refaire l'essai : `DOS=/tmp/trait/ TAILLE=720,900 python3 essai_encrage.py calcul mehdi aminata`, puis `python3 essai_trait.py trait_essai.jpg`.
