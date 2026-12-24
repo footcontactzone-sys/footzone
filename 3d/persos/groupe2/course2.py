@@ -6,7 +6,7 @@ REGL=dict(enzo=dict(expression='effort'),kevin=dict(expression='effort',poids=1.
 class Coureur:
     """un perso de n'importe quelle taille sur les mouvements validés : tout le trajet est agrandi comme lui, les appuis restent donc fixes au sol"""
     def __init__(s,p,cle,allure='sprint'):          # allure : 'trot' (course normale) ou 'sprint' (25° maximum)
-        s.allure=allure; r=dict(REGL.get(cle,{})); e=r.pop('expression','concentration'); r.pop('buste',None); e='neutre' if allure=='trot' else e; s.p,s.cle=p,cle; s.O=np.array([0.,20.,0.]); s.a=Acteur(p,(0,20.),enchainer([course.sprint(8,expression=e,balle=False,**r) if allure=='sprint' else trot.clip(8,expression=e,**({'poids':1.05,'H0':-.28} if r.get('poids',1.)>1.2 else {}))])); s.e=e; g=p.c.get('gabarit',(1,1)); s.kx=getattr(p,'k',1.)*g[0]
+        s.allure=allure; r=dict(REGL.get(cle,{})); e=r.pop('expression','concentration'); r.pop('buste',None); e='neutre' if allure=='trot' else e; s.p,s.cle=p,cle; s.O=np.array([0.,20.,0.]); s.a=Acteur(p,(0,20.),enchainer([course.sprint(8,expression=e,balle=False,**r) if allure=='sprint' else trot.clip(8,expression=e,**({'poids':1.08,'H0':-.11} if r.get('poids',1.)>1.2 else {}))])); s.e=e; g=p.c.get('gabarit',(1,1)); s.kx=getattr(p,'k',1.)*g[0]
         s.a.P0=s.a.P; s.a.P=s.P; s.cl=[T0+i for i in range(N)]; s.lag=s.a.simule(T0-4,T0+N+.5,s.cl)
     def P(s,t):
         q=Acteur.P(s.a,t); l=np.array(q['loc']); q['loc']=tuple(s.O+(l-s.O)*s.kx); f=s.p.expr(s.e); f.update(gx=0.,gz=-.05,clin=YX_.clin(t-T0,9,4)); q['face']=f

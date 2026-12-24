@@ -147,7 +147,14 @@ Les maillots à manches courtes ne changent pas.
 - **Trous entre les locks** : le décor n'y clignote plus (`encrage.py`, fonction `bouche`). Cordons fins : plus de pointillés.
 - Test : `mouvements/essai_cheveux_jogging.mp4`. Vidéos déjà finies : ne pas les recalculer.
 
-## NOUVEAU TROT (demande du 24/12 à 14 h 00 ; EN ATTENTE de l'avis de Kilyan)
-- `mouvements/trot.py`, fonction `naturel` : bras qui balancent depuis l'épaule (coude vers 90°, nettement derrière le dos, main qui remonte à la poitrine), jambe arrière presque tendue à la poussée, talon qui remonte, foulée +30 %, haut-bas de la tête 4,6 cm au lieu de 11,2, bas du maillot 1,9 cm au lieu de 7,2. Buste et visage inchangés.
-- L'ancien trot (`clip`) reste celui utilisé partout. Ne pas appliquer le nouveau aux autres persos avant l'accord de Kilyan.
-- Contrôle : `python3 verif_foulee.py [cle]` (pieds qui glissent, genou, coude, mains). Film : `essai_trot.py` → `mouvements/essai_trot.mp4` (Jordan).
+## TROT DE TOUS LES PERSOS (validé par Kilyan le 24/12 à 14 h 30)
+- `mouvements/trot.py` : `clip` = le nouveau trot, pour tous les persos. Bras depuis l'épaule, coude vers 90°, jambe arrière presque tendue à la poussée, talon qui remonte, foulée +30 %, tête calme, bas du maillot calme.
+- Mains écartées du maillot (demande du 24/12) : 24 cm du milieu du corps au lieu de 17 (sur Jordan).
+- L'ancien trot s'appelle `ancien` : seulement pour les vidéos déjà finies (la bûche). Ne pas les recalculer.
+- Contrôle : `python3 verif_foulee.py [cle …]` (tous les persos par défaut).
+
+## GROUPE 4 : 5 GARS (décision de Kilyan, 24/12 à 14 h 30 : 85 % du public est masculin)
+- Wei, Mathis, Hugo (26 ans, l'ailier), Bilal (21 ans, le dribbleur), Ravi (27 ans, le milieu). Fiches : `persos/groupe4/`.
+- Fatou, Linh et Chloé : fiches gardées dans `persos/groupe4/de_cote/`. NE PAS les faire, NE PAS les supprimer.
+- Visages : `persos/groupe4/visages4.jpg`, EN ATTENTE de l'avis de Kilyan. Pas de planche complète avant son accord.
+- Bord des cheveux jamais droit (golfes aux tempes) : `persos/groupe4/commun4.py`, pour éviter l'effet casque ou bonnet.

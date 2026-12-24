@@ -27,7 +27,7 @@ def cordons():
         L=PchipInterpolator(range(5),P[c])(np.linspace(0,4,30)); d=np.array([(lambda h:(np.array(h)-p)@fw if h is not None else -9.)(T.ray_cast(Vector(p+fw*3.),Vector(-fw))[0]) for p in L]); d=np.maximum(d+.050,0); d=np.maximum(d,np.convolve(np.pad(d,2,mode='edge'),np.ones(5)/5,'valid')); W.append(B.sweep(L+d[:,None]*fw,np.r_[np.full(26,.030),np.full(4,.040)],None,8,tuple(fw)))
     B.setv(COR2,np.vstack(W))
 from scipy.interpolate import PchipInterpolator; from mathutils import Vector; CORD=[q for q in M.skinned if 'cord' in q['o'].name.lower()]; COR2=B.tubes([(np.c_[np.zeros(30),np.zeros(30),np.linspace(8,7,30)],np.full(30,.03)),(np.c_[np.ones(30),np.zeros(30),np.linspace(8,7,30)],np.full(30,.03))],CORD[0]['o'].data.materials[0],'cordons2',CORD[0]['o'].pass_index); CORD[0]['o'].hide_render=True
-a=Acteur(M,(0.,20.),enchainer([trot.clip(10,expression='neutre')])); T0=1.; cl=[T0+i for i in range(NB)]; lag=a.simule(T0-4,T0+NB+.5,cl); w=int(ARG[1])
+a=Acteur(M,(0.,20.),enchainer([trot.ancien(10,expression='neutre')])); T0=1.; cl=[T0+i for i in range(NB)]; lag=a.simule(T0-4,T0+NB+.5,cl); w=int(ARG[1])
 for k in ([int(q) for q in ARG[2].split(',')] if len(ARG)>2 else range(NB)):
     if os.path.exists(FIC(k,'pkl')) and len(ARG)<3: continue
     t=T0+k; g=1.95*min(1,max(0.,1-(k-5)/13.)); ventre(g*(1+.10*math.sin(k*1.9))); q=a.P(t); f=dict(peine(k) if k<K0+4 else M.expr('joie')); f.update(gx=0.,gz=0.,clin=1. if k in(6,20) else f.get('clin',0.)); q['face']=f; M.pose(dict(q,lag=lag[t])); cordons()

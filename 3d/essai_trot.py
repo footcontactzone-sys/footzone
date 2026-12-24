@@ -5,7 +5,7 @@ if AR[0]=='calcul':
     from voir2 import *; import encrage; from mouvement import *; from mouvements import enchainer,trot; import yeux as YX_; c='jordan'; s=scene(6); s.ball((0,-900,0)); p=perso(c); k=p.k; st=style(1080,1920,seuils={1:encre(c)})
     IM=[int(v) for q in AR[1:] if q[0].isdigit() for v in q.split(',')] or range(N)
     for v in [q for q in AR[1:] if q in NOM] or NOM:
-        a=Acteur(p,(0.,24.),enchainer([trot.clip(12) if v=='ancien' else trot.naturel(12)])); a.P0=a.P; O=np.array([0.,24.,0.])
+        a=Acteur(p,(0.,24.),enchainer([trot.ancien(12) if v=='ancien' else trot.naturel(12)])); a.P0=a.P; O=np.array([0.,24.,0.])
         def P(t,a=a):
             q=a.P0(t); q['loc']=tuple(O+(np.array(q['loc'])-O)*k); f=p.expr('neutre'); f.update(gx=0.,gz=-.05,clin=YX_.clin(t-8,9,4)); q['face']=f; return q
         a.P=P; T=[8.+i for i in range(N)]; lag=a.simule(2.,8.+N,T)

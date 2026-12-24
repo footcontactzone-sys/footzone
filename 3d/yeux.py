@@ -28,7 +28,10 @@ REGARDS=dict(
     nassim=dict(ex=.368,el=.364,hu=.106,hb=.078,tilt=.018,ir=.112,irz=.008),  # grands, ronds, vifs
     # groupe 4 (Fatou, Linh, Chloé : dans leur fiche, clé « visage »)
     wei=dict(ex=.370,el=.376,hu=.074,hb=.060,tilt=.034,ir=.100,irz=.000,trait=1.55),   # amande fine et droite, calme
-    mathis=dict(ex=.362,el=.362,hu=.082,hb=.070,tilt=-.004,ir=.104,irz=.002,irc=('#3f6f86','#17303c')),   # enfoncés, gris bleu
+    mathis=dict(ex=.362,el=.362,hu=.082,hb=.070,tilt=-.004,ir=.104,irz=.002,irc=('#3f6f86','#17303c')),
+    hugo=dict(ex=.364,el=.384,hu=.078,hb=.062,tilt=-.016,ir=.104,irz=.004,irc=('#5f6f3c','#232b14')),    # longs, un peu tombants, vert noisette
+    bilal=dict(ex=.374,el=.372,hu=.092,hb=.058,tilt=.066,ir=.106,irz=.008,irc=('#6e4420','#2a1608')),    # en amande, coin qui remonte : vif
+    ravi=dict(ex=.378,el=.392,hu=.098,hb=.072,tilt=.006,ir=.110,irz=.004,irc=('#3d2010','#150a05')),     # grands et doux, iris très foncé   # enfoncés, gris bleu
     ines=dict(ex=.390,el=.390,hu=.100,hb=.080,tilt=.045,er=.290,ey=-.800,rx=.060,ir=.106,irz=.012,pointe=1.,encre='#07040c',trait=1.32,monte=.004,orbite=False,profil=None))
 def reglages(y): return dict(DEF,**(REGARDS[y] if isinstance(y,str) else y))
 def centre(q,sd): return np.array([sd*(q['ex']-q['rx']),q['ey']+q['er'],q['ez']])
