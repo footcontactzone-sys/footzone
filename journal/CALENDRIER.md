@@ -4,7 +4,8 @@
 PUBLIÉE à 13 h sur Instagram et Facebook (ne pas republier). TikTok : Kilyan. Vidéo et textes : `../reveillon3d/LEGENDES.md`. Commit de `media` : `528f08200e280baa0af3557e811ee831a3403d31`.
 
 ## 25/12, 13 h : La bûche en 3D (ni wallah ni zarma)
-Prête. Vidéo et textes : `../buche3d/LEGENDES.md`. Commit de `media` : `52049917825707cd6b9962b9fd713533c36920e2`. Secours : `footzone-buche-noel-25-12.mp4` (ancienne version 2D).
+Consigne de Kilyan (24/12, 15 h 50) : v3 si elle est validée avant le 25/12 à 11 h, sinon « go » pour la v2 à 13 h sur Insta et Facebook.
+Vidéos, couvertures et textes : `../buche3d/LEGENDES.md`.
 
 ## 26/12 : lancement du concours
 1. Avant 10 h : fusionner la PR 65 et lancer son SQL.

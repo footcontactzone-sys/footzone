@@ -41,4 +41,4 @@ def plan2(p,k):
             z=dessus(x,y)
             for o,m0 in ob: o.hide_render=False; o.matrix_world=Matrix.Translation((x,y,z-.03+(.12 if (p=='B' and k==3) else 0.)))@m0
     else: [cache([o for o,_ in ob]) for _,ob,_,_ in BUF]
-    return dict(cam=(.2,-15.8,9.4),to=(0,-.6,5.75),lens=41,focus=15,petit=.3,roulis=-.02) if p=='B' else dict(cam=(.2,-15.6,9.2),to=(0,-.6,6.0),lens=33,focus=15,petit=.3,roulis=.02)
+    return dict(cam=(.2,-15.8,9.4),to=(0,-.6,5.75),lens=41,focus=15,petit=.3,roulis=-.02,scene='punchline' if k>=3 else 'nuit') if p=='B' else dict(cam=(.2,-15.6,9.2),to=(0,-.6,6.0),lens=33,focus=15,petit=.3,roulis=.02)

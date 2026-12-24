@@ -1,5 +1,5 @@
 """« Réveillon » en 3D (24/12/2026) : Mehdi coincé à table entre tonton et mamie.
-python3 salon.py DOSSIER --atelier     les persos restent chargés ; écrire {"plans":["a0","c3"],"w":720,"ech":10,"decor":1} dans DOSSIER/job.json, decor.py et plans.py sont relus
+python3 salon.py DOSSIER --atelier     les persos restent chargés ; écrire {"plans":["a0","c3"],"w":720,"ech":10,"decor":1} dans DOSSIER/job.json (ajouter "encrage":"nuit" pour le style choisi le 24/12 : encrage + trait fin), decor.py et plans.py sont relus
 python3 salon.py DOSSIER style         met en style encre + trames les images calculées
 Tonton = double de Kévin (perso validé) sans casquette, avec moustache et pull bordeaux. Avec "buche":1, sert aussi à la vidéo de la bûche (../buche3d). Mamie : on ne voit que son bras (même corps, hors champ)."""
 import sys,os,json,time as _t,math,pickle; ICI0=os.path.dirname(os.path.abspath(__file__)); D3=ICI0+'/../3d'; ARG=sys.argv[1:]; DOS=os.path.abspath(ARG[0]); os.makedirs(DOS,exist_ok=True)
@@ -11,12 +11,16 @@ def ecran(im,pp,cc,n):
     from telephone import Telephone; t=Telephone.__new__(Telephone); t.M=np.array(cc['tel']); k=int(n[1:]); c=cv2.imread(ICI0+'/cap/carte-lyon.png')
     if k<4: q=cv2.imread(ICI0+'/cap/demarrage.png'); h=int(q.shape[1]*c.shape[0]/c.shape[1]); f=np.zeros((h,q.shape[1],3),np.uint8)+q[2:3,2:3]; y=(h-q.shape[0])//2; f[y:y+q.shape[0]]=q; c=f
     t.cap=c; return t.coller(np.clip(im,0,1).astype(np.float32),pp['Object Index'],cc,1080,1920)
+def eclaire(pp,cc,g=1.3,li=(-.45,.95,.55)):
+    """style « encrage » dans le salon : lumière plus de face et peau un peu plus claire, sinon la tête baissée est dans l'ombre"""
+    if not cc.get('encrage') or not cc.get('persos'): return
+    R=cc['cam'][:3,:3]; cc.setdefault('lumiere',li[0]*R[:,0]+li[1]*R[:,2]+A(0,0,li[2])); i=np.round(pp['Object Index']); m=((i>=10)&(i<30)&(i%10<=1))[...,None]; c=pp['Combined'].copy(); c[...,:3]=np.where(m,c[...,:3]*g,c[...,:3]); pp['Combined']=c
 if 'style' in ARG:
     st=style(1080,1920,SEUIL)
     for f in sorted(os.listdir(DOS)):
         n=f[:-4]
         if not f.endswith('.pkl') or (os.path.exists(FIC(n,'jpg')) and os.path.getmtime(FIC(n,'jpg'))>os.path.getmtime(FIC(n,'pkl'))): continue
-        cc=pickle.load(open(FIC(n,'pkl'),'rb')); pp=st.load(FIC(n,'exr')); im=st.grade(pp,cc,sum(map(ord,n))%50); im=ecran(im,pp,cc,n) if 'tel' in cc else im; cv2.imwrite(FIC(n,'jpg'),np.uint8(np.clip(im,0,1)*255+.5)[...,::-1],[1,96]); print('STYLE',n,flush=True)
+        cc=pickle.load(open(FIC(n,'pkl'),'rb')); pp=st.load(FIC(n,'exr')); eclaire(pp,cc); im=st.grade(pp,cc,sum(map(ord,n))%50); im=ecran(im,pp,cc,n) if 'tel' in cc else im; cv2.imwrite(FIC(n,'jpg'),np.uint8(np.clip(im,0,1)*255+.5)[...,::-1],[1,96]); print('STYLE',n,flush=True)
     sys.exit()
 import importlib; import kevin as KV; import coiffures as K,accessoires as AC
 @AC.acc
@@ -30,7 +34,15 @@ for o in list(bpy.data.objects):                                                
     if o.type not in('CAMERA','LIGHT') and o is not s.E.ball: bpy.data.objects.remove(o)
 s.sun.data.energy=0; s.sun2.data.energy=0
 M=perso('mehdi',1); GAR=__import__('garcons'); T=GAR.Perso(dict(TONTON,bras='v2'),2) if hasattr(GAR,'Perso') else None
-P_=dict(m=M,t=T); print('persos chargés',round(_t.time()-t0,1),flush=True)
+P_=dict(m=M,t=T); import encrage
+def _garde(q):
+    o=q.pose                                                                                 # le style a besoin de l'expression du perso posé (traits d'encre)
+    def pose(P,*a,**k):
+        if P.get('face'): q.face_=P['face']
+        return o(P,*a,**k)
+    q.pose=pose
+[_garde(q) for q in (M,T)]
+print('persos chargés',round(_t.time()-t0,1),flush=True)
 DEC=[]
 def bati():
     """reconstruit le décor à partir de decor.py"""
@@ -54,7 +66,7 @@ while True:
             exec(open(ICI0+'/plans.py').read(),globals()); exec(open(ICI0+'/../buche3d/plans.py').read(),globals()) if J.get('buche') else None; w=J.get('w',360); s.S.cycles.samples=J.get('ech',6)
             for p in J['plans']:
                 if J.get('saute') and os.path.exists(FIC(p,'pkl')): continue
-                t=_t.time(); v=(plan2 if p[0].isupper() else plan)(p[0],int(p[1:])); s.camera(tuple(v['cam']),tuple(v['to']),v['lens'],v.get('roulis',0)); cc=s.render(FIC(p,'exr'),w,w*16//9); cc.update(focus=v['focus'],petit=v.get('petit',0.),lisse=0.); cc.update(tel=v['tel']) if 'tel' in v else None; pickle.dump(cc,open(FIC(p,'pkl'),'wb')); print('DESSIN',p,round(_t.time()-t,1),flush=True)
+                t=_t.time(); v=(plan2 if p[0].isupper() else plan)(p[0],int(p[1:])); s.camera(tuple(v['cam']),tuple(v['to']),v['lens'],v.get('roulis',0)); cc=s.render(FIC(p,'exr'),w,w*16//9); cc.update(focus=v['focus'],petit=v.get('petit',0.),lisse=0.); cc.update(tel=v['tel']) if 'tel' in v else None; cc.update(recul=float(np.linalg.norm(A(*v['cam'])-A(*v['to']))),encrage=dict(scene=v.get('scene',J['encrage'])),persos=[encrage.infos(q,getattr(q,'face_',None)) for q in (M,T) if getattr(q,'on',True) and hasattr(q,'face_')]) if J.get('encrage') else None; pickle.dump(cc,open(FIC(p,'pkl'),'wb')); print('DESSIN',p,round(_t.time()-t,1),flush=True)
             open(DOS+'/fait','w').write('ok')
         except Exception as e: import traceback; traceback.print_exc(); open(DOS+'/fait','w').write('ERREUR '+repr(e))
     _t.sleep(.2)

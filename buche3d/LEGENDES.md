@@ -1,6 +1,9 @@
-# La bûche en 3D : vendredi 25/12 à 13 h, seulement après le « go » de Kilyan (ni wallah ni zarma)
-Vidéo : `media/footzone-buche-3d-25-12-v2.mp4`. Couverture : `media/footzone-buche-3d-couverture.jpg` (= la dernière image). Commit de `media` : `52049917825707cd6b9962b9fd713533c36920e2`.
-**v2 (23/12, 22 h 50)** : course refaite (bras entiers, trot, cordons sur le tissu). La v1 est refusée, ne pas la publier. Plans table (A) et canapé (B) : petit bout de manche qui dépasse à côté du poignet, à recalculer si Kilyan le demande.
+# La bûche en 3D : vendredi 25/12 à 13 h (ni wallah ni zarma)
+Consigne de Kilyan (24/12, 15 h 50) : v3 si elle est validée avant le 25/12 à 11 h, sinon « go » pour la v2 à 13 h sur Insta et Facebook.
+
+- **v3** (dernier style : encrage moyen, trait fin ; poignets propres, ventre rond, nouveau trot) : `media/footzone-buche-3d-25-12-v3.mp4` + `media/footzone-buche-3d-couverture-v3.jpg`, commit de `media` `76c1efcedd1df6709d1008a3dc94f9ef02db9cdf`.
+- **v2** : `media/footzone-buche-3d-25-12-v2.mp4` + `media/footzone-buche-3d-couverture.jpg`, commit de `media` `52049917825707cd6b9962b9fd713533c36920e2`.
+- Refaire les images : `salon.py DOSSIER --atelier` avec `"buche":1,"encrage":"nuit"`. Pour le ventre bien rond des plans B, demander d'abord un dessin `A2` dans le même lancement, puis les `B`.
 
 ## TikTok (publié par Kilyan)
 Trois bûches, une dinde entière, et ton ventre a maintenant sa propre adresse postale, frère 😭
