@@ -174,3 +174,8 @@ Les maillots à manches courtes ne changent pas.
 - Moustache en poils : `commun4.suit_la_levre`, elle suit la lèvre dans toutes les expressions.
 - Short clair : `encrage.py` adoucit tout seul la bande d'ombre entre les jambes (elle ressemblait à une tache).
 - Motif de manche : utiliser `ourlet(x,y,z)` (commun3) et non `TE.manche` pour les bords, sinon la doublure se mélange au revers.
+
+## PHOTO DES 22 PERSOS (24/12, EN ATTENTE de l'avis de Kilyan)
+- `persos/groupe4/groupe22.jpg`, style normal. Visages détendus, deux sérieux seulement (Moussa, Rayan) ; Aminata au 2e rang, Samira au 3e, Inès devant.
+- Outil : `python3 groupe22.py rang R 2300` (R = 1 à 4, un programme par rang), puis `python3 groupe22.py style SORTIE.jpg`. Lumière de face (`lumiere`) pour des visages plus doux.
+- Les planches de Bilal et Ravi datent d'avant la main au repos corrigée (la photo des 22 a la bonne main).
