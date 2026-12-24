@@ -1,6 +1,6 @@
 """Enzo, le blessé imaginaire : mulet moderne décoloré, genouillère, n° 3."""
 from commun import *
-PERSO=dict(cle='enzo',longueurs=('nuque',),nom='Enzo, le blessé imaginaire',age=21,taille=1.77,yeux='enzo',
+PERSO=dict(cle='enzo',longueurs=('nuque',),souplesse=.35,nom='Enzo, le blessé imaginaire',age=21,taille=1.77,yeux='enzo',
     skin='#dfa883',lip='#bd6a60',hc='#4a3020',blush=.42,hair='mulet_moderne',levres=1.08,
     machoire=dict(gw=.775,gz=-.46,cz=-1.275,ov=(1.9,1.62),k=.09,ka=.30,ment=.165,ang=-.95,ecart=.355,joue=(.96,.94,.05),nez=dict(l=.035,w=.88,p=.030,pt=.84,b=.0,r=.90,u=.030)),tete=(.965,1.0,1.025),
     sourcil=(.92,.005),sourcil_l=1.02,repos=dict(bi=.030,bo=-.012,cl=-.006),oreille=.98,

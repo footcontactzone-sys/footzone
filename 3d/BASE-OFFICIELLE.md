@@ -129,6 +129,7 @@ Les maillots à manches courtes ne changent pas.
 - Refaire l'essai : `python3 essai_encrage.py calcul`, puis `python3 essai_encrage.py planche encrage_essai.jpg`.
 
 ## Trait FIN (-50 %) : CHOISI PAR KILYAN LE 24/12, 11 h 49. OBLIGATOIRE AVEC L'ENCRAGE MOYEN POUR TOUTES LES PROCHAINES VIDÉOS
+- Validé en mouvement par Kilyan le 24/12, 13 h 01.
 - **Réglage** : contour de 3 pixels en moyenne en 1080p (6 avant), jamais moins de 2, même de loin ou dans une foule. Ballon et téléphone : même trait.
 - **Automatique** : il se met tout seul dès que `cc['encrage']` existe. Rien à ajouter dans les scripts. `cc['trait']=None` : ancien contour.
 - **Règles** : plus épais côté ombre, plus fin côté lumière ; visage, plis et doigts toujours plus fins que le contour ; noir teinté par la matière d'à côté ; liserés rose et vert discrets.
@@ -136,3 +137,12 @@ Les maillots à manches courtes ne changent pas.
 - **Cordons du sweat** : ils ne rentrent plus dans le tissu pendant la marche (`mouvements/geste.py`).
 - **Vidéos déjà finies** : ne pas les recalculer. Sans `encrage`, l'ancien style reste identique.
 - Où : `trait.py`. Comparaison du choix : `trait_essai.jpg`. Refaire le contrôle : `python3 essai_marche.py calcul`, puis `python3 essai_marche.py style SORTIE.mp4`.
+
+## CHEVEUX QUI NE REBONDISSENT PLUS, OMBRES DU JOGGING (24/12, 13 h 01, demande de Kilyan ; test en attente de son avis)
+- **Cause du rebond** : le réglage « cheveux » de `mouvement.py` était à son maximum dès la marche ; toute la coiffure se décalait de 1,7 cm.
+- **Courts, bouclés, dégradés, rasés, tresses plaquées, casquette, voile** : fixés au crâne. En sprint ou en saut, seules les pointes des boucles bougent (moins de 0,3 cm).
+- **Locks, tresses longues, queue-de-cheval, nuque longue** : racine fixe, les longueurs suivent en douceur (2 cm au plus), sans rebond. Fiche du perso : `longueurs=(noms)`, `souplesse` (plus court = plus petit), `racine` (queue-de-cheval).
+- **Contrôle OBLIGATOIRE** pour chaque nouveau perso et avant un rendu où un perso marche ou court : `python3 verif_cheveux.py [cle]`. Les 17 persos validés sont OK en marche, trot et sprint.
+- **Jogging et short** (`encrage.py`, fonction `jambes`) : une seule bande d'ombre par jambe, de la hanche à la cheville, qui suit l'axe de la jambe. Chaussures en aplat.
+- **Trous entre les locks** : le décor n'y clignote plus (`encrage.py`, fonction `bouche`). Cordons fins : plus de pointillés.
+- Test : `mouvements/essai_cheveux_jogging.mp4`. Vidéos déjà finies : ne pas les recalculer.

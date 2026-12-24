@@ -35,7 +35,8 @@ def poser(m,s,E,N,p,c,idx,hero,char,TT,MI):
     lieu=ss(.18,.42,cv2.GaussianBlur(cv2.dilate((I>.35).astype(np.uint8),np.ones((5,5),np.uint8)).astype(np.float32),(0,0),2*u)); mo_=(1-.36*cote)*vit; ou=(np.abs(sd)<1)&(lieu>.9); mo_=mo_/(float(mo_[ou].mean()) if ou.sum()>40 else 1.); la=np.maximum(W0*f0*mo_,1.0*u)          # en moyenne, exactement l'épaisseur demandée
     ex=cl(la-np.abs(sd+.15*la)+.5)*lieu
     # traits intérieurs : même axe que l'ancien, toujours plus fins que le contour
-    ki=k&(np.abs(sd)>W0*.9+1.2*u)&(sd>0); D=cv2.distanceTransform((~ki).astype(np.uint8),cv2.DIST_L2,5); D=cv2.GaussianBlur(np.minimum(D,40),(0,0),.8*u); li=np.minimum(hw,W0*1.1)*f0*(DEDANS+(VISAGE-DEDANS)*cl(peau*1.6))*(.88+.34*omb)*vit; li=np.maximum(li,.50*u); inn=cl(li-D+.75)*(sd>-1)
+    ki=k&(np.abs(sd)>W0*.9+1.2*u)&(sd>0); ob=((k10>=5)&(per>0)).astype(np.uint8); r_=2*int(round(3.5*u))+1; fil=(ob>0)&(cv2.morphologyEx(ob,cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(r_,r_)))==0); ki=ki&~fil          # cordon trop fin pour deux bords : jamais de trait au milieu
+    D=cv2.distanceTransform((~ki).astype(np.uint8),cv2.DIST_L2,5); D=cv2.GaussianBlur(np.minimum(D,40),(0,0),.8*u); li=np.minimum(hw,W0*1.1)*f0*(DEDANS+(VISAGE-DEDANS)*cl(peau*1.6))*(.88+.34*omb)*vit; li=np.maximum(li,.50*u); inn=cl(li-D+.75)*(sd>-1)
     bord=ss(-.02,.02,ex-inn).astype(np.float32); bord=np.maximum(bord,ss(.02,.2,ex)); zone=cv2.GaussianBlur(cv2.dilate(per,np.ones((27,27),np.uint8)).astype(np.float32),(0,0),1.5); A=np.maximum(ex,inn)*zone+I*(1-zone)*(1-ss(.2,.6,zone)); c.setdefault('mesure_trait',{})['t']=dict(ancien=2*W0,contour=2*float(np.mean(la[(np.abs(sd)<1)&(lieu>.9)])),dedans=2*float(np.mean(li[ki])) if ki.any() else 0)
     fin=cl(f0/.5*.5+.62,.80,1.)                                                   # un trait très fin reste lisible
     A=A.astype(np.float32); al=A*(.93*bord+.90*(1-bord)*fin)

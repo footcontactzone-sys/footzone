@@ -5,7 +5,7 @@ PERSO=dict(cle='linh',nom="Linh, l'ailière",age=20,taille=1.60,skin='#ecc3a0',l
     visage=dict(wx=(.07,.255,.420,.585,.722,.822,.862,.888,.900),joue=(.462,-.62,-.360,.300,.262,.245),menton=(0.,-.765,-1.005,.190,.108,.105),
         ex=.390,el=.386,hu=.082,hb=.072,tilt=.052,ir=.106,irz=.004,nez=dict(p=-.022,l=-.018,w=1.12,r=.92,c=.020,dos=.86),lz=-.655,lw=.166,lh=.054,lb=.076,lp=.9,sourire=.022,bz0=.246,bfin=.232,barc=.040,bep=.027,bx=(.185,.655),encre='#07040c',trait=1.22,monte=.004,irc=('#3a2013','#140a06')),
     type='maillot',top='#f2f4f8',topd='#e0457b',pants='#e0457b',shoe='#5ad1e6',sole='#2a1430',sw='#2a1430',lacets='#ffffff',chaussettes='#f2f4f8',col='#e0457b',ep_col=.070,
-    carrure=dict(ep=.78,tx=.83,ta=.78,ha=.93,ty=.88,br=.72,cu=.88,buste=.07),main=.88,pied=.90,racines=racines(F,.012,.70),longueurs=('meches',),accessoires=[],decals=[],expression='contente')
+    carrure=dict(ep=.78,tx=.83,ta=.78,ha=.93,ty=.88,br=.72,cu=.88,buste=.07),main=.88,pied=.90,racines=racines(F,.012,.70),longueurs=('meches',),souplesse=.45,accessoires=[],decals=[],expression='contente')
 @K.coiffe
 def coupe_loup(s,ch,n,I,rng,c):
     """couches courtes sur le dessus, frange rideau ouverte au milieu, pointes légères qui rebiquent, nuque plus longue ; mèches fines"""

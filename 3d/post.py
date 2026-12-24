@@ -79,6 +79,7 @@ def paste(img,L,cx,cy,w,a=1.):
 def grade(p,c,i):
     """image 3D -> style. i = n° d'image dessinée (sert à faire vivre le trait)"""
     p=plats(dict(p))
+    if c.get('encrage'): import encrage; p=encrage.bouche(p)
     A=up(cl(p['Combined'][...,3])); rgb=np.maximum(up(p['Combined'][...,:3]),0); alb=np.maximum(up(p['Diffuse Color'][...,:3]),0); em=np.maximum(up(p['Emission'][...,:3]),0); z=up(np.minimum(p['Depth'],900),cv2.INTER_LINEAR); idx=up(p['Object Index'],cv2.INTER_NEAREST).round()
     char=((idx>=10)&(idx<30)).astype(np.float32); char=cv2.GaussianBlur(char,(0,0),1.3); ball=(idx==97).astype(np.float32); hero=np.maximum(char,ball)
     lit=np.maximum(rgb-em,0)

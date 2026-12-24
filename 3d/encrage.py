@@ -27,6 +27,22 @@ def traits(f):
     if g('ll')>.4: L+=[n((.60,-.02),(.70,.01),(.79,.06))]                                                                        # coin de l'oeil qui rit
     if g('fur')>=.6 and len(L)<4: L+=[n((.52,-.36),(.60,-.44),(.65,-.54))]                                                       # joue
     return L[:4]
+def bouche(p):
+    """petits trous entre les mèches ou les locks : on n'y voit plus le décor clignoter, ils prennent la matière du cheveu voisin"""
+    from scipy.ndimage import distance_transform_edt as edt
+    I=np.round(p['Object Index']); h=I.shape[0]; per=(I>=10)&(I<90); ch=per&(I%10==2); n,lb,sta,_=cv2.connectedComponentsWithStats((~per).astype(np.uint8),connectivity=4); T=[]
+    for j in range(1,n):
+        if sta[j,4]>(h*.012)**2: continue
+        x,y,a,b=sta[j,:4]; s=np.s_[max(0,y-2):y+b+2,max(0,x-2):x+a+2]; m=lb[s]==j; r=(cv2.dilate(m.astype(np.uint8),np.ones((3,3),np.uint8))>0)&~m
+        if ch[s][r].mean()>.6: T.append(j)
+    lu=(ch&(p['Emission'][...,:3].sum(-1)>.01)&(cv2.erode(per.astype(np.uint8),np.ones((5,5),np.uint8))>0)) if 'Emission' in p else np.zeros_like(ch)          # trou plus petit qu'un pixel : une fenêtre allumée y perce encore
+    if not T and not lu.any(): return p
+    K=np.ones((3,3),np.uint8); t=np.isin(lb,T)|lu; so=(cv2.erode(ch.astype(np.uint8),K)>0)&~(cv2.dilate(t.astype(np.uint8),np.ones((9,9),np.uint8))>0); t=cv2.dilate(t.astype(np.uint8),np.ones((5,5),np.uint8))>0          # on repart d'un cheveu loin du trou : le bord du trou a déjà pris la couleur du décor
+    if not so.any(): return p
+    j=edt(~so,return_distances=False,return_indices=True); q=dict(p)
+    for k,v in p.items():
+        if isinstance(v,np.ndarray) and v.shape[:2]==I.shape: v=v.copy(); v[t]=v[j[0][t],j[1][t]]; q[k]=v
+    return q
 def reglage(E,q=None):
     """choix de Kilyan (24/12) : moyen partout ; léger pour le calme, le jour, les filles et les jeunes ; fort seulement sur une punchline ou une tension de 1 à 2 s"""
     sc=E.get('scene','nuit'); d=E.get('dosage') or dict(calme='leger',jour='leger',tension='fort',punchline='fort').get(sc,'moyen')
@@ -37,6 +53,17 @@ def grande_forme(F,M,sg,garde):
     M=M.astype(np.float32); G=cv2.GaussianBlur(np.float32(F)*M,(0,0),sg)/np.maximum(cv2.GaussianBlur(M,(0,0),sg),.05)*M; b=(G>.5).astype(np.uint8); n,lb,sta,_=cv2.connectedComponentsWithStats(b)
     if n<2: return np.zeros_like(G)
     s=sta[1:,4]; ok=np.r_[False,s>=max(garde*s.max(),1.5*sg*sg)]; z_=cv2.dilate(ok[lb].astype(np.uint8),np.ones((5,5),np.uint8)); return ss(.44,.56,G)*z_
+def jambes(P,OS,Lu,k,carte,tissu,se):
+    """pantalon, short : une seule bande d'ombre par jambe, dessinée d'après l'axe de la jambe (hanche, genou, cheville) et non d'après les plis. Elle glisse doucement avec la jambe, elle ne saute pas d'un pas à l'autre."""
+    if not tissu.any(): return None
+    Lh=Lu*A(1,1,0); Lh=Lh/(np.linalg.norm(Lh)+1e-6)                               # lumière à plat : la bande garde la même largeur de la hanche à la cheville, même genou plié
+    S={n:(M[:3,:3]@a+M[:3,3],M[:3,:3]@b+M[:3,3]) for n,M,a,b,r in OS}; best=np.full(len(P),9.); nl=np.zeros(len(P)); haut=np.zeros(len(P))
+    for sd in(-1,1):
+        H,K=S['cuisse%d'%sd]; K2,C=S['tibia%d'%sd]; w=np.zeros(len(P)); c=np.zeros((len(P),3)); ax=np.zeros((len(P),3)); dm=np.full(len(P),9.); tt=np.zeros(len(P))
+        for a,b,l0 in((H,K,0.),(K2,C,1.)):
+            e=b-a; t=np.clip((P-a)@e/(e@e),0,1); p=a+np.outer(t,e); d=np.linalg.norm(P-p,axis=1)/k; v=np.exp(-(d/.16)**2/2)+1e-9; c+=p*v[:,None]; ax+=np.outer(v,e/np.linalg.norm(e)); w+=v; tt=np.where(d<dm,l0+t,tt); dm=np.minimum(dm,d)
+        n=P-c/w[:,None]; n/=np.linalg.norm(n,axis=1)[:,None]+1e-6; i=dm<best; best=np.where(i,dm,best); ax/=np.linalg.norm(ax,axis=1)[:,None]+1e-9; Lp=Lh-ax*(ax@Lh)[:,None]; Lp/=np.linalg.norm(Lp,axis=1)[:,None]+1e-6; n=n-ax*(n*ax).sum(1)[:,None]; n/=np.linalg.norm(n,axis=1)[:,None]+1e-6; nl=np.where(i,(n*Lp).sum(1),nl); haut=np.where(i,tt,haut)
+    pres=(best<.75)&(haut<1.99)&(haut>.02); z_=tissu&(carte(pres.astype(float),1.)>.5); f=carte(nl,2.); h=carte(haut,2.); return ss(.20,.12,f-(se-.10)*.6)*ss(.10,.32,h),z_
 def propre(o,mini):
     """enlève les miettes d'ombre et bouche les petits trous : une ombre d'un seul tenant"""
     for inv in(0,1):
@@ -72,8 +99,11 @@ def poser(m,s0,s,p,c,idx,hero,oeil):
         for nb,Mo,a,b,r in q['os']:
             if nb[:4] in('bras','avan'): a_,b_=[Mo[:3,:3]@v_+Mo[:3,3] for v_ in(a,b)]; e=b_-a_; t=np.clip((P-a_)@e/(e@e),0,1); da=np.minimum(da,np.linalg.norm(P-a_-np.outer(t,e),axis=1)/k)
         tronc=ss(.42,.56,carte(da,1.)); haut=ss(5.7,6.5,zb)*ss(8.05,7.55,zb)          # haut du corps : l'ombre sous le bras, pas les plis du ventre ni l'ombre de la tête sur l'épaule
+        jambe=jambes(P,q['os'],Lu,k,carte,ti&(kk!=4),se)
         for g__,ga in((mm&(kk==4),.85),(ti&(kk!=4),.35)):                               # vêtements : une grande forme simple sous le bras
+            if ga!=.85 and jambe is not None: g__=g__&~jambe[1]
             if g__.any(): omb=np.where(g__,grande_forme(np.maximum(ss(sv+.12,sv-.12,g_),port)*(haut if ga==.85 else 1),g__*(tronc>.5) if ga==.85 else g__,tp*(.20-.10*gros),ga),omb)
+        if jambe is not None: omb=np.where(jambe[1],jambe[0],omb); omb=np.where(ti&(kk!=4)&~jambe[1]&(carte(np.array([1. if v<0 else 0. for v in (P@np.linalg.inv(q['os'][2][1])[2,:3]+np.linalg.inv(q['os'][2][1])[2,3]-4.9)]),1.)>.5),0,omb)          # chaussures : aplat, pas d'ombre qui saute
         omb=propre(omb,(W//90)**2*(1.+6*gros)); prof=np.maximum(ss(se-.16,se-.52,g_),port*ss(se+.35,se-.05,g_))*mm
         # repère accroché au perso, pixel par pixel (seulement où il y a un motif)
         zone=mm&((prof>.02)|((g_<se+D['bande']+.02)&(g_>se-.05)))&(moy>0)&~ch

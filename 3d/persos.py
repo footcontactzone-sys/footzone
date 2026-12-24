@@ -560,15 +560,15 @@ class Char:
         if 'cheveux' in lag:                                                       # cheveux : léger retard sur la tête
             d=np.linalg.inv(np.array(HD)[:3,:3])@np.asarray(lag['cheveux'])
             for o in s.face.parts:
-                if 'curls' in o.name or 'braids' in o.name:
-                    if not hasattr(s,'chv'): v=getv(o).astype(float); s.chv=(v,ss1(.95,1.55,np.linalg.norm(v-A(0,.05,0),axis=1)) if 'curls' in o.name else ss1(.50,-.05,v[:,2])*ss1(.6,1.0,v[:,1]))
+                if 'curls' in o.name:                                                # pointes des boucles seulement ; tresses plaquées, courts, casquette, voile : fixes
+                    if not hasattr(s,'chv'): v=getv(o).astype(float); s.chv=(v,ss1(1.22,1.60,np.linalg.norm(v-A(0,.05,0),axis=1)))
                     setv(o,s.chv[0]+s.chv[1][:,None]*d)
         if 'longueurs' in lag:                                                     # locks, nuque du mulet : les pointes suivent avec un retard, sans rentrer dans le crâne
-            d=np.linalg.inv(np.array(HD)[:3,:3])@np.asarray(lag['longueurs'])
+            d=np.linalg.inv(np.array(HD)[:3,:3])@(np.asarray(lag['longueurs'])*A(1,1,.35))*s.c.get('souplesse',1.)          # peu de haut en bas : pas de rebond
             for o in s.face.parts:
                 if not any(o.name.split('.')[0].endswith(k) for k in s.c['longueurs']): continue
                 s.lg_=getattr(s,'lg_',{})
-                if o.name not in s.lg_: v=getv(o).astype(float); s.lg_[o.name]=(v,ss1(.55,-1.05,v[:,2])**1.3,np.linalg.norm((v-A(0,.06,.12))/A(1.,1.06,1.05),axis=1))
+                if o.name not in s.lg_: v=getv(o).astype(float); s.lg_[o.name]=(v,ss1(.20,-1.05,v[:,2])**1.2 if 'racine' not in s.c else ss1(*s.c['racine'][1],np.linalg.norm(v-A(*s.c['racine'][0]),axis=1))*ss1(1.15,1.45,np.linalg.norm(v-A(0,.05,0),axis=1)),np.linalg.norm((v-A(0,.06,.12))/A(1.,1.06,1.05),axis=1))
                 v,w,r0=s.lg_[o.name]; q=v+w[:,None]*d; c0=A(0,.06,.12); R0=A(1.,1.06,1.05); e=(q-c0)/R0; r1=np.linalg.norm(e,axis=1); m=(r1<np.minimum(r0,1.03))&(q[:,2]>-.55); q[m]=c0+e[m]*(np.minimum(r0,1.03)/np.maximum(r1,1e-6))[m][:,None]*R0; setv(o,q)
         s.H0=np.array(HD); s.Mx_=(Mx['neck'],Mx['chest']); s.peau_tete()
         if hasattr(s.face,'paup'): s.face.suite()

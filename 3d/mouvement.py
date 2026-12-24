@@ -97,7 +97,8 @@ class Acteur:
         if any('bidon_' in q for q in ch.skinned): d['bidon']=w('chest',(0,-.9,6.4))
         for sd in(-1,1): d['manche',sd]=w(('up',sd),J['s',sd]+(J['e',sd]-J['s',sd])*(.65 if ch.c['type']!='sweat' else 1.)); d['jambe',sd]=w(('th',sd) if ch.c['type']!='sweat' else ('sh',sd),(sd*.5,0,3.55) if ch.c['type']!='sweat' else (sd*.5,0,1.7))
         return d
-    REG=dict(longueurs=(11.,.26,1.7,.34),bidon=(15.,.30,1.2,.10),capuche=(13,.42,1.8,.30),cord=(10.5,.24,2.2,.42),ourlet=(12,.40,2.0,.24),cheveux=(17,.40,1.6,.085),manche=(15,.45,1.8,.13),jambe=(14,.45,1.7,.15))
+    REG=dict(longueurs=(10.,1.,.6,.20),          # locks, tresses longues, queue : suivent en douceur et s'arrêtent vite (amorti plein, aucun rebond)
+        bidon=(15.,.30,1.2,.10),capuche=(13,.42,1.8,.30),cord=(10.5,.24,2.2,.42),ourlet=(12,.40,2.0,.24),cheveux=(17,.40,1.6,.085),manche=(15,.45,1.8,.13),jambe=(14,.45,1.7,.15))
     def simule(s,t0,t1,cles):
         """-> {t: {nom: décalage monde}}"""
         X=V=None; out={}; dt=1/240; n=int(round((t1-t0)/12/dt)); An=[]; ts=t0+np.arange(n+1)*dt*12
@@ -107,7 +108,7 @@ class Acteur:
             a=Q(t); va=(a-pa)/dt if i else np.zeros_like(a); pa=a
             if i==0: v=va
             acc=w0*w0*(a-x)-2*ze*w0*(v-va)-air*v; v=v+acc*dt; x=x+v*dt
-            while j<len(cles) and cles[j]<=t+1e-6: o=x-a; L=np.linalg.norm(o,axis=1,keepdims=True); o=o/np.maximum(L,1e-9)*mx*np.tanh(L/mx); out[cles[j]]={k:o[m] for m,k in enumerate(N)}; j+=1
+            while j<len(cles) and cles[j]<=t+1e-6: o=x-a; L=np.linalg.norm(o,axis=1,keepdims=True); o=o/np.maximum(L,1e-9)*mx*np.tanh(L/mx); out[cles[j]]={k:o[m] for m,k in enumerate(N)}; h_=N.index('cheveux'); vt=va[h_]; vif=float(ss1(17.,25.,math.hypot(vt[0],vt[1],2.2*vt[2]))); out[cles[j]]['cheveux']=o[h_]*vif*.24; j+=1          # cheveux courts : fixés au crâne ; à peine les pointes en sprint ou en saut
         return out
 def points_pied(ch,sd,P):
     """sommets monde de la chaussure pour une pose"""
