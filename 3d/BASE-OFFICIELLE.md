@@ -159,3 +159,6 @@ Les maillots à manches courtes ne changent pas.
 - Visages des 5 validés par Kilyan le 24/12 à 15 h 50, ainsi que les coiffures de Bilal et Ravi.
 - Coiffures refaites de Hugo, Mathis et Wei : `persos/groupe4/coiffures4.jpg`, EN ATTENTE de son avis. Pas de planche complète de ces trois-là avant son accord.
 - Bord des cheveux jamais droit (golfes aux tempes) : `persos/groupe4/commun4.py`, pour éviter l'effet casque ou bonnet.
+- Planches complètes de Bilal (`bilal.jpg`) et Ravi (`ravi.jpg`) dans `persos/groupe4/`, EN ATTENTE de l'avis de Kilyan. Outil : `planches4.py` (style normal).
+- Tenues : Bilal n° 17, moitié crème moitié noir, éclair vermillon ; Ravi n° 6, vert olive, facettes crème, traits safran. Aucun logo.
+- Moustache en poils : `commun4.suit_la_levre`, elle suit la lèvre dans toutes les expressions.

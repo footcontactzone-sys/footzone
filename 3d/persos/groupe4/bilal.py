@@ -3,7 +3,7 @@ from commun4 import *
 PERSO=dict(cle='bilal',nom='Bilal, le dribbleur',age=21,taille=1.67,yeux='bilal',skin='#c0905f',lip='#ab6153',hc='#0f0b0a',blush=.26,hair='ondules_taper',levres=1.10,cou_z=-.08,
     machoire=dict(gw=.765,gz=-.40,cz=-1.225,ov=(1.9,1.60),k=.09,ka=.30,ment=.158,ang=-.92,ecart=.370,joue=(1.04,.98,.06),nez=dict(fond=1,l=.024,w=.90,p=.030,pt=.96,b=.034,r=.90,ar=.050)),tete=(.970,1.0,.985),
     sourcil=(.86,.026),sourcil_l=1.06,repos=dict(ba=.35,bi=-.008,bo=.020,cl=.006,cr=.030),oreille=1.02,
-    fondu=dict(ligne=([-1.2,-.55,-.30,.05,.30,.60,.90,1.2],[.64,.62,.60,.58,.50,.28,.10,.02]),lf=.64,w=.58,yt=-.50,dt=.12,net=.05,irr=.02,co=-.09),barbe=dict(d=.55,vol=.0,h=-1.2,patte=.0,mou=.70),
+    fondu=dict(ligne=([-1.2,-.55,-.30,.05,.30,.60,.90,1.2],[.64,.62,.60,.58,.33,.02,-.20,-.27]),lf=.64,w=.58,yt=-.50,dt=.12,net=.05,irr=.02,co=-.09),barbe=dict(d=.55,vol=.0,h=-1.2,patte=.0,mou=.70),
     type='maillot',top='#f3ead8',topd='#17171c',pants='#17171c',shoe='#ff4a2b',sole='#17171c',sw='#17171c',lacets='#f3ead8',chaussettes='#f3ead8',col='#17171c',ep_col=.064,cou=.270,coup=.315,
     carrure=dict(ep=.93,tx=.90,ta=.88,ha=.95,ty=.92,br=.90,cu=1.0),accessoires=[('sous_manche',),('sous_short',),('doublure',),('numero',17,'#ff4a2b'),('poignets',('#ff4a2b','#17171c'))],decals=[],expression='neutre')
 @K.coiffe
@@ -24,7 +24,7 @@ def ondules_taper(s,ch,n,I,rng,c):
         x=rng.uniform(-.235,.235); a=abs(x)
         if a<.018: continue
         z=-.600-.55*a**1.5+rng.normal(0,.011); q=v[m][t_.query([x,z],k=4)[1]].mean(0); D=unit(A(np.sign(x)*(.45+1.6*a),-.05,-1.)); l=rng.uniform(.045,.075); u=np.linspace(0,1,5); X=q+A(0,-.004,0)+np.outer(u*l,D)+np.outer(np.sin(u*2.4)*.008,A(0,-1,0)); w=rng.uniform(.0045,.0075); M.append((X,w*.6*(1.05-u),w*(1.05-u),A(0,-1,0),T[i%3]))
-    return [dessous4(s,n,I,BO,'#0b0807',.030,.40),teintees(L,n+'meches',I+2,rough=.38,spec=.55,M=5,fin=True),teintees(M,n+'poils',I+1,rough=.55,spec=.25,M=4,fin=True)]
+    return [dessous4(s,n,I,BO,'#0b0807',.030,.40),teintees(L,n+'meches',I+2,rough=.38,spec=.55,M=5,fin=True),suit_la_levre(s,teintees(M,n+'poils',I+1,rough=.55,spec=.25,M=4,fin=True),len(M))]
 
 SITU=dict(yaw=.22,hipr=(.02,.05,.05),chest=(.10,-.05,-.06),head=(-.02,.06,-.16),handl=(-1.25,-.75,-1.55),elbl=(-1,.55,-.3),mainl='ouverte',handdl=(-.75,-.45,-.35),handxl=(.3,-.4,.8),handr=(1.20,-.95,-1.30),elbr=(1,.55,-.4),mainr='ouverte',handdr=(.70,-.55,.10),handxr=(-.3,-.4,.8),footl=(-.50,.30,0,0,-.22),footr=(.46,-.95,1.30,.12,.16))
 BALLON=(.52,-1.40)          # sous la semelle droite (repère du perso)
@@ -33,7 +33,7 @@ def haut(x,y,z):
     m=manche4(x,y,z); t=1-m; zz=((z/.62).frac()-.5).abs()*.52-.13; d=x-zz*z.inf(6.55,.05); no=d.sup(0.,.012); a=(((x+z)/.36).frac()-.5).abs().inf(.25,.03); g=(m*x.inf(0.)).max(t*no); return [(g,'#17171c'),(t*no*a*z.inf(6.9,.4),'#24242c'),(t*(1-no)*a*z.inf(6.9,.4),'#e9ddc4'),(t*z.inf(6.52)*d.abs().inf(.062),'#ff4a2b'),(m*(TE.bout(x,y,z)-.90).abs().inf(.045),'#ff4a2b'),(z.inf(5.13),'#ff4a2b')]
 def manche4(x,y,z): return TE.manche(x,y,z)
 def bas(x,y,z):
-    """chaussettes dépareillées : une crème, une noire"""
+    """chaussettes mi-crème, mi-noires"""
     n=x.sup(0.); return [(1-n,'#17171c'),(z.sup(1.80),'#ff4a2b'),((z-1.70).abs().inf(.022),'#ff4a2b'),((z-1.60).abs().inf(.022),'#ff4a2b')]
 def court(x,y,z):
     """short noir, éclair crème sur le côté"""

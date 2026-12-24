@@ -29,3 +29,11 @@ def poignets(s,cols,cote=(-1,)):
     for sd in cote:
         E,W=s.J['e',sd],s.J['w',sd]; u=B.unit(W-E)
         for j,c_ in enumerate(cols): q=.12+.11*j; s.bague(W-u*(q+.052),W-u*(q-.052),(.168,.168),B.mat(s.n+'poign%d%d'%(sd,j),c_,rough=.9),'poign%d'%j,s.I+(7 if j else 5),('fore',sd),.044)
+def suit_la_levre(s,o,n_):
+    """moustache en poils (n_ points par poil x 4) : elle suit la lèvre du haut dans toutes les expressions, sans jamais passer dans la bouche"""
+    base=s.pose; V0=B.getv(o).astype(float).reshape(n_,-1,3); C0=V0.mean(1); R={}
+    def levre(): v=B.getv(s.up).astype(float).reshape(s.NM,-1,3); return v[:,:,0].mean(1),v[:,:,2].max(1)
+    def pose(E):
+        if not R: base(s.expr('neutre')); R['z']=levre()
+        base(E); x,z=levre(); k=(x[-1]-x[0])/(R['z'][0][-1]-R['z'][0][0]); sx=1+.12*(np.clip(k,.6,1.6)-1); dz=np.interp(C0[:,0]*sx,x,z)-np.interp(C0[:,0],*R['z']); dz=.10*np.tanh(dz/.10); X=C0[:,0]*sx; dy=s.S(X,np.clip(C0[:,2]+dz,-1.,-.44))-s.S(C0[:,0],C0[:,2]); v=V0.copy(); v[:,:,0]=X[:,None]+(V0[:,:,0]-C0[:,None,0]); v[:,:,1]+=np.minimum(dy,.05)[:,None]; v[:,:,2]+=dz[:,None]; B.setv(o,v.reshape(-1,3))
+    s.pose=pose; return o
