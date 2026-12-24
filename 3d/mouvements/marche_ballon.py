@@ -11,8 +11,10 @@ def plan(n0,n1,stop=None):
     P=(lambda t:V*t) if stop is None else (lambda t:V*min(t,stop)+(.34*math.sin(min(1.,max(0.,t-stop)/3.2)*math.pi)*math.exp(-max(0,t-stop)*.25) if t>stop else 0.)); Q={-1:[],1:[]}
     for i in range(n0,n1+1):
         sd=1 if i%2==0 else -1; on=PAS*i-1.; fin=on+APPUI
-        if stop is not None and on>stop-1.: continue
-        a=ap(on,fin if stop is None or fin<stop-3.5 else 999.,V*(on)+1.72,sd*.36,cap=sd*.10,att=.20); L=Q[sd]
+        if stop is not None and on>stop-1.:
+            if on-PAS<=stop-1.: a=ap(stop+1.6,999.,P(stop)+.30,sd*.50,cap=sd*.24); L=Q[sd]; t0,D=L[-1]['off'],stop+1.6-L[-1]['off']; a['vol']=[(t0+u*D,P(stop)+f,sd*.45,z,pi,sd*.18) for u,f,z,pi in((.30,-1.5,.46,.70),(.70,-.25,.36,.15))]; L.append(a)          # le pied arrière vient se poser : il s'arrête d'un coup, sur deux jambes
+            continue
+        a=ap(on,fin if stop is None or on+PAS<=stop+.5 and fin<stop+0. else (stop-1. if on<stop-7. else 999.),V*(on)+1.72,sd*.36,cap=sd*.10,att=.20); L=Q[sd]
         if L:
             t0,D=L[-1]['off'],on-L[-1]['off']; a['vol']=[(t0+u*D,P(t0+u*D)+f,sd*g,z,pi,sd*.10) for u,f,g,z,pi in((.22,-2.15,.40,.52,.86),(.50,-.35,.42,.50,.40),(.78,1.22,.40,.24,-.06))]
         L.append(a)

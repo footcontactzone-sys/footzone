@@ -28,13 +28,14 @@ class Geste:
             if k[0]=='+': j=k[1:]; q[j]=tuple(np.asarray(q.get(j,(0,0,0)),float)+np.asarray(v)) if np.ndim(v) else q.get(j,0.)+v; q.pop(k)
         for k,L in s.c.get('mains',{}).items(): q['main'+k]=[m for a,m in L if t>=a-1e-6][-1]
         q['face']=s.visage(t); return s.c['regle'](s,t,q) if 'regle' in s.c else q
-    def simule(s):
+    def simule(s,T=None):
         """tissus, cordons et capuche qui suivent avec un léger retard (à appeler une fois)"""
         from mouvement import Acteur
         class X(Acteur):
             def __init__(z): z.ch=s.p; z.P=lambda t:s.P(max(0.,t) if not s.act else t)
-        s.lag=X().simule(-4,s.n+.2,[float(i) for i in range(s.n)]); return s
+        s.lag=X().simule(-4,s.n+.2,[float(i) for i in(T or range(s.n))]); return s
     def poser(s,t,sc=None):
+        s.p.toe={-1:1.,1:1.}                                                        # oblige à reposer les orteils à plat (la simulation les laissait pliés)
         s.p.pose(dict(s.P(t),lag=s.lag.get(float(t),{}))); s.apres(s,t,sc) if s.apres else None
     def pose_fixe(s,t):
         """rien n'a bougé depuis l'image précédente"""

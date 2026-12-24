@@ -25,3 +25,28 @@ Au ralenti, on voyait deux défauts entre deux images clés : le pied traversait
 - `trot.py` : course normale. Buste à 12° en tout, tête droite, épaules relâchées, mains à demi ouvertes (`'demi'`), visage neutre.
 - `course.sprint(n)` : pour les sprints seulement, buste à 25° au maximum. `course.clip()` ne change pas (vidéos déjà finies).
 - Film : `ALLURE=trot` pour le calcul, puis `python3 course2.py film SORTIE.mp4 lucas` dans `persos/groupe2/`.
+
+## Gestes du quotidien (24/12, EN ATTENTE de l'accord de Kilyan) : 2 s chacun, 12 images par seconde
+Film de contrôle : `gestes_mehdi.mp4`. Testés sur Mehdi seulement ; les autres persos après son accord.
+
+| Fichier | Geste | Ce qui bouge |
+|---|---|---|
+| `marche_ballon.py` | marche normale, ballon sous le bras | jambes, bras libre ; boucle de 12 images (2 pas) |
+| `arret_net.py` | s'arrête d'un coup, se fige, les épaules tombent | jambes jusqu'à l'image 10, puis épaules, buste, tête |
+| `regard_sourire.py` | le regard part, la tête suit, puis il sourit | yeux, tête, bouche ; `clip(sens=-1)` pour l'autre côté |
+| `telephone_poche.py` | sort son téléphone de la poche et le regarde | un bras, tête, yeux |
+| `attente_bras_croises.py` | attend bras croisés, change de jambe d'appui | bassin, buste, regard ; les pieds ne bougent pas |
+
+```python
+from mouvements.geste import Geste
+from mouvements import regard_sourire, telephone_poche
+g = Geste(perso, regard_sourire.clip(), loc=(0,0,0), yaw=0).simule()   # simule : cordons et tissus suivent
+g.poser(t, scene)          # t = image, 0 à 23
+g.pose_fixe(t)             # True : rien n'a bougé, on peut recopier l'image d'avant
+```
+- `loc` et `yaw` placent le perso. Les deux gestes marchés avancent vers le devant (-y) : `loc` = point de départ, sans `yaw` pour l'instant.
+- Téléphone : avant `Geste`, faire `c=telephone_poche.clip(); tel=c['prepare'](perso, B, 'carte-lyon.png')`. L'écran montre toujours une vraie capture : après le style, `tel.coller(...)` si l'écran est visible.
+- Ballon : `clip(ballon_=False)` pour marcher les mains libres.
+- Nouveau réglage de pose, utilisable partout : `epaules` (+ monte, - tombe).
+- Film court (1 s par geste, 360p, fond uni) : `python3 gestes_mehdi.py calcul`, puis `python3 gestes_mehdi.py film mouvements/gestes_mehdi.mp4`. Il garde 12 images sur 24 par geste, donc c'est plus rapide que le geste complet.
+- À revoir : l'épaule, dès que la correction de la base commune (conversation Footzone) est en place.
