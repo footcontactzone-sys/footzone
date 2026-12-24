@@ -45,4 +45,4 @@ def enchainer(clips,poids=None,H0=None,t0=0.,f0=0.,g0=0.,cap=0.):
     for s in(-1,1): R['appuis'][s].sort(key=lambda a:a['on'])
     for n in('mainl','mainr'):
         if n not in R['pistes']: R['libre'].pop(n)
-    a=clips[0]; R['bras']=a.get('bras'); R['lourd']=a.get('poids',1.) if poids is None else poids; R['H0']=a.get('H0',-.30) if H0 is None else H0; M.sort(key=lambda q:q[0]); R['mains']=lambda t,M=M:next((m for x,m in reversed(M) if t>x),M[0][1]); return R
+    a=clips[0]; R.update({k:a[k] for k in('tissus','ecartement','tendu') if k in a}); R['bras']=a.get('bras'); R['lourd']=a.get('poids',1.) if poids is None else poids; R['H0']=a.get('H0',-.30) if H0 is None else H0; M.sort(key=lambda q:q[0]); R['mains']=lambda t,M=M:next((m for x,m in reversed(M) if t>x),M[0][1]); return R

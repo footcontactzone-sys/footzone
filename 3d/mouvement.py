@@ -62,7 +62,7 @@ class Acteur:
     # --- corps entier
     def P(s,t):
         pf,pg=s.bassin(t); c=s.cap(t); fw=A(math.sin(c),-math.cos(c),0); lt=A(math.cos(c),math.sin(c),0); ft={sd:s.pied(sd,t) for sd in(-1,1)}; B=s.W(pf,pg)
-        rel={sd:float((ft[sd][0]-B)@fw) for sd in ft}; S=float(np.clip((rel[-1]-rel[1])/4.2,-1,1)); k=s.T('course',t,1.)            # S>0 : pied droit devant
+        rel={sd:float((ft[sd][0]-B)@fw) for sd in ft}; S=float(np.clip((rel[-1]-rel[1])/s.p.get('ecartement',4.2),-1,1)); k=s.T('course',t,1.)            # S>0 : pied droit devant
         app=(ft[-1][3]-ft[1][3])*k; sway=sum(float((ft[sd][0]-B)@lt)*ft[sd][3] for sd in ft)/max(1,ft[-1][3]+ft[1][3])*.22*k
         lean=s.T('buste',t,.26); cote=s.T('cote',t,0.); tw=s.T('torsion',t,0.); hz=.22*S*k+s.T('hanche',t,0.); cz=-.52*S*k+tw
         q=dict(yaw=c,hipr=(lean*.52,.055*app+cote*.45,hz),chest=(lean*.60+s.T('dos',t,0.),-.05*app+cote*.65,cz))
@@ -70,7 +70,7 @@ class Acteur:
         q['head']=(-(lean*1.12)*.78-inc,-cote*.75,reg-tot*.92)
         # portée des jambes : le bassin descend si le pied au sol serait trop loin
         for sd in(-1,1):
-            an=ft[sd][0]; H=loc+lt*sd*.46*math.cos(hz)+fw*(-sd*.46*math.sin(hz)); d=np.hypot(*(an-H)[:2]); m=(L_CUI+L_TIB)*(.985 if ft[sd][3] else .998)
+            an=ft[sd][0]; H=loc+lt*sd*.46*math.cos(hz)+fw*(-sd*.46*math.sin(hz)); d=np.hypot(*(an-H)[:2]); m=(L_CUI+L_TIB)*(s.p.get('tendu',.985) if ft[sd][3] else .998)
             if d<m: ha=min(ha,an[2]+math.sqrt(m*m-d*d)-5.38)
         q['loc']=tuple(loc); q['hip']=(0,0,ha); inv=lambda w:(float((w-loc)@lt),float(-(w-loc)@fw),float(w[2]))
         for sd in(-1,1):
@@ -81,9 +81,11 @@ class Acteur:
             q['knee'+n]=s.T('genou'+n,t,A(sd*.16,-1,.10)); a=(-S if sd<0 else S)*s.T('bras',t,1.); a=float(np.clip(a*1.12,-1,1)); a=math.copysign(abs(a)**.85,a)
             Bk,Md,Fr=[A(sd*.34,1.02,-2.12),A(sd*.40,-.62,-2.30),A(-sd*.02,-1.62,-.38)],[A(sd*.25,1,-.05),A(sd*.45,1,-.35),A(sd*.55,.6,-1)],[A(0,-.75,-.75),A(0,-1,-.15),A(0,-.70,.75)]; ba=s.p.get('bras_avant')
             if ba: Bk[2],Md[2],Fr[2]=[A(sd*q[0],*q[1:]) for q in ba]                       # bras de devant : (poignet, coude, sens de la main)
-            bz=s.p.get('bras')
-            if bz: Bk,Md,Fr=[[A(sd*q[0],*q[1:]) for q in (bz['main'][i],bz['coude'][i],bz['sens'][i])] for i in range(3)]; Bk,Md,Fr=[Bk[0],Md[0],Fr[0]],[Bk[1],Md[1],Fr[1]],[Bk[2],Md[2],Fr[2]]          # bras du trot (mouvements/trot.py)
+            bz=s.p.get('bras'); fk=(bz or {}).get('articule')
+            if bz and not fk: Bk,Md,Fr=[[A(sd*q[0],*q[1:]) for q in (bz['main'][i],bz['coude'][i],bz['sens'][i])] for i in range(3)]; Bk,Md,Fr=[Bk[0],Md[0],Fr[0]],[Bk[1],Md[1],Fr[1]],[Bk[2],Md[2],Fr[2]]          # bras du trot (mouvements/trot.py)
             qd=lambda b,m,f:m+a*(f-b)/2+a*a*((f+b)/2-m); h,e,hd=qd(Bk[0],Bk[1],Bk[2]),qd(*Md),qd(*Fr)
+            if fk:                                                                     # bras qui balance depuis l'épaule, coude plié : longueurs exactes, la main suit
+                a0=(-S if sd<0 else S); th,fl,de,din=[fk[k_](a0) for k_ in('epaule','coude','ecarte','rentre')]; u_=unit(A(sd*de,math.sin(th),-math.cos(th))); v_=unit(A(-sd*din,math.sin(th-fl),-math.cos(th-fl))); E_=u_*L_BRAS; h=E_+v_*L_AV; e=E_-h*float(E_@h)/float(h@h); hd=v_
             if 'main'+n in s.p.get('libre',{}):
                 w=s.T('libre'+n,t,0.); m=s.tr['main'+n](t); h=h*(1-w)+m*w; e=e*(1-w)+s.T('coude'+n,t,A(sd*.5,1,-.3))*w; hd=hd*(1-w)+unit(m-A(0,0,-1.6))*w
             q['hand'+n],q['elb'+n],q['handd'+n]=h,e,hd; q['main'+n]=s.p.get('mains',lambda t:'poing')(t)
@@ -103,7 +105,7 @@ class Acteur:
         """-> {t: {nom: décalage monde}}"""
         X=V=None; out={}; dt=1/240; n=int(round((t1-t0)/12/dt)); An=[]; ts=t0+np.arange(n+1)*dt*12
         for t in ts[::4]: s.ch.pose(s.P(float(t)),peau=False); An.append(s.ancres())
-        N=list(An[0]); Q=PchipInterpolator(ts[::4],np.array([[a[k] for k in N] for a in An]),axis=0); x=Q(ts[0]).copy(); v=np.zeros_like(x); C=np.array([Acteur.REG[k if isinstance(k,str) else k[0]] for k in N]); w0,ze,air,mx=C[:,:1],C[:,1:2],C[:,2:3],C[:,3:4]; pa=x.copy(); lim=ts[ts.searchsorted(cles)] if False else None; j=0
+        N=list(An[0]); Q=PchipInterpolator(ts[::4],np.array([[a[k] for k in N] for a in An]),axis=0); x=Q(ts[0]).copy(); v=np.zeros_like(x); RG=dict(Acteur.REG,**(getattr(s,'p',None) or {}).get('tissus',{})); C=np.array([RG[k if isinstance(k,str) else k[0]] for k in N]); w0,ze,air,mx=C[:,:1],C[:,1:2],C[:,2:3],C[:,3:4]; pa=x.copy(); lim=ts[ts.searchsorted(cles)] if False else None; j=0
         for i,t in enumerate(ts):
             a=Q(t); va=(a-pa)/dt if i else np.zeros_like(a); pa=a
             if i==0: v=va

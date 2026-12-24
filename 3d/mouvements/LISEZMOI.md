@@ -23,6 +23,7 @@ Au ralenti, on voyait deux défauts entre deux images clés : le pied traversait
 
 ## Trot et sprint (trot validé par Kilyan le 23/12 à 19 h 01)
 - `trot.py` : course normale. Buste à 12° en tout, tête droite, épaules relâchées, mains à demi ouvertes (`'demi'`), visage neutre.
+- `trot.naturel` (24/12) : nouveau trot, essai sur Jordan (`essai_trot.mp4`), en attente de validation. `trot.clip` reste le trot par défaut.
 - `course.sprint(n)` : pour les sprints seulement, buste à 25° au maximum. `course.clip()` ne change pas (vidéos déjà finies).
 - Film : `ALLURE=trot` pour le calcul, puis `python3 course2.py film SORTIE.mp4 lucas` dans `persos/groupe2/`.
 

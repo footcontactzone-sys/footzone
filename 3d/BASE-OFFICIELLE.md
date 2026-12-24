@@ -138,7 +138,7 @@ Les maillots à manches courtes ne changent pas.
 - **Vidéos déjà finies** : ne pas les recalculer. Sans `encrage`, l'ancien style reste identique.
 - Où : `trait.py`. Comparaison du choix : `trait_essai.jpg`. Refaire le contrôle : `python3 essai_marche.py calcul`, puis `python3 essai_marche.py style SORTIE.mp4`.
 
-## CHEVEUX QUI NE REBONDISSENT PLUS, OMBRES DU JOGGING (24/12, 13 h 01, demande de Kilyan ; test en attente de son avis)
+## CHEVEUX QUI NE REBONDISSENT PLUS, OMBRES DU JOGGING (demande du 24/12 à 13 h 01, validé par Kilyan le 24/12 à 14 h 00)
 - **Cause du rebond** : le réglage « cheveux » de `mouvement.py` était à son maximum dès la marche ; toute la coiffure se décalait de 1,7 cm.
 - **Courts, bouclés, dégradés, rasés, tresses plaquées, casquette, voile** : fixés au crâne. En sprint ou en saut, seules les pointes des boucles bougent (moins de 0,3 cm).
 - **Locks, tresses longues, queue-de-cheval, nuque longue** : racine fixe, les longueurs suivent en douceur (2 cm au plus), sans rebond. Fiche du perso : `longueurs=(noms)`, `souplesse` (plus court = plus petit), `racine` (queue-de-cheval).
@@ -146,3 +146,8 @@ Les maillots à manches courtes ne changent pas.
 - **Jogging et short** (`encrage.py`, fonction `jambes`) : une seule bande d'ombre par jambe, de la hanche à la cheville, qui suit l'axe de la jambe. Chaussures en aplat.
 - **Trous entre les locks** : le décor n'y clignote plus (`encrage.py`, fonction `bouche`). Cordons fins : plus de pointillés.
 - Test : `mouvements/essai_cheveux_jogging.mp4`. Vidéos déjà finies : ne pas les recalculer.
+
+## NOUVEAU TROT (demande du 24/12 à 14 h 00 ; EN ATTENTE de l'avis de Kilyan)
+- `mouvements/trot.py`, fonction `naturel` : bras qui balancent depuis l'épaule (coude vers 90°, nettement derrière le dos, main qui remonte à la poitrine), jambe arrière presque tendue à la poussée, talon qui remonte, foulée +30 %, haut-bas de la tête 4,6 cm au lieu de 11,2, bas du maillot 1,9 cm au lieu de 7,2. Buste et visage inchangés.
+- L'ancien trot (`clip`) reste celui utilisé partout. Ne pas appliquer le nouveau aux autres persos avant l'accord de Kilyan.
+- Contrôle : `python3 verif_foulee.py [cle]` (pieds qui glissent, genou, coude, mains). Film : `essai_trot.py` → `mouvements/essai_trot.mp4` (Jordan).
