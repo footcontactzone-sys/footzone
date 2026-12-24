@@ -1,0 +1,33 @@
+"""Les 22 persos ensemble, style normal (encrage moyen, trait -50 %).
+python3 groupe22.py rang R [largeur]   (R = 1 à 4, du fond vers l'avant : un programme par rang, 22 persos ne tiennent pas ensemble en mémoire)
+python3 groupe22.py style SORTIE.jpg   met chaque rang en style, puis empile les rangs"""
+import sys,os; I4=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[I4,I4+'/../groupe3',I4+'/../groupe2',I4+'/../filles',I4+'/../../decors',I4+'/../..']
+from voir3 import *; import importlib,encrage,pickle,finition,expressions
+W_,H_=3300,2100; YC=38.; CX=.106; RY={1:9.5,2:3.6,3:-2.2,4:-8.}; E_=expressions.E; T='/tmp/g22_%d'
+DET=dict(bi=.0,bo=.02,bl=-.02,br=.03,ba=.1,lu=.20,ll=.10,mw=.225,cl=.030,cr=.066,grin=.2); RIRE=dict(bi=.02,bo=.01,ba=.25,lu=.16,ll=.24,mw=.262,mo=.120,ol=1.30,teeth=1,cl=.070,cr=.074,grin=.5,jaw=.22,nas=.3)
+b=dict(handl=(-.58,-.12,-3.08),handr=(.58,-.12,-3.08),footl=(-.62,.06,0,0,-.22),footr=(.62,.06,0,0,.22)); M=lambda c:dict(importlib.import_module(c).SITU); HANCHE=dict(handl=(-.26,-.10,-2.12),elbl=(-1,.30,-.05),mainl='poing',handdl=(.75,-.30,-.45),handxl=(.2,-.9,.3)); HANCHR=dict(handr=(.26,-.10,-2.12),elbr=(1,.30,-.05),mainr='poing',handdr=(-.75,-.30,-.45),handxr=(-.2,-.9,.3))
+SALUT=dict(handl=(-.72,-.75,.95),elbl=(-1,.2,-.7),mainl='ouverte',handdl=(-.15,-.10,1),handxl=(.1,-1,0)); POING=dict(handr=(.62,-.85,1.00),elbr=(1,.2,-.7),mainr='poing',handdr=(.05,-.15,1),handxr=(-.1,-1,0)); DOSM=dict(handl=(-.30,.42,-2.35),elbl=(-1,.5,0),handr=(.30,.42,-2.35),elbr=(1,.5,0))
+import chemin
+R={1:dict(sofiane=('content',dict(yaw=.16)),moussa=('mur',dict(M('moussa'),yaw=.08)),hugo=(RIRE,dict(yaw=.02,head=(-.03,.05,-.04),**HANCHR)),ibrahim=('content',dict(yaw=-.03)),ancien=('joie',dict(yaw=-.10,head=(-.05,-.05,.04))),rayan=('concentration',dict(yaw=-.18,head=(.02,.02,0)))),
+   2:dict(karim=(E_['sourire'],dict(yaw=.18,head=(.02,-.04,.04))),aminata=('contente',dict(yaw=.10,head=(-.02,.05,-.03))),wei=(DET,dict(yaw=0.,head=(-.02,-.04,.03),**DOSM)),theo=('content',dict(yaw=-.08,mainl='poing',handl=(-.70,-.25,-3.0),head=(.0,.06,-.05))),kevin=(DET,dict(yaw=-.18,head=(-.02,-.05,.05)))),
+   3:dict(ravi=(RIRE,dict(yaw=.18,head=(-.03,-.05,.04),**SALUT)),samira=('contente',dict(yaw=.12,head=(0,.04,-.03))),mathis=(DET,dict(HANCHE,**HANCHR,yaw=.05,head=(-.02,.05,-.03))),lucas=('timide',dict(M('lucas'),yaw=-.02)),yanis=('joie',dict(yaw=-.10,head=(-.03,-.06,.05))),jordan=('mdr',dict(POING,yaw=-.18,head=(-.08,-.03,.04)))),
+   4:dict(bilal=('provocation',dict(yaw=.16,head=(-.02,-.05,.05),footr=(.50,-.62,1.24,.12,.16),hipr=(.02,.04,.04))),mehdi=(E_['malin'],dict(yaw=.08,chest=(-.03,.03,-.04),head=(-.04,.04,-.05))),ines=('contente',dict(yaw=0.,head=(-.03,.04,.02),handl=(-.05,-.34,-1.95),elbl=(-1,.6,-.1),mainl='poing',handdl=(.3,-.6,-.5),handxl=(0,-1,-.4))),nassim=('joie',dict(yaw=-.08,head=(-.04,-.03,.03),**chemin.BRAS_BALLON)),enzo=(E_['sourire'],dict(yaw=-.16,head=(-.02,-.06,.05),**HANCHE)))}
+if sys.argv[1]=='rang':
+    r=int(sys.argv[2]); w=int(sys.argv[3]) if len(sys.argv)>3 else 2200; s=scene(int(os.environ.get('N',14))); y=RY[r]; n=len(R[r]); O=[]; s.ball((0,-900,0))
+    for i,(c,(e,k)) in enumerate(R[r].items()):
+        p=perso(c,i+1); f=p.expr(e)
+        for o in p.face.parts:
+            if any(o.name.split('.')[0].endswith(q) for q in('dh','db','fond')): o.pass_index=(i+1)*10+1          # vu de loin : pas d'encre entre les dents
+        P={**b,**p.c.get('pose0',{}),**k,'loc':((i-(n-1)/2)*CX*(y+YC),y,0),'face':f}; p.pose(attrape(p,P)); O.append((p,f)); print(c,flush=True)
+        if c=='nassim': chemin.ballon_sous_le_bras(p,s,P)
+    s.camera((0,-YC,20.5),(0,0,5.1),54.); s.lights((0,-1,8),(0,1),1.5); s.key.data.size=8; [setattr(l.location,'y',l.location.y+{1:11,2:5,3:0,4:-3}[r]) for l in(s.r1,s.r2)]
+    cc=s.render(T%r+'.exr',w,w*H_//W_); cc.update(focus=37,petit=.55,recul=37.,encrage=dict(scene='nuit'),persos=[encrage.infos(p,f) for p,f in O],seuils={i+1:encre(c) for i,c in enumerate(R[r])},filles=tuple(i+1 for i,c in enumerate(R[r]) if c in FILLES)); pickle.dump(cc,open(T%r+'.pkl','wb')); print('fini',flush=True)
+else:
+    out=None
+    for r in(1,2,3,4):
+        cc=pickle.load(open(T%r+'.pkl','rb')); F=cc['filles']; st=propre(style(W_,H_,cc['seuils'],doux=F)); idx=np.round(st.load(T%r+'.exr')['Object Index']); im=np.clip(finition.styler(st,T%r+'.exr',cc,F,3.,True) if F else st.grade(st.load(T%r+'.exr'),dict(cc,lisse=.6),3),0,1).astype(np.float32)
+        m=(((idx>=10)&(idx<90))|(idx==97)).astype(np.float32); m=cv2.resize(m,(W_,H_),interpolation=cv2.INTER_LINEAR); m=(m>.4).astype(np.uint8); m=cv2.dilate(m,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(7,7))); m=cv2.GaussianBlur(m.astype(np.float32),(0,0),.8)[...,None]
+        if out is None: out=im
+        else: q=1-pers; mi=np.minimum(out,im)*q+out*(1-q); out=mi*(1-m)+im*m                 # sur le terrain, les ombres des rangs s'additionnent
+        pers=m if r==1 else np.maximum(pers,m); print('rang',r,flush=True)
+    cv2.imwrite(sys.argv[2],np.uint8(out*255)[...,::-1],[1,95])

@@ -22,8 +22,8 @@ def raie_volume(s,ch,n,I,rng,c):
         t=np.linspace(0,1,18); a=g/8; X=np.array([sur([-.22+.10*a+(.46+.06*a)*math.sin(u*1.7)+.02*g*u*.3,-.88+.10*abs(u-.5),.92-.30*u-(.06+.04*a)*u*u],.035+.075*math.sin(min(1,u+.12)*math.pi*.86)) for u in t]); w=.022*rng.uniform(.8,1.2); L.append((X,effile(18,w*.5,.45,.05,.45),effile(18,w,.45,.05,.45),nor(X[8]),T[g%4]*rng.uniform(.9,1.6)))
     return [ras_net(s,n,I,BR,lambda y:np.interp(y,[-.7,-.45,-.1,.4,1.2],[.06,.20,.42,.55,.60]),'#0d0a0a','#2a2422',.85,.016),dessous4(s,n,I,lambda x,y,z:z-np.interp(y,F[0],F[1]),'#0c090a',.034,.50),teintees(L,n+'meches',I+2,rough=.36,spec=.6,M=5,fin=True)]
 
-SITU=dict(yaw=.14,hipr=(0,-.03,-.04),chest=(-.02,.04,.05),head=(.04,.02,-.06),handr=(-.36,-1.18,1.02),elbr=(1,-.2,-.9),mainr='demi',handdr=(-.45,.35,.80),handxr=(.2,-1,.1),handl=(-.62,-.10,-3.00),elbl=(-1,.3,0),mainl='demi',footl=(-.50,-.45,0,0,-.10),footr=(.62,.50,.06,.18,.30))
-BALLON=(-.95,-2.1)
+SITU=dict(yaw=.14,hipr=(0,-.03,-.04),chest=(-.02,.04,.05),head=(.04,.02,-.06),handr=(.02,-1.02,.80),elbr=(1,-.2,-.9),mainr='demi',handdr=(-.45,.35,.80),handxr=(.2,-1,.1),handl=(-.62,-.10,-3.00),elbl=(-1,.3,0),mainl='demi',footl=(-.50,-.45,0,0,-.10),footr=(.62,.50,.06,.18,.30))
+BALLON=(-1.55,-1.0)
 def haut(x,y,z):
     """gris acier, fines rayures rouges penchées, empiècement anthracite sur les épaules et les manches"""
     m=TE.manche(x,y,z); t=1-m; e=z-7.62+x.abs()*.22; r=((x+z*.16)/.27).frac()-.5; return [(t*r.abs().inf(.055,.02)*e.inf(-.09),'#d9343a'),(t*(r.abs()-.13).abs().inf(.022,.02)*e.inf(-.09),'#5f6875'),(t*e.sup(0.),'#22262e'),(t*e.abs().inf(.040),'#d9343a'),(m,'#22262e'),(ourlet(x,y,z)*TE.bout(x,y,z).sup(.90),'#d9343a'),(z.inf(5.12),'#22262e')]
