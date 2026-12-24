@@ -1,7 +1,7 @@
 # Calendrier et textes prêts (rien ne part sans le « go » de Kilyan)
 
 ## 24/12, 13 h : Réveillon en 3D, VERSION 2 (ni wallah ni zarma)
-Confirmé par Kilyan le 24/12 à 11 h 17. Vidéo et textes : `../reveillon3d/LEGENDES.md`. Commit de `media` : `528f08200e280baa0af3557e811ee831a3403d31`.
+PUBLIÉE à 13 h sur Instagram et Facebook (ne pas republier). TikTok : Kilyan. Vidéo et textes : `../reveillon3d/LEGENDES.md`. Commit de `media` : `528f08200e280baa0af3557e811ee831a3403d31`.
 
 ## 25/12, 13 h : La bûche en 3D (ni wallah ni zarma)
 Prête. Vidéo et textes : `../buche3d/LEGENDES.md`. Commit de `media` : `52049917825707cd6b9962b9fd713533c36920e2`. Secours : `footzone-buche-noel-25-12.mp4` (ancienne version 2D).

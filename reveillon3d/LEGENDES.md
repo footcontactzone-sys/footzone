@@ -1,5 +1,5 @@
 # Réveillon 3D : jeudi 24/12 à 13 h (ni wallah ni zarma)
-**Version à publier : la v2** (confirmé par Kilyan le 24/12 à 11 h 17) : `media/footzone-reveillon-3d-24-12-v2.mp4` + `media/footzone-reveillon-3d-couverture-v2.jpg`, commit de `media` `528f08200e280baa0af3557e811ee831a3403d31`.
+**PUBLIÉE le 24/12 à 13 h : la v2** : `media/footzone-reveillon-3d-24-12-v2.mp4` + `media/footzone-reveillon-3d-couverture-v2.jpg`, commit de `media` `528f08200e280baa0af3557e811ee831a3403d31`.
 Ancienne version, à ne plus publier : commit `6a2af7d2048fdbfb517026688bb3ac06cb131d11`.
 
 ## TikTok (publié par Kilyan)
