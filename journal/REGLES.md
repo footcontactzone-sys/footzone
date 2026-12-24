@@ -58,3 +58,7 @@ Il n'aime pas se répéter : relire avant chaque vidéo. Détails dans `../refer
 - **Bras** : continu de l'épaule à la main sur toutes les images. Regarder chaque dessin d'un plan où un perso plie les bras, en grand, pas seulement une planche en petit. Lancer `3d/verif_manches.py` avant.
 - **Course** : toujours le trot validé (torse à 12°, `mouvements/trot.py`). Quand il court, il souffre un peu mais il n'a jamais l'air énervé (`peine(k)` dans `buche3d/course_buche.py`).
 - Quand un plan est refusé : recalculer seulement ce plan, le montrer, puis refaire la vidéo avec la même voix et le même montage.
+
+## Ajouté le 24/12 (épaules)
+- Bras levé : épaule ronde et pleine qui monte avec le bras, pour tous les persos. C'est fait dans la base commune (`3d/BASE-OFFICIELLE.md`), ne pas le refaire.
+- Un seul calcul 3D à la fois.

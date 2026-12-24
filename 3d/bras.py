@@ -54,6 +54,26 @@ def aisselle(s,q,sd,X,_,t,Sp,u1,C,th):
     cap=q['ais_']['cap'][sd]*k
     for _ in range(14): p=p+.6*cap*(G@p-p)                                       # dessus de l'épaule : une seule courbe, sans cran
     X[m]=p; return X
+def epaule(s,q,sd,X,XT,t,Sp,Sc,u1,C,ax,th,tau=0.):
+    """bras levé : épaule ronde et pleine qui monte avec le bras (demande de Kilyan, 24/12 à 1 h 08). Le tissu est posé sur une vraie forme : trapèze qui monte du cou, épaule ronde, départ du bras.
+    Rien ne bouge tant que le bras reste sous l'horizontale (course, trot, bras le long du corps, bras croisés)."""
+    k=float(ss1(-.30,.12,(C[:3,:3].T@u1)[2]))
+    if k<=0: return X
+    g=grosseur(s); sw=s.c['type']=='sweat'; c=dict(dict(ep=1,tx=1,ta=1,ha=1,ty=1),**s.c.get('carrure',{}))
+    if 'epa_' not in q: q['epa_']={}
+    if sd not in q['epa_']:
+        R=q['repos_']; e=c['ep']; w=ss1(1.62,1.05,np.linalg.norm((R-A(sd*1.10*e,.04,7.72))/A(1.,1.,1.),axis=1))*ss1(.34*e,.62*e,R[:,0]*sd)*(ss1(1.45,1.05,t) if sw else ss1(1.02,.90,t))*q['dehors_']; m=np.where(w>1e-3)[0]; m=np.unique(np.r_[m,np.where((np.linalg.norm(R-A(sd*1.10*e,.04,7.72),axis=1)<1.75)&(R[:,0]*sd>.2*e))[0]]); G=voisins(q['o'],len(R),m); a=np.maximum(q['tissu_'][2][sd],ss1(.52*e,1.16*e,R[:,0]*sd)*ss1(7.45,7.95,R[:,2]))[m]; w_=ss1(0,.25,w[m]); a=np.where(w_>0,a,q['tissu_'][2][sd][m])          # le dessus de l'épaule part avec le bras, le dessous reste au buste
+        for _ in range(90): a=a+.9*w_*(G@a-a)                                    # le bras entraîne le tissu en douceur, du cou jusqu'à la manche : plus de pli au raccord
+        q['epa_'][sd]=(m,w[m],G,a,w_)
+    m,w,G,a2,w_=q['epa_'][sd]; w=(w*k)[:,None]; a2=a2[:,None]; zk=[4.4,5.5,6.25,7.2,7.95,8.30]; kx=[c['ha'],c['ha'],c['ta'],c['tx'],c['ep'],1]; ky=[1,(1+c['ty'])/2,c['ty'],c['ty'],c['ty'],1]; Ci=np.linalg.inv(C); b=A(0,0,-1)-u1*(-u1[2]); co=np.linalg.norm(b); b=b/max(co,1e-6); hx=np.cross(u1,b)
+    T_=np.linspace(-.4,1.6,44); RT=(manche(T_) if not sw else doux(T_,TL_,RL_))*g; RT=np.maximum(RT,np.interp(T_,[.0,.45],[.385,.30])*g) if not sw else RT; r0=float(np.interp(0,T_,RT)); P3=lambda x:C[:3,:3]@A(*x)+C[:3,3]; N0=P3((sd*.40*c['ep'],.09,7.93)); D0=Sp+u1*.10; ro=r0*1.13
+    def f(p):
+        l=p@Ci[:3,:3].T+Ci[:3,3]; sx,sy=np.interp(l[:,2],zk,kx),np.interp(l[:,2],zk,ky); db=buste(np.c_[l[:,0]/sx,(l[:,1]-.03)/sy+.03,l[:,2]],.13 if sw else .10)*np.minimum(sx,sy); e=p-Sp; tt=e@u1; ra=np.interp(tt,T_,RT); dr=ss1(.30,1.05,tt)*co*g; y=e@b-.011*dr; h=ra+.007*dr; dt=(np.sqrt((y/h)**2+((e@hx)/ra)**2)-1)*ra; dt=np.where(tt<0,np.linalg.norm(e,axis=1)-r0,dt); return su(su(db,cone(p,N0,D0,.31,ro),.30),dt,.30)
+    Y=XT[m]*(1-a2)+(q['v'][m]@C[:3,:3].T+C[:3,3])*a2; p=tourne(Y-Sc,ax,a2[:,0]*th); p=tourne(p,u1,a2[:,0]*tau*ss1(.25,1.55,t[m])) if tau else p; k_=(w_*k)[:,None]; p=X[m]*(1-k_)+(Sp*a2+Sc*(1-a2)+p)*k_
+    for i in range(44):
+        d=f(p); e=.004; N=np.stack([f(p+e*j)-d for j in np.eye(3)],1)/e; n2=(N*N).sum(1); p=p-w*N*(np.clip(d,-.12,.12)/np.maximum(n2,.25))[:,None]
+        if i<40: D=G@p-p; N/=np.sqrt(n2)[:,None]+1e-9; D-=N*(D*N).sum(1)[:,None]; p=p+.85*w*D
+    X[m]=p; return X
 def manche(t): return doux(t,T0,R0_)*1.22          # manche : 1,3 fois le bras en comptant le tissu qui tombe
 def poser(s,q,out,Mx):
     v=q['v']; g=grosseur(s); nom=q['o'].name.split('.')[0][len(s.n):]
@@ -73,15 +93,16 @@ def poser(s,q,out,Mx):
     elif 'tissu_' in q:
         C=Mx['chest']; haut,W3,a_,t_,r_=q['tissu_']; X=np.zeros_like(v); 
         for k,b in enumerate(('pelvis','belly','chest')): X+=W3[:,k:k+1]*(v@Mx[b][:3,:3].T+Mx[b][:3,3])
+        XT=X.copy()
         for sd in(-1,1):
             i=np.where(a_[sd]>1e-4)[0]
             if not len(i): continue
             a=a_[sd][i]; S,E0=s.J['s',sd],s.J['e',sd]; u=unit(E0-S); U=Mx['up',sd]; u1=U[:3,:3]@u; uc=C[:3,:3]@u; Sc=C[:3,:3]@S+C[:3,3]; Sp=U[:3,:3]@S+U[:3,3]; ax=np.cross(uc,u1); n=np.linalg.norm(ax); th=np.arctan2(n,uc@u1); ax=ax/n if n>1e-6 else A(1,0,0)
             if sw: Xc=v[i]@C[:3,:3].T+C[:3,3]; X[i]=X[i]*(1-a)[:,None]+Xc*a[:,None]          # manche longue : l'avant-bras part du buste, jamais du bassin (sinon, buste tourné en course, la manche se replie loin de la main)
             p=tourne(X[i]-Sc,ax,a*th); t=t_[sd][i]
-            if sw: X=manche_longue(s,q,sd,X,i,a,t,p,Sp,Sc,C,u,u1,ax,th,Mx); continue
+            if sw: X=manche_longue(s,q,sd,X,XT,i,a,t,p,Sp,Sc,C,u,u1,ax,th,Mx); continue
             rad=p-np.outer(p@u1,u1); n_=np.linalg.norm(rad,axis=1); b=A(0,0,-1)-u1*(-u1[2]); couche=np.linalg.norm(b); cote=(rad/np.maximum(n_,1e-6)[:,None])@(b/max(couche,1e-6)); X[i]=Sp*a[:,None]+Sc*(1-a)[:,None]+p; X[i,2]+=ss1(.30,1.05,t)*a*couche*g*(-.004-.014*ss1(-.2,1.,cote))          # la manche repose sur le bras et tombe un peu dessous
-            if nom=='top': X=aisselle(s,q,sd,X,None,t_[sd],Sp,u1,C,th)
+            if nom=='top': X=aisselle(s,q,sd,X,None,t_[sd],Sp,u1,C,th); X=epaule(s,q,sd,X,XT,t_[sd],Sp,Sc,u1,C,ax,th)
         out=X
     return out
 def dehors_(q,v,s):
@@ -89,10 +110,10 @@ def dehors_(q,v,s):
     n=q['n']
     if s.c['type']=='sweat': return np.ones(len(v))
     r=v-A(0,.03,0); r[:,2]=0; return np.where((v[:,2]<5.75)&((n*r).sum(1)<-.02),0.,1.)
-def manche_longue(s,q,sd,X,i,a,t,p,Sp,Sc,C,u,u1,ax,th,Mx):
+def manche_longue(s,q,sd,X,XT,i,a,t,p,Sp,Sc,C,u,u1,ax,th,Mx):
     """sweat, veste : la manche tourne autour de l'épaule puis du coude sans se vriller, puis elle est posée sur la même forme simple que le bras, un peu plus large ; les petits plis restent"""
     g=grosseur(s); U,F=Mx['up',sd],Mx['fore',sd]; f0=tourne((C[:3,:3]@A(0,-1,0))[None],ax,np.array([th]))[0]; f0=unit(f0-u1*(f0@u1)); f1=U[:3,:3]@A(0,-1,0); f1=unit(f1-u1*(f1@u1)); tau=np.arctan2(np.cross(f0,f1)@u1,f0@f1); p=tourne(p,u1,a*tau*ss1(.25,1.55,t))
-    E0=s.J['e',sd]; E=U[:3,:3]@E0+U[:3,3]; u2=F[:3,:3]@u; f2=F[:3,:3]@A(0,-1,0); h=np.cross(u1,u2); n=np.linalg.norm(h); an=np.arctan2(n,u1@u2); h=h/n if n>1e-6 else A(1,0,0); P=Sp*a[:,None]+Sc*(1-a)[:,None]+p; P=E+tourne(P-E,h,an*a*ss1(L1-.26,L1+.26,t)); X[i]=P; X=aisselle(s,q,sd,X,None,t_tout(q,sd),Sp,u1,C,th)
+    E0=s.J['e',sd]; E=U[:3,:3]@E0+U[:3,3]; u2=F[:3,:3]@u; f2=F[:3,:3]@A(0,-1,0); h=np.cross(u1,u2); n=np.linalg.norm(h); an=np.arctan2(n,u1@u2); h=h/n if n>1e-6 else A(1,0,0); P=Sp*a[:,None]+Sc*(1-a)[:,None]+p; P=E+tourne(P-E,h,an*a*ss1(L1-.26,L1+.26,t)); X[i]=P; X=aisselle(s,q,sd,X,None,t_tout(q,sd),Sp,u1,C,th); X=epaule(s,q,sd,X,XT,t_tout(q,sd),Sp,Sc,u1,C,ax,th,tau)
     if 'long_' not in q: q['long_']={}
     if sd not in q['long_']:
         v=q['v']; S=s.J['s',sd]; tt=q['tissu_'][3][sd]; aa=q['tissu_'][2][sd]; m=np.where((aa>.5)&(tt>.35))[0]; R=np.linalg.norm(v[m]-S-np.outer(tt[m],u),axis=1); b=np.arange(.4,3.25,.1); med=np.array([np.median(R[np.abs(tt[m]-k)<.09]) for k in b]); q['long_'][sd]=(m,(ss1(.45,.95,tt)*ss1(3.10,2.95,tt)*ss1(.8,1.,aa))[m],voisins(q['o'],len(v),m),np.clip((R-np.interp(tt[m],b,med))*.55,-.022,.030))

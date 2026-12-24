@@ -104,3 +104,10 @@ Les maillots à manches courtes ne changent pas.
 - Les 5 visages du groupe 3 et la correction des manches longues.
 - Groupe 3, EN ATTENTE de l'avis de Kilyan : planches complètes `persos/groupe3/{sofiane,samira,aminata,ibrahim,nassim}.jpg` et photo des 17 `persos/groupe3/groupe17.jpg`.
 - Pas de rendu HD ni de planche du groupe 4 sans son accord.
+
+## ÉPAULES CORRIGÉES, NE PAS REFAIRE (24/12, 2 h, demande de Kilyan)
+- **Bras levé** : l'épaule reste ronde et pleine et elle monte avec le bras, sans creux, sans partie plate ni trou, en manches courtes comme en manches longues.
+- **Où** : `bras.py`, fonction `epaule`. Elle s'applique toute seule à tous les persos dès que le bras approche de l'horizontale. Rien à changer dans les scripts des vidéos.
+- **Bras baissés** : la fonction ne fait rien. Course, trot, bras le long du corps et bras croisés sont identiques au point près (écart 0,0000 mesuré sur Mehdi, Rayan, Karim, Kévin et Théo).
+- **Preuve** : `persos/epaules.jpg` (Mehdi et Aminata : un bras levé, salut, deux bras levés, mains derrière la tête, bras à l'horizontale ; face, trois quarts, dos). Refaire la planche : `python3 planche_epaules.py SORTIE.jpg [cle …]`.
+- **Images déjà calculées** avec un bras levé : elles gardent l'ancien défaut, il faut recalculer ces plans.
