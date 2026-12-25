@@ -1,6 +1,6 @@
 """TRAIT : contours plus fins et vivants. FIN (-50 %) choisi par Kilyan le 24/12 : il se met tout seul dès que cc['encrage'] existe. Sans encrage, post.py garde l'ancien contour, au pixel près.
     cc['trait']=.50        pour forcer une autre épaisseur ; None : ancien contour
-Le contour ne descend jamais sous 2 pixels en 1080p, même de loin ou dans une foule.
+Le contour ne descend jamais sous 2 pixels en 1080p, même de loin ou dans une foule. Grande photo de groupe (3300 pixels de large) : cc['trait']=.13 et cc['finesse']=.42, pour garder l'épaisseur des planches.
 Rien ne dépend du numéro de l'image ni de l'écran : le trait suit le perso, il ne tremble pas.
 On garde exactement le même dessin : chaque trait est aminci sur son axe. Plus épais du côté de l'ombre et sous les formes, plus fin du côté de la lumière ; l'intérieur toujours plus fin que le contour.
 S'utilise avec le réglage « encrage » (la lumière et les ombres viennent de là)."""
@@ -47,11 +47,11 @@ def poser(m,s,E,N,p,c,idx,hero,char,TT,MI):
     pt=[q['HD'][:3,3]-c['cam'][:3,3] for q in c.get('persos',())][:1]; dx,dy=(0.,0.) if not pt else (float(pt[0]@R[:,0]/-(pt[0]@R[:,2])*c['lens']/24*H),float(pt[0]@R[:,1]/(pt[0]@R[:,2])*c['lens']/24*H)); br=cv2.warpAffine(cv2.GaussianBlur(m.BRUSH,(0,0),12*u),np.float32([[1,0,dx],[0,1,dy]]),(W,H),borderMode=cv2.BORDER_REFLECT)          # accrochée au perso
     vit=1+.10*np.sin(br*4)                         # petite variation, comme une main qui appuie plus ou moins
     # contour extérieur : suit exactement le bord du perso, là où l'ancien dessin en avait un
-    lieu=ss(.18,.42,cv2.GaussianBlur(cv2.dilate((I>.35).astype(np.uint8),np.ones((5,5),np.uint8)).astype(np.float32),(0,0),2*u)); mo_=(1-.36*cote)*vit; ou=(np.abs(sd)<1)&(lieu>.9); mo_=mo_/(float(mo_[ou].mean()) if ou.sum()>40 else 1.); la=np.maximum(W0*f0*mo_,1.0*u)          # en moyenne, exactement l'épaisseur demandée
+    lieu=ss(.18,.42,cv2.GaussianBlur(cv2.dilate((I>.35).astype(np.uint8),np.ones((5,5),np.uint8)).astype(np.float32),(0,0),2*u)); mo_=(1-.36*cote)*vit; ou=(np.abs(sd)<1)&(lieu>.9); mo_=mo_/(float(mo_[ou].mean()) if ou.sum()>40 else 1.); mn=float(c.get('finesse',1.)); la=np.maximum(W0*f0*mo_,1.0*u*mn)          # en moyenne, exactement l'épaisseur demandée
     ex=cl(la-np.abs(sd+.15*la)+.5)*lieu
     # traits intérieurs : même axe que l'ancien, toujours plus fins que le contour
     ki=k&(np.abs(sd)>W0*.9+1.2*u)&(sd>0); ob=((k10>=5)&(per>0)).astype(np.uint8); r_=2*int(round(3.5*u))+1; fil=(ob>0)&(cv2.morphologyEx(ob,cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(r_,r_)))==0); ki=ki&~fil          # cordon trop fin pour deux bords : jamais de trait au milieu
-    D=cv2.distanceTransform((~ki).astype(np.uint8),cv2.DIST_L2,5); D=cv2.GaussianBlur(np.minimum(D,40),(0,0),.8*u); li=np.minimum(hw,W0*1.1)*f0*(DEDANS+(VISAGE-DEDANS)*cl(peau*1.6))*(.88+.34*omb)*vit; li=np.maximum(li,.50*u); inn=cl(li-D+.75)*(sd>-1)
+    D=cv2.distanceTransform((~ki).astype(np.uint8),cv2.DIST_L2,5); D=cv2.GaussianBlur(np.minimum(D,40),(0,0),.8*u); li=np.minimum(hw,W0*1.1)*f0*(DEDANS+(VISAGE-DEDANS)*cl(peau*1.6))*(.88+.34*omb)*vit; li=np.maximum(li,.50*u*mn); inn=cl(li-D+.75)*(sd>-1)
     bord=ss(-.02,.02,ex-inn).astype(np.float32); bord=np.maximum(bord,ss(.02,.2,ex)); zone=cv2.GaussianBlur(cv2.dilate(per,np.ones((27,27),np.uint8)).astype(np.float32),(0,0),1.5); A=np.maximum(ex,inn)*zone+I*(1-zone)*(1-ss(.2,.6,zone)); c.setdefault('mesure_trait',{})['t']=dict(ancien=2*W0,contour=2*float(np.mean(la[(np.abs(sd)<1)&(lieu>.9)])),dedans=2*float(np.mean(li[ki])) if ki.any() else 0)
     fin=cl(f0/.5*.5+.62,.80,1.)                                                   # un trait très fin reste lisible
     A=A.astype(np.float32); al=A*(.93*bord+.90*(1-bord)*fin)

@@ -186,7 +186,12 @@ Les maillots à manches courtes ne changent pas.
 - Short clair : `encrage.py` adoucit tout seul la bande d'ombre entre les jambes (elle ressemblait à une tache).
 - Motif de manche : utiliser `ourlet(x,y,z)` (commun3) et non `TE.manche` pour les bords, sinon la doublure se mélange au revers.
 
-## PHOTO DES 22 PERSOS (24/12, EN ATTENTE de l'avis de Kilyan)
-- `persos/groupe4/groupe22.jpg`, style normal. Visages détendus, deux sérieux seulement (Moussa, Rayan) ; Aminata au 2e rang, Samira au 3e, Inès devant.
-- Outil : `python3 groupe22.py rang R 2300` (R = 1 à 4, un programme par rang), puis `python3 groupe22.py style SORTIE.jpg`. Lumière de face (`lumiere`) pour des visages plus doux.
+## PHOTO DES 22 PERSOS (refaite le 25/12 à la demande de Kilyan : BROUILLON, rendu final seulement avec son accord)
+- `persos/groupe4/groupe22_brouillon.jpg` (nouvelle version). `groupe22.jpg` : ancienne version, refusée (des bras se traversaient, contour trop gros).
+- Bras le long du corps devant, espace visible entre voisins, rangs reculés, contour fin : `trait=.13`, `finesse=.42` pour une image de 3300 pixels.
+- Outil : `python3 groupe22.py geo` (volumes), `verif` (rien ne se traverse), puis `rang R 2300` (R = 1 à 4) et `style SORTIE.jpg`. `LARG=2200` : brouillon.
 - Planches de Bilal et Ravi : NE PAS les refaire pour la nouvelle main (Kilyan, 25/12).
+
+## VÉRIFICATION OBLIGATOIRE POUR TOUTE SCÈNE À PLUSIEURS (demande de Kilyan, 25/12) : `verif_croise.py`
+- AVANT le calcul : aucun corps, bras, vêtement ou ballon ne doit en traverser un autre. `G[nom]=VC.capture(p)` pour chaque perso posé, `VC.boule(...)` pour chaque ballon, puis `VC.exige(G)` : le script s'arrête s'il y a un croisement. Mode d'emploi en tête du fichier.
+- Ballon sous le bras : `BRAS_BALLON2` et `CENTRE2` (`decors/chemin.py`). L'ancienne pose faisait entrer le ballon de 6 cm dans le sweat.

@@ -31,10 +31,11 @@ def construire(s):
         for _ in range(7): c=R.normal(0,2.2,3); d=B.su(d,np.linalg.norm(p-np.float32(c),axis=-1)-R.uniform(2.2,3.4),.8)
         v,f=B.mesh(d,lo,h); B.obj('feuil',v*1.1*k+A(x,y,13.5),f,tm[i%2],131+i%2)
     for i in range(9): x,y=-43.6-R.uniform(0,.6),R.uniform(-55,-14)+(0 if i<5 else 60); c=R.uniform(.5,.9); q=B.grid((-1.2,)*3,(1.2,)*3,.09); v,f=B.mesh(np.minimum(B.ell(q[0],(0,0,0),(1.,.8,.7)),B.ell(q[0],(.4,.3,.2),(.6,.6,.6))),q[1],.09); B.obj('touffe',v*c+A(x,y,.2),f,tm[1],132)
-def ballon_sous_le_bras(p,s,P,sd=1):
+def ballon_sous_le_bras(p,s,P,sd=1,centre=None):
     """ballon calé entre la hanche et l'avant-bras : à appeler après p.pose(P) (la pose BRAS_BALLON donne la place du bras)"""
-    k=getattr(p,'k',1.); l=A(*P.get('loc',(0,0,0))); y=P.get('yaw',0); c=A(*CENTRE)*A(sd,1,1)*k; c=A(c[0]*np.cos(y)-c[1]*np.sin(y),c[0]*np.sin(y)+c[1]*np.cos(y),c[2])+l; s.E.ball.matrix_world=Matrix.Translation(c)@Matrix.Rotation(.5,4,'X')@Matrix.Rotation(.7,4,'Z')
+    k=getattr(p,'k',1.); l=A(*P.get('loc',(0,0,0))); y=P.get('yaw',0); c=A(*(centre or CENTRE))*A(sd,1,1)*k; c=A(c[0]*np.cos(y)-c[1]*np.sin(y),c[0]*np.sin(y)+c[1]*np.cos(y),c[2])+l; s.E.ball.matrix_world=Matrix.Translation(c)@Matrix.Rotation(.5,4,'X')@Matrix.Rotation(.7,4,'Z')
 CENTRE=(1.50,-.12,5.90); BRAS_BALLON=dict(handr=(.98,-.50,-2.30),elbr=(.95,.75,-.1),mainr='relax',handdr=(-.72,-.10,-.52),handxr=(-.30,.42,.80))
+CENTRE2=(1.75,-.40,6.0); BRAS_BALLON2=dict(BRAS_BALLON,handr=(1.80,-.20,-2.10),elbr=(2.,.75,-.1))          # À UTILISER maintenant : ballon vraiment calé, ni dans le buste ni dans la main (contrôlé avec verif_croise.py) ; ballon_sous_le_bras(p,s,P,centre=CENTRE2)
 H=[((-63.2,y,17.8),7,.75,'#ffd98a') for y in(-34,14,62)]+[((x,y,17.8),6,.5,'#ffd98a') for x,y in((-24,66),(-52,64))]
 if __name__=='__main__':
     quoi,out=sys.argv[1:3]; div=int(sys.argv[3]) if len(sys.argv)>3 else 2; s=scene(20); construire(s); s.ball((-47.6,-22,.69),(.4,0,.9)); se={}
