@@ -22,7 +22,7 @@ Lancement 1 à 3, tuto 3 étapes, Les galères du city ép. 1 à 14, Blindé 1 �
 | 23/12 13 h | Hommage à l'organisateur | `footzone-hommage-organisateur.mp4` | publiée |
 | 23/12 19 h | **Il t'a humilié (1re vidéo en 3D)** | `footzone-il-ta-humilie-v6-23-12.mp4` + `-couverture.jpg` | publiée sur Instagram et Facebook |
 | 24/12 13 h | Réveillon en 3D | `footzone-reveillon-3d-24-12-v2.mp4` + `footzone-reveillon-3d-couverture-v2.jpg` | v2 publiée le 24/12 à 13 h sur Instagram (18104411999664762) et Facebook (post 1344265285446576_122123885265541477) ; TikTok : Kilyan |
-| 25/12 13 h | La bûche en 3D | v4 : `footzone-buche-3d-25-12-v4.mp4` + `footzone-buche-3d-couverture-v4.jpg` ; sinon v3 (validée) | v4 envoyée le 24/12 au soir, à valider avant le 25/12 à 11 h ; sinon « go » déjà donné pour la v3 à 13 h |
+| 25/12 13 h | La bûche en 3D | v4 : `footzone-buche-3d-25-12-v4.mp4` + `footzone-buche-3d-couverture-v4.jpg` | v4 validée le 25/12 à 10 h 58, « go » pour 13 h |
 | 26/12 | Annonce du concours, puis carrousel | `footzone-concours-annonce-26-12.mp4`, `concours-v2/` | prêts |
 
 ## Où sont les outils de chaque style
