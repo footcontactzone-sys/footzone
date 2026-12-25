@@ -1,0 +1,101 @@
+"""Montage de l'annonce du concours en 3D : python3 monte.py SORTIE.mp4 DOSSIER_IMAGES [--fixes 0,1.2]"""
+import sys,os,json,math,subprocess; ICI2=os.path.dirname(os.path.abspath(__file__)); ARGV=sys.argv[1:]; FX=None
+if '--fixes' in ARGV: q=ARGV.index('--fixes'); FX=[float(x) for x in ARGV[q+1].split(',')]; del ARGV[q:q+2]
+OUT_,HD=ARGV[:2]; sys.argv=['x',OUT_,'-','-']; sys.path.insert(0,ICI2+'/../humilie'); from montage import *; import montage as MT; ICI=ICI2+'/'
+sys.path.insert(0,ICI2); from cadence import *
+e=1e-6; IM={}
+def im(n):
+    if n not in IM: i=cv2.imread('%s/%s.jpg'%(HD,n)); IM[n]=i if i is None or i.shape[:2]==(H,W) else cv2.resize(i,(W,H),interpolation=cv2.INTER_CUBIC)
+    if IM[n] is None: k=int(n[1:]); p=[q for q in range(40) if os.path.exists('%s/%s%d.jpg'%(HD,n[0],q))]; IM[n]=im('%s%d'%(n[0],min(p,key=lambda q:abs(q-k)))) if p else np.zeros((H,W,3),np.uint8)+70
+    return IM[n]
+def tf(f,z=1.,cx=540,cy=960,dx=0.,dy=0.,rot=0.):
+    if abs(z-1)<5e-4 and abs(dx)+abs(dy)<.3 and abs(rot)<1e-3: return f.copy()
+    M=cv2.getRotationMatrix2D((cx,cy),rot,z); M[:,2]+=(dx,dy); return cv2.warpAffine(f,M,(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT_101)
+def sec(t,t0,a=26.,d=.30):
+    u=t-t0
+    if u<0 or u>d: return 0.,0.
+    k=a*(1-u/d)**2; n=int(round(u*24)); return k*(1 if n%2 else -1),k*.8*(1 if (n//2)%2 else -1)
+blanc=lambda f,a:cv2.addWeighted(f,1-a,np.full_like(f,255),a,0); ez=lambda u:(lambda v:v*v*(3-2*v))(min(1.,max(0.,u)))
+def voile(h0,h1,k,coul,bas=None):                                                                  # voile coloré du haut (et du bas) pour lire les textes
+    a=k*np.clip((h1-YY)/(h1-h0),0,1)**1.1
+    if bas: a=np.maximum(a,bas[2]*np.clip((YY-bas[0])/(bas[1]-bas[0]),0,1)**1.1)
+    A=np.uint8(np.round(a*255))[...,None].repeat(3,2); C=np.uint8(np.float32(rgb(coul))*a[...,None]+.5); return cv2.bitwise_not(A),C
+pv=lambda f,V:cv2.add(cv2.multiply(f,V[0],scale=1/255.),V[1])
+ROUGE=(120,6,34); VS=voile(250,760,.86,ROUGE); VN=voile(120,620,.72,NUIT); VJ=voile(250,760,.86,ROUGE,(1130,1420,.70)); VZ=voile(260,740,.90,ROUGE,(1080,1330,.90))
+# confettis dessinés ici (pas de gros contours) : départ en gerbe, puis chute
+RG=np.random.default_rng(3); CF=[(RG.uniform(-60,1140),RG.uniform(-260,900),RG.uniform(-150,150),RG.uniform(260,520),RG.uniform(0,6.28),RG.uniform(4,9),RG.uniform(10,19),RG.uniform(16,30),[(255,255,255),(250,204,21),(61,240,127),(70,170,255),(255,120,190)][i%5]) for i in range(90)]
+def confetti(f,u,n=90,k=1.):
+    if u<0: return f
+    for x,y,vx,vy,a,w_,l,h_,c in CF[:n]:
+        b=1-math.exp(-u*5); X=540+(x-540)*b+vx*u*.35; Y=560+(y-560)*b+vy*u*.55; q=a+w_*u*.8; s=abs(math.cos(q*.9))*.85+.15
+        ca,sa=math.cos(q*.35),math.sin(q*.35); P=np.array([(X+ca*i*l/2*k-sa*j*h_/2*s*k,Y+sa*i*l/2*k+ca*j*h_/2*s*k) for i,j in((-1,-1),(1,-1),(1,1),(-1,1))]); cv2.fillConvexPoly(f,np.int32(P*16),tuple(int(v*(.72+.28*s)) for v in c[::-1]),cv2.LINE_AA,4)
+    return f
+# appli : la vraie page du concours. Même téléphone que d'habitude, posé pour que les deux cartes soient entières au milieu
+IF=json.load(open(ICI2+'/cap/info.json')); CY=IF['rec'][2]+IF['rec'][0]-IF['S1']; MT.Y0=YT=int(600-CY*ECH); HT=int(874*ECH)
+def cap_(n): i=cv2.imread(ICI2+'/cap/%s.png'%n); return cv2.resize(i,(LE,int(round(i.shape[0]*LE/i.shape[1]))),interpolation=cv2.INTER_CUBIC)[:HT]
+def carte(c,S): y=IF[c][2]+IF[c][0]-S; return [int(12*ECH),int(y*ECH),int((402-12)*ECH),int((y+IF[c][1])*ECH)]
+CAPS=dict(rec=(cap_('recruteur'),carte('rec',IF['S1'])),act=(cap_('actif'),carte('act',IF['S2']))); FD={}
+def fond_tel(n):
+    if n not in FD: fl=np.uint8(cv2.resize(cv2.GaussianBlur(cv2.resize(im(n),(W//6,H//6),interpolation=cv2.INTER_AREA),(0,0),5),(W,H))*.55); FD[n]=telephone(fl)
+    return FD[n]
+def arrondi(h_,w_,r,S=3): i=Image.new('L',(w_*S,h_*S)); ImageDraw.Draw(i).rounded_rectangle([0,0,w_*S-1,h_*S-1],r*S,fill=255); return np.float32(i.resize((w_,h_),Image.LANCZOS))/255
+def appli(t,c,t0,ta,fond,bouton=None):
+    """la page entière, puis la carte citée sort un peu du téléphone et s'éclaire"""
+    TELF,TELM=fond_tel(fond); I,(x0,y0,x1,y1)=CAPS[c]; f=TELF.copy(); y_=max(0,YT); R=f[y_:YT+HT,X0:X0+LE]; g=TELM[y_:YT+HT,X0:X0+LE]; k=ez((t-ta)/.16); s=np.uint8(I[y_-YT:y_-YT+R.shape[0]]*(1-.52*k)); s=s if len(s)==len(R) else np.vstack([s,np.repeat(s[-1:],len(R)-len(s),0)]); R[:]=np.uint8(s*g+R*(1-g))
+    if k>0:
+        z=1.+(.15+.05*max(0,1-(t-ta)/.22))*k; C=I[y0:y1,x0:x1]; w_,h_=int((x1-x0)*z),int((y1-y0)*z); C=cv2.resize(C,(w_,h_),interpolation=cv2.INTER_CUBIC); cx,cy=X0+(x0+x1)/2,YT+(y0+y1)/2; a,b=int(cx-w_/2),int(cy-h_/2); m=arrondi(h_,w_,int(16*ECH*z)); mm=arrondi(h_+14,w_+14,int(16*ECH*z)+7)
+        O=np.zeros((H,W),np.float32); O[b-7:b+h_+7,a-7:a+w_+7]=mm; o=cv2.warpAffine(cv2.resize(cv2.GaussianBlur(cv2.resize(O,(W//4,H//4),interpolation=cv2.INTER_AREA),(0,0),8),(W,H)),np.float32([[1,0,0],[0,1,16]]),(W,H))*.8*k; f=np.uint8(f*(1-o[...,None])); Q=f[b-7:b+h_+7,a-7:a+w_+7]; Q[:]=np.uint8(np.float32((127,240,61))*(mm*k)[...,None]+Q*(1-(mm*k)[...,None])); Q=f[b:b+h_,a:a+w_]; Q[:]=np.uint8(C*m[...,None]*1.+Q*(1-m[...,None]))
+        if bouton: u=(t-bouton[2])/.34; MT.X0,MT.Y0,ex=X0,YT,None; doigt(f,cx+(bouton[0]-.5)*w_,b+bouton[1]*h_,u)
+    d=(1-ez((t-t0)/.20))*1500
+    if d>1: q=cv2.convertScaleAbs(im(fond),alpha=1-.45*ez((t-t0)/.20)); n=int(d); q[n:]=np.where((TELM[:H-n]>.0)|(np.abs(XX[:H-n,:,None]-540)<LE/2+22),f[:H-n],q[n:]); f=q
+    BANDE2.pose(f); return f
+def doigt(f,x,y,u):
+    if not 0<=u<=1: return
+    r=int(50-14*np.sin(np.pi*min(u*1.6,1))); a=.34*np.sin(np.pi*u)**.5; y0,x0=int(y)-70,int(x)-70; R=f[y0:y0+140,x0:x0+140]; q=R.copy(); cv2.circle(q,(70,70),r,(255,255,255),-1,cv2.LINE_AA); R[:]=cv2.addWeighted(q,a,R,1-a,0); q=R.copy(); cv2.circle(q,(70,70),r,(255,255,255),5,cv2.LINE_AA); R[:]=cv2.addWeighted(q,min(1,a*2.4),R,1-min(1,a*2.4),0)
+MENTION=Calque([([('appli gratuite',JA)],50)],216,cx=520,ombre=.75); EX_=Calque([([('Exemple',BL)],44)],1690,cx=790,ombre=.7); G3_=ICI2+'/../3d/'
+ACC=Calque([([('WESH, ET SI TON PROCHAIN MAILLOT',BL)],100),([('IL TE COÛTAIT',BL)],104),([('ZÉRO EURO',JA)],166)],334,ecart=1.09,maxi=980)
+PAL=Calque([([('1 MAILLOT DÈS ',BL),('10 PARTICIPANTS',JA)],92),([('2 MAILLOTS DÈS ',BL),('20',JA)],92)],1360,ecart=1.22,maxi=940)
+TIT=Calque([([("JUSQU'À",BL)],110),([('2 MAILLOTS',JA)],206),([('À GAGNER',BL)],110)],322,ecart=1.05,maxi=980)
+DAT=Calque([([('DU 26 DÉCEMBRE ',BL),('AU 4 JANVIER',JA)],84),([('1 maillot dès 10 participants, 2 dès 20',BL)],46)],1316,ecart=1.35,maxi=960); LOGO3=image(G3_+'logo_word.png',540,1466,380); APP3=Calque([([('FOOTZONE.APP',JA)],100)],1602)
+LEG=Calque([([("Concours gratuit, sans achat, règlement dans l'appli.",BL)],30),([('Ni organisé ni parrainé par Instagram, Facebook ou TikTok.',BL)],30)],1662,ecart=1.35)
+def couverture(t):
+    u=t-T6; v=t-T7; z=1.03+.22*(1-min(1,u/.13))**2-.03*min(1,u/1.2) if v<0 else 1.+.025*v/2.6; dx,dy=[a+b for a,b in zip(sec(t,T6,18,.25),sec(t,T7,34,.35))]; f=pv(tf(im('Z0'),z,540,900,dx,dy),VZ); confetti(f,u,90 if v>0 else 50)
+    if u<.10: f=blanc(f,.7*(1-u/.10))
+    if 0<=v<.12: f=blanc(f,.5*(1-v/.12))
+    pop(LOGO3,f,u-DAPP['footzone'],1.18); pop(APP3,f,u-DAPP['point'],1.22); pop(TIT,f,v+.02,1.40); pop(DAT,f,v-.12,1.15); pop(LEG,f,v-.22,1.); return f
+haut=lambda a,b='',t=118,y=352:Calque([([(a,BL),(b,JA)],t)],y); W_=[(sh(m['start']),sh(m['end'])) for m in MOTSR]; S2=[(0.,T0_,ACC)]
+for n,(a,b,x,y,pl) in enumerate(SOUSTITRES):
+    t0=W_[a][0]-.03; suiv=W_[SOUSTITRES[n+1][0]][0]-.03 if n+1<len(SOUSTITRES) else T6; t1=min(suiv,W_[b][1]+.40)
+    if not x+y: continue
+    if a==9: t0=T0_; S2.append((t0,t1,Calque([([('ZÉRO EURO,',JA)],196),([('FRÈRE ?',BL)],140)],440,ecart=1.02,maxi=960))); continue
+    S2.append((t0,t1,sous(x,y) if pl=='p' else haut(x,y))); print('%5.2f-%5.2f  %s%s'%(t0,t1,x,y))
+REP=[0,1,1,0,3,3,0,1,1,2,3,3,0,1]
+def image2(i):
+    t=i/24
+    if t<TL-e:
+        if t<T0_-e: k=REP[min(13,int(t*6.5+e))]; f=tf(im('P%d'%k),1.+.035*t/T0_,560,1150)
+        else: u=t-T0_; k=4+int(u*11+e); k=k if k<=9 else [8,7,8,9][int((u-.55)*7+e)%4]; f=tf(im('P%d'%k),1.06-.03*min(1,u/.5),600,1200,*sec(t,T0_,30,.32))
+        f=pv(f,VS); f=confetti(f,t-T0_); f=blanc(f,.6*(1-(t-T0_)/.10)) if 0<=t-T0_<.10 else f
+    elif t<TJ-e: u=t-TL; f=confetti(pv(tf(im('L%d'%(int(u*12+e)%8)),1.+.03*u,540,1000,*sec(t,TL,14,.22)),VS),u+.15)
+    elif t<TR-e: u=t-TJ; f=pv(tf(im('J%d'%min(25,int(u*12+e))),1.+.03*u/2.35,540,880),VJ); f=confetti(f,u+.4,36); pop(PAL,f,t-(TJ+1.15),1.18)
+    elif t<TP1-e: k=sum(t>=p-e for p in POT) if t<TRF-e else 6+int((t-TRF)*10+e)%4; q=[sec(t,p,9,.16) for p in POT]; f=pv(tf(im('R%d'%k),1.+.05*(t-TR)/(TP1-TR),540,1050,sum(x[0] for x in q),sum(x[1] for x in q)),VN)
+    elif t<TA-e: f=appli(t,'rec',TP1,mot('avec')-.05,'R9',(.5,.655,mot('lien')-.14))
+    elif t<TP2-e: f=pv(tf(im('A%d'%min(25,int((t-TA)*12+e))),1.,540,960),VN)
+    elif t<TD-e: f=appli(t,'act',TP2,mot('points')-.03,'A18')
+    elif t<TK-e: u=t-TD; f=pv(tf(im('D%d'%min(11,int(u*12+e))),1.,540,960,*[a+b for a,b in zip(sec(t,TD+.16,10,.18),sec(t,TD+.52,16,.22))]),VS)
+    elif t<TK2-e: u=t-TK; f=pv(tf(im('K%d'%(int(u*6+e)%6)),1.+.10*u/(TK2-TK),540,760),VN)
+    elif t<TT_-e: u=t-TK2; k=6+int(u*8+e)%4; f=pv(tf(im('K%d'%k),1.16-.04*min(1,u/.12)+.05*u,540,760,*sec(t,TK2,26,.3)),VN); f=blanc(f,.8*(1-u/.13)) if u<.13 else f
+    elif t<T6-e: k=0 if t<TK0 else min(10,int((t-TK0)/(TK1-TK0)*10+e)); u=(t-TT_)/(T6-TT_); f=pv(tf(im('T%d'%k),1.+.04*u,540,1000,*sec(t,TK1,12,.25)),VS); EX_.pose(f)
+    else: f=couverture(t)
+    SIG.pose(f)
+    if t>=TT_-e: MENTION.pose(f)
+    for a,b,c in S2:
+        if a-e<=t<b-e: pop(c,f,t-a+(1. if a==0 else 0),1.12)
+    return f
+if FX is not None:
+    for t in FX: cv2.imwrite('%s_%05.2f.jpg'%(OUT_[:-4],t),image2(int(round(t*24))),[1,92])
+    sys.exit()
+N=int(round(FIN_*24)); AU=OUT_[:-4]+'.wav'; subprocess.run([sys.executable,ICI2+'/son.py',AU],check=True)
+p=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','bgr24','-s','%dx%d'%(W,H),'-r','24','-i','-','-i',AU,'-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-crf','17','-preset','medium','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-c:a','aac','-b:a','192k','-movflags','+faststart','-t',str(FIN_),OUT_[:-4]+'_tmp.mp4'],stdin=subprocess.PIPE)
+for i in range(N): p.stdin.write(image2(i).tobytes())
+p.stdin.close(); p.wait(); os.rename(OUT_[:-4]+'_tmp.mp4',OUT_) if p.returncode==0 else sys.exit('ffmpeg'); print('ok',OUT_)
