@@ -4,7 +4,7 @@ Avance de 7,4 unités (1,30 m) par boucle, vers le devant du perso (-y)."""
 import math,numpy as np
 from . import ap,A
 PAS,LONG,APPUI=6.,3.7,7.5; V=LONG/PAS
-BALLON=dict(handr=(.98,-.50,-2.30),elbr=(.95,.75,-.1),handdr=(-.72,-.10,-.52),handxr=(-.30,.42,.80)); CENTRE=(1.50,-.12,5.90)
+from . import ballon_main as BM          # 25/12 : prise commune, la main touche vraiment le ballon (ballon_main.py)
 BRAS=dict(main=((.46,.80,-2.94),(.44,-.16,-3.12),(.30,-1.06,-2.84)),coude=((.40,1,-.2),(.45,1,-.2),(.62,1,-.3)),sens=((.02,.30,-1),(0,-.08,-1),(-.10,-.42,-1)))
 def plan(n0,n1,stop=None):
     """appuis de n0 à n1 ; vol du pied bas et rasant ; stop=image : s'arrête net à cette image"""
@@ -27,9 +27,9 @@ def acteur(stop=None):
         pl=dict(appuis=Q,pistes=dict(pf=[(t,P(t)) for t in T],pg=[(0,0)],cap=[(0,0)],buste=[(0,.030)],menton=[(0,0.)],calme=[(0,1.)],dz=hz,course=[(t,.52*k(t)+.0001) for t in T],bras=[(t,1.45*k(t)+.0001) for t in T]),visage=[(-9,EXPR['neutre'])],mains=lambda t:'relax',bras=BRAS,H0=-.045,lourd=1.); return Acteur(p,(loc[0],-loc[1]*-1.),pl)
     return f
 def tenir(s,t,q):
-    q.update(BALLON); q['mainr']='relax'; return q
+    if not hasattr(s.p,'_prise'): s.p._prise=BM.prise(s.p)[0]
+    q.update(s.p._prise); return q
 def ballon(s,t,sc):
-    """le ballon suit le buste, calé entre la hanche et l'avant-bras"""
-    from mathutils import Matrix
-    if sc is not None: C=np.array(s.p.B['chest']); c=C@np.r_[CENTRE,1.]; sc.E.ball.matrix_world=Matrix.Translation(c[:3])@Matrix((C[:3,:3]).tolist()).to_4x4()@Matrix.Rotation(.5,4,'X')@Matrix.Rotation(.7,4,'Z')
+    """le ballon est posé dans la main, calé contre la hanche"""
+    if sc is not None: BM.placer(s.p,sc.E.ball)
 def clip(ballon_=True,duree=24): return dict(duree=duree,acteur=acteur(),pistes={},visage=[(0,'neutre')],clins=(15,),**(dict(regle=tenir,apres=ballon) if ballon_ else {}))

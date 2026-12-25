@@ -16,7 +16,7 @@ Vidéos, couvertures et textes : `../buche3d/LEGENDES.md`.
 3. 13 h 30 : carrousel `concours-v2/concours-v2-1.png` à `-5.png` (commit 5caad6b3ad4b5e21de14ee0b18bc0845f31b9799).
 
 ## 29/12, 18 h (idée) : Blindé en 3D + vraie vie
-Script validé le 25/12, voix en 2 prises à choisir. Montage seulement après les plans filmés du dimanche 27/12 et le nouveau décor : `../blinde3d/SCRIPT.md`.
+Script et voix validés le 25/12 (`voix/blinde-3d.mp3`). Montage seulement après les plans filmés du dimanche 27/12 et le nouveau décor : `../blinde3d/SCRIPT.md`.
 
 ## 4/01, 18 h : messages pour trouver des joueurs à Lyon (compte perso)
 Facebook :

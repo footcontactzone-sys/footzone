@@ -103,5 +103,5 @@ Temps : `humilie/hu_w.json`
 
 `humilie/point-app.wav` : « Footzone point app » très net, à réutiliser quand la fin d'une prise est inaudible.
 
-## blinde-3d (script validé le 25/12, prise à choisir)
+## blinde-3d (script et voix validés le 25/12, prise 1)
 > Wesh, vingt-cinq minutes de marche, et le city il est blindé, wallah. Vingt-deux gars pour un seul terrain, on dirait le métro à dix-huit heures. Footzone, c'est une appli gratuite. Tu vois les city autour de toi, et t'as le chemin direct. Celui d'à côté, vide. Il t'attendait depuis tout à l'heure, miskine. Et là c'est pas un dessin animé, frère, c'est ton quartier. Envoie ça à celui qui connaît qu'un seul city. Footzone point app. (21 s)

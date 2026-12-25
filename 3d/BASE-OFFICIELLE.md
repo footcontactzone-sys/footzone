@@ -131,6 +131,12 @@ Les maillots à manches courtes ne changent pas.
 - **Dans les scripts** : rien à changer. `handxl` et `handxr` donnent toujours la direction de la paume. Ne plus tourner une paume pour cacher un pouce du mauvais côté.
 - **Vidéos finies** : pas recalculées, elles gardent les anciennes mains.
 
+## BALLON SOUS LE BRAS ET BRAS CROISÉS CORRIGÉS, NE PAS REFAIRE (25/12, 12 h 55, demande de Kilyan)
+- **Ballon** : `mouvements/ballon_main.py`, commun à tous. La paume, les doigts et le pouce touchent le ballon et le portent par-dessous ; il est calé contre la hanche. Le tissu s'écrase contre lui, rien ne le traverse. Contrôlé sur Mehdi, Nassim, Kévin, Karim et Moussa : main à moins de 1 mm, rien dans le ballon (Kévin : 3 mm de poignet de manche).
+- **Pour s'en servir** : `P.update(ballon_main.prise(p)[0])`, `p.pose(P)`, puis `ballon_main.placer(p,s.E.ball)`. Déjà branché dans `marche_ballon.py`, `arret_net.py` et `chemin.ballon_sous_le_bras` (les anciennes valeurs `BRAS_BALLON2` et `CENTRE2` ne servent plus).
+- **Bras croisés** : `attente_bras_croises.croises(p)` donne la bonne pose. Manches longues : la main cachée n'est pas dessinée, donc aucun bout de peau ne dépasse. Manches courtes : elle se voit, c'est normal.
+- **Preuve** : `persos/ballon_bras_croises.jpg`.
+
 ## Réglage « encrage » du style : CHOISI PAR KILYAN LE 24/12, 10 h 23. OBLIGATOIRE POUR TOUTES LES PROCHAINES VIDÉOS
 - **MOYEN** : réglage normal, partout.
 - **LÉGER** : scènes calmes ou de jour, et toujours pour les filles et les jeunes (19 ans et moins).

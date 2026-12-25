@@ -17,5 +17,5 @@ Gros titre de la 1re image : « 25 MIN DE MARCHE » puis « LE CITY EST BLINDÉ 
 - Plans filmés nécessaires : n° 1, 2, 4 et 5 de la liste.
 - Corrigé le 23/12 : on ne promet pas « libre ou occupé ». La fonction existe, mais il y a encore trop peu de joueurs par ville pour que l'info soit souvent là (signalement valable 3 h). La carte des city et l'itinéraire, eux, marchent toujours.
 - Temps donnés à titre indicatif : tout sera calé sur la vraie voix. Au rythme de « Il t'a humilié », « appli gratuite » tombe vers 7 s, donc avant 8 s.
-- **Voix (25/12)** : 2 prises de Mehdi (21,4 s et 21,8 s, eleven_v4), dans ElevenLabs, projet `tgJkWZme4HApm0cFZRoS`. Kilyan choisit sa prise et envoie le MP3. Les temps de chaque mot sont dans ce projet.
+- **Voix CHOISIE par Kilyan (25/12, 12 h 46)** : prise 1, 21,4 s, `voix/blinde-3d.mp3`. Les temps de chaque mot sont dans ElevenLabs, projet `tgJkWZme4HApm0cFZRoS`.
 - **Montage : ATTENDRE** les plans filmés par Kilyan le dimanche 27/12 ET le nouveau décor. Ne rien monter avant.
