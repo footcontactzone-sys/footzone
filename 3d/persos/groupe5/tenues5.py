@@ -26,18 +26,30 @@ def sans_capuche(s,col=None,blanc=False):
 @AC.acc
 def costume(s,chemise='#f1f1f4'):
     """veste de costume trop grande : épaules larges, pan long, manches qui mangent les mains ; pantalon qui tombe sur les baskets"""
-    retire(s,'capuche','cord','bas','cuff','chev','bande'); n,I=s.n,s.I; mt=B.bpy.data.materials[n+'top']; mp=B.bpy.data.materials[n+'pan']; V=[]; N,M=12,80
-    for i,t in enumerate(np.linspace(0,1,N)):
-        z=6.35-2.25*t; g=.05+.17*t; th=np.linspace(g,2*np.pi-g,M); r=1.00+.12*t+.018*np.sin(th*6+1)*t; V.append(np.c_[np.sin(th)*r,.03-np.cos(th)*(.735+.075*t+.016*np.sin(th*5)*t),np.full(M,z)-.10*np.exp(-((np.minimum(th,2*np.pi-th)-g)/.35)**2)*t])
-    s.lie(B.obj(n+'pans',np.vstack(V),B.grid_faces(N,M),mt,I+4),'top')
+    retire(s,'capuche','cord','bas','cuff','chev','bande'); n,I=s.n,s.I; mt=B.bpy.data.materials[n+'top']; mp=B.bpy.data.materials[n+'pan']; V=[]; N,M=16,96
+    d_,lo,h_=s.dtop; ZH=6.62; c0=A(0,.03,ZH); R_=np.linspace(.2,1.5,260); TH=np.linspace(0,2*np.pi,M); r0=[]
+    for th in TH: f_=B.map_coordinates(d_,((c0+np.outer(R_,A(np.sin(th),-np.cos(th),0))-lo)/h_).T,order=1,mode='nearest'); r0.append(min(float(R_[int(np.argmax(f_>0))]),1.10))
+    r0=B.gaussian_filter1d(np.array(r0),2.,mode='wrap') if hasattr(B,'gaussian_filter1d') else np.convolve(np.pad(r0,3,mode='wrap'),np.ones(7)/7,'valid')
+    for i,t in enumerate(np.linspace(0,1,N)):                                       # le bas de la veste part de la poitrine et tombe droit : ni bosse, ni taille serrée
+        z=ZH-2.52*t; g=.20*float(B.ss1(.28,1.,t)); th=g+TH*(1-2*g/(2*np.pi)); e=1/np.sqrt((np.sin(th)/(1.10+.03*t))**2+(np.cos(th)/(.80+.03*t))**2); k=float(B.ss1(0,.75,t)); r=(r0+.022)*(1-k)+e*k+.012*np.sin(th*6+1)*t; V.append(np.c_[np.sin(th)*r,.03-np.cos(th)*r,np.full(M,z)-.10*np.exp(-((np.minimum(th,2*np.pi-th)-g)/.35)**2)*t])
+    q=objet(s,'top'); v=q['v']; m=(np.abs(v[:,0])<1.16)|(v[:,2]<6.3); k=.80+.20*B.ss1(6.15,ZH+.02,v[:,2]); v[m,0]*=k[m]; v[m,1]=.03+(v[m,1]-.03)*k[m]          # le sweat dessous est rentré
+    Vp,Fp=np.vstack(V),B.grid_faces(N,M); op=B.obj(n+'pans',Vp,Fp,mt,I+4); B.patron(op,Vp,Fp,[(lambda C:np.ones(len(C),bool),A(0,.03,0),A(0,0,1),1.08,.74)]); s.lie(op,'top')          # même tissu que le haut
     for sd in(-1,1):
         W=s.J['w',sd]; u=B.unit(W-s.J['e',sd]); s.bague(W-u*.62,W-u*.10,(.300,.300),mt,'manchel%d'%sd,I+4,('fore',sd),.035); s.bague(A(sd*.52,.05,.24),A(sd*.52,.05,1.50),(.335,.375),mp,'basp%d'%sd,I+6,('sh',sd),.060); s.bague(A(sd*.52,.04,.52),A(sd*.52,.04,.80),(.375,.415),mp,'pli%d'%sd,I+6,('sh',sd),.055)
-    q=np.linspace(.10,2*np.pi-.10,60); C=[]                                         # col de chemise
-    for z,r1,r2,yc in((8.05,.50,.40,.05),(8.36,.480,.44,.085),(8.60,.455,.43,.095),(8.63,.44,.415,.095),(8.45,.52,.50,.08),(8.30,.56,.53,.07)): C.append(np.c_[np.sin(q)*r1,yc-np.cos(q)*r2,np.full(60,z)-.10*(1+np.cos(q))/2*(z>8.2)])
-    s.lie(B.obj(n+'colch',np.vstack(C),B.grid_faces(6,60),B.mat(n+'colch',chemise,rough=.8),I+5),'chest')
+    mc=B.mat(n+'colch',chemise,rough=.8); q=np.linspace(.03,2*np.pi-.03,60); C=[]   # col de chemise : pied de col près du cou, puis deux pans rabattus qui finissent en pointe
+    for z,r1,r2,yc in((8.02,.47,.42,.05),(8.24,.435,.405,.07),(8.44,.415,.395,.085)): C.append(np.c_[np.sin(q)*r1,yc-np.cos(q)*r2,np.full(60,z)-.13*(1+np.cos(q))/2*(z>8.1)])
+    C=[np.c_[c_[:,0],np.minimum(c_[:,1],.40),c_[:,2]] for c_ in C]          # derrière, le pied de col reste sous la veste
+    s.lie(B.obj(n+'pied_col',np.vstack(C),B.grid_faces(3,60),mc,I+5),'chest')
+    K_,R=26,12; u,b=np.meshgrid(np.linspace(0,1,K_),np.linspace(0,1,R))
+    for sd in(-1,1):                                                                # pan rabattu : bord du haut le long du cou, bord intérieur en biais, pointe nette, bord du bas qui remonte vers l'épaule
+        x1,z1=.045+.375*u,8.285+.19*u**1.4; x2,z2=.285+.255*u,7.83+.50*u**1.1; x=x1+(x2-x1)*b; z=z1+(z2-z1)*b
+        Yt=np.array([float(AC.touche(s,s.dtop,A(sd*a,0,c),A(0,-1,0))[1]) for a,c in zip(x.ravel(),z.ravel())]).reshape(R,K_); Yc=.07-np.sqrt(np.clip(.425**2-x**2,0,None)); Y=np.minimum(Yt,Yc)-.030-.028*np.sin(np.clip(b*1.25,0,1)*np.pi); O_=Y.copy()
+        for _ in range(8): p_=np.pad(Y,1,mode='reflect',reflect_type='odd'); Y=np.minimum((p_[:-2,1:-1]+p_[2:,1:-1]+p_[1:-1,:-2]+p_[1:-1,2:])/4,np.minimum(Yt,Yc)-.014)
+        s.lie(B.obj(n+'pointe%d'%sd,np.stack([sd*x,Y,z],-1).reshape(-1,3),B.grid_faces(R,K_),mc,I+7),'chest')
+    q=np.linspace(-.62,.62,40); C=[np.c_[q,yb-c_*q**2,np.full(40,zb)-e_*q**2] for zb,yb,c_,e_ in((8.40,.42,.5,.0),(8.55,.45,.6,.02),(8.56,.50,.62,.02),(8.40,.535,.62,.05),(8.22,.590,.60,.08),(8.06,.630,.60,.10),(7.92,.600,.60,.14))]; s.lie(B.obj(n+'nuque',np.vstack(C),B.grid_faces(7,40),mt,I+4),'chest')          # col de la veste derrière : la nuque ne perce plus
     y=lambda z:float(AC.touche(s,s.dtop,A(0,0,z),A(0,-1,0))[1]); y0=y(7.80)          # cravate : le noeud part du col, bien fermé, puis elle descend sur la chemise
     zz=np.linspace(8.42,6.62,30); w=np.interp(zz,[6.62,6.78,7.7,8.06,8.10,8.36,8.42],[.02,.160,.092,.062,.085,.135,.120]); P=[]
-    for z,a in zip(zz,w): yy=(y(z) if z<7.80 else min(y(z) if z<8.16 else 0.,np.interp(z,[7.80,8.10,8.42],[y0,-.440,-.400])))-.040-.035*float(B.ss1(8.06,8.12,z)); P+=[(-a,yy+.020,z),(-a*.45,yy-.020,z),(a*.45,yy-.020,z),(a,yy+.020,z)]
+    for z,a in zip(zz,w): yy=(y(z) if z<7.80 else min(y(z) if z<8.16 else 0.,np.interp(z,[7.80,8.10,8.28,8.42],[y0,-.440,-.375,-.265])))-.040-.050*float(B.ss1(8.02,8.12,z)); P+=[(-a,yy+.020,z),(-a*.45,yy-.020,z),(a*.45,yy-.020,z),(a,yy+.020,z)]
     s.lie(B.obj(n+'cravate',np.array(P),B.grid_faces(30,4),B.mat(n+'cravate','#c9302f',rough=.45,spec=.5),I+7),'top')
 @AC.acc
 def bandes_droites(s):
@@ -49,13 +61,18 @@ def bandes_droites(s):
         R=M['R'].copy(); Z=[(v@np.linalg.inv(np.array(s.B[k],float))[:3,:3].T+np.linalg.inv(np.array(s.B[k],float))[:3,3])[:,2] for k in('pelvis','belly','chest')]; W3=q['tissu_'][1]; z=sum(W3[:,i]*Z[i] for i in range(3)); a=np.maximum(q['tissu_'][2][1],q['tissu_'][2][-1]); k=B.ss1(.35,.10,a)*B.ss1(7.7,7.3,R[:,2]); R[:,2]=R[:,2]*(1-k)+z*k; at.foreach_set('vector',R.astype(np.float32).ravel()); o.data.update()
     s.pose=poser
 @AC.acc
+def col_ferme(s,col):
+    """bande de col derrière la fermeture : on ne voit plus la peau entre les deux moitiés, et de profil la fermeture ne flotte plus"""
+    z=np.linspace(8.62,7.86,12); y=np.interp(z,[7.86,8.02,8.12,8.30,8.56],[float(AC.touche(s,s.dtop,A(0,0,q),A(0,-1,0))[1])+.01 for q in(7.86,8.02,8.12)]+[-.40,-.34])
+    P=[(a,yy+o,q) for q,yy in zip(z,y) for a,o in((-.10,.11),(-.075,.018),(.075,.018),(.10,.11))]; s.lie(B.obj(s.n+'colf',np.array(P),B.grid_faces(12,4),B.mat(s.n+'colf',col,rough=.9),s.I+5),'chest')
+@AC.acc
 def trop_grand(s,manche=.50,bas=.62,larg=1.):
     """maillot de grand sur de petites épaules : le tissu est reposé, à chaque pose, sur une vraie forme simple. Il part du col, tombe sur l'épaule ronde, la manche s'arrête près du coude, le bas couvre le short. Aucune pointe."""
-    base=s.pose; M={}
+    base=s.pose; M={}; cq=objet(s,'col'); cv=cq['v']; cv[:,0]*=.78; cv[:,1]=.080+(cv[:,1]-.080)*.78          # col ajusté : on ne voit plus l'intérieur du maillot
     def forme_(p,c):
         """distance à la surface du maillot (repère du perso posé)"""
-        l=p@c['Ci'][:3,:3].T+c['Ci'][:3,3]; b=p@c['Pi'][:3,:3].T+c['Pi'][:3,3]; w=B.ss1(6.0,7.2,l[:,2])[:,None]; q=l*w+b*(1-w); x,y,z=q.T
-        a=np.interp(z,[3.6,4.6,5.4,6.4,7.4,7.9,8.2,8.5],[1.26,1.20,1.04,.88,.75,.60,.475,.445])*larg; e=np.interp(z,[3.6,4.6,5.4,6.4,7.4,7.9,8.2,8.5],[.92,.88,.78,.67,.56,.48,.445,.42])*larg; y=y-np.interp(z,[7.6,8.2],[0,.045]); th=np.arctan2(y-.03,x); k=1+.030*np.sin(th*5+1.1)*B.ss1(6.3,4.6,z)+.016*np.sin(th*9+z*1.3)*B.ss1(6.0,4.6,z); d=(np.sqrt((x/(a*k))**2+((y-.03)/(e*k))**2)-1)*np.minimum(a,e)*.95
+        l=p@c['Ci'][:3,:3].T+c['Ci'][:3,3]; b=p@c['Pi'][:3,:3].T+c['Pi'][:3,3]; w=B.ss1(6.0,7.2,l[:,2])[:,None]; q=l*w+b*(1-w); x,y,z=q.T; zi=z-.375*np.clip(y-.07,-.45,.45)*B.ss1(7.75,8.15,z)          # l'encolure est plus haute derrière que devant
+        a=np.interp(zi,[3.6,4.6,5.4,6.4,7.4,7.9,8.2,8.36,8.5],[1.26,1.20,1.04,.88,.75,.60,.475,.355,.320])*larg; e=np.interp(zi,[3.6,4.6,5.4,6.4,7.4,7.9,8.2,8.36,8.5],[.92,.88,.78,.67,.56,.48,.430,.345,.315])*larg; y=y-np.interp(z,[7.6,8.2],[0,.045]); th=np.arctan2(y-.03,x); k=1+.030*np.sin(th*5+1.1)*B.ss1(6.3,4.6,z)+.016*np.sin(th*9+z*1.3)*B.ss1(6.0,4.6,z); d=(np.sqrt((x/(a*k))**2+((y-.03)/(e*k))**2)-1)*np.minimum(a,e)*.95
         for sd in(-1,1): d=B.su(d,cone_(p,c['cou',sd],c['ep',sd],.245,.255),.30); d=B.su(d,cone_(p,c['ep',sd],c['fin',sd],.300,.405)+c['pli'](p,sd),.26)
         return d
     def cone_(p,a,b,ra,rb): ba=b-a; t=np.clip((p-a)@ba/(ba@ba),0,1.25); return np.linalg.norm(p-a-np.outer(t,ba),axis=1)-(ra+(rb-ra)*np.minimum(t,1.1))
@@ -72,12 +89,13 @@ def trop_grand(s,manche=.50,bas=.62,larg=1.):
             import bras; r=q.get('repos_',q['v']); I_={k:np.eye(4) for k in Bn}; c0=reperes(I_); d0_,N0=grad(lambda p:forme_(p,c0),np.asarray(r,float)); N0/=np.linalg.norm(N0,axis=1)[:,None]+1e-9; M['G']=bras.voisins(o,len(r),np.arange(len(r))); dv=((q['n']*N0).sum(1)<.12)*1.
             from scipy.spatial import cKDTree; bas_=r[:,2]<6.0; Pj=np.asarray(r)-N0*d0_[:,None]; k_=cKDTree(Pj); D_,I2=k_.query(Pj,k=24,distance_upper_bound=.12); I2=np.where(np.isfinite(D_),I2,np.arange(len(r))[:,None]); dv=np.where(bas_,np.maximum(dv,(d0_[I2].max(1)-d0_>.045)*1.),dv); M['int']=dv          # doublure : il y a un autre tissu juste devant elle
             for _ in range(2): dv=M['G']@dv
-            M['doub']=np.clip(dv,0,1); ti=q['tissu_']; M['a']={sd:ti[2][sd] for sd in(-1,1)}; M['t']={sd:ti[3][sd] for sd in(-1,1)}; ray=np.hypot(r[:,0]/.50,(r[:,1]-.07)/.48); M['w']=(1-B.ss1(8.30,8.44,r[:,2])*B.ss1(1.20,1.02,ray))[:,None]; M['z']=B.ss1(6.7,5.0,r[:,2])*(1-np.maximum(M['a'][1],M['a'][-1]))
+            M['doub']=np.clip(dv,0,1); ti=q['tissu_']; M['a']={sd:ti[2][sd] for sd in(-1,1)}; M['t']={sd:ti[3][sd] for sd in(-1,1)}; ray=np.hypot(r[:,0]/.50,(r[:,1]-.07)/.48); M['w']=np.ones((len(r),1)); M['z']=B.ss1(6.7,5.0,r[:,2])*(1-np.maximum(M['a'][1],M['a'][-1]))
         for sd in(-1,1): v+=np.outer(M['a'][sd]*B.ss1(.10,1.05,M['t'][sd])*manche,c['u',sd])
         v+=np.outer(M['z']*bas,Bn['pelvis'][:3,:3]@A(0,0,-1.)); G=M['G']; w=M['w']; off=-.060*M['doub']; f=lambda p:forme_(p,c)-off; b0=v.copy()
         for i in range(60):
             d,N=grad(f,v); n2=(N*N).sum(1); v=v-w*N*(np.clip(d,-.10,.10)/np.maximum(n2,.25))[:,None]
             if i<54: D=G@v-v; N/=np.sqrt(n2)[:,None]+1e-9; D-=N*(D*N).sum(1)[:,None]; v=v+.7*w*D
+        Ci,Cc=c['Ci'],np.array(Bn['chest'],float); l=v@Ci[:3,:3].T+Ci[:3,3]; b_=.375*np.clip(l[:,1]-.07,-.45,.45)*B.ss1(7.75,8.15,l[:,2]); zi=l[:,2]-b_; l[:,2]+=.16*B.ss1(8.05,8.36,zi)*B.ss1(-.05,.28,l[:,1])*(np.hypot(l[:,0],l[:,1])<.62); zi=l[:,2]-b_; hz=zi-8.29-.19*B.ss1(-.05,.28,l[:,1]); mz=(hz>0)&(np.hypot(l[:,0],l[:,1])<.62); l[mz,2]-=(hz-.035*np.tanh(hz/.05))[mz]; mz=l[:,2]>7.8; v[mz]=l[mz]@Cc[:3,:3].T+Cc[:3,3]          # le tissu s'arrête sous le col : on ne le voit plus à l'intérieur
         B.setv(o,v)
         for q_ in s.skinned:                                                       # numéro : posé sur le nouveau tissu
             if q_['o'].name.split('.')[0]==s.n+'dec':

@@ -7,6 +7,7 @@ PERSO=dict(cle='arbitre',nom="L'arbitre",age=45,taille=1.83,yeux=dict(ex=.352,el
     type='maillot',top='#ffd21f',topd='#17171c',pants='#17171c',shoe='#17171c',sole='#f4f4f4',sw='#17171c',lacets='#ffffff',chaussettes='#17171c',col='#17171c',cou=.300,coup=.330,
     carrure=dict(ep=.98,tx=.94,ta=.94,br=.92,cu=.96),accessoires=[('rides',.60,.35,.45,.50),('sous_manche',),('sous_short',),('doublure',),('sifflet',),('carton',)],decals=[],expression='neutre')
 CORPS=dict(yaw=.0,chest=(-.06,0,0),head=(.0,0,.0),handl=(-.62,-.05,-3.10),elbl=(-1,.6,0),mainl='poing',handr=(.36,-1.15,-.15),elbr=(.6,.2,-1.),mainr='poing',handdr=(.05,-.25,1.),handxr=(-.15,-1,-.1),footl=(-.55,.05,0,0,-.22),footr=(.55,.05,0,0,.22))
+SITU=dict(yaw=-.20,hip=(0,.0,0),hipr=(0,.0,0),chest=(-.08,.03,-.04),head=(-.06,-.02,.06),handr=(.62,-.55,2.55),elbr=(1,.1,-.2),mainr='poing',handdr=(.02,-.10,1.),handxr=(-.15,-1,0),handl=(-.62,-1.95,-1.05),elbl=(-1,.4,-.5),mainl='ouverte',handdl=(.05,-1,.05),handxl=(.9,.0,-.3),footl=(-.45,-.30,0,0,-.10),footr=(.48,.25,0,0,.26))          # carton rouge levé bien haut, l'autre main montre la sortie
 SERIEUX=dict(bi=-.130,bo=.045,ba=-.45,lu=.24,ls=.34,ll=.18,fur=1.,nas=.35,mw=.205,cl=-.050,cr=-.044)
 @K.coiffe
 def raie_stricte(s,ch,n,I,rng,c):

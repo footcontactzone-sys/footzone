@@ -67,6 +67,12 @@ def dessin_oreille(s,r=.0085):
         for P,q in L[sd]: w=B.sweep(P,q,None,6,(0,.3,1)); V.append(w); Fa+=[tuple(i+k for i in g) for g in B.tube_faces(len(P),6)]; k+=len(w)
         V=np.vstack(V); s.face.parts.append(B.obj(s.n+'oreil%d'%sd,V,Fa,B.mat(s.n+'oreil',vcol=True,rough=.8),I+1,np.c_[np.tile(c,(len(V),1)),np.zeros(len(V))])); s.face.parts[-1]['cote']=sd
 @AC.acc
+def oreille_douce(s,force=1.):
+    """creux de l'oreille en ombre douce peinte, sans aucun trait"""
+    oq=s.c.get('oreille',1.)
+    def fn(nt,x,y,z,v): ax=x.abs().sup(.86,.05); return [((((y-.10)*(y-.10)*(1/(.115*oq)**2)+(z+.02)*(z+.02)*(1/(.165*oq)**2))).inf(.75,.45)*ax,(1-.24*force,1-.33*force,1-.32*force))]
+    peau_visage(s,fn)
+@AC.acc
 def boucles(s,col='#f0bd3c',r=(.046,.046,.066)):
     """boucles d'oreilles en goutte, accrochées au lobe"""
     f=s.face; oq=f.q['oreille']; q=B.grid((-.12,-.12,-.12),(.12,.12,.12),.010); v,F=B.mesh(B.ell(q[0],(0,0,0),r),q[1],.010); C=lin(col)[None]*(.75+.65*np.clip(v[:,2:3]/r[2]*.5+.5,0,1))
