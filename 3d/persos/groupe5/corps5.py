@@ -16,7 +16,7 @@ elif AR[0]=='brouillon':                                                        
     from PIL import Image,ImageDraw,ImageFont; F=lambda z:ImageFont.truetype(I5+'/../../polices/Anton-Regular.ttf',z); W=2160; im=Image.new('RGB',(W,4125),'#0b0e14'); d=ImageDraw.Draw(im); d.text((W/2,75),'SECONDS RÔLES : CORRECTIONS (BROUILLON)',font=F(84),fill='#fff',anchor='mm')
     v=Image.open('/tmp/g5/petit_frere.png').convert('RGB'); w0=v.width//2; h=1180
     def met(q,x,y,w,h,t,k=.5,ky=.5): r=max(w/q.width,h/q.height); q=q.resize((round(q.width*r),round(q.height*r)),Image.LANCZOS); a,b=int((q.width-w)*k),int((q.height-h)*ky); im.paste(q.crop((a,b,a+w,b+h)),(x,y)); d.text((x+w/2,y+h-34),t,font=F(46),fill='#ffd84a',stroke_width=5,stroke_fill='#0b0e14',anchor='mm')
-    met(v.crop((0,0,w0,v.height)),15,150,700,1180,'LE PETIT FRÈRE, FACE'); met(v.crop((w0,0,2*w0,v.height)),730,150,700,1180,'TROIS QUARTS',.66); q=Image.open(D+'petit_frere.png').convert('RGB'); met(q.crop((110,400,790,1546)),1445,150,700,1180,'EN PIED')
+    met(v.crop((0,0,w0,v.height)),15,150,700,1180,'LE PETIT FRÈRE, FACE'); met(v.crop((w0,60,2*w0,v.height)).resize((w0*1,v.height-60)),730,150,700,1180,'TROIS QUARTS',.475); q=Image.open(D+'petit_frere.png').convert('RGB'); met(q.crop((110,400,790,1546)),1445,150,700,1180,'EN PIED')
     for i,(c,n) in enumerate((('daronne','LA DARONNE'),('daron','LE DARON'),('gerant','LE GÉRANT DU SNACK'),('recruteur','LE FAUX RECRUTEUR'),('arbitre',"L'ARBITRE"))): q=Image.open(D+c+'.png').convert('RGB'); met(q.crop((95,140,805,1500)),15+i*715 if i<3 else 372+(i-3)*715,1350 if i<3 else 2740,700,1370,n,.5,.6)
     im.save(I5+'/corrections5_brouillon.jpg',quality=94,subsampling=0)
 else:
