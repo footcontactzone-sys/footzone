@@ -27,6 +27,18 @@ def nuque(s):
 def sans_capuche(s,col=None,blanc=False):
     """haut ras du cou (ou col de chemise blanche) à la place de la capuche"""
     retire(s,'capuche','cord'); nuque(s); q=np.linspace(0,2*np.pi,65); ey=.07-.41*np.cos(q); s.lie(B.tubes([(np.c_[.435*np.sin(q),ey,8.42+.15*(ey-.07)/.40],.070)],B.mat(s.n+'rasc',col or s.c['top'],rough=.9,tissu='cotes'),s.n+'rasc',s.I+5),'chest')
+def veste_libre(s,o,N,M,r=(.60,.52)):
+    """le bas de la veste passe par-dessus les cuisses quand un genou se lève, il ne les traverse plus"""
+    base=s.pose
+    def poser(P,peau=True):
+        base(P,peau); v=B.getv(o).astype(float); v0=v.copy(); k=getattr(s,'k',1.); C=[(np.array(s.world['h',sd],float),np.array(s.world['k',sd],float)) for sd in(-1,1)]; d=np.zeros((N,M,3)); bas=B.ss1(0,.25,np.linspace(0,1,N))[:,None]
+        for _ in range(26):
+            v=v0+d.reshape(-1,3); q=np.zeros_like(v)
+            for a,b in C:
+                u=b-a; t=np.clip((v-a)@u/(u@u),-.05,1.1); w=v-a-np.outer(t,u); l=np.linalg.norm(w,axis=1)+1e-6; R_=(r[0]+(r[1]-r[0])*np.clip(t,0,1)); q+=w/l[:,None]*np.clip(R_-l,0,.12)[:,None]
+            d+=q.reshape(N,M,3)*bas[...,None]; e=np.pad(d,((1,1),(1,1),(0,0)),mode='edge'); d=.5*d+.5*(e[:-2,1:-1]+e[2:,1:-1]+e[1:-1,:-2]+e[1:-1,2:])/4; d*=bas[...,None]**.15
+        B.setv(o,v0+d.reshape(-1,3)); o.data.update()
+    s.pose=poser
 @AC.acc
 def costume(s,chemise='#f1f1f4'):
     """veste de costume trop grande : épaules larges, pan long, manches qui mangent les mains ; pantalon qui tombe sur les baskets"""
@@ -40,6 +52,7 @@ def costume(s,chemise='#f1f1f4'):
     Vp,Fp=np.vstack(V),B.grid_faces(N,M); op=B.obj(n+'pans',Vp,Fp,mt,I+4); B.patron(op,Vp,Fp,[(lambda C:np.ones(len(C),bool),A(0,.03,0),A(0,0,1),1.08,.74)]); s.lie(op,'top')          # même tissu que le haut
     for sd in(-1,1):
         W=s.J['w',sd]; u=B.unit(W-s.J['e',sd]); s.bague(W-u*.62,W-u*.10,(.300,.300),mt,'manchel%d'%sd,I+4,('fore',sd),.035); s.bague(A(sd*.52,.05,.24),A(sd*.52,.05,1.50),(.335,.375),mp,'basp%d'%sd,I+6,('sh',sd),.060); s.bague(A(sd*.52,.04,.52),A(sd*.52,.04,.80),(.375,.415),mp,'pli%d'%sd,I+6,('sh',sd),.055)
+    veste_libre(s,op,N,M)
     mc=B.mat(n+'colch',chemise,rough=.8); q=np.linspace(.03,2*np.pi-.03,60); C=[]   # col de chemise : pied de col près du cou, puis deux pans rabattus qui finissent en pointe
     for z,r1,r2,yc in((8.02,.47,.42,.05),(8.24,.435,.405,.07),(8.44,.415,.395,.085)): C.append(np.c_[np.sin(q)*r1,yc-np.cos(q)*r2,np.full(60,z)-.13*(1+np.cos(q))/2*(z>8.1)])
     C=[np.c_[c_[:,0],np.minimum(c_[:,1],.40),c_[:,2]] for c_ in C]          # derrière, le pied de col reste sous la veste

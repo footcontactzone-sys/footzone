@@ -251,3 +251,9 @@ Planches finales : `persos/groupe5/recruteur.jpg`, `daronne.jpg`, `petit_frere.j
 - Planches : `groupe5/planches5.py` (`calcul cle`, `planche cle`, `essai cle sortie.jpg vues…`). Les croisements, les épaules et le nez y sont contrôlés.
 - Corrigés le 25/12 au soir : oreille du petit frère sans traits (`oreille_douce`), col ajusté à son cou ; vrai col de chemise à deux pointes et veste lisse du recruteur (`tenues5.costume`) ; nuque couverte (`tenues5.nuque`) ; nez de l'arbitre plein de profil (`nez=dict(pont=1)`) ; crâne du daron sans traits entre les cheveux fins (`commun5.meme_encre`).
 
+
+## 25/12, 21 h 30 : planches des 6 seconds rôles VALIDÉES. Vidéo 1 : « Le faux recruteur »
+- 3 images en brouillon : `scenes/images/recruteur1_{bus,main,carnet}_brouillon.jpg`, script `scenes/recruteur1.py` (`bus|main|carnet SORTIE.jpg [div] [ech]`). **Ne pas lancer les images finales sans l'accord de Kilyan.**
+- Nouveau décor, à valider avec les images : `decors/bus.py` (bus inventé, ligne « 12 LE CITY », aucun réseau réel).
+- Veste du recruteur : `tenues5.veste_libre`, elle passe par-dessus la cuisse quand il lève le genou. `ecrire()` : pose la pointe du stylo sur le carnet.
+- Pour les finales : persos éloignés avec `loupe.py` (Enzo, Karim, Moussa, petit frère).
