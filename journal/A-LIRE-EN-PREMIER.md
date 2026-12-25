@@ -44,7 +44,7 @@ Toujours `git pull --rebase` avant de pousser sur `studio` : plusieurs conversat
 - Enregistrements d'écran : cacher noms, visages, photos et position.
 
 ## À faire bientôt
-1. **Avant le 26/12 à 10 h : fusionner la PR 65, puis lancer `supabase/migration-verif-2026-12-23.sql`.** Sinon la notif du concours promet 2 maillots sans condition, alors que le règlement dit 1 maillot dès 10 participants et 2 dès 20.
+1. Concours : PR 65 fusionnée et SQL lancé (Kilyan, 23/12). La notif du 26/12 à 10 h annonce « jusqu'à 2 maillots » avec les paliers. Dans tous les contenus : **« jusqu'à 2 maillots »**, 1 dès 10 participants, 2 dès 20, valeur de 30 à 50 €.
 2. 24/12 13 h : réveillon en 3D (`../reveillon3d/LEGENDES.md`). 25/12 13 h : la bûche en 3D (`../buche3d/LEGENDES.md`). 26/12 : concours.
 3. 26/12 : regarder combien des comptes débloqués le 23/12 se sont connectés.
 4. 4/01 : messages sur les réseaux pour trouver des joueurs à Lyon. 5/01 : gagnants du concours.

@@ -8,15 +8,15 @@ PUBLIÉE à 13 h sur Instagram et Facebook (ne pas republier). TikTok : Kilyan. 
 Vidéos, couvertures et textes : `../buche3d/LEGENDES.md`.
 
 ## 26/12 : lancement du concours
-1. Avant 10 h : fusionner la PR 65 et lancer son SQL.
-2. 9 h 30 : `footzone-concours-annonce-26-12.mp4` (commit 9b97a7c1f3567e3f7690e75677d81b9531284303).
+1. PR 65 fusionnée et SQL lancé par Kilyan le 23/12 (confirmé le 25/12). Notif de 10 h, texte vérifié dans le SQL : « 👕 Concours : jusqu'à 2 maillots à gagner », puis « Jusqu'au 4 janvier : invite tes potes avec ton lien ou joue le plus de matchs. 1 maillot débloqué dès 10 participants, 2 dès 20. »
+2. 9 h 30 : `footzone-concours-annonce-26-12-v2.mp4` (commit c820c8a8858c1ac5620ca2a6acdff7ef1c303e43), À VALIDER PAR KILYAN. Ne plus utiliser la première version : « 2 maillots » sans « jusqu'à », 90 € au lieu de 50 € maximum, ancienne page de l'appli.
 > 🎁 Et si ton prochain maillot te coûtait 0 € ? Jusqu'à 2 maillots du club de ton choix à gagner 👕 (1 débloqué dès 10 participants, 2 dès 20)
 > Du 26/12 au 04/01 : invite le plus de potes avec ton lien ou sois le joueur le plus actif sur footzone.app ⚽
 > Concours gratuit, sans achat, règlement dans l'appli. Ni organisé ni parrainé par Instagram, Facebook ou TikTok.
 3. 13 h 30 : carrousel `concours-v2/concours-v2-1.png` à `-5.png` (commit 5caad6b3ad4b5e21de14ee0b18bc0845f31b9799).
 
 ## 29/12, 18 h (idée) : Blindé en 3D + vraie vie
-Script à valider : `../blinde3d/SCRIPT.md`.
+Script validé le 25/12, voix en 2 prises à choisir. Montage seulement après les plans filmés du dimanche 27/12 et le nouveau décor : `../blinde3d/SCRIPT.md`.
 
 ## 4/01, 18 h : messages pour trouver des joueurs à Lyon (compte perso)
 Facebook :
