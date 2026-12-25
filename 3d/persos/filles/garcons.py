@@ -1,6 +1,6 @@
 """Les garçons avec les yeux de la base (3d/yeux.py : REGARDS). Anciens yeux ronds : 3d/persos_anciens_yeux.py, et ../v2/ (fiches sans la clé « yeux »)."""
 from visage import *; import expressions,persos as P0
-YEUX=YX.REGARDS; GROUPE2=('enzo','kevin','lucas','moussa','jordan'); sys.path+=[ICI+'/../groupe2',ICI+'/../groupe3',ICI+'/../groupe4',ICI+'/../groupe4/de_cote']; GROUPE4=('wei','mathis','hugo','bilal','ravi','fatou','linh','chloe'); GROUPE3=('sofiane','samira','aminata','ibrahim','nassim')
+YEUX=YX.REGARDS; GROUPE2=('enzo','kevin','lucas','moussa','jordan'); sys.path+=[ICI+'/../groupe2',ICI+'/../groupe3',ICI+'/../groupe4',ICI+'/../groupe4/de_cote']; GROUPE4=('wei','mathis','hugo','bilal','ravi','fatou','linh','chloe','figurant'); GROUPE3=('sofiane','samira','aminata','ibrahim','nassim')
 ENERVE,SURPRIS=B.EXPR['enerve'],B.EXPR['surprise']
 def config(cle):
     if cle in GROUPE2+GROUPE3+GROUPE4: import importlib; return dict(importlib.import_module(cle).PERSO)

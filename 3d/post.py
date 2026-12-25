@@ -94,7 +94,7 @@ def grade(p,c,i):
     col=col*(1-.72*(char*((idx%10)==3)*(lum(em)<.05)))[...,None]; s=1-np.exp(-col*1.55); s=cl(s)**(1/2.2); g=lum(s)[...,None]; s=cl(g+(s-g)*1.28)
     s0=s                                                                         # image sans motif (réglage « encrage », voir encrage.py)
     # trame hexagonale dans les demi-tons
-    d=cl(.92-Ln*1.05); pet=c.get('petit',0.); HC=HP if pet>.5 else HA; k10=idx%10; oeil=char*((k10==3)|((k10<=1)&(lum(em)>.0015))); vis=char*(k10<=2); HX=HC*hero+HB*(1-hero); dots=sst(-.06,.06,d*.98-HX)*sst(.06,.3,d)*(1-sst(.86,.97,d)); ds=dots*(.34*hero+.26*(1-hero))*(1-oeil)*(1-(.45+.25*pet)*vis); s=s*(1-ds[...,None])+(s*np.float32([.42,.22,.74])+np.float32([.05,0,.10]))*ds[...,None]
+    d=cl(.92-Ln*1.05); pet=c.get('petit',0.); HC=HP if pet>.5 else HA; k10=idx%10; oeil=char*((k10==3)|((k10<=1)&(lum(em)>.0015))); vis=char*(k10<=2); HX=HC*hero+HB*(1-hero); dots=sst(-.06,.06,d*.98-HX)*sst(.06,.3,d)*(1-sst(.86,.97,d)); ds=dots*(.34*hero+.26*c.get('trames',1.)*(1-hero))*(1-oeil)*(1-(.45+.25*pet)*vis); s=s*(1-ds[...,None])+(s*np.float32([.42,.22,.74])+np.float32([.05,0,.10]))*ds[...,None]
     hl=sst(1.12,1.7,L)*char*(1-oeil)*(k10!=2)*sst(.010,.028,lum(alb)); hd=sst(-.05,.05,hl*.62-HC)*(.42-.25*pet*vis); s=s*(1-hd[...,None])+cl(s*1.25+.16)*hd[...,None]
     # hachures dans l'ombre profonde des persos
     ha=np.abs(((XX*.82+YY*.57+BRUSH*5)/13)%1-.5)*2; hh=sst(.62,.78,ha)*sst(.30,.12,Ln)*hero*.55*(1-c.get('lisse',0.))*(1-.85*(k10==1))*(1-oeil); s=s*(1-hh[...,None])+hexc('#0a0626')*hh[...,None]

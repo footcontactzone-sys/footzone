@@ -29,6 +29,7 @@ REGARDS=dict(
     # groupe 4 (Fatou, Linh, Chloé : dans leur fiche, clé « visage »)
     wei=dict(ex=.370,el=.376,hu=.074,hb=.060,tilt=.034,ir=.100,irz=.000,trait=1.55),   # amande fine et droite, calme
     mathis=dict(ex=.362,el=.362,hu=.082,hb=.070,tilt=-.004,ir=.104,irz=.002,irc=('#3f6f86','#17303c')),
+    figurant=dict(ex=.370,el=.380,hu=.086,hb=.064,tilt=.0,ir=.106,irz=.004,irc=('#4a2c16','#1b0d05')),
     hugo=dict(ex=.364,el=.384,hu=.078,hb=.062,tilt=-.016,ir=.104,irz=.004,irc=('#5f6f3c','#232b14')),    # longs, un peu tombants, vert noisette
     bilal=dict(ex=.374,el=.372,hu=.092,hb=.058,tilt=.066,ir=.106,irz=.008,irc=('#6e4420','#2a1608')),    # en amande, coin qui remonte : vif
     ravi=dict(ex=.378,el=.392,hu=.098,hb=.072,tilt=.006,ir=.110,irz=.004,irc=('#3d2010','#150a05')),     # grands et doux, iris très foncé   # enfoncés, gris bleu

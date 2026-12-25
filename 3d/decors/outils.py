@@ -14,7 +14,7 @@ def halo(st,im,p,cc,L,H,X,r,f,col='#fff0c0',rayon=None):
     """lueur de lampe : disque tramé + rayons doux, seulement devant ce qui est plus loin que la lampe"""
     c=cc['cam']; q=(A(*X)-c[:3,3])@c[:3,:3]
     if q[2]>-.5: return im
-    fo=cc['lens']/24*H; x,y=L/2+q[0]/-q[2]*fo,H/2-q[1]/-q[2]*fo; R=r*fo/-q[2]; d=np.hypot(st.XX-x,st.YY-y)/R; z=cv2.resize(p['Depth'],(L,H)); dev=cv2.GaussianBlur((z>-q[2]-3).astype(np.float32),(0,0),2.); g=np.exp(-d*2.6)*1.0; tr=st.sst(.0,.16,g*1.25-st.HB*.75)*(d<1.6); a=np.clip(g*.75+tr*.16,0,1)*f*(.25+.75*dev); return im*(1-a[...,None]*.85)+st.hexc(col)*a[...,None]*.95
+    fo=cc['lens']/24*H; x,y=L/2+q[0]/-q[2]*fo,H/2-q[1]/-q[2]*fo; R=r*fo/-q[2]; d=np.hypot(st.XX-x,st.YY-y)/R; z=cv2.resize(p['Depth'],(L,H)); dev=cv2.GaussianBlur((z>-q[2]-3).astype(np.float32),(0,0),2.); g=np.exp(-d*2.6)*1.0; tr=st.sst(.0,.16,g*1.25-st.HB*.75)*(d<1.6); a=np.clip(g*.75+tr*.16*cc.get('trames',1.),0,1)*f*(.25+.75*dev); return im*(1-a[...,None]*.85)+st.hexc(col)*a[...,None]*.95
 def restyler(ref,sortie):
     """refait seulement le style (encre, trames) d'un rendu gardé : ref sans extension"""
     cc,L,H,se,doux,halos,fin=pickle.load(open(ref+'.pkl','rb')); st=style(L,H,seuils=se,doux=doux); im=st.cl(st.grade(st.load(ref+'.exr'),cc,fin)); p=st.load(ref+'.exr')

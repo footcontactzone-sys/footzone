@@ -195,3 +195,9 @@ Les maillots à manches courtes ne changent pas.
 ## VÉRIFICATION OBLIGATOIRE POUR TOUTE SCÈNE À PLUSIEURS (demande de Kilyan, 25/12) : `verif_croise.py`
 - AVANT le calcul : aucun corps, bras, vêtement ou ballon ne doit en traverser un autre. `G[nom]=VC.capture(p)` pour chaque perso posé, `VC.boule(...)` pour chaque ballon, puis `VC.exige(G)` : le script s'arrête s'il y a un croisement. Mode d'emploi en tête du fichier.
 - Ballon sous le bras : `BRAS_BALLON2` et `CENTRE2` (`decors/chemin.py`). L'ancienne pose faisait entrer le ballon de 6 cm dans le sweat.
+
+## CITY BLINDÉ ET CITY VIDE, NOUVEAU STYLE (demande du 25/12 à 11 h 07 : BROUILLONS, rendu final seulement avec l'accord de Kilyan)
+- `decors/images/city_blinde_brouillon.jpg` et `city_vide_brouillon.jpg`, même cadrage qu'avant. `city_blinde.jpg` et `city_vide.jpg` restent les anciennes versions jusqu'à son accord.
+- Plus aucun double : 21 persos et un figurant de dos (`persos/groupe4/figurant.py`, jamais de face). Mehdi n'est PAS dans l'image : il arrive dans la vidéo. Le figurant prend sa place au premier plan.
+- Outil : `decors/match22.py` (mode d'emploi en tête) : `geo`, `verif` (rien ne se traverse), `couche` 0 à 4 et `vide`, puis `style`. Final : `couche K 1 20`, `vide 1 20`.
+- Points du décor réduits dans le nouveau style : `cc['trames']=.35`. Sans cette clé, rien ne change.
