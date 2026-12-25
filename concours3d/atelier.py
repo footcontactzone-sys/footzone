@@ -14,12 +14,15 @@ def eclaire(pp,cc,g=1.3,li=(-.45,.95,.55)):
     """style « encrage » dans le salon : lumière plus de face et peau un peu plus claire, sinon la tête baissée est dans l'ombre"""
     if not cc.get('encrage') or not cc.get('persos') or cc.get('monde')=='city': return
     R=cc['cam'][:3,:3]; cc.setdefault('lumiere',li[0]*R[:,0]+li[1]*R[:,2]+A(0,0,li[2])); i=np.round(pp['Object Index']); m=((i>=10)&(i<70)&(i%10<=1))[...,None]; c=pp['Combined'].copy(); c[...,:3]=np.where(m,c[...,:3]*g,c[...,:3]); pp['Combined']=c
+def sans_points(cc,n):
+    """Karim qui stresse : traits et ombres gardés, plus de gros points sur la joue (25/12)"""
+    if n[0]=='K' and int(n[1:])>=6: import encrage; encrage.SCENES['stress']=dict(raies=.75,points=0.,ombre=1.,couleur=1.); cc['encrage']=dict(scene='stress',dosage='fort')
 if 'style' in ARG:
     ID={c:i+1 for i,c in enumerate(('mehdi','karim','enzo','jordan','moussa','nassim'))}; st=style(1080,1920,{i:encre(c) for c,i in ID.items()})
     for f in sorted(os.listdir(DOS)):
         n=f[:-4]
         if not f.endswith('.pkl') or (os.path.exists(FIC(n,'jpg')) and os.path.getmtime(FIC(n,'jpg'))>os.path.getmtime(FIC(n,'pkl'))): continue
-        cc=pickle.load(open(FIC(n,'pkl'),'rb')); pp=st.load(FIC(n,'exr')); eclaire(pp,cc); im=st.grade(pp,cc,sum(map(ord,n))%50); im=ecran(im,pp,cc,n) if 'tel' in cc else im; cv2.imwrite(FIC(n,'jpg'),np.uint8(np.clip(im,0,1)*255+.5)[...,::-1],[1,96]); print('STYLE',n,flush=True)
+        cc=pickle.load(open(FIC(n,'pkl'),'rb')); sans_points(cc,n); pp=st.load(FIC(n,'exr')); eclaire(pp,cc); im=st.grade(pp,cc,sum(map(ord,n))%50); im=ecran(im,pp,cc,n) if 'tel' in cc else im; cv2.imwrite(FIC(n,'jpg'),np.uint8(np.clip(im,0,1)*255+.5)[...,::-1],[1,96]); print('STYLE',n,flush=True)
     sys.exit()
 import importlib,encrage; lin=B.lin; t0=_t.time(); MONDE='city' if 'city' in ARG else 'studio'; s=scene(10); import moteur; sys.path.insert(0,D3+'/persos/groupe3')
 if MONDE=='studio':
@@ -54,6 +57,14 @@ while True:
         try:
             if J.get('decor') or (MONDE=='studio' and not DEC): bati()
             exec(open(ICI0+'/plans.py').read(),globals()); w=J.get('w',360); s.S.cycles.samples=J.get('ech',6)
+            if J.get('code'): exec(open(J['code']).read(),globals()); open(DOS+'/fait','w').write('ok'); continue
+            if J.get('verif'):                                                                   # rien ne se traverse : contrôle de chaque dessin, sans calcul d'image
+                import verif_croise as VC; L_=[]
+                for p in J['plans']:
+                    plan(p[0],int(p[1:])); bpy.context.view_layer.update(); G_={c:VC.capture(q) for c,q in P_.items() if getattr(q,'on',True)}
+                    if MONDE=='studio': G_.update({n:VC.objets(L) for n,L in dict(maillot=MA[0][:2],e50=ET50[:1],e0=ET0[:1]).items() if not L[0].hide_render})
+                    R_=VC.verifie(G_,dit=False); L_+=[(p,)+q for q in R_]; print('VERIF',p,len(G_),[(q[0],q[2],q[1],q[3],round(q[5],1)) for q in R_] or 'ok',flush=True)
+                open(DOS+'/fait','w').write('ok %d'%len(L_)); continue
             for p in J['plans']:
                 if J.get('saute') and os.path.exists(FIC(p,'pkl')): continue
                 t=_t.time(); v=plan(p[0],int(p[1:])); s.camera(tuple(v['cam']),tuple(v['to']),v['lens'],v.get('roulis',0)); cc=s.render(FIC(p,'exr'),w,w*16//9); cc.update(focus=v['focus'],petit=v.get('petit',0.),lisse=0.,monde=MONDE); cc.update(tel=v['tel']) if 'tel' in v else None; cc.update(recul=float(np.linalg.norm(A(*v['cam'])-A(*v['to']))),encrage=dict(scene=v.get('scene',J['encrage'])),persos=[encrage.infos(q,getattr(q,'face_',None)) for q in P_.values() if getattr(q,'on',True) and hasattr(q,'face_')]) if J.get('encrage') else None; pickle.dump(cc,open(FIC(p,'pkl'),'wb')); print('DESSIN',p,round(_t.time()-t,1),flush=True)

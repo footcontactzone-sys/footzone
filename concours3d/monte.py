@@ -1,12 +1,14 @@
 """Montage de l'annonce du concours en 3D : python3 monte.py SORTIE.mp4 IMAGES_STUDIO IMAGES_CITY [--fixes 0,1.2]"""
 import sys,os,json,math,subprocess; ICI2=os.path.dirname(os.path.abspath(__file__)); ARGV=sys.argv[1:]; FX=None
 if '--fixes' in ARGV: q=ARGV.index('--fixes'); FX=[float(x) for x in ARGV[q+1].split(',')]; del ARGV[q:q+2]
+EXT=None
+if '--extrait' in ARGV: q=ARGV.index('--extrait'); EXT=[[float(y) for y in x.split('-')] for x in ARGV[q+1].split(',')]; del ARGV[q:q+2]                    # brouillon : --extrait 0-4 ou 3.54-5,7.33-9.4 (petit format, avec le son)
 OUT_,HD,HD2=ARGV[:3]; sys.argv=['x',OUT_,'-','-']; sys.path.insert(0,ICI2+'/../humilie'); from montage import *; import montage as MT; ICI=ICI2+'/'
 sys.path.insert(0,ICI2); from cadence import *
 e=1e-6; IM={}
 def im(n):
     if n not in IM: i=cv2.imread('%s/%s.jpg'%(HD2 if n[0] in 'RAK' else HD,n)); IM[n]=i if i is None or i.shape[:2]==(H,W) else cv2.resize(i,(W,H),interpolation=cv2.INTER_CUBIC)
-    if IM[n] is None: k=int(n[1:]); p=[q for q in range(40) if os.path.exists('%s/%s%d.jpg'%(HD2 if n[0] in 'RAK' else HD,n[0],q))]; IM[n]=im('%s%d'%(n[0],min(p,key=lambda q:abs(q-k)))) if p else np.zeros((H,W,3),np.uint8)+70
+    if IM[n] is None: k=int(n[1:]); p=[q for q in range(60) if os.path.exists('%s/%s%d.jpg'%(HD2 if n[0] in 'RAK' else HD,n[0],q))]; IM[n]=im('%s%d'%(n[0],min(p,key=lambda q:abs(q-k)))) if p else np.zeros((H,W,3),np.uint8)+70
     return IM[n]
 def tf(f,z=1.,cx=540,cy=960,dx=0.,dy=0.,rot=0.):
     if abs(z-1)<5e-4 and abs(dx)+abs(dy)<.3 and abs(rot)<1e-3: return f.copy()
@@ -21,7 +23,7 @@ def voile(h0,h1,k,coul,bas=None):                                               
     if bas: a=np.maximum(a,bas[2]*np.clip((YY-bas[0])/(bas[1]-bas[0]),0,1)**1.1)
     A=np.uint8(np.round(a*255))[...,None].repeat(3,2); C=np.uint8(np.float32(rgb(coul))*a[...,None]+.5); return cv2.bitwise_not(A),C
 pv=lambda f,V:cv2.add(cv2.multiply(f,V[0],scale=1/255.),V[1])
-ROUGE=(120,6,34); VS=voile(250,760,.86,ROUGE); VN=voile(120,620,.72,NUIT); VJ=voile(250,760,.86,ROUGE,(1130,1420,.55)); VZ=voile(260,740,.90,ROUGE,(1150,1345,.90))
+ROUGE=(120,6,34); VS=voile(250,760,.86,ROUGE); VN=voile(120,620,.72,NUIT); VL=voile(240,500,.84,ROUGE); VJ=voile(250,760,.86,ROUGE,(1130,1420,.55)); VZ=voile(260,740,.90,ROUGE,(1150,1345,.90))
 # confettis dessinés ici (pas de gros contours) : départ en gerbe, puis chute
 RG=np.random.default_rng(3); CF=[(RG.uniform(-60,1140),RG.uniform(-260,900),RG.uniform(-150,150),RG.uniform(260,520),RG.uniform(0,6.28),RG.uniform(4,9),RG.uniform(10,19),RG.uniform(16,30),[(255,255,255),(250,204,21),(61,240,127),(70,170,255),(255,120,190)][i%5]) for i in range(90)]
 def confetti(f,u,n=90,k=1.,vide=None):
@@ -78,16 +80,16 @@ for n,(a,b,x,y,pl) in enumerate(SOUSTITRES):
     if not x+y: continue
     if a==9: t0=T0_; S2.append((t0,t1,Calque([([('ZÉRO EURO,',JA)],196),([('FRÈRE ?',BL)],140)],440,ecart=1.02,maxi=960))); continue
     S2.append((t0,t1,Calque([([(x,BL),(y,JA)],100)],334) if pl=='p' else haut(x,y))); print('%5.2f-%5.2f  %s%s'%(t0,t1,x,y))
-REP=[0,1,1,0,3,3,0,1,1,2,3,3,0,1]
+dess=lambda i,t0:(i-int(round(t0*24)))//2                                        # Mehdi au premier plan : un vrai dessin toutes les 2 images (12 par seconde), jamais de boucle
 def image2(i):
     t=i/24
     if t<TL-e:
-        if t<T0_-e: k=REP[min(13,int(t*6.5+e))]; f=tf(im('P%d'%k),1.+.035*t/T0_,560,1150,0,26)
-        else: u=t-T0_; k=4+int(u*11+e); k=k if k<=9 else [8,7,8,9][int((u-.55)*7+e)%4]; f=tf(im('P%d'%k),1.06-.03*min(1,u/.5),600,1200,*[a+b for a,b in zip(sec(t,T0_,30,.32),(0,26))])
-        f=pv(f,VS); f=confetti(f,t-T0_); f=blanc(f,.6*(1-(t-T0_)/.10)) if 0<=t-T0_<.10 else f
-    elif t<TJ-e: u=t-TL; f=confetti(pv(tf(im('L%d'%(int(u*12+e)%8)),1.+.03*u,540,1000,*sec(t,TL,14,.22)),VS),u+.15)
+        if t<T0_-e: k=(i+1)//2; f=tf(im('P%d'%k),1.+.035*t/T0_,560,1150,0,26)
+        else: u=t-T0_; k=(i+1)//2; f=tf(im('P%d'%k),1.06-.03*min(1,u/.5),600,1200,*[a+b for a,b in zip(sec(t,T0_,30,.32),(0,26))])
+        f=pv(f,VS); f=confetti(f,t-T0_,vide=(275,880,165)); f=blanc(f,.6*(1-(t-T0_)/.10)) if 0<=t-T0_<.10 else f
+    elif t<TJ-e: u=t-TL; f=confetti(pv(tf(im('L%d'%dess(i,TL)),1.+.03*u,540,1000,*sec(t,TL,14,.22)),VL),u+.15,vide=(540,900-1.2*220*max(0.,1-((t-TL)*12-8.2)**2/9.)*.6,120))
     elif t<TR-e: u=t-TJ; f=pv(tf(im('J%d'%min(25,9+int(u*11+e))),1.+.03*u/2.35,540,880,*sec(t,TJ,12,.2)),VJ); f=confetti(f,u+.4,36); pop(PAL,f,t-(TJ+1.15),1.18)
-    elif t<TP1-e: k=sum(t>=p-e for p in POT) if t<TRF-e else 6+int((t-TRF)*10+e)%4; q=[sec(t,p,9,.16) for p in POT]; f=pv(tf(im('R%d'%k),1.+.05*(t-TR)/(TP1-TR),540,1050,sum(x[0] for x in q),sum(x[1] for x in q)),VN)
+    elif t<TP1-e: k=dess(i,TR); q=[sec(t,p,9,.16) for p in POT]; f=pv(tf(im('R%d'%k),1.+.05*(t-TR)/(TP1-TR),540,1050,sum(x[0] for x in q),sum(x[1] for x in q)),VN)
     elif t<TA-e: f=appli(t,'rec',TP1,mot('avec')-.05,'R9',(.5,.655,mot('lien')-.14))
     elif t<TP2-e: f=pv(tf(im('A%d'%min(25,int((t-TA)*12+e))),1.,540,960),VN)
     elif t<TD-e: f=appli(t,'act',TP2,mot('points')-.03,'A18')
@@ -104,6 +106,12 @@ def image2(i):
 if FX is not None:
     for t in FX: cv2.imwrite('%s_%05.2f.jpg'%(OUT_[:-4],t),image2(int(round(t*24))),[1,92])
     sys.exit()
+if EXT:
+    AU=OUT_[:-4]+'.wav'; subprocess.run([sys.executable,ICI2+'/son.py',AU],check=True); I_=[i for a,b in EXT for i in range(int(round(a*24)),int(round(b*24)))]
+    fa=''.join('[1:a]atrim=%f:%f,asetpts=PTS-STARTPTS[a%d];'%(round(a*24)/24,round(b*24)/24,n) for n,(a,b) in enumerate(EXT))+''.join('[a%d]'%n for n in range(len(EXT)))+'concat=n=%d:v=0:a=1[a]'%len(EXT)
+    p=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','bgr24','-s','540x960','-r','24','-i','-','-i',AU,'-filter_complex',fa,'-map','0:v','-map','[a]','-vf','format=yuv420p','-c:v','libx264','-crf','19','-c:a','aac','-b:a','160k','-movflags','+faststart',OUT_],stdin=subprocess.PIPE)
+    for i in I_: p.stdin.write(cv2.resize(image2(i),(540,960),interpolation=cv2.INTER_AREA).tobytes())
+    p.stdin.close(); p.wait(); sys.exit(p.returncode)
 N=int(round(FIN_*24)); AU=OUT_[:-4]+'.wav'; subprocess.run([sys.executable,ICI2+'/son.py',AU],check=True)
 p=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','bgr24','-s','%dx%d'%(W,H),'-r','24','-i','-','-i',AU,'-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-crf','17','-preset','medium','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-c:a','aac','-b:a','192k','-movflags','+faststart','-t',str(FIN_),OUT_[:-4]+'_tmp.mp4'],stdin=subprocess.PIPE)
 for i in range(N): p.stdin.write(image2(i).tobytes())

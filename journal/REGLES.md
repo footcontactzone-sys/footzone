@@ -67,3 +67,11 @@ Il n'aime pas se répéter : relire avant chaque vidéo. Détails dans `../refer
 - Pouce du côté de l'index, un peu écarté, sans petit trou noir ; 4 doigts séparés par un seul trait fin, un peu pliés. C'est fait dans la base commune (`3d/mains_repos.py`), ne pas le refaire.
 - Toujours vérifier gauche et droite, paume et dos, avec de vraies photos : bras qui pend, la paume est vers la cuisse et le pouce devant.
 - Poing, main ouverte et main à moitié ouverte : remis dans le bon sens le 25/12 (`3d/BASE-OFFICIELLE.md`). Ne pas les refaire. Les vidéos finies ne sont pas recalculées.
+
+## Ajouté le 25/12 (Mehdi au premier plan, demande de Kilyan)
+- **Quand Mehdi est au premier plan : jamais de boucle courte ni de saut entre deux poses.** 12 vrais dessins par seconde, chacun différent, un vrai geste avec un début, un milieu et une fin.
+- Le bassin mène, les épaules puis la tête suivent avec un léger retard, les yeux partent avant la tête. Le poids passe d'une jambe à l'autre.
+- Une surprise se prépare : petit recul, yeux qui s'ouvrent, puis la main monte en 4 ou 5 dessins. Un saut aussi : il plie, pousse, vole, amortit.
+- Ce qu'il tient (maillot, sac…) se balance parce que sa main bouge, puis se calme.
+- Outil prêt : `concours3d/jeu_mehdi.py` (pistes, retards, pendule). Avant tout calcul : tâche `"verif":1` de `atelier.py` (rien ne se traverse), puis un brouillon animé de quelques secondes : `monte.py … --extrait 0-4`.
+- Karim qui stresse : pas de gros points sur la joue. Une étiquette ou un prix est toujours entier dans l'image.
