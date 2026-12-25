@@ -55,7 +55,7 @@ if sys.argv[1]=='rang':
 elif sys.argv[1]=='style1':                                                        # un rang mis en style par programme (mémoire)
     if 1:
         r=int(sys.argv[2])
-        cc=pickle.load(open(T%r+'.pkl','rb')); cc.update(trait=TR,finesse=FI,lumiere=(-.50,-.80,.55)); F=cc['filles']; st=propre(style(W_,H_,cc['seuils'],doux=F)); idx=np.round(st.load(T%r+'.exr')['Object Index']); im=np.clip(finition.styler(st,T%r+'.exr',cc,F,3.) if F else st.grade(st.load(T%r+'.exr'),dict(cc,lisse=.6),3),0,1).astype(np.float32)
+        cc=pickle.load(open(T%r+'.pkl','rb')); cc.update(trait=TR,finesse=FI,bras_clairs=.85,lumiere=(-.50,-.80,.55)); F=cc['filles']; st=propre(style(W_,H_,cc['seuils'],doux=F)); idx=np.round(st.load(T%r+'.exr')['Object Index']); im=np.clip(finition.styler(st,T%r+'.exr',cc,F,3.) if F else st.grade(st.load(T%r+'.exr'),dict(cc,lisse=.6),3),0,1).astype(np.float32)
         cv2.imwrite(T%r+'_s.png',np.uint8(im*255+.5)[...,::-1]); np.savez_compressed(T%r+'_m.npz',m=(((idx>=10)&(idx<90))|(idx==97))); print('rang',r,flush=True)
 else:
     import subprocess; out=None

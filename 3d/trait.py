@@ -25,7 +25,7 @@ def verres(idx,c,W,H,u):
     for q in c.get('persos',()):
         d=(q['HD'][:3,3]-C[:3,3])@C[:3,:3]
         if d[2]>-.5: continue
-        t=1.25*float(np.linalg.norm(q['HD'][:3,0]))*fo/-d[2]; x,y=W/2-d[0]/d[2]*fo,H/2+d[1]/d[2]*fo; x0,x1,y0,y1=[int(np.clip(v,0,m)) for v,m in((x-t,W),(x+t,W),(y-t,H),(y+t,H))]
+        t=1.25*float(np.linalg.norm(q['HD'][:3,0]))*fo/-d[2]; cu,cv_=c.get('centre',(.5,.5)); x,y=W*cu-d[0]/d[2]*fo,H*cv_+d[1]/d[2]*fo; x0,x1,y0,y1=[int(np.clip(v,0,m)) for v,m in((x-t,W),(x+t,W),(y-t,H),(y+t,H))]
         if x1-x0<8 or y1-y0<8: continue
         z=idx[y0:y1,x0:x1]; fd=((z<10)|(z>=90)).astype(np.uint8); fd=1-cv2.morphologyEx(1-fd,cv2.MORPH_CLOSE,np.ones((2*int(2*u)+1,)*2,np.uint8)); n,lb,st,_=cv2.connectedComponentsWithStats(fd,connectivity=4)
         for j in range(1,n):
@@ -51,7 +51,7 @@ def poser(m,s,E,N,p,c,idx,hero,char,TT,MI):
     ex=cl(la-np.abs(sd+.15*la)+.5)*lieu
     # traits intérieurs : même axe que l'ancien, toujours plus fins que le contour
     ki=k&(np.abs(sd)>W0*.9+1.2*u)&(sd>0); ob=((k10>=5)&(per>0)).astype(np.uint8); r_=2*int(round(3.5*u))+1; fil=(ob>0)&(cv2.morphologyEx(ob,cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(r_,r_)))==0); ki=ki&~fil          # cordon trop fin pour deux bords : jamais de trait au milieu
-    D=cv2.distanceTransform((~ki).astype(np.uint8),cv2.DIST_L2,5); D=cv2.GaussianBlur(np.minimum(D,40),(0,0),.8*u); li=np.minimum(hw,W0*1.1)*f0*(DEDANS+(VISAGE-DEDANS)*cl(peau*1.6))*(.88+.34*omb)*vit; li=np.maximum(li,.50*u*mn); inn=cl(li-D+.75)*(sd>-1)
+    D=cv2.distanceTransform((~ki).astype(np.uint8),cv2.DIST_L2,5); D=cv2.GaussianBlur(np.minimum(D,40),(0,0),.8*u); li=np.minimum(hw,W0*1.1)*f0*(c.get('dedans',DEDANS)+(c.get('visage',VISAGE)-c.get('dedans',DEDANS))*cl(peau*1.6))*(.88+.34*omb)*vit; li=np.maximum(li,.50*u*mn); inn=cl(li-D+.75)*(sd>-1)
     bord=ss(-.02,.02,ex-inn).astype(np.float32); bord=np.maximum(bord,ss(.02,.2,ex)); zone=cv2.GaussianBlur(cv2.dilate(per,np.ones((27,27),np.uint8)).astype(np.float32),(0,0),1.5); A=np.maximum(ex,inn)*zone+I*(1-zone)*(1-ss(.2,.6,zone)); c.setdefault('mesure_trait',{})['t']=dict(ancien=2*W0,contour=2*float(np.mean(la[(np.abs(sd)<1)&(lieu>.9)])),dedans=2*float(np.mean(li[ki])) if ki.any() else 0)
     fin=cl(f0/.5*.5+.62,.80,1.)                                                   # un trait très fin reste lisible
     A=A.astype(np.float32); al=A*(.93*bord+.90*(1-bord)*fin)
@@ -59,7 +59,7 @@ def poser(m,s,E,N,p,c,idx,hero,char,TT,MI):
     w_=((per>0)&(I<.35)).astype(np.float32); sg=5*u; C=cv2.GaussianBlur(s.astype(np.float32)*w_[...,None],(0,0),sg)/(cv2.GaussianBlur(w_,(0,0),sg)[...,None]+1e-3); Y=m.lum(C)[...,None]+.03; T=cl(C/Y,0,3.2); T=T*.75+.25; noir=m.hexc('#0a0626'); int_=cl(T*(.105-.025*cl(peau))[...,None]); ext=noir*.62+cl(T*.050)*.38; vu=cl(cv2.GaussianBlur(w_,(0,0),sg)*6)[...,None]; int_=int_*vu+noir*(1-vu); col=int_*(1-bord[...,None])+ext*bord[...,None]; col=col*zone[...,None]+noir*(1-zone[...,None])
     c['ink']=A; c['hero']=hero
     # liserés d'impression rose et vert : plus fins et plus discrets
-    r=.55+.25*f0; q=max(3,round(7*(.45+.55*f0)*u)); e_=E*0+A*char*bord*(1-.75*TT)*(1-.95*MI); g2=m.shift(e_,-q,round(q*.57))*(1-A); g3=m.shift(e_,q,-round(q*.57))*(1-A); s=s*(1-g2[...,None]*.6*r)+m.hexc('#19e68c')*g2[...,None]*.6*r; s=s*(1-g3[...,None]*.5*r)+m.hexc('#ff2e88')*g3[...,None]*.5*r
+    r=(.55+.25*f0)*c.get('liseres',1.); q=max(3,round(7*(.45+.55*f0)*u)); e_=E*0+A*char*bord*(1-.75*TT)*(1-.95*MI); g2=m.shift(e_,-q,round(q*.57))*(1-A); g3=m.shift(e_,q,-round(q*.57))*(1-A); s=s*(1-g2[...,None]*.6*r)+m.hexc('#19e68c')*g2[...,None]*.6*r; s=s*(1-g3[...,None]*.5*r)+m.hexc('#ff2e88')*g3[...,None]*.5*r
     # le perso reste détaché : le décor s'éclaircit à peine juste derrière lui
     ho=np.exp(-np.maximum(0,-sd)/(16*u))*(sd<0)*(per==0)*.16*(1-MI*.4); s=s*(1-ho[...,None])+(s*.55+m.hexc('#8a86c8')*.55)*ho[...,None]
     return s*(1-al[...,None])+col*al[...,None]

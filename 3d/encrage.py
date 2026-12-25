@@ -73,10 +73,10 @@ def propre(o,mini):
 def poser(m,s0,s,p,c,idx,hero,oeil):
     """s0 : image peinte sans aucun motif ; s : la même avec l'ancienne trame. Rend l'image avec les ombres nettes, les raies et les points à leur place."""
     E=c['encrage']; S=SCENES[E.get('scene','nuit')]; D=reglage(E)
-    W,H=m.W,m.H; z=np.minimum(p['Depth'],900).astype(np.float32); h,w=z.shape; I=np.round(p['Object Index']); R=c['cam'][:3,:3]; T=c['cam'][:3,3]; f=c['lens']/24*h; Lu=unit(A(*c['lumiere'])) if 'lumiere' in c else unit(-.70*R[:,0]+.50*R[:,2]+A(0,0,.78))
+    W,H=m.W,m.H; z=np.minimum(p['Depth'],900).astype(np.float32); h,w=z.shape; I=np.round(p['Object Index']); R=c['cam'][:3,:3]; T=c['cam'][:3,3]; f=c['lens']/24*h; cu,cv_=c.get('centre',(.5,.5)); Lu=unit(A(*c['lumiere'])) if 'lumiere' in c else unit(-.70*R[:,0]+.50*R[:,2]+A(0,0,.78))
     out=s0.copy(); halo=np.zeros((h,w),np.float32); mesure=c.get('mesure',{}); M_o=np.zeros((H,W),np.float32); M_r=M_o.copy(); M_p=M_o.copy(); M_t=M_o.copy(); TR=np.ones((H,W,3),np.float32); PEAU=M_o.copy()
     ys,xs=np.mgrid[0:h,0:w].astype(np.float32)
-    def monde(x,y,z_,f_,w_,h_): d=np.stack([(x+.5-w_/2)/f_,-(y+.5-h_/2)/f_,-np.ones_like(x)],-1); return T+z_[...,None]*(d@R.T)
+    def monde(x,y,z_,f_,w_,h_): d=np.stack([(x+.5-w_*cu)/f_,-(y+.5-h_*cv_)/f_,-np.ones_like(x)],-1); return T+z_[...,None]*(d@R.T)
     perso_=(I>=10)&(I<90)
     for q in c.get('persos',()):
         mk=(I//10==q['id'])&perso_
@@ -88,7 +88,7 @@ def poser(m,s0,s,p,c,idx,hero,oeil):
         # ombre portée : on marche vers la lumière et on regarde si quelque chose du perso passe devant (menton, cheveux, bras)
         por=np.zeros(len(P)); zz=np.where(mk,z,1e3)
         for j in range(1,31):
-            a=(.05+.062*j)*k; Q=P+N*.02*k+Lu*a-T; zq=-(Q@R[:,2]); u=np.round((Q@R[:,0])/zq*f+w/2-.5).astype(int); v=np.round(-(Q@R[:,1])/zq*f+h/2-.5).astype(int); ok=(u>=0)&(u<w)&(v>=0)&(v<h); zs=np.full(len(P),1e3); zs[ok]=zz[v[ok],u[ok]]; por=np.maximum(por,((zq>zs+.05*k)&(zq<zs+1.1*k)).astype(float))
+            a=(.05+.062*j)*k; Q=P+N*.02*k+Lu*a-T; zq=-(Q@R[:,2]); u=np.round((Q@R[:,0])/zq*f+w*cu-.5).astype(int); v=np.round(-(Q@R[:,1])/zq*f+h*cv_-.5).astype(int); ok=(u>=0)&(u<w)&(v>=0)&(v<h); zs=np.full(len(P),1e3); zs[ok]=zz[v[ok],u[ok]]; por=np.maximum(por,((zq>zs+.05*k)&(zq<zs+1.1*k)).astype(float))
         def carte(v,fl):
             """valeurs du perso lissées, puis agrandies sans déborder sur le décor"""
             a=np.zeros((h,w),np.float32); a[mk]=v; b=mk.astype(np.float32); r=[cv2.resize(cv2.GaussianBlur(i,(0,0),fl)[y0:y1,x0:x1],((x1-x0)*W//w,(y1-y0)*H//h),interpolation=cv2.INTER_LINEAR) for i in(a,b)]; return r[0]/np.maximum(r[1],1e-3)
@@ -100,6 +100,7 @@ def poser(m,s0,s,p,c,idx,hero,oeil):
         for nb,Mo,a,b,r in q['os']:
             if nb[:4] in('bras','avan'): a_,b_=[Mo[:3,:3]@v_+Mo[:3,3] for v_ in(a,b)]; e=b_-a_; t=np.clip((P-a_)@e/(e@e),0,1); da=np.minimum(da,np.linalg.norm(P-a_-np.outer(t,e),axis=1)/k)
         tronc=ss(.42,.56,carte(da,1.)); haut=ss(5.7,6.5,zb)*ss(8.05,7.55,zb)          # haut du corps : l'ombre sous le bras, pas les plis du ventre ni l'ombre de la tête sur l'épaule
+        omb=omb*(1-float(c.get('bras_clairs',0.))*pe*ss(-1.1,-1.35,carte(np.where(tete,0.,-9.),1.)))          # perso éloigné : les deux bras gardent la même couleur de peau
         jambe=jambes(P,q['os'],Lu,k,carte,ti&(kk!=4),se)
         for g__,ga in((mm&(kk==4),.85),(ti&(kk!=4),.35)):                               # vêtements : une grande forme simple sous le bras
             if ga!=.85 and jambe is not None: g__=g__&~jambe[1]
@@ -137,7 +138,7 @@ def poser(m,s0,s,p,c,idx,hero,oeil):
         oe=1-cl(cv2.GaussianBlur(oeil[sy,sx].astype(np.float32),(0,0),1.6)*1.7); ma=lambda A_,v:A_.__setitem__((sy,sx),np.maximum(A_[sy,sx],v)); ma(M_o,omb*oe*D['ombre']); ma(M_r,ra*w_r*oe); ma(M_p,po*w_p*oe); ma(M_t,tr*gros*D['traits']*(.38 if q['doux'] else 1.)*oe)
         TR[sy,sx]=np.where(pe[...,None],np.float32([.60,.47,.56]),np.where(ch[...,None],np.float32([.62,.60,.72]),np.float32([.50,.47,.64])))*mm[...,None]+TR[sy,sx]*(1-mm[...,None])
         if pe.any(): mesure[q['id']]=dict(tete=round(hp,3),libre=round(float(1-((ra*w_r>.08)|(po*w_p>.08))[pe].mean()),3),ombre=round(float((omb>.5)[pe].mean()),3),traits=len(traits(q['face'])) if gros else 0)
-        cx=HD[:3,:3]@A(0,0,0)+HD[:3,3]-T; zc=-(cx@R[:,2]); halo=np.maximum(halo,np.exp(-np.maximum(0,np.hypot(xs-(cx@R[:,0]/zc*f+w/2),ys-(-(cx@R[:,1])/zc*f+h/2))/(1.35*eh/zc*f)-1)**2/.55)) if zc>.5 else halo
+        cx=HD[:3,:3]@A(0,0,0)+HD[:3,3]-T; zc=-(cx@R[:,2]); halo=np.maximum(halo,np.exp(-np.maximum(0,np.hypot(xs-(cx@R[:,0]/zc*f+w*cu),ys-(-(cx@R[:,1])/zc*f+h*cv_))/(1.35*eh/zc*f)-1)**2/.55)) if zc>.5 else halo
     bi=cv2.bilateralFilter(out.astype(np.float32),0,.10,max(2.,W/300)); ti_=(((idx>=10)&(idx<90)&(idx%10>=4))*.8).astype(np.float32); ti_=cv2.GaussianBlur(ti_,(0,0),1.)[...,None]; out=out*(1-ti_)+bi*ti_          # la trame du tissu s'efface : un seul motif à la fois, les numéros restent nets
     M_o=np.minimum(M_o,1); c['_ombre']=M_o; c['_lumiere']=Lu; out=out*(1-M_o[...,None])+out*TR*M_o[...,None]; enc=m.hexc('#0a0626')
     pt=out*TR*.94+np.float32([.02,0,.035]); a=M_p[...,None]*.85; out=out*(1-a)+pt*a; a=(M_r*.62)[...,None]; out=out*(1-a)+(out*.35+enc*.65)*a; a=(M_t*.92)[...,None]; out=out*(1-a)+enc*a

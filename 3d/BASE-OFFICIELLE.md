@@ -207,3 +207,9 @@ Les maillots à manches courtes ne changent pas.
 - Plus aucun double : 21 persos et un figurant de dos (`persos/groupe4/figurant.py`, jamais de face). Mehdi n'est PAS dans l'image : il arrive dans la vidéo. Le figurant prend sa place au premier plan.
 - Outil : `decors/match22.py` (mode d'emploi en tête) : `geo`, `verif` (rien ne se traverse), `couche` 0 à 4 et `vide`, puis `style`. Final : `couche K 1 20`, `vide 1 20`.
 - Points du décor réduits dans le nouveau style : `cc['trames']=.35`. Sans cette clé, rien ne change.
+
+## 25/12 : photo des 22 et city vide validés, persos éloignés nets
+- **Finales** : `persos/groupe4/groupe22.jpg` (3300 × 2100) et `decors/images/city_vide.jpg` (1080 × 1920).
+- **RÈGLE pour toutes les scènes avec des persos éloignés** : passer par `loupe.py`. Chaque perso est calculé seul, 4 fois plus grand, mis en style comme un perso proche, puis réduit. Lissage baissé, yeux, sourcils et bouche repris du calcul, même couleur de peau sur les deux bras, liserés de couleur très discrets, contour fin inchangé. Exemple complet : `decors/match22.py` (`couche`, `loupe1`, `monte`).
+- `bras_clairs` (encrage) : enlève l'ombre brune sur un seul bras. Utilisé aussi dans la photo des 22.
+- **City blindé** : en attente de l'accord de Kilyan sur l'essai (`decors/images/essai_net_normal.jpg`, `essai_net_zoom.jpg`). Ne pas calculer l'image complète avant. Inès et Enzo courent (trot validé), regard vers le ballon ; la main de Moussa est loin du short de Jordan ; la montre du 22 est à son poignet (elle flottait sur le short de Jordan).
