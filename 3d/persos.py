@@ -433,7 +433,7 @@ class Char:
                 if pose=='demi': ix=((v-lo)/h).T; Q=np.sort(np.stack([map_coordinates(g,ix,order=1) for g in doigts]),0); pli=ss1(.026,.005,Q[1]-Q[0])*ss1(.05,.012,Q[0])*ss1(-.52,-.60,v[:,2]); co=np.c_[co*(1-.62*pli)[:,None],1-ss1(.3,.8,pli)]
                 if pg:
                     ix=((v-lo)/h).T; Q=np.sort(np.stack([map_coordinates(g,ix,order=1) for g in doigts]+[map_coordinates(cone(p,b,e,.068,.056),ix,order=1)]),0); pli=ss1(.034,.006,Q[1]-Q[0])*ss1(.05,.012,Q[0]); X_=v[:,0]; dos=np.max([ss1(.024,.007,np.abs(X_-m)) for m in(-.122,0.,.122)],axis=0)*ss1(-.37,-.50,v[:,2])*(v[:,1]>.02); co=np.c_[co*(1-np.maximum(.72*pli,.62*dos))[:,None],1-ss1(.25,.75,np.maximum(pli,.9*dos))]          # alpha = trait d'encre entre les doigts
-                s.hand[sd].append((pose,obj(s.n+'main',v,f,s.mskin,s.I+1,co)))
+                s.hand[-sd].append((pose,obj(s.n+'main',v,f,s.mskin,s.I+1,co)))          # 25/12 : gauche et droite remises du bon côté. La main dessinée ici pour sd va sur l'autre bras ; forme inchangée
     def yeux_camera(s,cam):
         """angle de vue de la tête -> correction de profil, progressive (rien de face ni de trois quarts)"""
         F=s.face

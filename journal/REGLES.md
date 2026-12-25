@@ -66,4 +66,4 @@ Il n'aime pas se répéter : relire avant chaque vidéo. Détails dans `../refer
 ## Ajouté le 24/12 (mains au repos)
 - Pouce du côté de l'index, un peu écarté, sans petit trou noir ; 4 doigts séparés par un seul trait fin, un peu pliés. C'est fait dans la base commune (`3d/mains_repos.py`), ne pas le refaire.
 - Toujours vérifier gauche et droite, paume et dos, avec de vraies photos : bras qui pend, la paume est vers la cuisse et le pouce devant.
-- Poing, main ouverte et main à moitié ouverte ont encore l'ancien sens (gauche et droite inversées) : à corriger seulement avec l'accord de Kilyan.
+- Poing, main ouverte et main à moitié ouverte : remis dans le bon sens le 25/12 (`3d/BASE-OFFICIELLE.md`). Ne pas les refaire. Les vidéos finies ne sont pas recalculées.

@@ -117,9 +117,19 @@ Les maillots à manches courtes ne changent pas.
 - **Sens** : avant, la main gauche était sur le bras droit et l'inverse. Bras qui pend : paume vers la cuisse, pouce devant. Contrôlé avec un détecteur de mains entraîné sur de vraies photos : gauche et droite, paume et dos, reconnues à chaque fois.
 - **Où** : `mains_repos.py` (une seule forme, la droite est le miroir de la gauche), appelé par `persos.py`. Elle s'applique toute seule à tous les persos dès que `mainl` ou `mainr` vaut `'relax'` (valeur par défaut). Rien à changer dans les scripts.
 - **Pas touché** : poing, main ouverte, main à moitié ouverte (`demi`), main qui tient le téléphone. Écart 0,0 mesuré sur les trois premières.
-- **À SAVOIR** : poing, main ouverte et `demi` ont encore l'ancien sens (gauche et droite inversées : quand un perso salue, son pouce part vers l'extérieur). Ne pas les corriger sans l'accord de Kilyan.
+- **Suite** : poing, main ouverte et `demi` remis dans le bon sens le 25/12, voir la partie juste en dessous.
 - **Preuve** : `persos/mains_repos.jpg` (gros plan des deux mains) et `persos/mains_repos_persos.jpg` (Moussa, Enzo, Jordan, Lucas, Nassim : leur pose, puis bras qui pendent). Refaire la planche : `python3 planche_mains.py SORTIE.jpg [cle …]`.
 - **Images déjà calculées** : elles gardent l'ancienne main, il faut recalculer ces plans.
+
+## GAUCHE ET DROITE DE TOUTES LES MAINS CORRIGÉES, NE PAS REFAIRE (25/12, 11 h 30, demande de Kilyan)
+- **Ce qui change** : poing, main ouverte et main à moitié ouverte (`demi`) sont maintenant sur le bon bras, pour tous les persos. Quand un perso salue, paume vers nous, son pouce est du côté de sa tête.
+- **Forme** : aucune main ne change, écart mesuré 0,0. Les deux mains ont seulement changé de bras (`persos.py`, fin de `mains()`).
+- **Téléphone** : la main qui le tient (`objets/telephone.py`) était déjà une vraie main gauche. Pas touchée.
+- **Bras croisés** (`mouvements/attente_bras_croises.py`) : la main cachée est un peu tournée, son pouce traversait la manche.
+- **Contrôle** : détecteur de mains entraîné sur de vraies photos, 4 poses (salut, bras croisés, trot, ballon sous le bras), 8 mains, 24 angles. Bon côté reconnu sur 141 vues sur 167, contre 53 sur 171 avant les corrections du 24 et du 25/12. Outils : `outils_mains/`. 14 persos regardés en plus dans leur pose.
+- **Preuve** : `persos/mains_gauche_droite.jpg` (avant et après) et `persos/mains_gauche_droite_persos.jpg` (14 persos).
+- **Dans les scripts** : rien à changer. `handxl` et `handxr` donnent toujours la direction de la paume. Ne plus tourner une paume pour cacher un pouce du mauvais côté.
+- **Vidéos finies** : pas recalculées, elles gardent les anciennes mains.
 
 ## Réglage « encrage » du style : CHOISI PAR KILYAN LE 24/12, 10 h 23. OBLIGATOIRE POUR TOUTES LES PROCHAINES VIDÉOS
 - **MOYEN** : réglage normal, partout.

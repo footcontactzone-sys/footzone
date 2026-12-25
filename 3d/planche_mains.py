@@ -6,7 +6,7 @@ BAS=dict(handl=(-.75,-.35,-2.95),elbl=(-.6,1,-.2),handr=(.75,-.35,-2.95),elbr=(.
 PEND=dict(handl=(-.46,-.16,-3.12),elbl=(-.45,1,-.2),handr=(.46,-.16,-3.12),elbr=(.45,1,-.2),mainl='relax',mainr='relax')
 VUES=(('MAIN DROITE, DOS',-1,(0,1,0)),('MAIN DROITE, PAUME',-1,(0,-1,0)),('MAIN GAUCHE, DOS',1,(0,1,0)),('MAIN GAUCHE, PAUME',1,(0,-1,0)))
 def rendre(s,p,st,c,P,cam,to,lens,foc,w,h,T='/tmp/mains.exr',petit=0.,scene='jour'):
-    k=getattr(p,'k',1.); f=p.expr('neutre'); p.pose(dict(P,loc=(0,0,0),face=f)); cam,to=(cam(k),to(k)) if callable(cam) else (cam,to); s.camera(cam,to,lens); s.lights((0,0,8*k),(0,1),.7); cc=s.render(T,w,h); cc.update(focus=foc*k,petit=petit,persos=[encrage.infos(p,f,doux=c in FILLES)],cle=c,encrage=dict(dosage='moyen',scene=scene),mesure={}); im=finition.styler(st,T,cc,(1,)) if c in FILLES else st.grade(st.load(T),cc,3); return cv2.resize((np.clip(im,0,1)*255).astype('uint8')[...,::-1],(w,h),interpolation=cv2.INTER_AREA).copy()
+    k=getattr(p,'k',1.); f=p.expr('neutre'); p.pose(dict(P,loc=(0,0,0),face=f)); cam,to=(cam(k),to(k)) if callable(cam) else (cam,to); s.camera(cam,to,lens); s.lights((0,0,8*k),(0,1),.7); cc=s.render(T,w,h); cc.update(focus=foc*k,petit=petit,persos=[encrage.infos(p,f,doux=c in FILLES)],cle=c,encrage=dict(dosage='moyen',scene=scene),mesure={}); im=st.grade(st.load(T),cc,3); return cv2.resize((np.clip(im,0,1)*255).astype('uint8')[...,::-1],(w,h),interpolation=cv2.INTER_AREA).copy()
 if __name__=='__main__':
     OUT=AR[0]; OUT=OUT if OUT[0]=='/' else ICI_+'/'+OUT; s=scene(8); L=[]
     for c in AR[1:] or ['mehdi']:
