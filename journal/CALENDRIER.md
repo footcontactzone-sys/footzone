@@ -9,11 +9,11 @@ Vidéos, couvertures et textes : `../buche3d/LEGENDES.md`.
 
 ## 26/12 : lancement du concours
 1. PR 65 fusionnée et SQL lancé par Kilyan le 23/12 (confirmé le 25/12). Notif de 10 h, texte vérifié dans le SQL : « 👕 Concours : jusqu'à 2 maillots à gagner », puis « Jusqu'au 4 janvier : invite tes potes avec ton lien ou joue le plus de matchs. 1 maillot débloqué dès 10 participants, 2 dès 20. »
-2. 9 h 30 : `footzone-concours-annonce-26-12-v2.mp4` (commit c820c8a8858c1ac5620ca2a6acdff7ef1c303e43), À VALIDER PAR KILYAN. Ne plus utiliser la première version : « 2 maillots » sans « jusqu'à », 90 € au lieu de 50 € maximum, ancienne page de l'appli.
+2. 9 h 30 : **annonce en 3D** `footzone-concours-3d-26-12.mp4`, couverture `footzone-concours-3d-couverture.jpg` (commit 19d63bbf8c8942da15da825c72ae9767649a8f81), À VALIDER PAR KILYAN. Textes des 3 réseaux et commentaires : `../concours3d/LEGENDES.md`. Secours si elle n'est pas validée : la version 2D `footzone-concours-annonce-26-12-v2.mp4` (commit c820c8a8858c1ac5620ca2a6acdff7ef1c303e43) avec ce texte :
 > 🎁 Et si ton prochain maillot te coûtait 0 € ? Jusqu'à 2 maillots du club de ton choix à gagner 👕 (1 débloqué dès 10 participants, 2 dès 20)
 > Du 26/12 au 04/01 : invite le plus de potes avec ton lien ou sois le joueur le plus actif sur footzone.app ⚽
 > Concours gratuit, sans achat, règlement dans l'appli. Ni organisé ni parrainé par Instagram, Facebook ou TikTok.
-3. 13 h 30 : carrousel `concours-v2/concours-v2-1.png` à `-5.png` (commit 5caad6b3ad4b5e21de14ee0b18bc0845f31b9799).
+3. 13 h 30 : carrousel `concours-v3/concours-v3-1.png` à `-5.png` (commit 19d63bbf8c8942da15da825c72ae9767649a8f81). Seule la 1re image change : « jusqu'à 2 maillots » au lieu de « 2 maillots ». À VALIDER PAR KILYAN. Ancien : `concours-v2` (commit 5caad6b3ad4b5e21de14ee0b18bc0845f31b9799).
 
 ## 29/12, 18 h (idée) : Blindé en 3D + vraie vie
 Script et voix validés le 25/12 (`voix/blinde-3d.mp3`). Montage seulement après les plans filmés du dimanche 27/12 et le nouveau décor : `../blinde3d/SCRIPT.md`.

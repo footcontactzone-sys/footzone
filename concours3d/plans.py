@@ -49,16 +49,16 @@ def plan_city(p,k):
         for i,(c,x,y,ya) in enumerate(POTES):
             if i>=n: continue
             q=P_[c]; montre(q,True); age=k-1-i; sa=[.85,.25,0.][min(2,age)] if not fete else .30*max(0,S_(k+i,3)); lev=(i+k)%2 if fete else 0; f=dict(EX['content'],gx=-.2*np.sign(x)) if not fete else dict(JOIE,gx=0.); G=dict(handl=(-.55,-.30,1.75+.15*lev),elbl=(-1,.1,-.4),mainl='poing',handdl=(0,-.1,1),handxl=(.1,-1,0)) if i%2==0 else dict(handr=(.72,-.75,.95+.1*lev),elbr=(1,.2,-.7),mainr='ouverte',handdr=(.15,-.10,1),handxr=(-.1,-1,0)); PP=debout(q,x,y,sa,yaw=ya,head=(-.03,.05*S_(k+i,3),.04*S_(k+i,4)),face=f); PP.update(G); q.pose(attrape(q,PP))
-        return dict(cam=(0,-19.5,6.6),to=(0,1.5,6.35),lens=34,focus=18.4,petit=.7,scene='nuit')
+        return dict(cam=(0,-19.5,7.0),to=(0,1.5,6.72),lens=30,focus=18.4,petit=.7,scene='nuit')
     if p=='A':                                                                                   # il court balle au pied
         q=P_['jordan']; montre(q,True)
         if 'ACT' not in globals() or globals()['ACT'][0] is not q:
             from mouvement import Acteur,Ballon,RB; from mouvements import enchainer,course; a=Acteur(q,(0.,22.),enchainer([course.sprint(8,expression='concentration')])); T0=3.; cl=[T0+i for i in range(26)]; globals()['ACT']=(q,a,T0,a.simule(T0-4,T0+27,cl))
         _,a,T0,lag=ACT; t=T0+k; Q=a.P(t); g=getattr(q,'k',1.); O=A(0,22,0); f=q.expr('concentration' if k<14 else 'joie'); f.update(gx=0.,gz=-.35 if k<14 else 0.,clin=1. if k==9 else 0.); Q['face']=f; q.pose(dict(Q,lag=lag[t])); y=22-a.T('pf',t)
-        ph=(t%4)/4.; av=.55+1.05*(ph if ph<.75 else 3*(1-ph)); by=y-1.35-av; s.ball((.16,by,.64),(by*1.55,0,.3)); to=A(.25,y-.5,5.2); cam=to+A(-5.2,-15.,-1.6); s.lights((0,y,6),(.2,1),1.); return dict(cam=cam,to=to,lens=28.5,focus=15.8,petit=.5,roulis=.03,scene='nuit')
+        ph=(t%4)/4.; av=.55+1.05*(ph if ph<.75 else 3*(1-ph)); by=y-1.35-av; s.ball((.16,by,.64),(by*1.55,0,.3)); to=A(.25,y-.5,6.1); cam=to+A(-5.2,-15.,-1.9); s.lights((0,y,6),(.2,1),1.); return dict(cam=cam,to=to,lens=22.5,focus=15.8,petit=.5,roulis=.03,scene='nuit')
     if p=='K':                                                                                   # 0-5 : bras croisés, il se la raconte ; 6-9 : « prouver », il se décompose
         q=P_['karim']; montre(q,True); g=getattr(q,'k',1.); s.lights((0,0,8*g),(0,1),.95); b=S_(k,6)
         if k<6: P=debout(q,0,0,0,yaw=.10,hip=(.10*b,0,-.04),chest=(-.10,.03*b,.02*b),head=(-.10+.05*S_(k,3),.05*b,-.06),face=dict(EX['provocation'],gx=.1,clin=1. if k==3 else 0.)); P.update(BC.croises(q)); cam=(0.4,-14.5*g,8.7*g); to=(0,0,8.0*g); l=38; sc='nuit'
-        else: j=k-6; P=debout(q,0,0,0,yaw=.10,hip=(0,0,-.10-.03*min(j,2)),chest=(.10+.04*min(j,2),0,.02*S_(j,2)),head=(.02,.06*S_(j,2,.25),0),face=dict(EX['stress'],gx=[0.,-.9,.9,0.][j%4],es=1.16,mo=.12),handl=(-1.05,-.75,-1.35),elbl=(-1,.5,-.3),mainl='ouverte',handdl=(-.70,-.55,.05),handxl=(.2,-.3,.9),handr=(1.05,-.75,-1.35),elbr=(1,.5,-.3),mainr='ouverte',handdr=(.70,-.55,.05),handxr=(-.2,-.3,.9)); cam=(.1,-10.5*g,8.9*g); to=(0,0,8.35*g); l=38; sc='tension' if j else 'punchline'
+        else: j=k-6; P=debout(q,0,0,0,yaw=.10,hip=(0,0,-.10-.03*min(j,2)),chest=(.10+.04*min(j,2),0,.02*S_(j,2)),head=(.02,.06*S_(j,2,.25),0),face=dict(EX['stress'],gx=[0.,-.9,.9,0.][j%4],es=1.16,mo=.12),handl=(-.42+.10*S_(j,2,.25),-1.05,-.15),elbl=(-1,.3,-.8),mainl='ouverte',handdl=(-.18+.14*S_(j,2,.25),-.15,1),handxl=(.35,-1,0),handr=(.42+.10*S_(j,2,.25),-1.05,-.22),elbr=(1,.3,-.8),mainr='ouverte',handdr=(.18+.14*S_(j,2,.25),-.15,1),handxr=(-.35,-1,0)); cam=(.1,-10.5*g,9.25*g); to=(0,0,8.75*g); l=35; sc='tension' if j else 'punchline'
         q.pose(attrape(q,P)); return dict(cam=cam,to=to,lens=l,focus=float(np.linalg.norm(A(*cam)-A(*to))),petit=.5,roulis=.03 if k>=6 else -.02,scene=sc)
 plan=plan_studio if MONDE=='studio' else plan_city

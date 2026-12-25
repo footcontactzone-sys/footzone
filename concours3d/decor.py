@@ -17,7 +17,7 @@ def dessin(c1,c2,motif,num,cn,liser):
     if motif=='rayures': [d.rectangle((X(x)-.075*u,0,X(x)+.075*u,n),fill=c2) for x in np.arange(-1.2,1.3,.30)]
     else: d.polygon([(X(-1.3),Z(.9)),(X(-.2),Z(.9)),(X(1.6),Z(-2.4)),(X(.42),Z(-2.4))],fill=c2)
     for a in(-1,1): d.polygon([(X(a*1.02),Z(-.95)),(X(a*1.30),Z(-.70)),(X(a*1.36),Z(-.80)),(X(a*1.06),Z(-1.06))],fill=liser)
-    d.text((X(0),Z(-.58)),'TON NOM',font=FT(int(.20*u)),fill=cn,anchor='mm',stroke_width=0 if cn=='#111827' else 5,stroke_fill='#111827'); d.text((X(0),Z(-1.18)),num,font=FT(int(.86*u)),fill=cn,anchor='mm',stroke_width=0 if cn=='#111827' else 9,stroke_fill='#111827'); return np.array(im)
+    d.text((X(0),Z(-.58)),'TON NOM',font=FT(int(.20*u)),fill=cn,anchor='mm',stroke_width=6 if cn=='#111827' else 5,stroke_fill='#ffffff' if cn=='#111827' else '#111827'); d.text((X(0),Z(-1.18)),num,font=FT(int(.86*u)),fill=cn,anchor='mm',stroke_width=9,stroke_fill='#ffffff' if cn=='#111827' else '#111827'); return np.array(im)
 def maillot(nom,img,cou):
     p,lo,h=B.grid((-1.35,-.36,-2.30),(1.35,.36,.20),.022); x,y,z=p[...,0],p[...,1],p[...,2]; ax=np.abs(x); w=.70+.05*B.ss1(-1.2,-2.2,z)
     q=np.stack([ax,y,z],-1); d=B.box(p*np.float32([1,1,1])/np.stack([w/.70,1+0*w,1+0*w],-1),(0,0,-1.18),(.70,.155,.98),.14); d=B.su(d,B.cone(q,(.10,0,-.16),(.74,0,-.38),.150,.165),.10); u_=(q-np.float32([.70,0,-.40]))@np.float32([.691,0,-.723]); d=B.su(d,np.maximum(B.cone(q,(.70,0,-.40),(1.14,0,-.86),.200,.225),u_-.60),.08); d=np.maximum(d,-z-2.12)
