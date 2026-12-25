@@ -19,6 +19,21 @@ def axes(I,u):
     """axe continu de chaque trait et sa demi-épaisseur, lissée le long du trait"""
     from skimage.morphology import skeletonize
     b=(I>.5).astype(np.uint8); d=cv2.distanceTransform(b,cv2.DIST_L2,5); k=elague(skeletonize(b>0).astype(np.uint8),int(round(6*u))); n,lb,sta,_=cv2.connectedComponentsWithStats(k,connectivity=8); k=(k>0)&(sta[:,4]>=16*u)[lb]; kf=k.astype(np.float32); sg=6*u; hw=cv2.GaussianBlur(d*kf,(0,0),sg)/np.maximum(cv2.GaussianBlur(kf,(0,0),sg),1e-4); return k,hw
+def verres(idx,c,W,H,u):
+    """petit bout de décor vu dans un verre de lunettes, au bord du visage : pas d'encre autour, sinon des miettes noires dans la monture"""
+    r=np.zeros((H,W),np.float32); C=c['cam']; fo=c['lens']/24*H
+    for q in c.get('persos',()):
+        d=(q['HD'][:3,3]-C[:3,3])@C[:3,:3]
+        if d[2]>-.5: continue
+        t=1.25*float(np.linalg.norm(q['HD'][:3,0]))*fo/-d[2]; x,y=W/2-d[0]/d[2]*fo,H/2+d[1]/d[2]*fo; x0,x1,y0,y1=[int(np.clip(v,0,m)) for v,m in((x-t,W),(x+t,W),(y-t,H),(y+t,H))]
+        if x1-x0<8 or y1-y0<8: continue
+        z=idx[y0:y1,x0:x1]; fd=((z<10)|(z>=90)).astype(np.uint8); fd=1-cv2.morphologyEx(1-fd,cv2.MORPH_CLOSE,np.ones((2*int(2*u)+1,)*2,np.uint8)); n,lb,st,_=cv2.connectedComponentsWithStats(fd,connectivity=4)
+        for j in range(1,n):
+            a,b,w,h,s=st[j]
+            if a==0 or b==0 or a+w==fd.shape[1] or b+h==fd.shape[0] or s>.05*t*t: continue
+            m_=(lb==j).astype(np.uint8); g=cv2.dilate(m_,np.ones((5,5),np.uint8))-m_
+            if (z[g>0]%10<=1).mean()>.85: r[y0:y1,x0:x1]=np.maximum(r[y0:y1,x0:x1],cv2.dilate(m_,np.ones((2*int(10*u)+1,)*2,np.uint8)))
+    return r
 def poser(m,s,E,N,p,c,idx,hero,char,TT,MI):
     W,H=m.W,m.H; f0=float(c['trait']); tenu=(idx>=96)&(idx<=99); per=(((idx>=10)&(idx<90))|tenu).astype(np.uint8);          # ballon et téléphone : même trait que le perso
     u=W/1080
@@ -28,7 +43,7 @@ def poser(m,s,E,N,p,c,idx,hero,char,TT,MI):
     for i in ids:
         M=(tenu if i==9 else (idx//10==i)&(per>0)).astype(np.uint8); M=(cv2.GaussianBlur(M.astype(np.float32),(0,0),1.4*u)>.5).astype(np.uint8); q=np.where(M>0,cv2.distanceTransform(M,cv2.DIST_L2,5)-.5,.5-cv2.distanceTransform(1-M,cv2.DIST_L2,5)); g=cv2.GaussianBlur(M.astype(np.float32),(0,0),7*u); gx,gy=cv2.Sobel(g,cv2.CV_32F,1,0),cv2.Sobel(g,cv2.CV_32F,0,1); n=np.hypot(gx,gy)+1e-5; k=-(gx*l2[0]+gy*l2[1])/n; plus=np.abs(q)<np.abs(sd); sd=np.where(plus,q,sd); cote=np.where(plus,k,cote)          # k=1 : bord éclairé, -1 : bord à l'ombre
     omb=c.get('_ombre',np.zeros((H,W),np.float32)); omb=cv2.GaussianBlur(omb.astype(np.float32),(0,0),6*u); k10=idx%10; peau=cv2.GaussianBlur(((k10<=1)&(per>0)).astype(np.float32),(0,0),4*u)
-    I=np.maximum(E,N).astype(np.float32); k,hw=axes(I,u); sd=cv2.GaussianBlur(np.clip(sd,-60,60),(0,0),1.1*u); pres=np.abs(sd)<4*u; W0=3.*u          # demi-épaisseur de l'ancien contour (6 pixels en 1080p), fixe pour ne pas varier d'une image à l'autre
+    I=np.maximum(E,N).astype(np.float32)*(1-verres(idx,c,W,H,u)); k,hw=axes(I,u); sd=cv2.GaussianBlur(np.clip(sd,-60,60),(0,0),1.1*u); pres=np.abs(sd)<4*u; W0=3.*u          # demi-épaisseur de l'ancien contour (6 pixels en 1080p), fixe pour ne pas varier d'une image à l'autre
     pt=[q['HD'][:3,3]-c['cam'][:3,3] for q in c.get('persos',())][:1]; dx,dy=(0.,0.) if not pt else (float(pt[0]@R[:,0]/-(pt[0]@R[:,2])*c['lens']/24*H),float(pt[0]@R[:,1]/(pt[0]@R[:,2])*c['lens']/24*H)); br=cv2.warpAffine(cv2.GaussianBlur(m.BRUSH,(0,0),12*u),np.float32([[1,0,dx],[0,1,dy]]),(W,H),borderMode=cv2.BORDER_REFLECT)          # accrochée au perso
     vit=1+.10*np.sin(br*4)                         # petite variation, comme une main qui appuie plus ou moins
     # contour extérieur : suit exactement le bord du perso, là où l'ancien dessin en avait un

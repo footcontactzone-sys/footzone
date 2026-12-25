@@ -33,7 +33,9 @@ def petit_chignon(s,ch,n,I,rng,c):
         u=np.linspace(0,5,48); x_,z_,r_=CS(np.arange(6),A(*Q).reshape(6,3))(u).T; t=u/5
         for m in range(11):
             a=(m-5)/5; x=x_+.030+a*(.034*(1-t)**.8+.006)+.012*np.sin(t*6+m*.5)*t; z=z_+a*.012; y=K.C0[1]-K.R[1]*np.sqrt(np.maximum(r_**2-((x-K.C0[0])/K.R[0])**2-((z-K.C0[2])/K.R[2])**2,.02)); f=48-int(rng.integers(0,11)); X=np.stack([sd*x,y,z],1)[:f]; Z.append((X,effile(f,.0070,.9,.08),effile(f,.0095,.9,.08),nor(X[12]),T[(m+1)%4]*rng.uniform(1.1,1.5)))
-    return [dessous4(s,n,I,lambda x,y,z:BO(x,y,z)-.03,'#4b2f1a',.020,.35),teintees(L,n+'meches',I+2,rough=.40,spec=.5,M=5,fin=True),bo,teintees(W,n+'noeud',I+2,rough=.40,spec=.5,M=5,fin=True),el,teintees(Z,n+'echappees',I+1,rough=.40,spec=.4,M=5,fin=True),teintees(barbe_fine(s,c,rng,[lin(h) for h in('#4a2f1b','#6b4629','#7d5535')],1000,(.040,.070),(.004,.007)),n+'poils',I+1,rough=.55,spec=.25,M=4,fin=True)]
+    meches_=[teintees([z for z in Z if z[0][0,0]*sd>0],n+'echappees%d'%sd,I+1,rough=.40,spec=.4,M=5,fin=True) for sd in(-1,1)]
+    for sd,o in zip((-1,1),meches_): o['cote']=sd                                  # cachée quand elle passe derrière le visage
+    return [dessous4(s,n,I,lambda x,y,z:BO(x,y,z)-.03,'#4b2f1a',.020,.35),teintees(L,n+'meches',I+2,rough=.40,spec=.5,M=5,fin=True),bo,teintees(W,n+'noeud',I+2,rough=.40,spec=.5,M=5,fin=True),el,*meches_,teintees(barbe_fine(s,c,rng,[lin(h) for h in('#4a2f1b','#6b4629','#7d5535')],1000,(.040,.070),(.004,.007)),n+'poils',I+1,rough=.55,spec=.25,M=4,fin=True)]
 
 SITU=dict(yaw=-.62,hip=(0,0,-.10),hipr=(.10,-.04,.10),chest=(.20,.02,-.24),head=(-.16,.02,.16),handl=(-.62,-1.45,-.75),elbl=(-1,.6,-.5),mainl='demi',handdl=(.15,-.75,.62),handxl=(.6,-.2,.3),handr=(.66,.62,-1.70),elbr=(.8,1,.25),mainr='demi',handdr=(-.10,-.75,-.60),handxr=(-.6,.1,-.2),footl=(-.34,1.55,.95,1.15,-.05),footr=(.34,-.85,.06,-.18,.05))
 BALLON=(.15,-3.0)

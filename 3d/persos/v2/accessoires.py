@@ -77,11 +77,15 @@ def lunettes(s,col='#1b1f2a',forme='rond',ep=.020,verre=None):
     """monture posée sur le nez et les oreilles ; suit la tête"""
     n,I,f=s.n,s.I,s.face; ec=f.ec; L=[]; th=np.linspace(0,2*math.pi,49); rx,rz,p_=dict(rond=(.245,.235,2.4),panto=(.262,.232,2.7)).get(forme,(.30,.20,3.4)); yb=float(f.S(ec,.0)[0])-.105; yn=min(yb,float(f.S(0,.06)[0])-.03)
     cx=lambda t,r:np.sign(np.cos(t))*np.abs(np.cos(t))**(2/p_)*r; cz=lambda t,r:np.sign(np.sin(t))*np.abs(np.sin(t))**(2/p_)*r
+    BR=[]
     for sd in(-1,1):
-        x=sd*(ec+.012)+cx(th,rx); L.append((np.c_[x,yb+.30*np.maximum(np.abs(x)-.18,0)**2,-.03+cz(th,rz)*(1.-.10*(forme=='panto')*(np.sin(th)<0)*0)+0],ep)); xo=sd*(ec+.012+rx); L.append((np.array([[xo,yb+.30*max(abs(xo)-.18,0)**2,.05],[sd*.90,yb+.30,.075],[sd*1.0,-.45,.085],[sd*1.045,.0,.09],[sd*1.02,.12,.06]]),ep*.95))
-    q=np.linspace(-1,1,9); xi=ec+.012-rx; L.append((np.c_[q*xi,yb+(yn-yb)*(1-q*q),.03+.035*(1-q*q)],ep)); V=[];Fa=[];k=0
+        x=sd*(ec+.012)+cx(th,rx); L.append((np.c_[x,yb+.30*np.maximum(np.abs(x)-.18,0)**2,-.03+cz(th,rz)*(1.-.10*(forme=='panto')*(np.sin(th)<0)*0)+0],ep)); xo=sd*(ec+.012+rx); BR.append((np.array([[xo,yb+.30*max(abs(xo)-.18,0)**2,.05],[sd*.90,yb+.30,.075],[sd*1.0,-.45,.085],[sd*1.045,.0,.09],[sd*1.02,.12,.06]]),ep*.95))
+    q=np.linspace(-1,1,9); xi=ec+.012-rx; L.append((np.c_[q*xi,yb+(yn-yb)*(1-q*q),.03+.035*(1-q*q)],ep)); _tubes(f,n+'lunettes',L,B.mat(n+'lun',vcol=True,rough=.35,spec=.6),I,col)          # même famille que la peau : pas de contour d'encre, la monture reste fine
+    for sd,b_ in zip((-1,1),BR): _tubes(f,n+'branche',[b_],B.mat(n+'lun',vcol=True,rough=.35,spec=.6),I,col); f.parts[-1]['cote']=sd          # branche cachée quand elle passe derrière le visage
+def _tubes(f,nom,L,mat,I,col):
+    V=[];Fa=[];k=0
     for P,r in L: v=B.sweep(P,r,None,8,(0,0,1)); V.append(v); Fa+=[tuple(i+k for i in g) for g in B.tube_faces(len(P),8)]; k+=len(v)
-    V=np.vstack(V); f.parts.append(B.obj(n+'lunettes',V,Fa,B.mat(n+'lun',vcol=True,rough=.35,spec=.6),I,np.c_[np.tile(B.lin(col),(len(V),1)),np.zeros(len(V))]))                  # même famille que la peau : pas de contour d'encre, la monture reste fine
+    V=np.vstack(V); f.parts.append(B.obj(nom,V,Fa,mat,I,np.c_[np.tile(B.lin(col),(len(V),1)),np.zeros(len(V))]))                  # même famille que la peau : pas de contour d'encre, la monture reste fine
 # ----------------------------------------------------------------- groupes 2 à 4 : volumes pour les silhouettes
 def tete(s,o): s.face.parts.append(o); return o
 @acc

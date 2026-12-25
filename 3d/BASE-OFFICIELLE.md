@@ -170,7 +170,8 @@ Les maillots à manches courtes ne changent pas.
 - Bord des cheveux jamais droit (golfes aux tempes) : `persos/groupe4/commun4.py`, pour éviter l'effet casque ou bonnet.
 - Planches complètes de Bilal (`bilal.jpg`) et Ravi (`ravi.jpg`) dans `persos/groupe4/` : validées par Kilyan le 24/12 à 16 h 46, puis retouchées à sa demande (barre jaune de Ravi dans le tissu, d'une manche à l'autre ; bords de manches de Bilal unis). Outil : `planches4.py` (style normal).
 - Tenues : Bilal n° 17, moitié crème moitié noir, éclair vermillon ; Ravi n° 6, vert olive, facettes crème, traits safran. Aucun logo.
-- Planches complètes de Hugo (n° 14, chocolat et bleu glacier), Mathis (n° 4, bleu nuit et corail) et Wei (n° 20, gris acier et rouge) : `hugo.jpg`, `mathis.jpg`, `wei.jpg`, avec la main au repos corrigée. EN ATTENTE de l'avis de Kilyan.
+- Planches complètes de Hugo (n° 14, chocolat et bleu glacier), Mathis (n° 4, bleu nuit et corail) et Wei (n° 20, gris acier et rouge) : `hugo.jpg`, `mathis.jpg`, `wei.jpg`, avec la main au repos corrigée. VALIDÉES par Kilyan le 25/12 à 11 h 07, puis petites taches noires de trois quarts enlevées (Hugo, Wei).
+- Mèche de tempe ou branche de lunettes derrière le visage : marquer l'objet `o['cote']=-1` ou `1`, `yeux.py` le cache tout seul. Décor vu dans un verre de lunettes : `trait.py` (`verres`) n'encre pas autour.
 - Moustache en poils : `commun4.suit_la_levre`, elle suit la lèvre dans toutes les expressions.
 - Short clair : `encrage.py` adoucit tout seul la bande d'ombre entre les jambes (elle ressemblait à une tache).
 - Motif de manche : utiliser `ourlet(x,y,z)` (commun3) et non `TE.manche` pour les bords, sinon la doublure se mélange au revers.
@@ -178,4 +179,4 @@ Les maillots à manches courtes ne changent pas.
 ## PHOTO DES 22 PERSOS (24/12, EN ATTENTE de l'avis de Kilyan)
 - `persos/groupe4/groupe22.jpg`, style normal. Visages détendus, deux sérieux seulement (Moussa, Rayan) ; Aminata au 2e rang, Samira au 3e, Inès devant.
 - Outil : `python3 groupe22.py rang R 2300` (R = 1 à 4, un programme par rang), puis `python3 groupe22.py style SORTIE.jpg`. Lumière de face (`lumiere`) pour des visages plus doux.
-- Les planches de Bilal et Ravi datent d'avant la main au repos corrigée (la photo des 22 a la bonne main).
+- Planches de Bilal et Ravi : NE PAS les refaire pour la nouvelle main (Kilyan, 25/12).

@@ -132,4 +132,12 @@ def camera(cam):
     """à chaque image, avant le calcul (fait par Scene.render) : de profil, l'oeil se tourne un peu pour que l'iris reste lisible"""
     P=np.array(cam.matrix_world)[:3,3]
     for ch in TOUS:
-        if getattr(ch,'on',True) and hasattr(ch,'HD'): ch.yeux_camera(P)
+        if getattr(ch,'on',True) and hasattr(ch,'HD'): ch.yeux_camera(P); cote_cache(ch,P)
+def cote_cache(ch,P):
+    """mèche de tempe et branche de lunettes marquées o['cote']=-1 ou 1 : cachées quand elles sont derrière le visage, sinon des miettes d'encre dépassent au bord de la joue"""
+    for o in ch.face.parts:
+        c=o.get('cote')
+        if not c: continue
+        M=np.array(o.matrix_world); d=P-M[:3,3]; n=M[:3,0]*c-.35*M[:3,1]; k=n@d/np.linalg.norm(n)/np.linalg.norm(d); cache=k<-.08
+        if cache and not o.hide_render: o.hide_render=True; o['cache_cote']=1
+        elif not cache and o.get('cache_cote'): o.hide_render=False; o['cache_cote']=0
