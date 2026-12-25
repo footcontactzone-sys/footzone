@@ -1,14 +1,15 @@
 """Le daron : 52 ans, front dégarni, couronne de cheveux poivre et sel, moustache grisonnante bien fournie, barbe de trois jours, joues pleines. Il grimace, le genou tire."""
-from commun5 import *
+from commun5 import *; import tenues5
 bas=lambda y:np.interp(y,[-1.2,-.62,-.52,-.40,-.25,.05,.30,.60,.90,1.2],[.30,.30,.16,.02,.02,.06,-.06,-.28,-.42,-.48]); hau=lambda y:np.interp(y,[-1.2,-.70,-.55,-.30,.0,.30,.55,.80,1.2],[.10,.40,.66,.74,.82,.92,1.02,1.2,1.6])
 def BO(x,y,z): x,y,z=[np.asarray(q,float) for q in(x,y,z)]; o=.022*np.sin(9*y+2)+.014*np.sin(23*y+x*6); return np.minimum(z-bas(y)-o,(hau(y)-z+o)*.9)
 PERSO=dict(cle='daron',nom='Le daron',age=52,taille=1.72,yeux=dict(ex=.362,el=.350,hu=.076,hb=.062,tilt=-.040,ir=.098,irz=.000,irc=('#4a2a14','#1b0d06')),skin='#b07c55',lip='#94564a',hc='#3a3330',blush=.62,hair='couronne',levres=.92,cou_z=-.06,
     machoire=dict(gw=.900,gz=-.56,cz=-1.225,ov=(2.7,1.9),k=.12,ka=.38,ment=.250,ang=-1.02,ecart=.352,joue=(1.08,1.16,-.10),nez=dict(fond=1,l=.032,w=1.28,p=.045,pt=1.20,b=.034,r=1.26,ar=.050,az=.030)),tete=(1.030,1.0,1.0),
     sourcil=(.88,-.006),sourcil_l=1.05,repos=dict(lu=.05,bi=.004,cl=-.004),oreille=1.18,
     fondu=dict(d=0.),barbe=dict(d=.20,vol=.0,h=-.02,fondu=.22,patte=.5,mou=.6),
-    type='sweat',top='#2f6a5c',topd='#e9dfc8',pants='#2f6a5c',shoe='#8b8f98',sole='#f4f4f4',sw='#1f4a40',lacets='#ffffff',cou=.365,coup=.385,
-    carrure=dict(ep=1.04,tx=1.12,ta=1.36,ha=1.14,ty=1.20,br=1.06,cu=1.06,ventre=.10),accessoires=[('rides',.75,.80,.85,.90)],decals=[],expression='neutre')
-AIE=dict(bi=.085,bo=-.030,ba=-.1,lu=.30,lur=.12,ls=-.12,ll=.30,lll=.10,fur=.45,fro=.55,nas=.45,mw=.250,mo=.070,ol=1.0,teeth=2,cl=.000,cr=.028,grin=.55,jaw=.12)
+    type='sweat',zip=1,top='#2f6a5c',topd='#8c2f36',pants='#2f6a5c',shoe='#8b8f98',sole='#f4f4f4',sw='#1f4a40',lacets='#ffffff',cou=.365,coup=.385,
+    carrure=dict(ep=1.04,tx=1.12,ta=1.58,ha=1.18,ty=1.20,br=1.06,cu=1.06,ventre=.10),accessoires=[('rides',.75,.80,.85,.90),('dessin_oreille',.011),('col_zip','#8c2f36','#e6dac0'),('bidon',.52)],decals=[],expression='neutre')
+CORPS=dict(yaw=.16,hip=(-.05,.22,-.42),hipr=(.16,0,.04),chest=(.40,.03,.02),head=(-.38,.05,-.12),vers=dict(r=(('k',1),(.02,-.36,.52))),elbr=(1,.75,.1),mainr='ouverte',handdr=(-.10,-.45,-.85),handxr=(-.05,.75,-.5),handl=(-.70,.40,-1.98),elbl=(-1,.45,0),mainl='poing',handdl=(.7,.35,-.45),handxl=(.3,-.6,.3),footl=(-.62,.10,0,0,-.26),footr=(.62,-.42,0,0,.22))
+AIE=dict(bi=.085,bo=-.030,ba=-.1,lu=.30,lur=.12,ls=-.12,ll=.30,lll=.10,fur=.45,fro=.0,nas=.45,mw=.250,mo=.070,ol=1.0,teeth=2,cl=.000,cr=.028,grin=.55,jaw=.12)
 @K.coiffe
 def couronne(s,ch,n,I,rng,c):
     """couronne de cheveux courts poivre et sel, dessus presque nu (quelques cheveux fins peignés en arrière), moustache"""

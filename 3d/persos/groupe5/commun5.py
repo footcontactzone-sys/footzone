@@ -10,14 +10,17 @@ def peigne(BO,fl,T,rng,nb=2200,l=(.20,.36),h=(.010,.09),w=(.008,.013),zmin=-.6,g
         P=flux(p,lambda q,t:unit(np.asarray(fl(q,t,p),float))+d,ll,lambda t:.008+hh*math.sin(min(1,t*1.2+.2)*math.pi*.72),fin,-9,(vague[0]*rng.uniform(.4,1.3),rng.uniform(.7,1.3)*vague[1],p[0]*4+rng.uniform(0,1.5)))
         g=gris(p) if callable(gris) else gris; c=TG[rng.integers(len(TG))] if len(TG) and rng.uniform()<g else T[i%len(T)]; ww=(w[0]+(w[1]-w[0])*k)*rng.uniform(.75,1.3); L.append((P,effile(fin,ww*.5,.4,.2),effile(fin,ww,.4,.22),nor(P[fin//2]),c*rng.uniform(.80,1.25)))
     return L
-def moustache(s,rng,T,nb=520,larg=.27,z0=-.585,tombe=.55,l=(.07,.11),w=(.006,.010),vol=.012,creux=.012,encre=True):
+def sans_encre(o,k=.42):
+    """poils sans aucun trait d'encre entre eux : couleur pure, comme les yeux"""
+    q=o.data.color_attributes['Col']; c=np.empty(4*len(o.data.vertices),np.float32); q.data.foreach_get('color',c); c[3::4]=0; q.data.foreach_set('color',c); nt=o.data.materials[0].node_tree; b=nt.nodes['Principled BSDF']; w=nt.nodes.new('ShaderNodeVertexColor'); w.layer_name='Col'; nt.links.new(w.outputs[0],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=k; [nt.links.remove(l) for l in list(b.inputs['Base Color'].links)]; b.inputs['Base Color'].default_value=(.02,.018,.016,1); return o
+def moustache(s,rng,T,nb=520,larg=.27,z0=-.585,tombe=.55,l=(.07,.11),w=(.006,.010),vol=.012,creux=.012,encre=True,bande=1.):
     """moustache en vrais poils, qui suit la lèvre du haut"""
     from scipy.spatial import cKDTree; v=s.v0; m=np.where((v[:,1]<-.55)&(np.abs(v[:,0])<.42)&(v[:,2]<-.36)&(v[:,2]>-.86))[0]; t_=cKDTree(v[m][:,[0,2]]); M=[]
     while len(M)<nb:
         x=rng.uniform(-larg,larg); a=abs(x)
         if a<creux: continue
-        z=z0-tombe*a**1.5+rng.uniform(-.045,.030)*(1-.5*a/larg); q=v[m][t_.query([x,z],k=4)[1]].mean(0); D=unit(A(np.sign(x)*(.35 if encre else .0)+x*2.6,-.10,-1.)+rng.normal(0,.12,3)); ll=rng.uniform(*l)*(1-.25*a/larg); u=np.linspace(0,1,6); X=q+A(0,-.006,0)+np.outer(u*ll,D)+np.outer(np.sin(u*2.6)*vol*rng.uniform(.5,1.4),A(0,-1,0)); r=rng.uniform(*w); M.append((X,r*.6*(1.05-u),r*(1.05-u),A(0,-1,0),T[rng.integers(len(T))]*rng.uniform(.8,1.2)))
-    if not encre: o=teintees([(X,a_,b_,N,np.c_[np.tile(c,(len(X),1))]) for X,a_,b_,N,c in M],s.ch.n+'poils',s.ch.I+1,rough=.55,spec=.25,M=4,fin=True); q=o.data.color_attributes['Col']; c=np.empty(4*len(o.data.vertices),np.float32); q.data.foreach_get('color',c); c[3::4]=0; q.data.foreach_set('color',c); nt=o.data.materials[0].node_tree; b=nt.nodes['Principled BSDF']; w=nt.nodes.new('ShaderNodeVertexColor'); w.layer_name='Col'; nt.links.new(w.outputs[0],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=.50; [nt.links.remove(l) for l in list(b.inputs['Base Color'].links)]; b.inputs['Base Color'].default_value=(.02,.018,.016,1); return suit_la_levre(s,o,len(M))          # poils clairs : pas d'encre entre eux
+        z=z0-tombe*a**1.5+rng.uniform(-.045,.030)*(1-.7*a/larg)*bande; q=v[m][t_.query([x,z],k=4)[1]].mean(0); D=unit(A(np.sign(x)*(.35 if encre else .0)+x*2.6,-.10,-1.)+rng.normal(0,.12,3)); ll=rng.uniform(*l)*(1-.25*a/larg); u=np.linspace(0,1,6); X=q+A(0,-.006,0)+np.outer(u*ll,D)+np.outer(np.sin(u*2.6)*vol*rng.uniform(.5,1.4),A(0,-1,0)); r=rng.uniform(*w); M.append((X,r*.6*(1.05-u),r*(1.05-u),A(0,-1,0),T[rng.integers(len(T))]*rng.uniform(.8,1.2)))
+    if not encre: return suit_la_levre(s,sans_encre(teintees(M,s.ch.n+'poils',s.ch.I+1,rough=.55,spec=.25,M=4,fin=True)),len(M))
     return suit_la_levre(s,teintees(M,s.ch.n+'poils' if hasattr(s.ch,'n') else 'poils',s.ch.I+1,rough=.55,spec=.25,M=4,fin=True),len(M))
 @AC.acc
 def rides(s,front=0.,oeil=0.,cerne=0.,naso=0.,couleur=(.66,.52,.50),h=.0):
@@ -33,6 +36,42 @@ def rides(s,front=0.,oeil=0.,cerne=0.,naso=0.,couleur=(.66,.52,.50),h=.0):
         return O
     peau_visage(s,fn)
 @AC.acc
-def anneaux(s,col='#e2b03a',r=.075,z=-.36,ep=.013):
-    f=s.face; t=np.linspace(0,2*np.pi,33); o=s.c.get('oreille',1.)
-    for sd in(-1,1): f.parts.append(B.tubes([(np.c_[np.full(33,sd*(.985+.03*o))+.02*sd*np.sin(t),.045+np.sin(t)*r*.75,z+np.cos(t)*r],ep)],B.mat(s.n+'anneaux',col,rough=.25,spec=.9),s.n+'anneaux%d'%sd,s.I+7,8)); f.parts[-1]['cote']=sd
+def dessin_nez(s,z=-.29,w=1.,force=1.):
+    """petit nez bien lisible : trait doux sous le bout, deux narines, léger reflet dessus"""
+    def fn(nt,x,y,zz,v):
+        ax=x.abs(); av=(y*-1).sup(.86,.04); return [((zz-(z-.050)-x*x*4.5).abs().inf(.0095,.010)*ax.inf(.070*w,.02)*av,(1-.50*force,1-.68*force,1-.68*force)),(((ax-.075*w)*(ax-.075*w)*1.0+(zz-z+.036)*(zz-z+.036)*2.4).inf(.00052*w,.00022)*av,(1-.62*force,1-.78*force,1-.78*force)),((x*x+(zz-z-.03)*(zz-z-.03)).inf(.0016,.0016)*av,(1.16,1.18,1.20)),(((ax-.125*w).abs().inf(.008,.012))*(zz-z).abs().inf(.045,.02)*av,(1-.25*force,1-.36*force,1-.36*force))]
+    peau_visage(s,fn)
+@AC.acc
+def dessin_oreille(s,r=.0085):
+    """contour et creux de l'oreille, visibles de trois quarts"""
+    from scipy.spatial import cKDTree
+    v=s.face.v0; oq=s.c.get('oreille',1.); L={1:[],-1:[]}; I=s.I; c=tuple(B.lin(s.c['skin'])*np.array([.36,.24,.22]))
+    for sd in(-1,1):
+        m=v[v[:,0]*sd>.80]; t_=cKDTree(m[:,1:])
+        def px(y,z): return np.array([sorted(m[i][:,0]*sd)[-1] for i in t_.query(np.c_[y,z],k=5)[1]])
+        t=np.linspace(-.7,3.9,30); y,z=.085+.185*oq*np.cos(t)*.86,-.045+.250*oq*np.sin(t); L[sd].append((np.c_[sd*(px(y,z)+.006),y,z],r*np.clip(np.sin(np.linspace(0,1,30)*np.pi)*2.2,.2,1))); u=np.linspace(0,1,14); y,z=.075+oq*(.045+.055*np.sin(u*3)),-.06+oq*(.12-.26*u); L[sd].append((np.c_[sd*(px(y,z)+.006),y,z],r*.85*np.clip(np.sin(u*np.pi)*2.2,.2,1)))
+        V=[];Fa=[];k=0
+        for P,q in L[sd]: w=B.sweep(P,q,None,6,(0,.3,1)); V.append(w); Fa+=[tuple(i+k for i in g) for g in B.tube_faces(len(P),6)]; k+=len(w)
+        V=np.vstack(V); s.face.parts.append(B.obj(s.n+'oreil%d'%sd,V,Fa,B.mat(s.n+'oreil',vcol=True,rough=.8),I+1,np.c_[np.tile(c,(len(V),1)),np.zeros(len(V))])); s.face.parts[-1]['cote']=sd
+@AC.acc
+def boucles(s,col='#f0bd3c',r=(.046,.046,.066)):
+    """boucles d'oreilles en goutte, accrochées au lobe"""
+    f=s.face; oq=f.q['oreille']; q=B.grid((-.12,-.12,-.12),(.12,.12,.12),.010); v,F=B.mesh(B.ell(q[0],(0,0,0),r),q[1],.010); C=lin(col)[None]*(.75+.65*np.clip(v[:,2:3]/r[2]*.5+.5,0,1))
+    for sd in(-1,1): f.parts.append(B.obj(s.n+'boucles%d'%sd,v+A(sd*(.965+.055*oq),.030,-.06-.235*oq-.105),F,B.mat(s.n+'boucles',vcol=True,rough=.25,spec=.9),s.I+1,np.c_[C,np.zeros(len(v))])); f.parts[-1]['cote']=sd
+@AC.acc
+def oreille_propre(s):
+    """ni cheveux ni barbe peints sur l'oreille"""
+    f=s.face; v=f.v0; x,y,z=v.T; oq=s.c.get('oreille',1.); d=np.minimum.reduce([(( (x-sd*(.96+.03*oq))/(.15*oq))**2+((y-.08)/(.26*oq))**2+((z+.05)/(.345*oq))**2) for sd in(-1,1)]); t=np.sqrt(np.clip(1-((y-.06)/1.03)**2-((z-.12)/1.05)**2,0,1))*.95; m=B.ss1(1.15,.95,d)*B.ss1(-.02,.03,np.abs(x)-t); a=f.head.data.color_attributes['Col']; c=np.empty(4*len(v),np.float32); a.data.foreach_get('color',c); c=c.reshape(-1,4); c[:,:3]=c[:,:3]*(1-m[:,None])+s.sk*m[:,None]; a.data.foreach_set('color',c.ravel())
+def peau_propre(p):
+    """peau d'une seule couleur : les projecteurs vert et rose de la scène ne la tachent plus, il reste une lumière douce et l'ombre dessinée"""
+    i=np.round(p['Object Index']); em=p['Emission'][...,:3].sum(-1)>.0015; C=p['Combined'].copy(); al=np.maximum(p['Diffuse Color'][...,:3],0); lu=np.float32([.2126,.7152,.0722])
+    for n in range(1,9):
+        m=(i//10==n)&(i%10==1)&~em
+        if m.sum()<50: continue
+        l=(np.maximum(C[m][:,:3],0)@lu)/np.maximum(al[m]@lu,.004); k=np.percentile(l,60); l=np.clip(k*(l/k)**.50,k*.62,k*1.18); C[m,:3]=al[m]*l[:,None]*np.float32([1.06,.985,.91])
+    p['Combined']=C; return p
+def style_propre(st):
+    """style des seconds rôles (et des prochains persos) : peau_propre, à utiliser avec encrage=dict(scene=…,peau='simple')"""
+    u=st.st; l=u.load; u.load=lambda T:peau_propre(l(T))
+    if 'load' in st.__dict__: st.load=u.load
+    return st

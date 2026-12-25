@@ -1,23 +1,21 @@
-"""La daronne : 48 ans, cheveux attachés à la va-vite dans une pince, quelques mèches grises, cernes, petits anneaux dorés. Regard qui juge."""
-from commun5 import *
-F=([-1.2,-.90,-.78,-.62,-.46,-.32,-.20,-.10,.06,.22,.34,.50,.75,1.2],[.730,.690,.610,.470,.330,.215,.10,.05,.12,.10,-.06,-.28,-.42,-.50]); NOEUD=A(0,.42,1.10); BO=bord(F,.07,.03,.034,.54,.15)
+"""La daronne : 48 ans, cheveux ramenés en chignon bas, tenu par une pince simple, quelques mèches grises, cernes, petites boucles dorées. Regard qui juge."""
+from commun5 import *; import tenues5
+F=([-1.2,-.90,-.78,-.62,-.46,-.32,-.20,-.10,.06,.22,.34,.50,.75,1.2],[.730,.690,.610,.470,.330,.215,.10,.05,.12,.10,-.06,-.28,-.42,-.50]); NOEUD=A(.46,.90,-.02); BO=bord(F,.07,.03,.034,.54,.15)
 PERSO=dict(cle='daronne',nom='La daronne',age=48,taille=1.62,skin='#c18f68',lip='#a3524b',hc='#21130d',blush=.42,hair='pince',cou_z=-.12,seuil=1.,cou=.250,coup=.290,tete=(1.0,.985,.975),
     visage=dict(wx=(.10,.315,.485,.645,.765,.845,.880,.888,.898),joue=(.480,-.585,-.430,.308,.268,.258),menton=(0.,-.755,-1.030,.215,.112,.115),
-        ex=.388,el=.392,hu=.084,hb=.070,tilt=.022,ir=.102,irc=('#5a3418','#241208'),nez=dict(p=.012,l=.018,w=1.14,r=1.08,c=.004,dos=1.18),lz=-.665,lw=.186,lh=.054,lb=.066,lp=.95,sourire=-.010,teinte=.66,bz0=.244,bfin=.232,barc=.070,bep=.019,bx=(.180,.640),encre='#0a0606',trait=1.25,monte=.002,blanc='#ece2d4'),
-    type='maillot',top='#8a3f5c',topd='#5c2a40',pants='#3a3550',shoe='#2b2b33',sole='#f4f4f4',sw='#5c2a40',lacets='#ffffff',col='#5c2a40',
-    carrure=dict(ep=.92,tx=1.02,ta=1.06,ha=1.14,ty=1.06,br=.92,cu=1.06,buste=.14),main=.92,pied=.92,racines=racines(F,.014,.80),accessoires=[('rides',.40,.85,1.0,.80),('anneaux',)],decals=[],expression='neutre')
+        ex=.388,el=.392,hu=.084,hb=.070,tilt=.022,ir=.102,irc=('#5a3418','#241208'),nez=dict(p=.055,l=.040,w=1.42,r=1.34,c=-.004,dos=1.42),lz=-.690,lw=.246,lh=.072,lb=.088,lp=1.15,sourire=-.010,teinte=.84,oreille=1.22,bz0=.244,bfin=.232,barc=.070,bep=.019,bx=(.180,.640),encre='#0a0606',trait=1.25,monte=.002,blanc='#ece2d4'),
+    type='sweat',zip=1,top='#a84d70',topd='#6d2f49',pants='#6a6484',shoe='#2b2b33',sole='#f4f4f4',sw='#5c2a40',lacets='#ffffff',col='#5c2a40',
+    carrure=dict(ep=.92,tx=1.02,ta=1.06,ha=1.14,ty=1.06,br=.92,cu=1.06,buste=.14),main=.92,pied=.92,racines=racines(F,.014,.80),accessoires=[('rides',.40,.85,1.0,.80),('dessin_nez',-.315,1.85,.90),('boucles',),('col_zip','#6d2f49','#f0c9b8'),('poches','#6d2f49','#f0c9b8'),('claquettes','#7d3a56','#c9527e'),('tel_main',)],decals=[],expression='neutre')
+CORPS=dict(yaw=.10,chest=(-.03,.0,.06),head=(-.02,-.05,-.16),handl=(-.44,-.26,-2.12),elbl=(-1,.45,-.1),mainl='poing',handdl=(.75,-.30,-.45),handxl=(.2,-.9,.3),handr=(.50,-1.42,-.95),elbr=(1,.35,-.6),mainr='demi',handdr=(-.22,-.40,.95),handxr=(-.25,.85,.35),footl=(-.42,.05,0,0,-.20),footr=(.52,-.10,0,0,.34))
 JUGE=dict(bi=-.030,bo=-.012,ba=-.3,bl=-.030,br=.105,lu=.42,ll=.16,fur=.35,mw=.165,cl=-.040,cr=-.022,gx=.80,gz=-.10)
 @K.coiffe
 def pince(s,ch,n,I,rng,c):
-    """cheveux ondulés ramenés vers l'arrière et remontés dans une grosse pince ; le bout des cheveux part en éventail au-dessus ; mèches échappées, fils gris"""
+    """cheveux ondulés ramenés vers l'arrière, chignon bas tenu par une pince ; mèches échappées aux tempes, fils gris"""
     T=[lin(h) for h in('#1d110c','#2c1b13','#3a251a','#241610')]; G=[lin(h) for h in('#857c74','#a09890','#6a625a')]; gr=lambda p:.025+.30*math.exp(-((abs(p[0])-.42)/.20)**2)*float(B.ss1(-.2,-.75,p[1]))
-    fl=lambda q,t,p:unit(sur(NOEUD)-q)+A(math.tanh(p[0]*6)*.35*(1-t),0,.45*(1-1.5*t))
-    L=peigne(BO,fl,T,rng,3000,(.50,.95),(.014,.170),(.009,.0145),-.62,gr,G,(.055,4.5),.095,lambda p:np.linalg.norm(p-sur(NOEUD))<.20); N=nor(sur(NOEUD)); C=sur(NOEUD,.03); a=A(1,0,0); b=unit(np.cross(N,a)); W=[]
+    fl=lambda q,t,p:unit(sur(NOEUD)-q)+A(math.tanh(p[0]*6)*.55*float(B.ss1(.4,.9,q[2])),.35*float(B.ss1(.2,.8,q[2])),0)
+    L=peigne(BO,fl,T,rng,3000,(.60,1.00),(.014,.120),(.009,.0145),-.62,gr,G,(.055,4.5),.095,lambda p:np.linalg.norm(p-sur(NOEUD))<.20); N=nor(sur(NOEUD)); C=sur(NOEUD,.03); a=A(1,0,0); b=unit(np.cross(N,a)); W=[]
     for i in range(170):                                                           # torsade tenue par la pince
         x=rng.uniform(-.22,.22); t=np.linspace(0,1,14); th=-1.9+t*rng.uniform(2.4,3.3); r=.215*(1+.10*rng.normal()); X=C+N*.10+np.outer(np.full(14,x)*(1-.2*t)+.02*np.sin(t*5+i),a)+np.outer(np.sin(th)*r*1.25,b)+np.outer(np.cos(th)*r*.95,N); W.append((X,effile(14,.011,.4,.3),effile(14,.017,.4,.3),unit(X[7]-C),(G if rng.uniform()<.12 else T)[i%3]*rng.uniform(.8,1.3)))
-    haut_=unit(A(0,.05,1.)); 
-    for i in range(95):                                                            # bouts en éventail
-        x=rng.uniform(-.15,.15); u=np.linspace(0,1,13); D=unit(A(x*5.2+rng.normal(0,.35),rng.normal(.05,.30),1.)); ll=rng.uniform(.34,.66); X=C+N*.16+a*x+np.outer(u*ll,D)+np.outer(u**2*rng.uniform(.02,.20),A(np.sign(x)*.8,.25,-1.)); W.append((X,effile(13,.009,.6,.1),effile(13,.015,.6,.1),A(0,-1,0),(G if rng.uniform()<.14 else T)[i%3]*rng.uniform(.8,1.4)))
     P=[]; mp=B.mat(n+'pince','#a8485e',rough=.30,spec=.7)                            # pince : deux mâchoires dentées et leur charnière
     for sd in(-1,1):
         t=np.linspace(-1,1,13); dos=C+N*.29+np.outer(t*.20,a)+b*sd*.05; P.append((dos,.030))

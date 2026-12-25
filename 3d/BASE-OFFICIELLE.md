@@ -219,3 +219,6 @@ Les maillots à manches courtes ne changent pas.
 - `visages5.py` : planche des visages, `visages5_brouillon.jpg`. **En attente de l'accord de Kilyan : ne pas faire les corps ni les tenues avant.** Les hauts visibles sont provisoires.
 - L'essai net du city blindé, la photo des 22 et le city vide sont validés (25/12, 15 h).
 - **City blindé final** : `decors/images/city_blinde.jpg`, les 22 places calculées avec `loupe.py`, y compris le fond ; main droite de Moussa ouverte ; menton de Karim relevé pour voir ses yeux. Contrôle « rien ne se traverse » passé.
+- **25/12, 16 h** : city blindé validé ; visages du daron et de l'arbitre validés. Les 4 autres retouchés (`groupe5/visages5_brouillon.jpg`) et les 6 corps avec leurs tenues (`groupe5/corps5_brouillon.jpg`) : **en attente de l'accord de Kilyan, pas de planches finales avant**.
+- **Peau** (demandé pour les seconds rôles) : `commun5.style_propre(st)` + `encrage=dict(scene=…,peau='simple')` : plus de taches vertes des projecteurs, ni points ni raies sur la peau, seulement une ombre simple.
+- `groupe5/tenues5.py` : claquettes, costume trop grand, maillot trop grand, tablier, torchon, téléphone, carnet, stylo, carton. `tete_corps` (petit frère) : tête plus grande par rapport au corps, comme un enfant. `corps5.py controle` : rien ne se traverse, mains et ballon compris.

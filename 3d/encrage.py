@@ -135,6 +135,7 @@ def poser(m,s0,s,p,c,idx,hero,oeil):
         # dosage selon la distance : gros plan tout ; plan moyen ombre et très peu de points ; de loin aplats et une ombre
         w_r=np.where(pe,gros,gros)*D['raies']; w_p=np.where(pe,gros+(1-gros)*moy*.35,0.)*D['points']
         if E.get('tissu','raies')=='points': w_r=np.where(ti,0,w_r); w_p=np.where(ti,(gros+(1-gros)*moy*.5)*D['points'],w_p)
+        if E.get('peau')=='simple': w_r=np.where(pe,0,w_r); w_p=np.where(pe,0,w_p)          # peau : une ombre simple, ni points ni raies (demandé le 25/12)
         oe=1-cl(cv2.GaussianBlur(oeil[sy,sx].astype(np.float32),(0,0),1.6)*1.7); ma=lambda A_,v:A_.__setitem__((sy,sx),np.maximum(A_[sy,sx],v)); ma(M_o,omb*oe*D['ombre']); ma(M_r,ra*w_r*oe); ma(M_p,po*w_p*oe); ma(M_t,tr*gros*D['traits']*(.38 if q['doux'] else 1.)*oe)
         TR[sy,sx]=np.where(pe[...,None],np.float32([.60,.47,.56]),np.where(ch[...,None],np.float32([.62,.60,.72]),np.float32([.50,.47,.64])))*mm[...,None]+TR[sy,sx]*(1-mm[...,None])
         if pe.any(): mesure[q['id']]=dict(tete=round(hp,3),libre=round(float(1-((ra*w_r>.08)|(po*w_p>.08))[pe].mean()),3),ombre=round(float((omb>.5)[pe].mean()),3),traits=len(traits(q['face'])) if gros else 0)
