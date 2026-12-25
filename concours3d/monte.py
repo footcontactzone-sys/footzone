@@ -5,14 +5,19 @@ EXT=None
 if '--extrait' in ARGV: q=ARGV.index('--extrait'); EXT=[[float(y) for y in x.split('-')] for x in ARGV[q+1].split(',')]; del ARGV[q:q+2]                    # brouillon : --extrait 0-4 ou 3.54-5,7.33-9.4 (petit format, avec le son)
 OUT_,HD,HD2=ARGV[:3]; sys.argv=['x',OUT_,'-','-']; sys.path.insert(0,ICI2+'/../humilie'); from montage import *; import montage as MT; ICI=ICI2+'/'
 sys.path.insert(0,ICI2); from cadence import *
-e=1e-6; IM={}
+e=1e-6; from collections import OrderedDict; IM=OrderedDict(); STRICT=EXT is None and FX is None
 def im(n):
-    if n not in IM: i=cv2.imread('%s/%s.jpg'%(HD2 if n[0] in 'RABK' else HD,n)); IM[n]=i if i is None or i.shape[:2]==(H,W) else cv2.resize(i,(W,H),interpolation=cv2.INTER_CUBIC)
-    if IM[n] is None: k=int(n[1:]); p=[q for q in range(130) if os.path.exists('%s/%s%d.jpg'%(HD2 if n[0] in 'RABK' else HD,n[0],q))]; IM[n]=im('%s%d'%(n[0],min(p,key=lambda q:abs(q-k)))) if p else np.zeros((H,W,3),np.uint8)+70
+    """image calculée ; en version finale : jamais d'image manquante ni agrandie, sinon on arrête"""
+    if n in IM: IM.move_to_end(n); return IM[n]
+    D_=HD2 if n[0] in 'RABK' else HD; i=cv2.imread('%s/%s.jpg'%(D_,n))
+    if STRICT and (i is None or i.shape[:2]!=(H,W)): sys.exit('image %s : %s'%(n,'manquante' if i is None else 'trop petite %s'%(i.shape,)))
+    if i is None: k=int(n[1:]); p=[q for q in range(130) if os.path.exists('%s/%s%d.jpg'%(D_,n[0],q))]; i=im('%s%d'%(n[0],min(p,key=lambda q:abs(q-k)))) if p else np.zeros((H,W,3),np.uint8)+70
+    IM[n]=i if i.shape[:2]==(H,W) else cv2.resize(i,(W,H),interpolation=cv2.INTER_CUBIC)
+    while len(IM)>6: IM.popitem(last=False)
     return IM[n]
 def tf(f,z=1.,cx=540,cy=960,dx=0.,dy=0.,rot=0.):
     if abs(z-1)<5e-4 and abs(dx)+abs(dy)<.3 and abs(rot)<1e-3: return f.copy()
-    M=cv2.getRotationMatrix2D((cx,cy),rot,z); M[:,2]+=(dx,dy); return cv2.warpAffine(f,M,(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT_101)
+    M=cv2.getRotationMatrix2D((cx,cy),rot,z); M[:,2]+=(dx,dy); return cv2.warpAffine(f,M,(W,H),flags=cv2.INTER_LANCZOS4,borderMode=cv2.BORDER_REFLECT_101)
 def sec(t,t0,a=26.,d=.30):
     u=t-t0
     if u<0 or u>d: return 0.,0.
@@ -35,7 +40,8 @@ def confetti(f,u,n=90,k=1.,vide=None):
     return f
 # appli : la vraie page du concours. Même téléphone que d'habitude, posé pour que les deux cartes soient entières au milieu
 IF=json.load(open(ICI2+'/cap/info.json')); CY=IF['rec'][2]+IF['rec'][0]-IF['S1']; MT.Y0=YT=int(600-CY*ECH); HT=int(874*ECH)
-def cap_(n): i=cv2.imread(ICI2+'/cap/%s.png'%n); return cv2.resize(i,(LE,int(round(i.shape[0]*LE/i.shape[1]))),interpolation=cv2.INTER_CUBIC)[:HT]
+GR={}
+def cap_(n): i=GR[n]=cv2.imread(ICI2+'/cap/%s.png'%n); return cv2.resize(i,(LE,int(round(i.shape[0]*LE/i.shape[1]))),interpolation=cv2.INTER_AREA)[:HT]          # capture en 4x : le texte de l'appli reste net, même agrandi
 def carte(c,S): y=IF[c][2]+IF[c][0]-S; return [int(12*ECH),int(y*ECH),int((402-12)*ECH),int((y+IF[c][1])*ECH)]
 CAPS=dict(rec=(cap_('recruteur'),carte('rec',IF['S1'])),act=(cap_('actif'),carte('act',IF['S2']))); FD={}
 def fond_tel(n):
@@ -51,7 +57,7 @@ def appli(t,c,t0,ta,fond,bouton=None):
     """la page entière, puis la carte citée sort un peu du téléphone et s'éclaire"""
     TELF,TELM=fond_tel(fond); I,(x0,y0,x1,y1)=CAPS[c]; f=TELF.copy(); y_=max(0,YT); R=f[y_:YT+HT,X0:X0+LE]; g=TELM[y_:YT+HT,X0:X0+LE]; k=ez((t-ta)/.16); s=np.uint8(I[y_-YT:y_-YT+R.shape[0]]*(1-.52*k)); s=s if len(s)==len(R) else np.vstack([s,np.repeat(s[-1:],len(R)-len(s),0)]); R[:]=np.uint8(s*g+R*(1-g))
     if k>0:
-        z=1.+(.15+.05*max(0,1-(t-ta)/.22))*k; C=I[y0:y1,x0:x1]; w_,h_=int((x1-x0)*z),int((y1-y0)*z); C=cv2.resize(C,(w_,h_),interpolation=cv2.INTER_CUBIC); cx,cy=X0+(x0+x1)/2,YT+(y0+y1)/2; a,b=int(cx-w_/2),int(cy-h_/2); m=arrondi(h_,w_,int(16*ECH*z)); mm=arrondi(h_+14,w_+14,int(16*ECH*z)+7)
+        z=1.+(.15+.05*max(0,1-(t-ta)/.22))*k; G_=GR['recruteur' if c=='rec' else 'actif']; e_=G_.shape[1]/LE; C=G_[int(y0*e_):int(y1*e_),int(x0*e_):int(x1*e_)]; w_,h_=int((x1-x0)*z),int((y1-y0)*z); C=cv2.resize(C,(w_,h_),interpolation=cv2.INTER_AREA); cx,cy=X0+(x0+x1)/2,YT+(y0+y1)/2; a,b=int(cx-w_/2),int(cy-h_/2); m=arrondi(h_,w_,int(16*ECH*z)); mm=arrondi(h_+14,w_+14,int(16*ECH*z)+7)
         O=np.zeros((H,W),np.float32); O[b-7:b+h_+7,a-7:a+w_+7]=mm; o=cv2.warpAffine(cv2.resize(cv2.GaussianBlur(cv2.resize(O,(W//4,H//4),interpolation=cv2.INTER_AREA),(0,0),8),(W,H)),np.float32([[1,0,0],[0,1,16]]),(W,H))*.8*k; f=np.uint8(f*(1-o[...,None])); Q=f[b-7:b+h_+7,a-7:a+w_+7]; Q[:]=np.uint8(np.float32((127,240,61))*(mm*k)[...,None]+Q*(1-(mm*k)[...,None])); Q=f[b:b+h_,a:a+w_]; Q[:]=np.uint8(C*m[...,None]*1.+Q*(1-m[...,None]))
         if bouton: u=(t-bouton[2])/.34; MT.X0,MT.Y0,ex=X0,YT,None; doigt(f,cx+(bouton[0]-.5)*w_,b+bouton[1]*h_,u)
     u=(t-t0)/.20
@@ -87,12 +93,12 @@ def image2(i):
         u=t-T0_; f=tf(im('P%d'%i),1.+.035*t/TL,560,1150,*[a+b for a,b in zip(sec(t,T0_,12,.22) if u>=-e else (0,0),(0,26))])
         f=pv(f,VS); f=confetti(f,t-T0_,vide=(275,880,165)); f=blanc(f,.35*(1-u/.10)) if -e<=u<.10 else f
     elif t<TJ-e: u=t-TL; f=confetti(pv(tf(im('L%d'%dess(i,TL)),1.+.02*u,540,1000),VS),u+.15,vide=(540,770,150))
-    elif t<TR-e: u=t-TJ; f=pv(tf(im('J%d'%min(25,9+int(u*11+e))),1.+.03*u/2.35,540,880,*sec(t,TJ,12,.2)),VJ); f=confetti(f,u+.4,36); pop(PAL,f,t-(TJ+1.15),1.18)
+    elif t<TR-e: u=t-TJ; f=pv(tf(im('J%d'%min(34,dess(i,TJ))),1.+.03*u/2.35,540,880,*sec(t,TJ,12,.2)),VJ); f=confetti(f,u+.4,36); pop(PAL,f,t-(TJ+1.15),1.18)
     elif t<TP1-e: f=pv(tf(im('R%d'%dess(i,TR)),1.+.03*(t-TR)/(TP1-TR),540,1050),VN)
     elif t<TA-e: f=appli(t,'rec',TP1,mot('avec')-.05,'R48',(.5,.655,mot('lien')-.14))
     elif t<TP2-e: k=dess(i,TA); f=pv(im('%s%d'%('AB'[k%2],k//2)).copy(),VN)                 # A : ses dessins d'avant ; B : les dessins entre deux
     elif t<TD-e: f=appli(t,'act',TP2,mot('points')-.03,'A18')
-    elif t<TK-e: u=t-TD; f=pv(tf(im('D%d'%min(11,int(u*12+e))),1.,540,960,*[a+b for a,b in zip(sec(t,TD+.16,10,.18),sec(t,TD+.52,16,.22))]),VS)
+    elif t<TK-e: u=t-TD; f=pv(tf(im('D%d'%min(22,dess(i,TD))),1.,540,960,*[a+b for a,b in zip(sec(t,TD+.16,10,.18),sec(t,TD+.52,16,.22))]),VS)
     elif t<TT_-e: f=pv(tf(im('K%d'%dess(i,TK)),1.,540,760,*sec(t,TK2,9,.2)),VN)                             # un seul geste continu : plus de flash ni de coupe sur « prouver »
     elif t<T6-e: k=0 if t<TK0 else min(10,int((t-TK0)/(TK1-TK0)*10+e)); u=(t-TT_)/(T6-TT_); f=pv(tf(im('T%d'%k),1.+.04*u,540,1000,*sec(t,TK1,12,.25)),VS); EX_.pose(f)
     else: f=couverture(t)
@@ -111,6 +117,7 @@ if EXT:
     for i in I_: p.stdin.write(cv2.resize(image2(i),(540,960),interpolation=cv2.INTER_AREA).tobytes())
     p.stdin.close(); p.wait(); sys.exit(p.returncode)
 N=int(round(FIN_*24)); AU=OUT_[:-4]+'.wav'; subprocess.run([sys.executable,ICI2+'/son.py',AU],check=True)
-p=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','bgr24','-s','%dx%d'%(W,H),'-r','24','-i','-','-i',AU,'-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-crf','17','-preset','medium','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-c:a','aac','-b:a','192k','-movflags','+faststart','-t',str(FIN_),OUT_[:-4]+'_tmp.mp4'],stdin=subprocess.PIPE)
-for i in range(N): p.stdin.write(image2(i).tobytes())
+p=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','bgr24','-s','%dx%d'%(W,H),'-r','24','-i','-','-i',AU,'-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-crf','14','-preset','slow','-x264-params','aq-mode=3:aq-strength=0.9:deblock=-1,-1:psy-rd=1.0,0.15','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-c:a','aac','-b:a','256k','-movflags','+faststart','-t',str(FIN_),OUT_[:-4]+'_tmp.mp4'],stdin=subprocess.PIPE)
+GRAIN=np.random.default_rng(5); GR_=[GRAIN.integers(-1,2,(H,W,1),np.int16).repeat(3,2) for _ in range(5)]                       # grain invisible (1 sur 255) : pas de marches ni de carrés dans les fonds unis
+for i in range(N): p.stdin.write(np.clip(image2(i).astype(np.int16)+GR_[i%5],0,255).astype(np.uint8).tobytes())
 p.stdin.close(); p.wait(); os.rename(OUT_[:-4]+'_tmp.mp4',OUT_) if p.returncode==0 else sys.exit('ffmpeg'); print('ok',OUT_)

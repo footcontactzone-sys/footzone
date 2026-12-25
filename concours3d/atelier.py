@@ -14,6 +14,9 @@ def eclaire(pp,cc,g=1.3,li=(-.45,.95,.55)):
     """style « encrage » dans le salon : lumière plus de face et peau un peu plus claire, sinon la tête baissée est dans l'ombre"""
     if not cc.get('encrage') or not cc.get('persos') or cc.get('monde')=='city': return
     R=cc['cam'][:3,:3]; cc.setdefault('lumiere',li[0]*R[:,0]+li[1]*R[:,2]+A(0,0,li[2])); i=np.round(pp['Object Index']); m=((i>=10)&(i<70)&(i%10<=1))[...,None]; c=pp['Combined'].copy(); c[...,:3]=np.where(m,c[...,:3]*g,c[...,:3]); pp['Combined']=c
+def complet(f):
+    """image de calcul entièrement écrite (le calcul continue pendant la mise en style)"""
+    return os.path.exists(f) and _t.time()-os.path.getmtime(f)>1.5
 def sans_points(cc,n):
     """Karim : traits et ombres gardés, plus de gros points sur la joue (25/12)"""
     if n[0]=='K': import encrage; encrage.SCENES['sanspoints']=dict(raies=.8,points=0.,ombre=1.,couleur=1.); cc['encrage']=dict(scene='sanspoints',dosage='moyen')          # même réglage pendant tout le plan : rien ne change d'un coup
@@ -21,8 +24,8 @@ if 'style' in ARG:
     ID={c:i+1 for i,c in enumerate(('mehdi','karim','enzo','jordan','moussa','nassim'))}; LS=int(os.environ.get('PETIT',1080)); st=style(LS,LS*16//9,{i:encre(c) for c,i in ID.items()})          # PETIT=540 : brouillon
     for f in sorted(os.listdir(DOS)):
         n=f[:-4]
-        if not f.endswith('.pkl') or (os.path.exists(FIC(n,'jpg')) and os.path.getmtime(FIC(n,'jpg'))>os.path.getmtime(FIC(n,'pkl'))): continue
-        cc=pickle.load(open(FIC(n,'pkl'),'rb')); sans_points(cc,n); pp=st.load(FIC(n,'exr')); eclaire(pp,cc); im=st.grade(pp,cc,sum(map(ord,n))%50); im=ecran(im,pp,cc,n) if 'tel' in cc else im; cv2.imwrite(FIC(n,'jpg'),np.uint8(np.clip(im,0,1)*255+.5)[...,::-1],[1,96]); print('STYLE',n,flush=True)
+        if not f.endswith('.pkl') or not complet(DOS+'/'+f) or (os.path.exists(FIC(n,'jpg')) and os.path.getmtime(FIC(n,'jpg'))>os.path.getmtime(FIC(n,'pkl'))): continue
+        cc=pickle.load(open(FIC(n,'pkl'),'rb')); sans_points(cc,n); pp=st.load(FIC(n,'exr')); eclaire(pp,cc); im=st.grade(pp,cc,sum(map(ord,n))%50); im=ecran(im,pp,cc,n) if 'tel' in cc else im; cv2.imwrite(FIC(n,'jpg'),np.uint8(np.clip(im,0,1)*255+.5)[...,::-1],[1,98,cv2.IMWRITE_JPEG_SAMPLING_FACTOR,cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444]); print('STYLE',n,flush=True)
     sys.exit()
 import importlib,encrage; lin=B.lin; t0=_t.time(); MONDE='city' if 'city' in ARG else 'studio'; s=scene(10); import moteur; sys.path.insert(0,D3+'/persos/groupe3')
 if MONDE=='studio':

@@ -38,11 +38,11 @@ def plan_studio(p,k):
     if p=='L':                                                                                   # 35 dessins : il lève les bras une fois et garde la pose ; cadrage proche
         jeu('L',lambda:JM.Jeu(M,JM.lance(z0,EX)).prepare(35)).poser(k); return dict(cam=(.1,-15.5,5.6),to=(0,0,8.4),lens=31,focus=15.5,petit=.35,scene='jour')
     if p=='J':                                                                                   # les deux maillots arrivent en tournant et s'arrêtent face à nous
-        montre(M,False); cache([RAIL],False); RAIL.matrix_world=Matrix.Translation((0,0,9.55)); u=k/12.
+        montre(M,False); cache([RAIL],False); RAIL.matrix_world=Matrix.Translation((0,0,9.55)); u=(9+k*11/24.)/12.                    # 24 dessins par seconde
         for i,L in enumerate(MA): v=max(0.,u-.18*i); a=(1-ez(v/1.1))*(3.6 if i==0 else -3.6); pend(L,(-1.36,1.36)[i],0.,9.62,1.10,.10*math.exp(-v*1.1)*math.sin(v*7+i),a+.10*math.sin(v*2.2+i)*(v>1.),on=v>0 or i==0)
         return dict(cam=(0,-15.0,7.3),to=(0,0,7.65),lens=37.5,focus=15.,petit=.4,scene='jour')
     if p=='D':                                                                                   # 26 déc, puis 4 janv tombe à côté
-        montre(M,False); u=k/12.; a=lambda t:(1-ez(t/.16))*3.2 if t<.16 else .16*math.exp(-(t-.16)*9)*abs(math.sin((t-.16)*22)); pose_l(CA[0],-1.32,-.6,z0+1.27+a(u),1.,rz=.12,on=True); pose_l(CA[1],1.32,-.6,z0+1.27+a(max(0,u-.32)),1.,rz=-.12,on=u>=.32); return dict(cam=(0,-13.2,4.1),to=(0,0,3.55),lens=33,focus=12.6,petit=.4,scene='jour')
+        montre(M,False); u=k/24.; a=lambda t:(1-ez(t/.16))*3.2 if t<.16 else .16*math.exp(-(t-.16)*9)*abs(math.sin((t-.16)*22)); pose_l(CA[0],-1.32,-.6,z0+1.27+a(u),1.,rz=.12,on=True); pose_l(CA[1],1.32,-.6,z0+1.27+a(max(0,u-.32)),1.,rz=-.12,on=u>=.32); return dict(cam=(0,-13.2,4.1),to=(0,0,3.55),lens=33,focus=12.6,petit=.4,scene='jour')
     if p=='T':
         montre(M,False); ZT=z0; c=A(.62,-2.6,ZT); TEL.poser(np.array(Matrix.Translation((c[0],c[1],c[2]+.47))@Matrix.Rotation(-.07,4,'Z')@Matrix.Rotation(-.13,4,'X')))
         for o in TEL.O: o.hide_render=False
