@@ -23,6 +23,7 @@ def monter(s,c,ident):
     if eq in('orange','sans') and act!='chips':                                    # regard : la tête reste lisible (trois quarts ou profil), les yeux finissent le chemin jusqu'au ballon
         h=list(P['head']); t=P['yaw']+P['chest'][2]; v=vers(x,y); v=t+(v-t+np.pi)%(2*np.pi)-np.pi
         if c in('ines','enzo','lucas'): h[2]=float(np.clip(t+h[2],-.95,.95)-t); P['head']=tuple(h)
+        if c=='karim': h[0]-=.24; P['head']=tuple(h)                              # menton relevé : on voit ses yeux sous les boucles
         P['face']=dict(P['face'],gx=float(np.clip((v-t-h[2])*1.3,-1,1)))
     if c=='lucas': montre(p)          # avant la pose : elle suit le poignet
     P.update(CORR.get(c,{})); p.pose(P); G={}; g=VC.capture(p)
@@ -71,6 +72,8 @@ if __name__=='__main__':
                 b=loupe.reunir(*[Z[c] for c in g]); n=loupe.rendre(s,cc,b,L,H,D+'l_'+g[0]); q_=pickle.load(open(D+'l_%s.pkl'%g[0],'rb')); q_['ids']=[COUCHES[k].index(c)+1 for c in g]; pickle.dump(q_,open(D+'l_%s.pkl'%g[0],'wb')); print('loupe',g,b,n,flush=True)
     elif q=='loupe1':
         T=D+'l_'+sys.argv[2]; q_=pickle.load(open(T+'.pkl','rb')); c_=q_['cc']; c_.update(trames=TM,lumiere=(-.50,-.80,.55)); pickle.dump(q_,open(T+'.pkl','wb')); loupe.styler(T,q_['ids'],TR,c_['seuils'],c_['filles']); print('style',sys.argv[2],flush=True)
+        for x0,y0,x1,y1 in dict(kevin=[(54,166,69,193)]).get(sys.argv[2],()):          # petit gribouillis d'encre dans un pli du coude
+            z=dict(np.load(T+'_l.npz')); im=np.uint8(np.clip(z['im'],0,1)*255); m=np.zeros(im.shape[:2],np.uint8); m[y0:y1,x0:x1]=1; z['im']=np.float16(cv2.inpaint(im,m,4,cv2.INPAINT_TELEA)/255); np.savez_compressed(T+'_l.npz',**z)
     elif q=='monte':                                                               # monte SORTIE.png [couches, ex. 0,1] : décor vide + ombres + persos nets, du plus loin au plus proche
         lire=lambda f:np.float32(cv2.imread(f)[...,::-1])/255; ks=[int(v) for v in sys.argv[3].split(',')] if len(sys.argv)>3 else list(range(len(COUCHES))); C_=[]
         for k in ks: C_.append((lire(D+'s%d.png'%k),cv2.resize(np.load(D+'z%d.npz'%k)['m'].astype(np.uint8),(L,H),interpolation=0)))

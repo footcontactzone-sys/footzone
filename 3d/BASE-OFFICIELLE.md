@@ -218,3 +218,4 @@ Les maillots à manches courtes ne changent pas.
 - Dossier `persos/groupe5/` : `daronne`, `daron`, `petit_frere`, `recruteur`, `arbitre`, `gerant` (`perso('daronne')`, comme les autres). Outils communs : `commun5.py` (cheveux peignés, moustache qui suit la lèvre, `rides`, `anneaux`).
 - `visages5.py` : planche des visages, `visages5_brouillon.jpg`. **En attente de l'accord de Kilyan : ne pas faire les corps ni les tenues avant.** Les hauts visibles sont provisoires.
 - L'essai net du city blindé, la photo des 22 et le city vide sont validés (25/12, 15 h).
+- **City blindé final** : `decors/images/city_blinde.jpg`, les 22 places calculées avec `loupe.py`, y compris le fond ; main droite de Moussa ouverte ; menton de Karim relevé pour voir ses yeux. Contrôle « rien ne se traverse » passé.
