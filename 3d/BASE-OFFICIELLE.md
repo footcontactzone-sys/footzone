@@ -213,3 +213,8 @@ Les maillots à manches courtes ne changent pas.
 - **RÈGLE pour toutes les scènes avec des persos éloignés** : passer par `loupe.py`. Chaque perso est calculé seul, 4 fois plus grand, mis en style comme un perso proche, puis réduit. Lissage baissé, yeux, sourcils et bouche repris du calcul, même couleur de peau sur les deux bras, liserés de couleur très discrets, contour fin inchangé. Exemple complet : `decors/match22.py` (`couche`, `loupe1`, `monte`).
 - `bras_clairs` (encrage) : enlève l'ombre brune sur un seul bras. Utilisé aussi dans la photo des 22.
 - **City blindé** : en attente de l'accord de Kilyan sur l'essai (`decors/images/essai_net_normal.jpg`, `essai_net_zoom.jpg`). Ne pas calculer l'image complète avant. Inès et Enzo courent (trot validé), regard vers le ballon ; la main de Moussa est loin du short de Jordan ; la montre du 22 est à son poignet (elle flottait sur le short de Jordan).
+
+## 25/12 (après-midi) : groupe 5, seconds rôles
+- Dossier `persos/groupe5/` : `daronne`, `daron`, `petit_frere`, `recruteur`, `arbitre`, `gerant` (`perso('daronne')`, comme les autres). Outils communs : `commun5.py` (cheveux peignés, moustache qui suit la lèvre, `rides`, `anneaux`).
+- `visages5.py` : planche des visages, `visages5_brouillon.jpg`. **En attente de l'accord de Kilyan : ne pas faire les corps ni les tenues avant.** Les hauts visibles sont provisoires.
+- L'essai net du city blindé, la photo des 22 et le city vide sont validés (25/12, 15 h).

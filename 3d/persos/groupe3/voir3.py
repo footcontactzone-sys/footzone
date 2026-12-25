@@ -1,6 +1,6 @@
 """aperçu et visages du groupe 3 : python3 voir3.py SORTIE.jpg larg ech cle [vues…]"""
 import sys,os; ICI3=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[ICI3,ICI3+'/../groupe2']
-from voir2 import *; import finition; FILLES=('samira','aminata','ines','fatou','linh','chloe')
+from voir2 import *; import finition; FILLES=('samira','aminata','ines','fatou','linh','chloe','daronne')
 class StyleF:
     """style des filles : même interface que post.py pour voir2.vue"""
     def __init__(s,st): s.st=st; s.cl=st.cl

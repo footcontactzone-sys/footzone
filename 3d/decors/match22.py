@@ -13,7 +13,7 @@ DEVANT=[('kevin',-9.3,-45.5,'devant','chips',None),('figurant',7.4,-45.5,'devant
 ATTENTE=[('sofiane',-23.4,55.4,.30,'assis'),('wei',-17.9,56.2,.10,'assis'),('ravi',-14.1,57.0,1.20,'parle'),('hugo',-10.6,57.0,-1.15,'ecoute'),('nassim',-4.4,58.6,.10,'adosse'),('ibrahim',12.0,56.0,-.05,'croises'),('mathis',15.7,57.0,-.05,'heure'),('samira',19.4,55.6,-.25,'ballon2'),('aminata',22.9,56.6,-.60,'ecoute')]
 TOUS=[(q[0],)+tuple(q[1:]) for q in M.JOUEURS]+DEVANT+[(a[0],a[1],a[2],'attente',a[4],a[3]) for a in ATTENTE]
 COUCHES=[[c for c in('jordan','moussa','ines','enzo','lucas','ancien')],['yanis','karim','rayan','theo','bilal'],['nassim','wei','ravi','hugo','sofiane'],['ibrahim','mathis','samira','aminata'],['kevin','figurant']]
-H_=dict(handl=(-.46,-.24,-2.15),handr=(.46,-.24,-2.15)); CORR=dict(moussa=dict(handr=(.98,.50,-2.05),elbr=(.6,1,-.1)),hugo=H_,sofiane=dict(handl=(.10,-2.05,-1.22),handr=(-.05,-2.20,-1.05)),aminata=dict(handl=(-.52,-.24,-2.15),handr=(.52,-.24,-2.15)),wei=dict(handr=(-.05,-2.0,-1.20)),ibrahim=dict(handr=(-.42,-.80,-1.42),handl=(.46,-.95,-1.05)))                                                                            # petites corrections de pose par perso
+H_=dict(handl=(-.46,-.24,-2.15),handr=(.46,-.24,-2.15)); CORR=dict(moussa=dict(handr=(.98,.50,-2.05),elbr=(.6,1,-.1),handl=(-2.05,.05,-1.55),elbl=(-.4,.6,-.9),mainl='ouverte',handdl=(-.85,.05,-.35),handxl=(.25,-.85,.3)),hugo=H_,sofiane=dict(handl=(.10,-2.05,-1.22),handr=(-.05,-2.20,-1.05)),aminata=dict(handl=(-.52,-.24,-2.15),handr=(.52,-.24,-2.15)),wei=dict(handr=(-.05,-2.0,-1.20)),ibrahim=dict(handr=(-.42,-.80,-1.42),handl=(.46,-.95,-1.05)))                                                                            # petites corrections de pose par perso
 def monter(s,c,ident):
     """pose le perso, lui met sa chasuble et son ballon ; renvoie (perso, visage, volumes)"""
     q=next(q for q in TOUS if q[0]==c); _,x,y,eq,act,cr=q; p=perso(c,ident); p.k=getattr(p,'k',1.); CO={}; R=lambda al:CO.setdefault(al,None) or CO.__setitem__(al,Coureur(p,c,al)) or CO[al]; n0=set(bpy.data.objects.keys())
@@ -35,7 +35,7 @@ def monter(s,c,ident):
     G[c]=g; return p,P['face'],G
 def duos(C):
     """persos calculés ensemble quand ils se touchent à l'écran"""
-    return [g for g in(('jordan','moussa'),) if g[0] in C]+[(c,) for c in C if c not in('jordan','moussa')]
+    G=[('jordan','moussa'),('ravi','hugo'),('ibrahim','mathis','samira','aminata')]; return [g for g in G if g[0] in C]+[(c,) for c in C if not any(c in g for g in G)]
 def alleger(p):
     for o in p.tout():
         if o.hide_render: bpy.data.objects.remove(o)
