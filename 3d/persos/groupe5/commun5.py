@@ -42,6 +42,19 @@ def dessin_nez(s,z=-.29,w=1.,force=1.):
         ax=x.abs(); av=(y*-1).sup(.86,.04); return [((zz-(z-.050)-x*x*4.5).abs().inf(.0095,.010)*ax.inf(.070*w,.02)*av,(1-.50*force,1-.68*force,1-.68*force)),(((ax-.075*w)*(ax-.075*w)*1.0+(zz-z+.036)*(zz-z+.036)*2.4).inf(.00052*w,.00022)*av,(1-.62*force,1-.78*force,1-.78*force)),((x*x+(zz-z-.03)*(zz-z-.03)).inf(.0016,.0016)*av,(1.16,1.18,1.20)),(((ax-.125*w).abs().inf(.008,.012))*(zz-z).abs().inf(.045,.02)*av,(1-.25*force,1-.36*force,1-.36*force))]
     peau_visage(s,fn)
 @AC.acc
+def nez_relief(s,z=-.33,w=1.,haut=.30,force=1.,bout=1.,cote=1,narines=1.):
+    """le nez se lit de face et de loin : ombre simple d'un côté de l'arête, bout rond éclairé, aile du nez, narines, petite ombre dessous. z : hauteur du bout ; w : largeur ; haut : longueur de l'ombre vers les yeux"""
+    def fn(nt,x,y,zz,v):
+        ax=x.abs(); av=(y*-1).sup(.78,.07); X=x*cote; h=zz-z; F=lambda a,b,c:(1-a*force,1-b*force,1-c*force)
+        t=((h*-1+haut)/(haut+.05)).max(0.).min(1.)                                # 0 en haut de l'arête, 1 au bout
+        larg=t*(.105*w)+.034; om=(X-larg*.22).sup(0.,.018)*(X-larg-.018).inf(0.,.024)*(h-haut).inf(0.,.05)*h.sup(-.050,.018)*(t*.6+.4)
+        aile=lambda q:((((q-.090*w)*(q-.090*w)+(h+.010)*(h+.010)*1.15).max(0.).op('POWER',.5)-.052*w).abs().inf(.0085,.009))*(q-.098*w).sup(0.,.02)*h.sup(-.050,.02)*h.inf(.045,.02)
+        dess=(h+.074+x*x*2.2).abs().inf(.024,.020)*ax.inf(.115*w,.03); lig=(h+.055-x*x*3.2).abs().inf(.0095,.009)*ax.inf(.062*w,.022)
+        nar=((ax-.062*w)*(ax-.062*w)+(h+.040-ax*.16)*(h+.040-ax*.16)*2.6).inf(.00060*w*narines,.00030)
+        ref=((x+cote*.018)*(x+cote*.018)+(h-.030)*(h-.030)).inf(.0022*bout,.0022)
+        return [(om*av,F(.52,.62,.60)),((1-om)*(x+cote*.012).abs().inf(.020,.020)*(h-haut*.8).inf(0.,.06)*h.sup(.03,.03)*av,(1+.12*force,1+.13*force,1+.14*force)),(dess*av,F(.20,.28,.28)),(aile(ax)*av,F(.52,.66,.64)),(lig*av,F(.46,.62,.60)),(nar*av,F(.62,.76,.74)),(ref*av,(1+.20*force,1+.22*force,1+.24*force))]
+    peau_visage(s,fn)
+@AC.acc
 def dessin_oreille(s,r=.0085):
     """contour et creux de l'oreille, visibles de trois quarts"""
     from scipy.spatial import cKDTree
@@ -62,6 +75,12 @@ def boucles(s,col='#f0bd3c',r=(.046,.046,.066)):
 def oreille_propre(s):
     """ni cheveux ni barbe peints sur l'oreille"""
     f=s.face; v=f.v0; x,y,z=v.T; oq=s.c.get('oreille',1.); d=np.minimum.reduce([(( (x-sd*(.96+.03*oq))/(.15*oq))**2+((y-.08)/(.26*oq))**2+((z+.05)/(.345*oq))**2) for sd in(-1,1)]); t=np.sqrt(np.clip(1-((y-.06)/1.03)**2-((z-.12)/1.05)**2,0,1))*.95; m=B.ss1(1.15,.95,d)*B.ss1(-.02,.03,np.abs(x)-t); a=f.head.data.color_attributes['Col']; c=np.empty(4*len(v),np.float32); a.data.foreach_get('color',c); c=c.reshape(-1,4); c[:,:3]=c[:,:3]*(1-m[:,None])+s.sk*m[:,None]; a.data.foreach_set('color',c.ravel())
+def deux_mains(p,bal):
+    """pose des deux mains qui tiennent un ballon devant soi, vues de face : paumes sur les côtés, doigts qui reviennent devant. Même contact calculé que mouvements/ballon_main.py. bal = (x, y, z du centre dans le repère du corps, rayon réel)"""
+    import os,sys; sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..')); from mouvements import ballon_main as BM; C=A(*bal[:3]); cr=BM.creux(p); P={}
+    for sd,c in((-1,'l'),(1,'r')):
+        a=unit(A(-sd*.93,.16,.30)); d=A(-sd*.34,-.86,.30); d=unit(d-a*(d@a)); Y,Z=-a,-d; X=np.cross(Y,Z); W=C-X*cr[0]*sd-Y*(cr[1]-.012)-Z*cr[2]; T=W-p.J['s',sd]; pol=A(sd*1.,.55,-.45); l1,l2=1.80,1.50; D=np.linalg.norm(T); u=T/D; b=(l1*l1-l2*l2+D*D)/(2*D); h=math.sqrt(max(0,l1*l1-b*b)); E=u*b+unit(pol-u*(pol@u))*h; f=unit(T-E); P.update({'hand'+c:tuple(T),'elb'+c:tuple(pol),'handd'+c:tuple(-f*.55+d),'handx'+c:tuple(a),'main'+c:'relax'})
+    return P
 def peau_propre(p):
     """peau d'une seule couleur : les projecteurs vert et rose de la scène ne la tachent plus, il reste une lumière douce et l'ombre dessinée"""
     i=np.round(p['Object Index']); em=p['Emission'][...,:3].sum(-1)>.0015; C=p['Combined'].copy(); al=np.maximum(p['Diffuse Color'][...,:3],0); lu=np.float32([.2126,.7152,.0722])

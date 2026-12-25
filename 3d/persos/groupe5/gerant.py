@@ -6,7 +6,7 @@ PERSO=dict(cle='gerant',nom='Le gérant du snack',age=38,taille=1.78,yeux=dict(e
     sourcil=(.98,.000),sourcil_l=1.06,repos=dict(lu=.04,cl=.008,cr=.014),oreille=1.18,
     fondu=dict(ligne=([-1.2,-.55,-.30,.05,.30,.60,.90,1.2],[.62,.60,.58,.56,.52,.42,.30,.24]),lf=.60,w=.78,yt=-.46,dt=.10,net=.05,co=-.05),barbe=dict(d=.96,vol=.080,h=-.030,fondu=.14,patte=.95,mou=1.,loin=2.2),beard='pleine',
     type='sweat',top='#e9e5da',topd='#cfc9ba',pants='#2b2f3a',shoe='#2b2f3a',sole='#f4f4f4',sw='#2b2f3a',lacets='#ffffff',col='#f2efe8',cou=.375,coup=.405,
-    carrure=dict(ep=1.12,tx=1.14,ta=1.16,ty=1.12,br=1.20,cu=1.08),accessoires=[('rides',.20,.45,.35,.30),('oreille_propre',),('dessin_oreille',.011),('sans_capuche','#cfc9ba'),('tablier','#a5302a'),('torchon',)],decals=[],expression='neutre')
+    carrure=dict(ep=1.12,tx=1.14,ta=1.16,ty=1.12,br=1.20,cu=1.08),accessoires=[('rides',.20,.45,.35,.30),('nez_relief',-.385,1.25,.32,1.,1.2),('oreille_propre',),('dessin_oreille',.011),('sans_capuche','#cfc9ba'),('tablier','#a5302a'),('torchon',)],decals=[],expression='neutre')
 CORPS=dict(yaw=.06,hipr=(0,.03,.02),chest=(-.02,-.02,.0),head=(-.01,-.05,-.06),handl=(-.50,-.22,-2.16),elbl=(-1,.45,-.1),mainl='poing',handdl=(.75,-.30,-.45),handxl=(.2,-.9,.3),handr=(.72,-.18,-3.05),elbr=(1,.6,0),mainr='relax',footl=(-.60,.05,0,0,-.26),footr=(.66,-.20,0,0,.34))
 TRANQUILLE=dict(bi=.012,bo=-.004,ba=.2,lu=.30,ll=.20,mw=.225,cl=.034,cr=.058,grin=.25,gx=.15)
 @K.coiffe

@@ -31,24 +31,63 @@ def costume(s,chemise='#f1f1f4'):
         z=6.35-2.25*t; g=.05+.17*t; th=np.linspace(g,2*np.pi-g,M); r=1.00+.12*t+.018*np.sin(th*6+1)*t; V.append(np.c_[np.sin(th)*r,.03-np.cos(th)*(.735+.075*t+.016*np.sin(th*5)*t),np.full(M,z)-.10*np.exp(-((np.minimum(th,2*np.pi-th)-g)/.35)**2)*t])
     s.lie(B.obj(n+'pans',np.vstack(V),B.grid_faces(N,M),mt,I+4),'top')
     for sd in(-1,1):
-        W=s.J['w',sd]; u=B.unit(W-s.J['e',sd]); s.bague(W-u*.62,W+u*.44,(.315,.315),mt,'manchel%d'%sd,I+4,('fore',sd),.035); s.bague(A(sd*.52,.05,.24),A(sd*.52,.05,1.50),(.335,.375),mp,'basp%d'%sd,I+6,('sh',sd),.060); s.bague(A(sd*.52,.04,.52),A(sd*.52,.04,.80),(.375,.415),mp,'pli%d'%sd,I+6,('sh',sd),.055)
-    q=np.linspace(.20,2*np.pi-.20,60); C=[]                                         # col de chemise
+        W=s.J['w',sd]; u=B.unit(W-s.J['e',sd]); s.bague(W-u*.62,W-u*.10,(.300,.300),mt,'manchel%d'%sd,I+4,('fore',sd),.035); s.bague(A(sd*.52,.05,.24),A(sd*.52,.05,1.50),(.335,.375),mp,'basp%d'%sd,I+6,('sh',sd),.060); s.bague(A(sd*.52,.04,.52),A(sd*.52,.04,.80),(.375,.415),mp,'pli%d'%sd,I+6,('sh',sd),.055)
+    q=np.linspace(.10,2*np.pi-.10,60); C=[]                                         # col de chemise
     for z,r1,r2,yc in((8.05,.50,.40,.05),(8.36,.480,.44,.085),(8.60,.455,.43,.095),(8.63,.44,.415,.095),(8.45,.52,.50,.08),(8.30,.56,.53,.07)): C.append(np.c_[np.sin(q)*r1,yc-np.cos(q)*r2,np.full(60,z)-.10*(1+np.cos(q))/2*(z>8.2)])
     s.lie(B.obj(n+'colch',np.vstack(C),B.grid_faces(6,60),B.mat(n+'colch',chemise,rough=.8),I+5),'chest')
-    y=lambda z:float(AC.touche(s,s.dtop,A(0,0,z),A(0,-1,0))[1])                     # cravate mal serrée
-    zz=np.linspace(8.02,6.62,22); w=np.interp(zz,[6.62,6.78,7.7,7.95,8.02],[.02,.155,.085,.11,.13]); P=[];
-    for z,a in zip(zz,w): yy=min(y(z),-.40)-.035; P+=[(-a,yy,z),(-a*.4,yy-.022,z),(a*.4,yy-.022,z),(a,yy,z)]
-    s.lie(B.obj(n+'cravate',np.array(P)+A(.03,0,0),B.grid_faces(22,4),B.mat(n+'cravate','#c9302f',rough=.45,spec=.5),I+7),'top')
+    y=lambda z:float(AC.touche(s,s.dtop,A(0,0,z),A(0,-1,0))[1]); y0=y(7.80)          # cravate : le noeud part du col, bien fermé, puis elle descend sur la chemise
+    zz=np.linspace(8.42,6.62,30); w=np.interp(zz,[6.62,6.78,7.7,8.06,8.10,8.36,8.42],[.02,.160,.092,.062,.085,.135,.120]); P=[]
+    for z,a in zip(zz,w): yy=(y(z) if z<7.80 else min(y(z) if z<8.16 else 0.,np.interp(z,[7.80,8.10,8.42],[y0,-.440,-.400])))-.040-.035*float(B.ss1(8.06,8.12,z)); P+=[(-a,yy+.020,z),(-a*.45,yy-.020,z),(a*.45,yy-.020,z),(a,yy+.020,z)]
+    s.lie(B.obj(n+'cravate',np.array(P),B.grid_faces(30,4),B.mat(n+'cravate','#c9302f',rough=.45,spec=.5),I+7),'top')
 @AC.acc
-def trop_grand(s,larg=.24,bas=.62,manche=1.34):
-    """maillot de grand : large, descend sur les cuisses, manches jusqu'au coude"""
-    for q in s.skinned:
-        nm=q['o'].name.split('.')[0][len(s.n):]
-        if nm not in('top','dec','col','liseB') or nm=='col': continue
-        v=q['v']; t=B.ss1(7.95,6.7,v[:,2]); br=np.zeros(len(v),bool)
+def bandes_droites(s):
+    """les bandes du buste restent droites et continues, même quand le tissu se resserre sous un bras écarté"""
+    base=s.pose; M={}
+    def poser(P,peau=True):
+        base(P,peau); q=objet(s,'top'); o=q['o']; at=o.data.attributes['rest'].data; n=len(o.data.vertices); v=B.getv(o).astype(float)
+        if 'R' not in M: R=np.empty(3*n,np.float32); at.foreach_get('vector',R); M['R']=R.reshape(-1,3).copy()
+        R=M['R'].copy(); Z=[(v@np.linalg.inv(np.array(s.B[k],float))[:3,:3].T+np.linalg.inv(np.array(s.B[k],float))[:3,3])[:,2] for k in('pelvis','belly','chest')]; W3=q['tissu_'][1]; z=sum(W3[:,i]*Z[i] for i in range(3)); a=np.maximum(q['tissu_'][2][1],q['tissu_'][2][-1]); k=B.ss1(.35,.10,a)*B.ss1(7.7,7.3,R[:,2]); R[:,2]=R[:,2]*(1-k)+z*k; at.foreach_set('vector',R.astype(np.float32).ravel()); o.data.update()
+    s.pose=poser
+@AC.acc
+def trop_grand(s,manche=.50,bas=.62,larg=1.):
+    """maillot de grand sur de petites épaules : le tissu est reposé, à chaque pose, sur une vraie forme simple. Il part du col, tombe sur l'épaule ronde, la manche s'arrête près du coude, le bas couvre le short. Aucune pointe."""
+    base=s.pose; M={}
+    def forme_(p,c):
+        """distance à la surface du maillot (repère du perso posé)"""
+        l=p@c['Ci'][:3,:3].T+c['Ci'][:3,3]; b=p@c['Pi'][:3,:3].T+c['Pi'][:3,3]; w=B.ss1(6.0,7.2,l[:,2])[:,None]; q=l*w+b*(1-w); x,y,z=q.T
+        a=np.interp(z,[3.6,4.6,5.4,6.4,7.4,7.9,8.2,8.5],[1.26,1.20,1.04,.88,.75,.60,.475,.445])*larg; e=np.interp(z,[3.6,4.6,5.4,6.4,7.4,7.9,8.2,8.5],[.92,.88,.78,.67,.56,.48,.445,.42])*larg; y=y-np.interp(z,[7.6,8.2],[0,.045]); th=np.arctan2(y-.03,x); k=1+.030*np.sin(th*5+1.1)*B.ss1(6.3,4.6,z)+.016*np.sin(th*9+z*1.3)*B.ss1(6.0,4.6,z); d=(np.sqrt((x/(a*k))**2+((y-.03)/(e*k))**2)-1)*np.minimum(a,e)*.95
+        for sd in(-1,1): d=B.su(d,cone_(p,c['cou',sd],c['ep',sd],.245,.255),.30); d=B.su(d,cone_(p,c['ep',sd],c['fin',sd],.300,.405)+c['pli'](p,sd),.26)
+        return d
+    def cone_(p,a,b,ra,rb): ba=b-a; t=np.clip((p-a)@ba/(ba@ba),0,1.25); return np.linalg.norm(p-a-np.outer(t,ba),axis=1)-(ra+(rb-ra)*np.minimum(t,1.1))
+    def reperes(Bn):
+        c=dict(Ci=np.linalg.inv(Bn['chest']),Pi=np.linalg.inv(Bn['pelvis'])); C=np.array(Bn['chest'],float); g=lambda M_,v:M_[:3,:3]@np.asarray(v,float)+M_[:3,3]
         for sd in(-1,1):
-            S,E=s.J['s',sd],s.J['e',sd]; u=B.unit(E-S); a=(v-S)@u; m=(v[:,0]*sd>.95)&(a>.05)&(np.linalg.norm(v-S-np.outer(a,u),axis=1)<.75)&(v[:,2]>6.2) if nm=='top' else np.zeros(len(v),bool); br|=m; k=B.ss1(.05,.9,a[m]); r=v[m]-S-np.outer(a[m],u); v[m]=S+np.outer(a[m]*(1+(manche-1)*k),u)+r*(1+.24*k)[:,None]
-        c=~br; v[c,0]*=(1+larg*t[c]); v[c,1]=.03+(v[c,1]-.03)*(1+larg*1.15*t[c]); v[c,2]-=bas*B.ss1(6.6,5.0,v[c,2]); q['v']=v
+            U=np.array(Bn['up',sd],float); S,E=g(U,s.J['s',sd]),g(U,s.J['e',sd]); u=B.unit(E-S); c['S',sd],c['u',sd]=S,u; c['cou',sd]=g(C,(sd*.30,.09,8.04)); c['ep',sd]=S+C[:3,:3]@A(-sd*.04,0,-.10)+u*.04; c['fin',sd]=S+u*(1.12+manche)+A(0,0,-.05)
+        def pli(p,sd): t=(p-c['S',sd])@c['u',sd]; return -.022*np.sin(t*9.5+p[:,1]*2.5+sd)*B.ss1(.25,.6,t)*B.ss1(1.7,1.3,t)
+        c['pli']=pli; return c
+    def grad(f,p,e=.004): d=f(p); return d,np.stack([f(p+e*j)-d for j in np.eye(3)],1)/e
+    def poser(P,peau=True):
+        base(P,peau); Bn={k:np.array(v,float) for k,v in s.B.items()}; c=reperes(Bn); q=objet(s,'top'); o=q['o']; v=B.getv(o).astype(float)
+        if 'G' not in M:
+            import bras; r=q.get('repos_',q['v']); I_={k:np.eye(4) for k in Bn}; c0=reperes(I_); d0_,N0=grad(lambda p:forme_(p,c0),np.asarray(r,float)); N0/=np.linalg.norm(N0,axis=1)[:,None]+1e-9; M['G']=bras.voisins(o,len(r),np.arange(len(r))); dv=((q['n']*N0).sum(1)<.12)*1.
+            from scipy.spatial import cKDTree; bas_=r[:,2]<6.0; Pj=np.asarray(r)-N0*d0_[:,None]; k_=cKDTree(Pj); D_,I2=k_.query(Pj,k=24,distance_upper_bound=.12); I2=np.where(np.isfinite(D_),I2,np.arange(len(r))[:,None]); dv=np.where(bas_,np.maximum(dv,(d0_[I2].max(1)-d0_>.045)*1.),dv); M['int']=dv          # doublure : il y a un autre tissu juste devant elle
+            for _ in range(2): dv=M['G']@dv
+            M['doub']=np.clip(dv,0,1); ti=q['tissu_']; M['a']={sd:ti[2][sd] for sd in(-1,1)}; M['t']={sd:ti[3][sd] for sd in(-1,1)}; ray=np.hypot(r[:,0]/.50,(r[:,1]-.07)/.48); M['w']=(1-B.ss1(8.30,8.44,r[:,2])*B.ss1(1.20,1.02,ray))[:,None]; M['z']=B.ss1(6.7,5.0,r[:,2])*(1-np.maximum(M['a'][1],M['a'][-1]))
+        for sd in(-1,1): v+=np.outer(M['a'][sd]*B.ss1(.10,1.05,M['t'][sd])*manche,c['u',sd])
+        v+=np.outer(M['z']*bas,Bn['pelvis'][:3,:3]@A(0,0,-1.)); G=M['G']; w=M['w']; off=-.060*M['doub']; f=lambda p:forme_(p,c)-off; b0=v.copy()
+        for i in range(60):
+            d,N=grad(f,v); n2=(N*N).sum(1); v=v-w*N*(np.clip(d,-.10,.10)/np.maximum(n2,.25))[:,None]
+            if i<54: D=G@v-v; N/=np.sqrt(n2)[:,None]+1e-9; D-=N*(D*N).sum(1)[:,None]; v=v+.7*w*D
+        B.setv(o,v)
+        for q_ in s.skinned:                                                       # numéro : posé sur le nouveau tissu
+            if q_['o'].name.split('.')[0]==s.n+'dec':
+                x=B.getv(q_['o']).astype(float); fd=lambda p:forme_(p,c)-.050
+                for _ in range(26): d,N=grad(fd,x); x=x-N*(np.clip(d,-.1,.1)/np.maximum((N*N).sum(1),.25))[:,None]
+                B.setv(q_['o'],x)
+        if 'net' not in M:                                                         # doublure retirée : elle perçait le tissu à l'ourlet et aux manches
+            import bmesh; M['net']=1; bm=bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table(); D=M['int']*(M['w'][:,0]>.5); F=[f_ for f_ in bm.faces if np.mean([D[k.index] for k in f_.verts])>.2]; bmesh.ops.delete(bm,geom=F,context='FACES_ONLY'); bm.to_mesh(o.data); bm.free()
+        o.data.update()
+    s.pose=poser
 @AC.acc
 def tablier(s,col='#b8342b',lis='#f3e3c4',nom_=None):
     """tablier de cuisine : bavette, grande poche, cordons au cou et à la taille ; aucun nom, aucun logo"""
@@ -67,7 +106,10 @@ def tablier(s,col='#b8342b',lis='#f3e3c4',nom_=None):
     j=lambda z:int(np.argmin(np.abs(Z-z))); a,b=j(5.55),j(4.45); T+=[(G[a,8:25]+A(0,-.03,0),.020),(G[b,8:25]+A(0,-.03,0),.020),(G[a:b+1,8]+A(0,-.03,0),.020),(G[a:b+1,24]+A(0,-.03,0),.020),(G[a:b+1,16]+A(0,-.03,0),.014)]
     s.lie(B.tubes(T,ml,n+'tablis',I+5),'top'); C=[]
     for sd in(-1,1): X=np.linspace(0,1,14); P=[G[0,16+sd*14]+A(0,0,0)]; P+=[AC.touche(s,s.dtop,A(sd*(.40+.02*t),0,7.6+.75*t),A(0,-1,0))+A(0,-.035,0) for t in X[1:]]; C.append((np.array(P),.034))
-    for sd in(-1,1): z=6.38; th=np.linspace(0,1,16); P=np.array([AC.touche(s,s.dtop,A(0,.03,z),A(sd*math.sin(1.25+t*1.75),-math.cos(1.25+t*1.75),0)) for t in th]); c=A(0,.03,z); P=c+(P-c)*1.05; C.append((P,.034))
+    for sd in(-1,1):
+        z=6.38; th=np.linspace(0,1,16); c=A(0,.03,z); d_,lo,h_=s.dtop; R_=np.linspace(.25,1.6,220); P=[]
+        for t in th: u_=A(sd*math.sin(1.25+t*1.75),-math.cos(1.25+t*1.75),0); f_=B.map_coordinates(d_,((c+np.outer(R_,u_)-lo)/h_).T,order=1,mode='nearest'); P.append(c+u_*(min(float(R_[int(np.argmax(f_>0))]),1.02)+.035))          # du dedans vers le dehors : la taille, jamais la manche
+        C.append((np.array(P),.034))
     s.lie(B.tubes(C,ml,n+'cordons',I+5),'top')
 @AC.acc
 def torchon(s,col='#f4efe4',raies='#3f6ea8',sd=-1):
@@ -87,7 +129,8 @@ def carnet(s,sd=-1,main='demi',col='#27406b'):
     s.hand[sd].append((main,B.tubes(L,B.mat(s.n+'spirale','#c9ced8',rough=.25,spec=.9),s.n+'spirale',s.I+9,6)))
 @AC.acc
 def stylo(s,sd=1,main='poing'):
-    P=np.array([(-sd*.26,-.42,-.30),(-sd*.10,-.30,-.46),(sd*.16,-.16,-.66)]); s.hand[sd].append((main,B.tubes([(P,np.array([.020,.034,.034]))],B.mat(s.n+'stylo','#d8412f',rough=.3,spec=.7),s.n+'stylo',s.I+7,10)))
+    """tenu comme pour écrire : pincé entre le pouce et l'index, il repose dans le creux de la main"""
+    P0=A(-sd*.125,-.315,-.570); d=B.unit(A(sd*.12,-.62,-.78)); t=np.array([-.26,-.24,.0,.46,.54,.64]); s.hand[sd].append((main,B.tubes([(P0+np.outer(t,d),np.array([.024,.034,.036,.034,.020,.006]))],B.mat(s.n+'stylo','#d8412f',rough=.3,spec=.7),s.n+'stylo',s.I+7,10)))
 @AC.acc
 def carton(s,sd=1,main='poing',col='#e3262f'):
     v,f=pave((-sd*.03,-.30,-.86),(.235,.014,.335),.011,.012); tenir(s,sd,main,'carton',v,f,B.mat(s.n+'carton',col,rough=.5),7)
@@ -100,16 +143,16 @@ def pan_daronne(x,y,z):
     a=(x/.34).frac()-.5; b=(z/.34).frac()-.5; return [((a*a+b*b).inf(.012,.006),'#d9d3e6')]
 def haut_daron(x,y,z):
     """vieux survêtement : empiècement crème délavé, une bande bordeaux"""
-    q=z+x.abs()*.18; return [(q.sup(7.36),'#e6dac0'),((q-7.30).abs().inf(.085),'#8c2f36'),((q-7.12).abs().inf(.030),'#e6dac0')]
+    m=manche_entiere(x,y,z).max(x.abs().sup(1.42)); t=1-m; b=TE.bout(x,y,z); q=z+y*.06; return [(t*q.sup(6.52),'#e6dac0'),(t*(q-6.46).abs().inf(.085),'#8c2f36'),(t*(q-6.28).abs().inf(.030),'#e6dac0'),(m*b.inf(1.55),'#e6dac0'),(m*(b-1.61).abs().inf(.085),'#8c2f36'),(m*(b-1.79).abs().inf(.030),'#e6dac0')]          # manche : bandes qui font le tour du bras
 def pan_daron(x,y,z):
     c=x.abs().sup(.50); yy=(z-2.92).max(0.)*.0202-(2.92-z).max(0.)*-.056-.17; d=y-yy; return [(c*d.abs().inf(.10),'#e6dac0'),(c*d.abs().inf(.030),'#8c2f36')]
 def haut_recruteur(x,y,z):
     """costume : chemise dans l'ouverture, revers, boutons, pochette"""
-    av=y.inf(-.05,.02); ax=x.abs(); v=(z-6.42)*.33; e=ax-v; o=z.sup(6.42); lar=.27; rev=o*e.sup(0.)*e.inf(lar)*z.inf(8.3); cr=(z-7.60-(ax-v)*.35).abs().inf(.016)*rev*(ax-v).sup(.10); bt=lambda c:((x-.02)*(x-.02)+(z-c)*(z-c)).inf(.0030,.0008); p=(x-.58).abs().inf(.16)*(z-7.22).abs().inf(.045); r=((x/.21).frac()-.5).abs().inf(.020,.012); return [(r,'#8a8fa8'),(av*rev,'#7d829b'),(av*o*(e-lar).abs().inf(.016)*z.inf(8.0),'#3c4054'),(av*cr,'#3c4054'),(av*o*e.inf(0.),'#f1f1f4'),(av*o*e.abs().inf(.014),'#3c4054'),(av*(1-o)*x.abs().inf(.016),'#3c4054'),(av*bt(6.25),'#262938'),(av*bt(5.88),'#262938'),(av*p,'#c9302f')]
+    av=y.inf(-.05,.02); ax=x.abs(); v=(z-6.42)*.33; e=ax-v; o=z.sup(6.42); lar=.27; rev=o*e.sup(0.)*e.inf(lar)*z.inf(8.3); cr=(z-7.60-(ax-v)*.35).abs().inf(.016)*rev*(ax-v).sup(.10); bt=lambda c:((x-.02)*(x-.02)+(z-c)*(z-c)).inf(.0030,.0008); r=((x/.21).frac()-.5).abs().inf(.020,.012); return [(r,'#8a8fa8'),(av*rev,'#7d829b'),(av*o*(e-lar).abs().inf(.016)*z.inf(8.0),'#3c4054'),(av*cr,'#3c4054'),(av*o*e.inf(0.),'#f1f1f4'),(av*o*e.abs().inf(.014),'#3c4054'),(av*(1-o)*x.abs().inf(.016),'#3c4054'),(av*bt(6.25),'#262938'),(av*bt(5.88),'#262938')]
 def pan_recruteur(x,y,z): return [(((x/.21).frac()-.5).abs().inf(.020,.012),'#8a8fa8'),((x.abs()-.50).abs().inf(.018)*y.inf(0.),'#555a72')]
 def haut_frere(x,y,z):
     """maillot de grand : larges rayures verticales marine, bande claire au bas"""
-    m=TE.manche(x,y,z); return [((1-m)*((x/.62+.25).frac()-.5).abs().inf(.115,.012),'#17324f'),(m*TE.bout(x,y,z).sup(.90),'#17324f'),(z.inf(5.16),'#17324f'),((z-5.23).abs().inf(.022),'#ffe9b8')]
+    b=TE.bout(x,y,z); m=x.abs().sup(1.14)*z.sup(6.4)*b.sup(.36); return [((1-m)*((x/.62+.25).frac()-.5).abs().inf(.115,.012),'#17324f'),(x.abs().sup(1.03)*z.sup(6.9)*(b-.40).abs().inf(.022),'#17324f'),(m*b.sup(.94),'#17324f'),(z.inf(5.16),'#17324f'),((z-5.23).abs().inf(.022),'#ffe9b8')]
 def haut_arbitre(x,y,z):
     """maillot d'arbitre : épaules et manches noires, deux poches poitrine"""
     m=TE.manche(x,y,z); av=y.inf(-.05,.02); q=z+x.abs()*.10; d=(x.abs()-.46); pc=d.abs().inf(.215)*(z-7.02).abs().inf(.25); pi=d.abs().inf(.188)*(z-7.02).abs().inf(.223); return [((1-m)*q.sup(7.72),'#17171c'),((1-m)*(q-7.66).abs().inf(.022),'#ffffff'),(m,'#17171c'),(m*TE.bout(x,y,z).sup(.93),'#ffd21f'),(av*pc*(1-pi),'#17171c'),(av*d.abs().inf(.20)*(z-7.19).abs().inf(.022),'#17171c'),(z.inf(5.11),'#17171c')]

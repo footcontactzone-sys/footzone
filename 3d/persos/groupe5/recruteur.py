@@ -6,7 +6,7 @@ PERSO=dict(cle='recruteur',nom='Le faux recruteur',age=40,taille=1.76,yeux=dict(
     sourcil=(.70,.022),sourcil_l=1.10,repos=dict(ba=.35),oreille=1.02,fondu=dict(ligne=(F[0],F[1]),lf=.70,w=.12,yt=-.50,dt=.12,net=.05,co=-.12),barbe=dict(d=0.,vol=.0),
     type='sweat',top='#6b6f86',topd='#4c5066',pants='#6b6f86',shoe='#ffffff',sole='#d8412f',sw='#4c5066',lacets='#d8412f',cou=.300,coup=.340,
     carrure=dict(ep=1.16,tx=1.12,ta=1.10,br=1.02,cu=1.06),accessoires=[('rides',.35,.45,.0,.70),('noires',),('dessin_oreille',),('costume',),('carnet',),('stylo',)],decals=[],expression='neutre')
-CORPS=dict(yaw=-.10,hipr=(0,.03,0),chest=(.03,-.03,-.05),head=(.0,.07,.12),handl=(.10,-1.35,-1.30),elbl=(-.7,.30,-1.),mainl='demi',handdl=(.42,-.62,.62),handxl=(.10,.72,.62),handr=(.02,-1.42,-1.15),elbr=(.7,.35,-1.),mainr='poing',handdr=(-.60,-.60,-.10),handxr=(-.35,.15,-.9),footl=(-.55,.05,0,0,-.30),footr=(.60,-.25,0,0,.36))
+CORPS=dict(yaw=-.10,hipr=(0,.03,0),chest=(.03,-.03,-.05),head=(.0,.07,.12),handl=(.10,-1.35,-1.30),elbl=(-.7,.30,-1.),mainl='demi',handdl=(.42,-.62,.62),handxl=(.10,.72,.62),handr=(-.02,-1.50,-1.00),elbr=(.8,.35,-.9),mainr='poing',handdr=(-.52,-.42,-.30),handxr=(-.45,.35,-.75),footl=(-.55,.05,0,0,-.30),footr=(.60,-.25,0,0,.36))
 LOUCHE=dict(bi=.010,bo=.035,ba=.4,br=.075,bl=-.010,lu=.2,ll=.2,mw=.255,mx=.030,mo=.050,ol=1.1,teeth=1,cl=.004,cr=.130,grin=.65,nas=.25)
 @AC.acc
 def noires(s,col='#0c0d12'):

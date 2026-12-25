@@ -222,3 +222,13 @@ Les maillots à manches courtes ne changent pas.
 - **25/12, 16 h** : city blindé validé ; visages du daron et de l'arbitre validés. Les 4 autres retouchés (`groupe5/visages5_brouillon.jpg`) et les 6 corps avec leurs tenues (`groupe5/corps5_brouillon.jpg`) : **en attente de l'accord de Kilyan, pas de planches finales avant**.
 - **Peau** (demandé pour les seconds rôles) : `commun5.style_propre(st)` + `encrage=dict(scene=…,peau='simple')` : plus de taches vertes des projecteurs, ni points ni raies sur la peau, seulement une ombre simple.
 - `groupe5/tenues5.py` : claquettes, costume trop grand, maillot trop grand, tablier, torchon, téléphone, carnet, stylo, carton. `tete_corps` (petit frère) : tête plus grande par rapport au corps, comme un enfant. `corps5.py controle` : rien ne se traverse, mains et ballon compris.
+
+## LISTE DE VÉRIFICATIONS POUR TOUT NOUVEAU PERSO (demande de Kilyan, 25/12)
+Outil : `verif_perso.py`, `rapport(p,im,cc)` après le calcul (déjà branché dans `groupe5/corps5.py`). Ne rien montrer tant qu'une ligne dit « À CORRIGER ».
+1. **Épaules** : du col au bout de l'épaule, la ligne ne fait que descendre. Aucune pointe, aucune bosse (remontée de 0,8 cm au plus). Enfant : épaules petites, rondes, tombantes.
+2. **Nez** : visible de face, de trois quarts et de loin. Bout, narines, ombre d'un côté (`commun5.nez_relief`). Écart de lumière d'au moins 14.
+3. **Rien ne se traverse** : corps, habits, mains, objets, ballon (`verif_croise.py`).
+4. **À l'œil** : aucun trait noir isolé (sous les bras surtout), bandes des vêtements continues, objets vraiment tenus, aucune tache sur la peau.
+
+- **25/12, 17 h** : tenues, tailles et expressions des 6 seconds rôles validées. Corrections en brouillon (`groupe5/corrections5_brouillon.jpg`) : **attendre l'accord avant les planches finales**.
+- Ballon : toujours la taille d'un vrai ballon (rayon .64). Deux mains : `commun5.deux_mains`. Maillot trop grand : `tenues5.trop_grand`. Bandes droites sur une veste : `tenues5.bandes_droites`.

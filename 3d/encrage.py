@@ -95,6 +95,7 @@ def poser(m,s0,s,p,c,idx,hero,oeil):
         fl=max(.7,h/675*(.8+1.5*gros)); g_=carte(nl,fl); n_=carte(ns,fl*1.5); o_=carte(por,fl*np.where(gros>.5,1.5,1.)); Z_=carte(z[mk],.7); sy,sx=slice(y0*H//h,y0*H//h+g_.shape[0]),slice(x0*W//w,x0*W//w+g_.shape[1]); id_=idx[sy,sx]; mm=(id_//10==q['id'])&(id_<90); kk=id_%10; pe=mm&(kk<=1); ch=mm&(kk==2); ti=mm&(kk>=4)
         se=D['seuil']-(.06 if q['doux'] else 0); d_=.016+.03*(1-gros); sv=np.where(ti,se-.09,se); forme=ss(sv+d_,sv-d_,g_); port=ss(.42,.58,o_); cv=np.zeros_like(g_); hh_=cv2.GaussianBlur(ch.astype(np.float32),(0,0),1.5+3.5*gros); dv=(-A(Lu@R[:,0],-Lu@R[:,1])*A(1,1)); dv=dv/np.linalg.norm(dv)*A(.6,1); dv=dv*.105*eh*(c['lens']/24*H)/zt
         for j in range(1,9): cv=np.maximum(cv,cv2.warpAffine(hh_,np.float32([[1,0,dv[0]*j/8],[0,1,dv[1]*j/8]]),(hh_.shape[1],hh_.shape[0])))
+        if E.get('peau')=='simple': zn=carte(np.where(tete,ss(.46,.36,np.abs(loc[:,0]))*ss(-.80,-.72,loc[:,2])*ss(-.22,-.32,loc[:,2]),0.),1.); port=port*(1-1.*zn*pe)          # le nez ne jette plus de tache sur la bouche : son ombre est dessinée (commun5.nez_relief)
         port=np.maximum(port,ss(.40,.60,cv)*pe*ss(.26,.36,carte(np.where(tete,loc[:,2],-9.),1.)))                                      # ombre des cheveux sur la peau, juste dessous
         omb=np.maximum(forme,port)*mm*(1-ch*.35); tp=hp*H/2.25; Bu=np.linalg.inv(q['os'][1][1]); zb=carte(P@Bu[2,:3]+Bu[2,3],1.); da=np.full(len(P),9.)
         for nb,Mo,a,b,r in q['os']:
