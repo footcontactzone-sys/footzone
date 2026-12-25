@@ -105,3 +105,6 @@ Temps : `humilie/hu_w.json`
 
 ## blinde-3d (script et voix validés le 25/12, prise 1)
 > Wesh, vingt-cinq minutes de marche, et le city il est blindé, wallah. Vingt-deux gars pour un seul terrain, on dirait le métro à dix-huit heures. Footzone, c'est une appli gratuite. Tu vois les city autour de toi, et t'as le chemin direct. Celui d'à côté, vide. Il t'attendait depuis tout à l'heure, miskine. Et là c'est pas un dessin animé, frère, c'est ton quartier. Envoie ça à celui qui connaît qu'un seul city. Footzone point app. (21 s)
+
+## concours-3d (voix choisie par Kilyan le 25/12, prise 1 ; temps des mots : `concours3d/voix_w.json`)
+> Wesh, et si ton prochain maillot, il te coûtait zéro euro, frère ? Footzone lance un concours. Jusqu'à deux maillots du club de ton choix à gagner. Le premier, pour celui qui ramène le plus de potes avec son lien perso. Le deuxième, pour celui qui gagne le plus de points en jouant au city. Jusqu'au quatre janvier. Ton pote qui dit qu'il est chaud depuis deux mille dix-neuf, c'est le moment de le prouver zarma. Pas besoin de télécharger, tu cliques sur le lien et t'es dedans en dix secondes. Footzone point app. (24 s)
