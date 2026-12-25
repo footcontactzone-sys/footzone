@@ -15,6 +15,9 @@ Vidéos, couvertures et textes : `../buche3d/LEGENDES.md`.
 > Concours gratuit, sans achat, règlement dans l'appli. Ni organisé ni parrainé par Instagram, Facebook ou TikTok.
 3. 13 h 30 : carrousel `concours-v3/concours-v3-1.png` à `-5.png` (commit 19d63bbf8c8942da15da825c72ae9767649a8f81). Seule la 1re image change : « jusqu'à 2 maillots » au lieu de « 2 maillots ». À VALIDER PAR KILYAN. Ancien : `concours-v2` (commit 5caad6b3ad4b5e21de14ee0b18bc0845f31b9799).
 
+## 27/12, 18 h : STMG (style mème)
+Brouillon envoyé le 25/12 au soir (script, 2 prises de voix, images). À VALIDER PAR KILYAN, puis montage avec le son. Tout est dans `../stmg3d/SCRIPT.md`.
+
 ## 29/12, 18 h (idée) : Blindé en 3D + vraie vie
 Script et voix validés le 25/12 (`voix/blinde-3d.mp3`). Montage seulement après les plans filmés du dimanche 27/12 et le nouveau décor : `../blinde3d/SCRIPT.md`.
 

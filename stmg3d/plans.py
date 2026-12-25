@@ -17,8 +17,8 @@ def plan(p):
     if p=='A':
         monde(vide=1); cache(TEL.O,False); c=A(1.6,-1.0,9.0); TEL.poser(np.array(Matrix.Translation(tuple(c))@Matrix.Rotation(.04,4,'Z')@Matrix.Rotation(-.05,4,'X')@Matrix.Rotation(.02,4,'Y'))); s.lights((c[0],c[1]+1.,c[2]-.5),(0,1),1.0); s.r1.data.energy*=.30; s.r2.data.energy*=.08; return dict(cam=(c[0]+.02,c[1]-1.86,c[2]+.215),to=(c[0]+.02,c[1],c[2]+.215),lens=40,focus=1.9,petit=.6,tel=np.array(TEL.M))
     if p=='B':
-        monde(); montre(KV,True); P=debout(.9,1.5,yaw=.04,chest=(-.02,.02,0),head=(-.03,.05,.05),face=dict(EX['blase'],gx=0.,gz=0.),mainl='poing',handdl=(0,-.15,-1),handxl=(.35,-1,0)); vers(KV,P,'l',(-1.05,-.55,6.75)); P.update(elbl=(-1,.6,-.3)); KV.pose(attrape(KV,P)); C=bouche_chip(KV,(.42,-1.30,-.95),(.35,.2,.3)); vers(KV,P,'r',C+A(.42,-.05,-.50)); P.update(mainr='demi',elbr=(1,.3,-.7),handdr=(-.45,-.30,.85),handxr=(-.5,.6,.1)); KV.pose(attrape(KV,P))
-        return dict(cam=(.45,-13.2,8.6),to=(.45,0,8.95),lens=36,focus=12.8,petit=.35)
+        monde(); montre(KV,True); P=debout(.55,1.5,yaw=.04,chest=(-.02,.05,0),head=(-.03,.10,.05),face=dict(EX['blase'],gx=0.,gz=0.),mainl='poing',handdl=(0,-.15,-1),handxl=(.35,-1,0)); vers(KV,P,'l',(-1.10,-.75,6.75)); P.update(elbl=(-1,.6,-.3)); KV.pose(attrape(KV,P)); vers(KV,P,'r',(2.30,-1.75,7.75)); P.update(mainr='ouverte',elbr=(1,.4,-.8),handdr=(.45,-.70,.45),handxr=(-.25,-.55,.80)); KV.pose(attrape(KV,P))
+        return dict(cam=(.60,-14.6,8.6),to=(.60,0,9.1),lens=36,focus=12.8,petit=.35)
     if p in('C0','C1'):
         f=p=='C1'; monde(); montre(HG,True); P=debout(-1.75,3.6,yaw=.16 if not f else .02,chest=(-.02,.03,.02),head=(-.02,.03,-.10 if not f else .0),face=dict(HG.expr('content'),gx=.0,bl=.03) if not f else dict(EX['stress'],gx=0.,gz=0.))
         if not f: vers(HG,P,'r',(1.05,4.6,9.15)); P.update(mainr='ouverte',elbr=(.7,.2,-.9),handdr=(1,.25,.45),handxr=(-.25,-1,.25)); P.update(handl=(-.62,-.10,-3.02))
