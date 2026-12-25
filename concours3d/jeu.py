@@ -131,5 +131,5 @@ def karim(p,EX,BC,PR=2.93):
     return dict(pose=dict(X,loc=(0,0,0),yaw=.10,hip=(0,0,-.04),footl=(-.60,.04,0,0,-.22),footr=(.60,-.06,0,0,.26)),
         pistes=dict(handl=trajet(X['handl'],(*T,[(.62,-1.72,-1.02),(-.04,-1.50,-.55),(-.34,-1.08,-.15)])),handr=trajet(X['handr'],(*T,[(-.62,-1.34,-1.22),(.06,-1.36,-.72),(.26,-1.08,-.22)])),elbl=trajet(X['elbl'],(*T,(-1,.3,-.8))),elbr=trajet(X['elbr'],(*T,(1,.3,-.8))),
             chest=trajet((-.05,0,0),(*T,(.05,0,0))),head=trajet((-.05,0,-.05),(1.05,1.60,(-.15,0,-.05)),(*T,(.03,0,0)))),
-        sens=dict(l=tourne((X['handdl'],X['handxl']),(*T,[((-.18,-.15,1),(.35,-1,0))])),r=tourne((X['handdr'],X['handxr']),(*T,[((.18,-.15,1),(-.35,-1,0))]))),mains=dict(l=[(0,X['mainl']),(T[0]+.42,'demi'),(T[0]+.62,'ouverte')],r=[(0,X['mainr']),(T[0]+.30,'relax'),(T[0]+.46,'demi'),(T[0]+.62,'ouverte')]),
+        sens=dict(l=tourne((X['handdl'],X['handxl']),(*T,[((-.18,-.15,1),(.35,-1,0))])),r=tourne((X['handdr'],X['handxr']),(*T,[((.18,-.15,1),(-.35,-1,0))]))),mains=dict(l=[(0,X['mainl']),(T[0]+.42,'demi'),(T[0]+.62,'ouverte')],r=[(0,X['mainr']),(T[0]+.37,'relax'),(T[0]+.50,'demi'),(T[0]+.62,'ouverte')]),
         visage=visage(FI,(T[0]+.15,T[0]+.75,ST)),regard=trajet((.1,0),(T[0]+.1,T[0]+.4,(0,0)),(3.75,3.92,(-.9,0))),clins=(.55,2.05,3.45,4.35)),T
