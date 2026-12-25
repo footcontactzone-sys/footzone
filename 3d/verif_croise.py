@@ -24,7 +24,7 @@ def capture(p):
     for o in p.tout():
         if o.hide_render or o.type!='MESH' or o.name in mains or not len(o.data.polygons): continue
         L.append((_partie(o.name,p),)+_maille(o))
-    return dict(parts=L,sorte='perso',poignets=np.array([np.array(next(o for _,o in p.hand[sd] if not o.hide_render).matrix_world)[:3,3] for sd in(-1,1)],float),k=float(getattr(p,'k',1.)))
+    return dict(parts=L,sorte='perso',poignets=np.array([np.array(next((o for _,o in p.hand[sd] if not o.hide_render),p.hand[sd][0][1]).matrix_world)[:3,3] for sd in(-1,1)],float),k=float(getattr(p,'k',1.)))
 def objets(L,sorte='objet'): return dict(parts=[(o.name.split('.')[0],)+_maille(o) for o in L if o.type=='MESH'],sorte=sorte)
 def boule(c,r=.64,tenu=None): return dict(centre=A(*c),r=float(r),tenu=tenu,sorte='ballon',parts=[])
 def deplace(g,dx,dy,dz=0.):

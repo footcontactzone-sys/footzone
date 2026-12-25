@@ -68,10 +68,11 @@ Il n'aime pas se répéter : relire avant chaque vidéo. Détails dans `../refer
 - Toujours vérifier gauche et droite, paume et dos, avec de vraies photos : bras qui pend, la paume est vers la cuisse et le pouce devant.
 - Poing, main ouverte et main à moitié ouverte : remis dans le bon sens le 25/12 (`3d/BASE-OFFICIELLE.md`). Ne pas les refaire. Les vidéos finies ne sont pas recalculées.
 
-## Ajouté le 25/12 (Mehdi au premier plan, demande de Kilyan)
-- **Quand Mehdi est au premier plan : jamais de boucle courte ni de saut entre deux poses.** 12 vrais dessins par seconde, chacun différent, un vrai geste avec un début, un milieu et une fin.
-- Le bassin mène, les épaules puis la tête suivent avec un léger retard, les yeux partent avant la tête. Le poids passe d'une jambe à l'autre.
-- Une surprise se prépare : petit recul, yeux qui s'ouvrent, puis la main monte en 4 ou 5 dessins. Un saut aussi : il plie, pousse, vole, amortit.
-- Ce qu'il tient (maillot, sac…) se balance parce que sa main bouge, puis se calme.
-- Outil prêt : `concours3d/jeu_mehdi.py` (pistes, retards, pendule). Avant tout calcul : tâche `"verif":1` de `atelier.py` (rien ne se traverse), puis un brouillon animé de quelques secondes : `monte.py … --extrait 0-4`.
+## Ajouté le 25/12 (gestes : consigne de Kilyan à 16 h 12, remplace celle de 15 h)
+- **Gestes simples et fluides, pas de danse** : pieds fixes, aucun balancement des hanches ou des épaules, aucun rebond sur la musique.
+- **Un seul geste clair par phrase**, avec un départ et un arrêt en douceur, puis il tient la pose. Quand il ne fait rien : une légère respiration et un clignement des yeux.
+- 24 vrais dessins par seconde pour tous les persos qui bougent (s'il faut choisir faute de temps : Mehdi d'abord). Jamais de boucle courte, jamais de saut entre deux poses, jamais de flash pour cacher un changement.
+- Un perso qui arrive entre en marchant dans l'image : il n'apparaît pas d'un coup, il ne saute pas.
+- Ballon : toujours calé avec `mouvements/touches.py` (le pied le touche sans entrer dedans).
+- Outil prêt : `concours3d/jeu.py` (trajet doux, sens des mains, respiration, `Pote` = arrivée en marchant). Avant tout calcul : tâche `"verif":1` de `atelier.py` (rien ne se traverse), puis un brouillon animé : `PETIT=540 python3 atelier.py DOSSIER style` et `monte.py … --extrait 0-5,7.33-9.38`.
 - Karim qui stresse : pas de gros points sur la joue. Une étiquette ou un prix est toujours entier dans l'image.

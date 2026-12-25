@@ -21,7 +21,7 @@ bo=nm(SFX+'vineboom1.mp3'); bo=bo[max(0,int(np.argmax(np.abs(bo)>.1))-200):]; sn
 pose(F,bo,T0_,db(-7.5)); pose(F,tinte(2100,.6),T0_+.04,db(-21)); [pose(F,tinte(2400+260*q,.35),T0_+.16+.06*q,db(-26)) for q in range(4)]
 pose(F,wh(.22,500,5200),TL-.10,db(-18)); pose(F,bord(ho[:int(1.1*SR)],.005,.25),TL+.02,db(-21)); pose(F,bord(ap[:int(2.*SR)],.05,.9),TL+.05,db(-20))
 pose(F,wh(.30,400,4200),TJ-.10,db(-17)); pose(F,toc(.4),TJ+.55,db(-20)); pose(F,toc(.4),TJ+.75,db(-20)); pose(F,po,TJ+1.15,db(-20))
-pose(F,wh(.22,500,5200),TR-.10,db(-19)); [pose(F,un(po+0*po),q,db(-15)) for q in POT]; [pose(F,toc(.9),q+.02,db(-19)) for q in POT]; pose(F,bord(ap[int(.3*SR):int(1.*SR)],.04,.3),TRF,db(-21))
+pose(F,wh(.22,500,5200),TR-.10,db(-19)); [pose(F,toc(.5),TR+q,db(-25)) for q in(.12,.33,.45,.62,.80,.95,1.12,1.32,1.50)]; pose(F,bord(ap[int(.3*SR):int(1.*SR)],.04,.3),TRF,db(-21))          # des pas : les potes arrivent en marchant
 pose(F,wh(.24,500,5200),TP1-.10,db(-18)); pose(F,tap,mot('lien')-.02,db(-15)); pose(F,su,mot('perso')+.10,db(-18))
 pose(F,wh(.24,500,5200),TA-.10,db(-19)); [pose(F,toc(.6),TA+.17+q*4/12/1.,db(-21)) for q in range(5)]
 pose(F,wh(.24,500,5200),TP2-.10,db(-18)); [pose(F,tinte(1500+260*i,.4),mot('points')+.05+.17*i,db(-20)) for i in range(3)]

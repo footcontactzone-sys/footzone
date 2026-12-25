@@ -7,8 +7,8 @@ OUT_,HD,HD2=ARGV[:3]; sys.argv=['x',OUT_,'-','-']; sys.path.insert(0,ICI2+'/../h
 sys.path.insert(0,ICI2); from cadence import *
 e=1e-6; IM={}
 def im(n):
-    if n not in IM: i=cv2.imread('%s/%s.jpg'%(HD2 if n[0] in 'RAK' else HD,n)); IM[n]=i if i is None or i.shape[:2]==(H,W) else cv2.resize(i,(W,H),interpolation=cv2.INTER_CUBIC)
-    if IM[n] is None: k=int(n[1:]); p=[q for q in range(60) if os.path.exists('%s/%s%d.jpg'%(HD2 if n[0] in 'RAK' else HD,n[0],q))]; IM[n]=im('%s%d'%(n[0],min(p,key=lambda q:abs(q-k)))) if p else np.zeros((H,W,3),np.uint8)+70
+    if n not in IM: i=cv2.imread('%s/%s.jpg'%(HD2 if n[0] in 'RABK' else HD,n)); IM[n]=i if i is None or i.shape[:2]==(H,W) else cv2.resize(i,(W,H),interpolation=cv2.INTER_CUBIC)
+    if IM[n] is None: k=int(n[1:]); p=[q for q in range(130) if os.path.exists('%s/%s%d.jpg'%(HD2 if n[0] in 'RABK' else HD,n[0],q))]; IM[n]=im('%s%d'%(n[0],min(p,key=lambda q:abs(q-k)))) if p else np.zeros((H,W,3),np.uint8)+70
     return IM[n]
 def tf(f,z=1.,cx=540,cy=960,dx=0.,dy=0.,rot=0.):
     if abs(z-1)<5e-4 and abs(dx)+abs(dy)<.3 and abs(rot)<1e-3: return f.copy()
@@ -80,22 +80,20 @@ for n,(a,b,x,y,pl) in enumerate(SOUSTITRES):
     if not x+y: continue
     if a==9: t0=T0_; S2.append((t0,t1,Calque([([('ZÉRO EURO,',JA)],196),([('FRÈRE ?',BL)],140)],440,ecart=1.02,maxi=960))); continue
     S2.append((t0,t1,Calque([([(x,BL),(y,JA)],100)],334) if pl=='p' else haut(x,y))); print('%5.2f-%5.2f  %s%s'%(t0,t1,x,y))
-dess=lambda i,t0:(i-int(round(t0*24)))//2                                        # Mehdi au premier plan : un vrai dessin toutes les 2 images (12 par seconde), jamais de boucle
+dess=lambda i,t0:i-int(round(t0*24))                                            # un vrai dessin par image (24 par seconde), jamais de boucle
 def image2(i):
     t=i/24
     if t<TL-e:
-        if t<T0_-e: k=(i+1)//2; f=tf(im('P%d'%k),1.+.035*t/T0_,560,1150,0,26)
-        else: u=t-T0_; k=(i+1)//2; f=tf(im('P%d'%k),1.06-.03*min(1,u/.5),600,1200,*[a+b for a,b in zip(sec(t,T0_,30,.32),(0,26))])
-        f=pv(f,VS); f=confetti(f,t-T0_,vide=(275,880,165)); f=blanc(f,.6*(1-(t-T0_)/.10)) if 0<=t-T0_<.10 else f
-    elif t<TJ-e: u=t-TL; f=confetti(pv(tf(im('L%d'%dess(i,TL)),1.+.03*u,540,1000,*sec(t,TL,14,.22)),VL),u+.15,vide=(540,900-1.2*220*max(0.,1-((t-TL)*12-8.2)**2/9.)*.6,120))
+        u=t-T0_; f=tf(im('P%d'%i),1.+.035*t/TL,560,1150,*[a+b for a,b in zip(sec(t,T0_,12,.22) if u>=-e else (0,0),(0,26))])
+        f=pv(f,VS); f=confetti(f,t-T0_,vide=(275,880,165)); f=blanc(f,.35*(1-u/.10)) if -e<=u<.10 else f
+    elif t<TJ-e: u=t-TL; f=confetti(pv(tf(im('L%d'%dess(i,TL)),1.+.02*u,540,1000),VS),u+.15,vide=(540,770,150))
     elif t<TR-e: u=t-TJ; f=pv(tf(im('J%d'%min(25,9+int(u*11+e))),1.+.03*u/2.35,540,880,*sec(t,TJ,12,.2)),VJ); f=confetti(f,u+.4,36); pop(PAL,f,t-(TJ+1.15),1.18)
-    elif t<TP1-e: k=dess(i,TR); q=[sec(t,p,9,.16) for p in POT]; f=pv(tf(im('R%d'%k),1.+.05*(t-TR)/(TP1-TR),540,1050,sum(x[0] for x in q),sum(x[1] for x in q)),VN)
-    elif t<TA-e: f=appli(t,'rec',TP1,mot('avec')-.05,'R9',(.5,.655,mot('lien')-.14))
-    elif t<TP2-e: f=pv(tf(im('A%d'%min(25,int((t-TA)*12+e))),1.,540,960),VN)
+    elif t<TP1-e: f=pv(tf(im('R%d'%dess(i,TR)),1.+.03*(t-TR)/(TP1-TR),540,1050),VN)
+    elif t<TA-e: f=appli(t,'rec',TP1,mot('avec')-.05,'R48',(.5,.655,mot('lien')-.14))
+    elif t<TP2-e: k=dess(i,TA); f=pv(im('%s%d'%('AB'[k%2],k//2)).copy(),VN)                 # A : ses dessins d'avant ; B : les dessins entre deux
     elif t<TD-e: f=appli(t,'act',TP2,mot('points')-.03,'A18')
     elif t<TK-e: u=t-TD; f=pv(tf(im('D%d'%min(11,int(u*12+e))),1.,540,960,*[a+b for a,b in zip(sec(t,TD+.16,10,.18),sec(t,TD+.52,16,.22))]),VS)
-    elif t<TK2-e: u=t-TK; f=pv(tf(im('K%d'%(int(u*6+e)%6)),1.+.10*u/(TK2-TK),540,760),VN)
-    elif t<TT_-e: u=t-TK2; k=6+int(u*8+e)%4; f=pv(tf(im('K%d'%k),1.10-.10*min(1,u/.12)+.035*u,540,560,*sec(t,TK2,26,.3)),VN); f=blanc(f,.8*(1-u/.13)) if u<.13 else f
+    elif t<TT_-e: f=pv(tf(im('K%d'%dess(i,TK)),1.,540,760,*sec(t,TK2,9,.2)),VN)                             # un seul geste continu : plus de flash ni de coupe sur « prouver »
     elif t<T6-e: k=0 if t<TK0 else min(10,int((t-TK0)/(TK1-TK0)*10+e)); u=(t-TT_)/(T6-TT_); f=pv(tf(im('T%d'%k),1.+.04*u,540,1000,*sec(t,TK1,12,.25)),VS); EX_.pose(f)
     else: f=couverture(t)
     SIG.pose(f)

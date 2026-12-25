@@ -15,10 +15,10 @@ def eclaire(pp,cc,g=1.3,li=(-.45,.95,.55)):
     if not cc.get('encrage') or not cc.get('persos') or cc.get('monde')=='city': return
     R=cc['cam'][:3,:3]; cc.setdefault('lumiere',li[0]*R[:,0]+li[1]*R[:,2]+A(0,0,li[2])); i=np.round(pp['Object Index']); m=((i>=10)&(i<70)&(i%10<=1))[...,None]; c=pp['Combined'].copy(); c[...,:3]=np.where(m,c[...,:3]*g,c[...,:3]); pp['Combined']=c
 def sans_points(cc,n):
-    """Karim qui stresse : traits et ombres gardés, plus de gros points sur la joue (25/12)"""
-    if n[0]=='K' and int(n[1:])>=6: import encrage; encrage.SCENES['stress']=dict(raies=.75,points=0.,ombre=1.,couleur=1.); cc['encrage']=dict(scene='stress',dosage='fort')
+    """Karim : traits et ombres gardés, plus de gros points sur la joue (25/12)"""
+    if n[0]=='K': import encrage; encrage.SCENES['sanspoints']=dict(raies=.8,points=0.,ombre=1.,couleur=1.); cc['encrage']=dict(scene='sanspoints',dosage='moyen')          # même réglage pendant tout le plan : rien ne change d'un coup
 if 'style' in ARG:
-    ID={c:i+1 for i,c in enumerate(('mehdi','karim','enzo','jordan','moussa','nassim'))}; st=style(1080,1920,{i:encre(c) for c,i in ID.items()})
+    ID={c:i+1 for i,c in enumerate(('mehdi','karim','enzo','jordan','moussa','nassim'))}; LS=int(os.environ.get('PETIT',1080)); st=style(LS,LS*16//9,{i:encre(c) for c,i in ID.items()})          # PETIT=540 : brouillon
     for f in sorted(os.listdir(DOS)):
         n=f[:-4]
         if not f.endswith('.pkl') or (os.path.exists(FIC(n,'jpg')) and os.path.getmtime(FIC(n,'jpg'))>os.path.getmtime(FIC(n,'pkl'))): continue
