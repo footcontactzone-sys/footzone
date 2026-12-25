@@ -70,7 +70,7 @@ while True:
                 open(DOS+'/fait','w').write('ok %d'%len(L_)); continue
             for p in J['plans']:
                 if J.get('saute') and os.path.exists(FIC(p,'pkl')): continue
-                t=_t.time(); v=plan(p[0],int(p[1:])); s.camera(tuple(v['cam']),tuple(v['to']),v['lens'],v.get('roulis',0)); cc=s.render(FIC(p,'exr'),w,w*16//9); cc.update(focus=v['focus'],petit=v.get('petit',0.),lisse=0.,monde=MONDE); cc.update(tel=v['tel']) if 'tel' in v else None; cc.update(recul=float(np.linalg.norm(A(*v['cam'])-A(*v['to']))),encrage=dict(scene=v.get('scene',J['encrage'])),persos=[encrage.infos(q,getattr(q,'face_',None)) for q in P_.values() if getattr(q,'on',True) and hasattr(q,'face_')]) if J.get('encrage') else None; pickle.dump(cc,open(FIC(p,'pkl'),'wb')); print('DESSIN',p,round(_t.time()-t,1),flush=True)
+                t=_t.time(); v=plan(p[0],int(p[1:])); s.camera(tuple(v['cam']),tuple(v['to']),v['lens'],v.get('roulis',0)); cc=s.render(FIC(p,'exr'),w,w*16//9,J.get('bord')); cc.update(focus=v['focus'],petit=v.get('petit',0.),lisse=0.,monde=MONDE); cc.update(tel=v['tel']) if 'tel' in v else None; cc.update(recul=float(np.linalg.norm(A(*v['cam'])-A(*v['to']))),encrage=dict(scene=v.get('scene',J['encrage'])),persos=[encrage.infos(q,getattr(q,'face_',None)) for q in P_.values() if getattr(q,'on',True) and hasattr(q,'face_')]) if J.get('encrage') else None; pickle.dump(cc,open(FIC(p,'pkl'),'wb')); print('DESSIN',p,round(_t.time()-t,1),flush=True)
             open(DOS+'/fait','w').write('ok')
         except Exception as e: import traceback; traceback.print_exc(); open(DOS+'/fait','w').write('ERREUR '+repr(e))
     _t.sleep(.2)
