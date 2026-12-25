@@ -7,9 +7,9 @@ PERSO=dict(cle='daron',nom='Le daron',age=52,taille=1.72,yeux=dict(ex=.362,el=.3
     sourcil=(.88,-.006),sourcil_l=1.05,repos=dict(lu=.05,bi=.004,cl=-.004),oreille=1.18,
     fondu=dict(d=0.),barbe=dict(d=.20,vol=.0,h=-.02,fondu=.22,patte=.5,mou=.6),
     type='sweat',zip=1,top='#2f6a5c',topd='#8c2f36',pants='#2f6a5c',shoe='#8b8f98',sole='#f4f4f4',sw='#1f4a40',lacets='#ffffff',cou=.365,coup=.385,
-    carrure=dict(ep=1.04,tx=1.12,ta=1.58,ha=1.18,ty=1.20,br=1.06,cu=1.06,ventre=.10),accessoires=[('rides',.75,.80,.85,.90),('nez_relief',-.395,1.45,.34,1.,1.3),('dessin_oreille',.011),('col_zip','#8c2f36','#e6dac0'),('col_ferme','#8c2f36'),('bidon',.52),('bandes_droites',)],decals=[],expression='neutre')
+    carrure=dict(ep=1.04,tx=1.12,ta=1.58,ha=1.18,ty=1.20,br=1.06,cu=1.06,ventre=.10),accessoires=[('rides',.75,.80,.85,.90),('nez_relief',-.395,1.45,.34,1.,1.3),('dessin_oreille',.011),('col_zip','#8c2f36','#e6dac0'),('col_ferme','#8c2f36',.050),('bidon',.52),('bandes_droites',)],decals=[],expression='neutre')
 CORPS=dict(yaw=.16,hip=(-.05,.22,-.42),hipr=(.16,0,.04),chest=(.40,.03,.02),head=(-.38,.05,-.12),vers=dict(r=(('k',1),(.02,-.36,.52))),elbr=(1,.75,.1),mainr='ouverte',handdr=(-.10,-.45,-.85),handxr=(-.05,.75,-.5),handl=(-.70,.40,-1.98),elbl=(-1,.45,0),mainl='poing',handdl=(.7,.35,-.45),handxl=(.3,-.6,.3),footl=(-.62,.10,0,0,-.26),footr=(.62,-.42,0,0,.22))
-SITU=dict(yaw=-.24,hip=(0,.05,-.05),hipr=(.04,0,.03),chest=(-.04,-.03,.05),head=(.0,.03,-.10),handr=(1.05,-1.35,1.00),elbr=(1,.2,-.7),mainr='ouverte',handdr=(.15,-.35,1.),handxr=(-.45,-1,-.1),handl=(-.78,.40,-1.98),elbl=(-1,.45,0),mainl='poing',handdl=(.7,.35,-.45),handxl=(.3,-.6,.3),footl=(-.55,.10,0,0,-.28),footr=(.58,-.20,0,0,.20))          # il crie ses conseils depuis la touche, une main dans le dos
+SITU=dict(yaw=-.24,hip=(0,.05,-.05),hipr=(.04,0,.03),chest=(-.04,-.03,.05),head=(.0,.03,-.10),handr=(1.05,-1.35,1.00),elbr=(1,.2,-.7),mainr='ouverte',handdr=(.15,-.35,1.),handxr=(-.45,-1,-.1),handl=(-.90,.34,-1.98),elbl=(-1,.45,0),mainl='poing',handdl=(.7,.35,-.45),handxl=(.3,-.6,.3),footl=(-.55,.10,0,0,-.28),footr=(.58,-.20,0,0,.20))          # il crie ses conseils depuis la touche, une main dans le dos
 AIE=dict(bi=.085,bo=-.030,ba=-.1,lu=.30,lur=.12,ls=-.12,ll=.30,lll=.10,fur=.45,fro=.0,nas=.45,mw=.250,mo=.070,ol=1.0,teeth=2,cl=.000,cr=.028,grin=.55,jaw=.12)
 @K.coiffe
 def couronne(s,ch,n,I,rng,c):
@@ -19,4 +19,4 @@ def couronne(s,ch,n,I,rng,c):
     L=peigne(BO,fl,T,rng,2600,(.20,.32),(.012,.050),(.009,.014),-.55,lambda p:.62-.25*float(B.ss1(-.2,.6,p[1])),G,(.012,4.),.12)
     H=peigne(lambda x,y,z:np.minimum(z-.74,.5),lambda q,t,p:A(.10*math.sin(p[0]*9),1.,.1),T,rng,900,(.34,.46),(.006,.016),(.0042,.006),.55,.45,G,(.03,3.),.05,None,16,lambda p:.36)
     M=[lin(h) for h in('#4a423d','#7a726b','#a59e97','#c4beb7','#dad5ce')]
-    return [dessous4(s,n,I,lambda x,y,z:BO(x,y,z)-.05,'#5a514c',.008,.16),teintees(L,n+'meches',I+2,rough=.5,spec=.35,M=5,fin=True),teintees(H,n+'poils2',I+1,rough=.5,spec=.3,M=4,fin=True),moustache(s,rng,M,2200,.315,-.545,.62,(.085,.130),(.009,.014),.018,.0,encre=False)]
+    return [dessous4(s,n,I,lambda x,y,z:BO(x,y,z)-.05,'#5a514c',.008,.16),teintees(L,n+'meches',I+2,rough=.5,spec=.35,M=5,fin=True),meme_encre(teintees(H,n+'poils2',I+1,rough=.5,spec=.3,M=4,fin=True),s.ch),moustache(s,rng,M,2200,.315,-.545,.62,(.098,.146),(.009,.014),.018,.0,encre=False)]

@@ -14,7 +14,7 @@ def poser(s,p,c,nom,w,ex):
         Q=dict(M.SITU if nom=='situ' else M.CORPS); y=Q.get('yaw',0)+ang
         if Q.pop('mains',0): Q.update(commun5.deux_mains(p,M.BALLON)); b=M.BALLON
         if nom=='situ' and hasattr(M,'BALLON_SITU'): b=(*M.BALLON_SITU,.64/k,.64)
-        if Q.pop('croises',0): from mouvements.attente_bras_croises import croises; Q.update(croises(p))
+        if Q.pop('croises',0): from mouvements.attente_bras_croises import croises; Q.update(croises(p),**(M.CROISE if hasattr(M,'CROISE') else {}))
         p.pose(attrape(p,dict(Q,loc=(0,0,0),yaw=y,face=f)))
         if b: q=(Matrix.Rotation(y,4,'Z')@Matrix.Translation((b[0]*k,b[1]*k,b[2]*k))).translation; bal.matrix_world=Matrix.Translation(q)@Matrix.Rotation(.4,4,'X')@Matrix.Rotation(.5,4,'Z')@Matrix.Scale(b[3]/.64,4); G['ballon']=VC.boule(tuple(q),b[3],tenu=c)
         G[c]=VC.capture(p); VC.verifie(G)
@@ -44,7 +44,7 @@ if __name__=='__main__':
         d.text((W/2,58),NOMS[cle],font=F(72),fill='#fff',anchor='mm'); d.text((W/2,126),('%.2f M · %d ANS'%(c['taille'],c['age'])).replace('.',','),font=F(38),fill='#22c55e',anchor='mm')
         E_='E' if cle=='daronne' else ''
         def pose(nom,t,x,y,w,h):
-            i=Image.open(D+cle+'_%s.png'%('face' if nom=='neutre' else nom)); g=nom in('pied','pdos','situ'); r=max(w/i.width,h/i.height)*(1.10 if g else 1); i=i.resize((round(i.width*r),round(i.height*r)),Image.LANCZOS); a,b=(i.width-w)//2+(29 if (cle,nom)==('recruteur','situ') else 0),int((i.height-h)*(.36 if g else .30)); im.paste(i.crop((a,b,a+w,b+h)),(x,y)); d.text((x+w/2,y+h-30),t,font=F(34),fill='#ffd84a',stroke_width=4,stroke_fill='#0b0e14',anchor='mm')
+            i=Image.open(D+cle+'_%s.png'%('face' if nom=='neutre' else nom)); g=nom in('pied','pdos','situ'); r=max(w/i.width,h/i.height)*(1.10 if g else 1); i=i.resize((round(i.width*r),round(i.height*r)),Image.LANCZOS); a,b=(i.width-w)//2+{('recruteur','situ'):29,('arbitre','situ'):-29}.get((cle,nom),0),int((i.height-h)*(.36 if g else .30)); im.paste(i.crop((a,b,a+w,b+h)),(x,y)); d.text((x+w/2,y+h-30),t,font=F(34),fill='#ffd84a',stroke_width=4,stroke_fill='#0b0e14',anchor='mm')
         for i,(n_,t) in enumerate((('face','FACE'),('q','TROIS QUARTS'),('profil','PROFIL'),('dos','DOS'))): pose(n_,t,i*462,170,454,520)
         for i,(n_,t) in enumerate((('pied','EN PIED'),('pdos','EN PIED, DOS'),('situ','EN SITUATION'))): pose(n_,t,i*616,698,608,1330)
         for i,(n_,t) in enumerate((('neutre','NEUTRE'),('enerve','ÉNERVÉ'+E_),('surprise','SURPRIS'+E_),('content','CONTENT'+('E' if E_ else '')),('perso',PX[cle][1]))): pose(n_,t,i*369,2036,364,520)

@@ -9,6 +9,7 @@ PERSO=dict(cle='gerant',nom='Le gérant du snack',age=38,taille=1.78,yeux=dict(e
     carrure=dict(ep=1.12,tx=1.14,ta=1.16,ty=1.12,br=1.20,cu=1.08),accessoires=[('rides',.20,.45,.35,.30),('nez_relief',-.385,1.25,.32,1.,1.2),('oreille_propre',),('dessin_oreille',.011),('sans_capuche','#cfc9ba'),('tablier','#a5302a'),('torchon',)],decals=[],expression='neutre')
 CORPS=dict(yaw=.06,hipr=(0,.03,.02),chest=(-.02,-.02,.0),head=(-.01,-.05,-.06),handl=(-.50,-.22,-2.16),elbl=(-1,.45,-.1),mainl='poing',handdl=(.75,-.30,-.45),handxl=(.2,-.9,.3),handr=(.72,-.18,-3.05),elbr=(1,.6,0),mainr='relax',footl=(-.60,.05,0,0,-.26),footr=(.66,-.20,0,0,.34))
 SITU=dict(croises=1,yaw=.14,hip=(-.14,.0,-.03),hipr=(0,.04,.02),chest=(-.04,-.03,-.03),head=(-.02,.05,-.12),footl=(-.55,.05,0,0,-.22),footr=(.70,-.25,0,0,.34))          # bras croisés devant son snack (pose validée de l'attente)
+CROISE=dict(handl=(1.16,-1.62,-1.34),handr=(-1.227,-1.22,-1.42))          # carrure plus large : les bras passent devant le torse
 TRANQUILLE=dict(bi=.012,bo=-.004,ba=.2,lu=.30,ll=.20,mw=.225,cl=.034,cr=.058,grin=.25,gx=.15)
 @K.coiffe
 def epais_barbe(s,ch,n,I,rng,c):

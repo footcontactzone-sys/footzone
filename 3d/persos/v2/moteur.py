@@ -91,6 +91,7 @@ def NEZ(p,M):
     no=su(cone(p,a,b_,.080*rp,.078*rp),cone(p,b_,c_,.078*rp,.104*q['r']),.10)
     for sd in(-1,1): no=su(no,ell(p,(sd*.104*q['w'],yt+.050,zt-.052+q['az']+q['u']*.4),(.092*(.55+.45*q['w']),.098,.072*(.6+.4*q['w']))),.050)
     if q.get('fond'): no=su(no,ell(p,(0,yt+.140,zt-.010),(.150*q['w'],.115,.090)),.045)          # relie les ailes du nez à la joue (aucun jour de profil)
+    if q.get('pont'): no=su(no,ell(p,(0,-.86,-.10),(.070,.21,.28)),.04)          # remplit l'arrière de l'arête : aucun trou entre le nez et la joue de profil
     return no
 def GRAIN(n,q,s=3):
     """poils courts : léger grain, seulement là où c'est à moitié rasé"""

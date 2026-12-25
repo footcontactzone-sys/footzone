@@ -232,3 +232,22 @@ Outil : `verif_perso.py`, `rapport(p,im,cc)` après le calcul (déjà branché d
 
 - **25/12, 17 h** : tenues, tailles et expressions des 6 seconds rôles validées. Corrections en brouillon (`groupe5/corrections5_brouillon.jpg`) : **attendre l'accord avant les planches finales**.
 - Ballon : toujours la taille d'un vrai ballon (rayon .64). Deux mains : `commun5.deux_mains`. Maillot trop grand : `tenues5.trop_grand`. Bandes droites sur une veste : `tenues5.bandes_droites`.
+
+## 25/12 (soir) : LES 6 SECONDS RÔLES SONT DANS LA BASE OFFICIELLE (validés par Kilyan, 25/12, 19 h)
+Planches finales : `persos/groupe5/recruteur.jpg`, `daronne.jpg`, `petit_frere.jpg`, `daron.jpg`, `gerant.jpg`, `arbitre.jpg`.
+
+| Perso | Clé | Taille, âge | Tenue | Son expression |
+|---|---|---|---|---|
+| Le faux recruteur | `recruteur` | 1,76 m, 40 ans | costume trop grand, chemise, cravate rouge, lunettes noires, carnet, stylo | `LOUCHE` |
+| La daronne | `daronne` | 1,62 m, 48 ans | veste matelassée rose, claquettes-chaussettes, téléphone | `JUGE` |
+| Le petit frère | `petit_frere` | 1,38 m, 10 ans | maillot n° 10 trop grand, ballon | `DEFI` |
+| Le daron | `daron` | 1,72 m, 52 ans | survêtement blanc et vert, moustache | `AIE` |
+| Le gérant du snack | `gerant` | 1,78 m, 38 ans | tablier rouge noué derrière, torchon | `TRANQUILLE` |
+| L'arbitre | `arbitre` | 1,83 m, 45 ans | maillot jaune et noir, sifflet, carton rouge | `SERIEUX` |
+
+- Appel : `perso('recruteur')`, comme les autres. Chaque fiche a `CORPS` (pose de base avec les objets), `SITU` (pose en situation) et son expression.
+- Tous inventés : aucune vraie personne, aucun logo.
+- Rendu : `commun5.style_propre(style3(cle))` et `encrage=dict(scene=…,peau='simple')`. **En pied : `cc['trait']=.30`, `cc['finesse']=.5`** (contour aussi fin que sur les 22).
+- Planches : `groupe5/planches5.py` (`calcul cle`, `planche cle`, `essai cle sortie.jpg vues…`). Les croisements, les épaules et le nez y sont contrôlés.
+- Corrigés le 25/12 au soir : oreille du petit frère sans traits (`oreille_douce`), col ajusté à son cou ; vrai col de chemise à deux pointes et veste lisse du recruteur (`tenues5.costume`) ; nuque couverte (`tenues5.nuque`) ; nez de l'arbitre plein de profil (`nez=dict(pont=1)`) ; crâne du daron sans traits entre les cheveux fins (`commun5.meme_encre`).
+

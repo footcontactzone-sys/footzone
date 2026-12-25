@@ -13,6 +13,13 @@ def peigne(BO,fl,T,rng,nb=2200,l=(.20,.36),h=(.010,.09),w=(.008,.013),zmin=-.6,g
 def sans_encre(o,k=.42):
     """poils sans aucun trait d'encre entre eux : couleur pure, comme les yeux"""
     q=o.data.color_attributes['Col']; c=np.empty(4*len(o.data.vertices),np.float32); q.data.foreach_get('color',c); c[3::4]=0; q.data.foreach_set('color',c); nt=o.data.materials[0].node_tree; b=nt.nodes['Principled BSDF']; w=nt.nodes.new('ShaderNodeVertexColor'); w.layer_name='Col'; nt.links.new(w.outputs[0],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=k; [nt.links.remove(l) for l in list(b.inputs['Base Color'].links)]; b.inputs['Base Color'].default_value=(.02,.018,.016,1); return o
+def meme_encre(o,ch):
+    """quelques cheveux fins sur un crâne nu : même zone d'encre que la peau, donc aucun trait entre eux"""
+    h=B.bpy.data.objects.get(ch.n+'head'); o.pass_index=h.pass_index if h else o.pass_index
+    v=B.getv(o).astype(float); N=v-A(0,.05,-.05); N/=np.linalg.norm(N,axis=1)[:,None]; me=o.data; me.polygons.foreach_set('use_smooth',np.ones(len(me.polygons),bool)); me.normals_split_custom_set_from_vertices(N.tolist()); return o          # éclairés comme le crâne : aucun relief à souligner
+def peau_moustache(o):
+    """moustache sans trait à l'intérieur ni entre les pointes et la lèvre : même éclairage que la peau autour"""
+    v=B.getv(o).astype(float); N=np.c_[v[:,0]*1.6,np.full(len(v),-1.),(v[:,2]+.62)*.6]; N/=np.linalg.norm(N,axis=1)[:,None]; me=o.data; me.polygons.foreach_set('use_smooth',np.ones(len(me.polygons),bool)); me.normals_split_custom_set_from_vertices(N.tolist()); return o
 def moustache(s,rng,T,nb=520,larg=.27,z0=-.585,tombe=.55,l=(.07,.11),w=(.006,.010),vol=.012,creux=.012,encre=True,bande=1.):
     """moustache en vrais poils, qui suit la lèvre du haut"""
     from scipy.spatial import cKDTree; v=s.v0; m=np.where((v[:,1]<-.55)&(np.abs(v[:,0])<.42)&(v[:,2]<-.36)&(v[:,2]>-.86))[0]; t_=cKDTree(v[m][:,[0,2]]); M=[]
@@ -20,7 +27,7 @@ def moustache(s,rng,T,nb=520,larg=.27,z0=-.585,tombe=.55,l=(.07,.11),w=(.006,.01
         x=rng.uniform(-larg,larg); a=abs(x)
         if a<creux: continue
         z=z0-tombe*a**1.5+rng.uniform(-.045,.030)*(1-.7*a/larg)*bande; q=v[m][t_.query([x,z],k=4)[1]].mean(0); D=unit(A(np.sign(x)*(.35 if encre else .0)+x*2.6,-.10,-1.)+rng.normal(0,.12,3)); ll=rng.uniform(*l)*(1-.25*a/larg); u=np.linspace(0,1,6); X=q+A(0,-.006,0)+np.outer(u*ll,D)+np.outer(np.sin(u*2.6)*vol*rng.uniform(.5,1.4),A(0,-1,0)); r=rng.uniform(*w); M.append((X,r*.6*(1.05-u),r*(1.05-u),A(0,-1,0),T[rng.integers(len(T))]*rng.uniform(.8,1.2)))
-    if not encre: return suit_la_levre(s,sans_encre(teintees(M,s.ch.n+'poils',s.ch.I+1,rough=.55,spec=.25,M=4,fin=True)),len(M))
+    if not encre: return suit_la_levre(s,(peau_moustache if s.ch.n.startswith('daron') else (lambda o:o))(sans_encre(teintees(M,s.ch.n+'poils',s.ch.I+1,rough=.55,spec=.25,M=4,fin=True))),len(M))
     return suit_la_levre(s,teintees(M,s.ch.n+'poils' if hasattr(s.ch,'n') else 'poils',s.ch.I+1,rough=.55,spec=.25,M=4,fin=True),len(M))
 @AC.acc
 def rides(s,front=0.,oeil=0.,cerne=0.,naso=0.,couleur=(.66,.52,.50),h=.0):

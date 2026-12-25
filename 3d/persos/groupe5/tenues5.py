@@ -19,10 +19,14 @@ def claquettes(s,sem='#2a2d38',bride='#2a2d38',chaussette='#f3f3f0'):
             if nm=='sole': o.data.materials[0]=B.mat(s.n+'semelle',sem,rough=.75); v=v.copy(); v[:,0]*=1.10; v[:,1]=-.18+(v[:,1]+.18)*1.05
             L.append((o,v))
         p,lo,h=B.grid((-.60,-1.35,-.45),(.60,.62,.40),.022); x,y,z=p[...,0],p[...,1],p[...,2]; q=np.stack([x-sd*.05*B.ss1(0,-1.2,y),y,z],-1); u=B.su(B.ell(q,(0,.20,-.10),(.25,.34,.34)),B.ell(q,(0,-.58,-.235),(.275,.56,.19)),.28); u=B.su(u,B.ell(q,(sd*-.05,-.25,-.08),(.20,.40,.20)),.12); d=np.maximum(np.maximum(u-.062,-(u-.012)),np.maximum(np.abs(y+.58+.10*np.abs(x))-.235,-.34-z)); o=B.obj(s.n+'bride',*B.mesh(d,lo,h),B.mat(s.n+'bride',bride,rough=.6),s.I+9); L.append((o,B.getv(o).astype(float))); s.foot[sd]=L
+def nuque(s):
+    """tissu du haut sur la nuque, là où le bas du cou perçait"""
+    q=np.linspace(-.62,.62,40); C=[np.c_[q,yb-c_*q**2,np.full(40,zb)-e_*q**2] for zb,yb,c_,e_ in((8.40,.42,.5,.0),(8.55,.45,.6,.02),(8.56,.50,.62,.02),(8.40,.535,.62,.05),(8.22,.590,.60,.08),(8.06,.630,.60,.10),(7.92,.600,.60,.14))]
+    s.lie(B.obj(s.n+'nuque',np.vstack(C),B.grid_faces(7,40),B.bpy.data.materials[s.n+'top'],s.I+4),'chest')
 @AC.acc
 def sans_capuche(s,col=None,blanc=False):
     """haut ras du cou (ou col de chemise blanche) à la place de la capuche"""
-    retire(s,'capuche','cord'); q=np.linspace(0,2*np.pi,65); ey=.07-.41*np.cos(q); s.lie(B.tubes([(np.c_[.435*np.sin(q),ey,8.42+.15*(ey-.07)/.40],.070)],B.mat(s.n+'rasc',col or s.c['top'],rough=.9,tissu='cotes'),s.n+'rasc',s.I+5),'chest')
+    retire(s,'capuche','cord'); nuque(s); q=np.linspace(0,2*np.pi,65); ey=.07-.41*np.cos(q); s.lie(B.tubes([(np.c_[.435*np.sin(q),ey,8.42+.15*(ey-.07)/.40],.070)],B.mat(s.n+'rasc',col or s.c['top'],rough=.9,tissu='cotes'),s.n+'rasc',s.I+5),'chest')
 @AC.acc
 def costume(s,chemise='#f1f1f4'):
     """veste de costume trop grande : épaules larges, pan long, manches qui mangent les mains ; pantalon qui tombe sur les baskets"""
@@ -46,7 +50,7 @@ def costume(s,chemise='#f1f1f4'):
         Yt=np.array([float(AC.touche(s,s.dtop,A(sd*a,0,c),A(0,-1,0))[1]) for a,c in zip(x.ravel(),z.ravel())]).reshape(R,K_); Yc=.07-np.sqrt(np.clip(.425**2-x**2,0,None)); Y=np.minimum(Yt,Yc)-.030-.028*np.sin(np.clip(b*1.25,0,1)*np.pi); O_=Y.copy()
         for _ in range(8): p_=np.pad(Y,1,mode='reflect',reflect_type='odd'); Y=np.minimum((p_[:-2,1:-1]+p_[2:,1:-1]+p_[1:-1,:-2]+p_[1:-1,2:])/4,np.minimum(Yt,Yc)-.014)
         s.lie(B.obj(n+'pointe%d'%sd,np.stack([sd*x,Y,z],-1).reshape(-1,3),B.grid_faces(R,K_),mc,I+7),'chest')
-    q=np.linspace(-.62,.62,40); C=[np.c_[q,yb-c_*q**2,np.full(40,zb)-e_*q**2] for zb,yb,c_,e_ in((8.40,.42,.5,.0),(8.55,.45,.6,.02),(8.56,.50,.62,.02),(8.40,.535,.62,.05),(8.22,.590,.60,.08),(8.06,.630,.60,.10),(7.92,.600,.60,.14))]; s.lie(B.obj(n+'nuque',np.vstack(C),B.grid_faces(7,40),mt,I+4),'chest')          # col de la veste derrière : la nuque ne perce plus
+    nuque(s)          # col de la veste derrière
     y=lambda z:float(AC.touche(s,s.dtop,A(0,0,z),A(0,-1,0))[1]); y0=y(7.80)          # cravate : le noeud part du col, bien fermé, puis elle descend sur la chemise
     zz=np.linspace(8.42,6.62,30); w=np.interp(zz,[6.62,6.78,7.7,8.06,8.10,8.36,8.42],[.02,.160,.092,.062,.085,.135,.120]); P=[]
     for z,a in zip(zz,w): yy=(y(z) if z<7.80 else min(y(z) if z<8.16 else 0.,np.interp(z,[7.80,8.10,8.28,8.42],[y0,-.440,-.375,-.265])))-.040-.050*float(B.ss1(8.02,8.12,z)); P+=[(-a,yy+.020,z),(-a*.45,yy-.020,z),(a*.45,yy-.020,z),(a,yy+.020,z)]
@@ -61,10 +65,13 @@ def bandes_droites(s):
         R=M['R'].copy(); Z=[(v@np.linalg.inv(np.array(s.B[k],float))[:3,:3].T+np.linalg.inv(np.array(s.B[k],float))[:3,3])[:,2] for k in('pelvis','belly','chest')]; W3=q['tissu_'][1]; z=sum(W3[:,i]*Z[i] for i in range(3)); a=np.maximum(q['tissu_'][2][1],q['tissu_'][2][-1]); k=B.ss1(.35,.10,a)*B.ss1(7.7,7.3,R[:,2]); R[:,2]=R[:,2]*(1-k)+z*k; at.foreach_set('vector',R.astype(np.float32).ravel()); o.data.update()
     s.pose=poser
 @AC.acc
-def col_ferme(s,col):
+def col_ferme(s,col,avance=0.):
     """bande de col derrière la fermeture : on ne voit plus la peau entre les deux moitiés, et de profil la fermeture ne flotte plus"""
-    z=np.linspace(8.62,7.86,12); y=np.interp(z,[7.86,8.02,8.12,8.30,8.56],[float(AC.touche(s,s.dtop,A(0,0,q),A(0,-1,0))[1])+.01 for q in(7.86,8.02,8.12)]+[-.40,-.34])
+    z=np.linspace(8.62,7.86,12); y=np.interp(z,[7.86,8.02,8.12,8.30,8.56],[float(AC.touche(s,s.dtop,A(0,0,q),A(0,-1,0))[1])+.01 for q in(7.86,8.02,8.12)]+[-.40-avance,-.34-avance])
     P=[(a,yy+o,q) for q,yy in zip(z,y) for a,o in((-.10,.11),(-.075,.018),(.075,.018),(.10,.11))]; s.lie(B.obj(s.n+'colf',np.array(P),B.grid_faces(12,4),B.mat(s.n+'colf',col,rough=.9),s.I+5),'chest')
+    if avance:
+        for nom in('zip','tirette'):
+            v=objet(s,nom)['v']; v[:,1]-=avance*B.ss1(7.98,8.22,v[:,2])
 @AC.acc
 def trop_grand(s,manche=.50,bas=.62,larg=1.):
     """maillot de grand sur de petites épaules : le tissu est reposé, à chaque pose, sur une vraie forme simple. Il part du col, tombe sur l'épaule ronde, la manche s'arrête près du coude, le bas couvre le short. Aucune pointe."""
@@ -126,9 +133,10 @@ def tablier(s,col='#b8342b',lis='#f3e3c4',nom_=None):
     for sd in(-1,1): X=np.linspace(0,1,14); P=[G[0,16+sd*14]+A(0,0,0)]; P+=[AC.touche(s,s.dtop,A(sd*(.40+.02*t),0,7.6+.75*t),A(0,-1,0))+A(0,-.035,0) for t in X[1:]]; C.append((np.array(P),.034))
     for sd in(-1,1):
         z=6.38; th=np.linspace(0,1,16); c=A(0,.03,z); d_,lo,h_=s.dtop; R_=np.linspace(.25,1.6,220); P=[]
-        for t in th: u_=A(sd*math.sin(1.25+t*1.75),-math.cos(1.25+t*1.75),0); f_=B.map_coordinates(d_,((c+np.outer(R_,u_)-lo)/h_).T,order=1,mode='nearest'); P.append(c+u_*(min(float(R_[int(np.argmax(f_>0))]),1.02)+.035))          # du dedans vers le dehors : la taille, jamais la manche
+        for t in th: u_=A(sd*math.sin(1.25+t*1.87),-math.cos(1.25+t*1.87),0); f_=B.map_coordinates(d_,((c+np.outer(R_,u_)-lo)/h_).T,order=1,mode='nearest'); P.append(c+u_*(min(float(R_[int(np.argmax(f_>0))]),1.02)+.035))          # du dedans vers le dehors : la taille, jamais la manche
         C.append((np.array(P),.034))
-    s.lie(B.tubes(C,ml,n+'cordons',I+5),'top')
+    s.lie(B.tubes(C[:2],ml,n+'cordons',I+5),'top'); w0=C[2][0][-1]; w1=C[3][0][-1]; ct=(w0+w1)/2+A(0,.035,0); t=np.linspace(0,2*np.pi,25); N_=[(np.stack([ct+A(sd*(.16-.16*math.cos(a)),.02,.085*math.sin(a)*(1 if a<np.pi else 1.25)-.05*(1-math.cos(a))/2) for a in t]),.030) for sd in(-1,1)]+[(np.stack([ct+A(sd*(.02+.10*q),.03,-.42*q) for q in np.linspace(0,1,8)]),.028) for sd in(-1,1)]+[(np.stack([ct+A(x_,.035,0) for x_ in(-.04,0,.04)]),.050)]
+    s.lie(B.tubes([(p_,.042) for p_,_ in C[2:]]+N_,B.mat(n+'cordt',col,rough=.85),n+'cordt',I+6),'top')          # cordon de taille de la couleur du tablier, noué derrière
 @AC.acc
 def torchon(s,col='#f4efe4',raies='#3f6ea8',sd=-1):
     """torchon plié sur l'épaule, deux raies de couleur"""
