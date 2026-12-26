@@ -33,12 +33,10 @@ def casquette2(s,col,col2):
     # réglage arrière : ouverture et patte
     t=np.linspace(-.36,.36,15); P=np.stack([c0[0]+R[0]*np.sin(t)*1.0,c0[1]+R[1]*np.cos(t)*.985,np.full(15,.365)],1); f.parts.append(B.obj(n+'patte',B.sweep(P,.030,.070,8,(0,1,0)),B.tube_faces(15,8),B.mat(n+'patte',col2,rough=.7),I+6))
 @AC.acc
-def sifflet(s):
-    """sifflet de coach au bout d'un cordon rouge"""
-    n,I=s.n,s.I; P=[]
-    for sd in(-1,1):
-        u=np.linspace(0,1,14); X=sd*.36*(1-u)**.8+sd*.02; Z=8.12-1.05*u; P.append((np.array([AC.touche(s,s.dtop,A(a,0,b),A(0,-1,0))+A(0,-.062,0) for a,b in zip(X,Z)]),.036))
-    s.lie(B.tubes(P,B.mat(n+'cordon','#dc2626',rough=.7),n+'cordon',I+7),'top'); c=P[0][0][-1]+A(-.02,-.07,-.17); q=B.grid((-.35,-.25,-.25),(.35,.25,.25),.018); p=q[0]; d=B.su(np.maximum(np.hypot(p[...,0]+.04,p[...,2])-.13,np.abs(p[...,1])-.085),B.box(p,(.13,0,.075),(.15,.075,.045),.02),.03); d=np.maximum(d,-np.maximum(np.hypot(p[...,0]+.04,p[...,2]-.12)-.05,np.abs(p[...,1])-.05)); v,f=B.mesh(d,q[1],.018); s.lie(B.obj(n+'sifflet',v+c,f,B.mat(n+'siff','#facc15',rough=.3,spec=.7),I+8),'top')
+def sifflet(s,longueur=4.35):
+    """sifflet de coach au bout d'un cordon rouge. Refait le 26/12 : le cordon fait le tour du cou, passe par-dessus le col et repose sur la veste (persos/v2/cordon.py)"""
+    import cordon; n,I=s.n,s.I; c=A(-.02,0,-.185); q=B.grid((-.35,-.25,-.25),(.35,.25,.25),.018); p=q[0]; d=B.su(np.maximum(np.hypot(p[...,0]+.04,p[...,2])-.13,np.abs(p[...,1])-.085),B.box(p,(.13,0,.075),(.15,.075,.045),.02),.03); d=np.maximum(d,-np.maximum(np.hypot(p[...,0]+.04,p[...,2]-.12)-.05,np.abs(p[...,1])-.05)); d=np.minimum(d,np.hypot(np.hypot(p[...,0]-.02,p[...,2]-.165)-.040,p[...,1])-.014); v,f=B.mesh(d,q[1],.018)
+    cordon.Cordon(s,'#dc2626',longueur,bout=(B.obj(n+'sifflet',v+c,f,B.mat(n+'siff','#facc15',rough=.3,spec=.7),I+8),.085))
 def dessin_paquet():
     """imprimé inventé : bandes, chips dessinées, mot « CHIPS » (aucune marque)"""
     from PIL import Image,ImageDraw,ImageFont; W,H=600,840; im=Image.new('RGB',(W,H),'#f97316'); d=ImageDraw.Draw(im); r=np.random.default_rng(3)

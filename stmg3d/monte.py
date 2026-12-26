@@ -22,7 +22,7 @@ def voile(h0,h1,k,coul,bas=None):
     if bas: a=np.maximum(a,bas[2]*np.clip((YY-bas[0])/(bas[1]-bas[0]),0,1)**1.1)
     Q=np.uint8(np.round(a*255))[...,None].repeat(3,2); return cv2.bitwise_not(Q),np.uint8(np.float32(rgb(coul))*a[...,None]+.5)
 pv=lambda f,V:cv2.add(cv2.multiply(f,V[0],scale=1/255.),V[1])
-VN=voile(300,760,.80,NUIT); VA=voile(330,640,.62,NUIT); VZ=voile(320,780,.86,NUIT,(1230,1430,.90))
+VN=voile(300,760,.80,NUIT); VB=voile(560,800,.88,NUIT); VA=voile(330,640,.62,NUIT); VZ=voile(560,800,.88,NUIT,(1230,1430,.90))
 haut=lambda L,y=360,e=1.10,m=980:Calque([([(a,BL),(b,JA)],s_) for a,b,s_ in L],y,ecart=e,maxi=m)
 bas=lambda a,b='',y=1556,s_=78:Calque([([(a,BL),(b,JA)],s_)],y,maxi=980,ombre=.95)
 # --- appli : vraies captures (cap/), même téléphone que d'habitude, la carte du match au milieu de l'écran
@@ -50,29 +50,29 @@ def appli(t):
 EX_=Calque([([('Exemple',BL)],46)],1560,ombre=.8); BD_=bande([(-5,-5),(W+5,-5),(W+5,386),(-5,440)],[(-5,-5),(W+5,-5),(W+5,374),(-5,428)]); MENTION=Calque([([('appli gratuite',JA)],50)],216,cx=520,ombre=.75); LOGO3=image(G3_+'logo_word.png',540,1476,430); APP3=Calque([([('FOOTZONE.APP',JA)],112)],1626)
 ET1=Calque([([('LE STMG',JA)],92)],1000,cx=250,ombre=.9)
 TIT=haut([('LE STMG A ','RÉVEILLÉ',150),('LE GROUPE DU CITY','',150)],388,1.12,1000)
-# (début, fin, calque) : les sous-titres disent exactement les mots de Mehdi ; sur la 1re image, le gros titre est en haut et la voix en bas
-S2=[(0.,TA1,TIT),(0.,1.60,bas('WESH, LE GROUPE DU CITY')),(1.60,TA1,bas('IL EST ','MORT DEPUIS DEUX MOIS')),(TA1,TB,haut([("ET C'EST ",'LE STMG',150)],400)),(TB,TC,haut([("QUI L'A RÉVEILLÉ,",'',138),('','WALLAH.',190)],398,1.10)),
+# (début, fin, calque) : les sous-titres disent exactement les mots de Mehdi ; sur la 1re image, seulement le gros titre ; ensuite les sous-titres au-dessus du téléphone, rien par-dessus
+S2=[(0.,1.32,TIT),(1.32,TA1,haut([('IL EST MORT','',150),('','DEPUIS DEUX MOIS',150)],388,1.12,1000)),(TA1,TB,haut([("ET C'EST ",'LE STMG',150)],400)),(TB,TC,haut([("QUI L'A RÉVEILLÉ,",'',138),('','WALLAH.',190)],398,1.10)),
  (TC,TC2,haut([('LE GARS ','EN GÉNÉRAL',150)],390)),(TC2,TC3,haut([('IL A FAIT ','UN SONDAGE',140)],390)),(TC3,TC4,haut([('','UN TABLEAU',170)],400)),(TC4,TC1,haut([('TROIS ','GRAPHIQUES',160)],395)),(TC1,TD,haut([('','ZÉRO MATCH.',230)],478)),
  (TD,TD1,haut([('LE STMG, ','LUI,',170)],410)),(TD1,TA2,haut([('IL A COLORIÉ ','LE TERRAIN',140)],385)),(TA2,TE,haut([('ET APRÈS, IL A OUVERT','',104),('','FOOTZONE',190)],362,1.02)),
  (TE,TJ0-.12,haut([('','UN MATCH,',124)],366)),(TJ0-.12,TH,haut([('','DIX JOUEURS,',124)],366)),(TH,TOKK,haut([('','DIX-HUIT HEURES.',124)],366)),(TOKK,TF,haut([('','TERMINÉ.',124)],366)),
  (TF,TZ,haut([("ALORS, C'EST QUI",'',140),('','LE GÉNIE MAINTENANT, HEIN ?',150)],392,1.06))]
 def couverture(t):
-    u=t-TZ; f=pv(tf(im('F'),1.05+.10*(1-min(1,u/.14))**2+.02*u/2,540,900,*sec(t,TZ,22,.28)),VZ); f=blanc(f,.6*(1-u/.10)) if u<.10 else f; pop(TIT,f,u+.02,1.35); pop(LOGO3,f,u-.10,1.18); pop(APP3,f,u-.45,1.22); return f
+    u=t-TZ; f=pv(tf(im('F'),1.+.08*(1-min(1,u/.14))**2,540,900,*sec(t,TZ,22,.28)),VZ); f=blanc(f,.6*(1-u/.10)) if u<.10 else f; pop(TIT,f,u+.02,1.35); pop(LOGO3,f,u-.10,1.18); pop(APP3,f,u-.45,1.22); return f
 def image2(i):
     t=i/24; pz=lambda n,a,b,z=.05,cx=540,cy=1000,V=VN,c0=1.:pv(tf(im(n),c0+z*(t-a)/(b-a),cx,cy),V)          # petit zoom lent
     if t<TA1-e: f=pz('A_0',0,TA1,.045,540,1100)
     elif t<TB-e: f=pv(tf(im('A_1'),1.045+.03*(t-TA1)/(TB-TA1),540,1100,*sec(t,TA1,10,.25)),VN)
-    elif t<TC-e: f=pv(tf(im('B'),1.+.12*ez((t-TB-.55)/.12)+.03*(t-TB)/(TC-TB),610,930,*sec(t,TB+.55,16,.25)),VN)
+    elif t<TC-e: f=pv(tf(im('B'),1.+.06*ez((t-TW)/.12)+.03*(t-TB)/(TC-TB),610,930,*sec(t,TW,16,.25)),VB)
     elif t<TC2-e: f=pz('C0',TC,TC2)
     elif t<TC3-e: f=pz('C2',TC2,TC3,.04)
     elif t<TC4-e: f=pz('C3',TC3,TC4,.04)
     elif t<TC1-e: f=pz('C4',TC4,TC1,.05,540,1180,VN,1.10)
-    elif t<TD-e: f=pv(tf(im('C1'),1.10+.25*ez((t-TC1)/.12)+.03*(t-TC1),430,1010,*sec(t,TC1+.02,24,.30)),VN); f=blanc(f,.6*(1-(t-TC1)/.10)) if t-TC1<.10 else f
+    elif t<TD-e: f=pv(tf(im('C1'),1.+.05*ez((t-TC1)/.12)+.015*(t-TC1),540,1010,*sec(t,TC1+.02,24,.30)),VN); f=blanc(f,.6*(1-(t-TC1)/.10)) if t-TC1<.10 else f
     elif t<TD1-e: f=pz('D0',TD,TD1,.07,560,1080)
     elif t<TA2-e: f=pz('D1',TD1,TA2,.05)
     elif t<TE-e: f=pz('A_2',TA2,TE,.06,540,1300)
     elif t<TF-e: f=appli(t)
-    elif t<TZ-e: a=ez((t-TF-1.15)/.14); f=pv(tf(im('F'),1.+.30*a+.03*(t-TF)/(TZ-TF),540+230*a,900,*sec(t,TF+1.17,18,.28)),VN)
+    elif t<TZ-e: f=pv(tf(im('F'),1.+.035*ez((t-TG)/.14),540,900,*sec(t,TG+.02,18,.28)),VB)
     else: f=couverture(t)
     SIG.pose(f)
     MENTION.pose(f)

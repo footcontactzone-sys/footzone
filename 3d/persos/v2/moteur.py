@@ -128,6 +128,7 @@ from mathutils import Matrix,Vector
 A=B.A
 class Perso(B.Char):
     """perso complet = config (fiche .py). k = taille / 1,80 m ; carrure = dict(ep épaules, tx torse, ta taille, ha hanches, ty profondeur, br bras, cu jambes, ventre, buste)"""
+    sans_cordon=False          # True : cordon laissé tel quel (gain de temps quand il est hors champ)
     def __init__(s,cfg,id=1):
         s.nom=cfg['nom']; s.k=cfg['taille']/1.80*10.2/(10.2+cfg.get('cou_z',0.)); super().__init__(dict(cfg,id=id,name=cfg['cle']+'_'))
     def colv(s,C):
@@ -159,7 +160,7 @@ class Perso(B.Char):
         if 'pied' in c:
             for sd in(-1,1): s.foot[sd]=[(o,v*np.array([1,c['pied'],1])) for o,v in s.foot[sd]]; [B.setv(o,v) for o,v in s.foot[sd]]
     def pose(s,P,peau=True):
-        super().pose(P,peau); s.S_=None; l=Vector(P.get('loc',(0,0,0))); g_=s.c.get('gabarit',(1,1)); S=Matrix.Translation(l)@Matrix.Diagonal((s.k*g_[0],s.k*g_[0],s.k*g_[1],1))@Matrix.Translation(-l); vu=set()
+        super().pose(P,peau); [c.poser() for c in getattr(s,'cordons',()) if peau and not s.sans_cordon]; s.S_=None; l=Vector(P.get('loc',(0,0,0))); g_=s.c.get('gabarit',(1,1)); S=Matrix.Translation(l)@Matrix.Diagonal((s.k*g_[0],s.k*g_[0],s.k*g_[1],1))@Matrix.Translation(-l); vu=set()
         for q in s.skinned: q['o'].matrix_world=S; vu.add(q['o'].name)
         for o in s.tout():
             if o.name not in vu: vu.add(o.name); o.matrix_world=S@o.matrix_world

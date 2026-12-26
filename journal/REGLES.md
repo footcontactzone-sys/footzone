@@ -76,3 +76,11 @@ Il n'aime pas se répéter : relire avant chaque vidéo. Détails dans `../refer
 - Ballon : toujours calé avec `mouvements/touches.py` (le pied le touche sans entrer dedans).
 - Outil prêt : `concours3d/jeu.py` (trajet doux, sens des mains, respiration, `Pote` = arrivée en marchant). Avant tout calcul : tâche `"verif":1` de `atelier.py` (rien ne se traverse), puis un brouillon animé : `PETIT=540 python3 atelier.py DOSSIER style` et `monte.py … --extrait 0-5,7.33-9.38`.
 - Karim qui stresse : pas de gros points sur la joue. Une étiquette ou un prix est toujours entier dans l'image.
+
+## Ajouté le 26/12 (demande de Kilyan, images STMG) : à contrôler sur CHAQUE image avant de l'envoyer
+- **Zoomer sur toutes les mains**, une par une : 5 doigts, phalanges visibles, ongles discrets, pas de tache violette, rien de mou, et le **pouce du bon côté** (main posée à plat, dos vers nous : le pouce est vers le milieu du corps).
+- **Colliers, cordons, sifflets et sacs ne traversent jamais les habits**, ni une table, ni une feuille : `3d/verif_croise.py` (`liens`, appelé aussi par `verifie`), puis zoom sur le cou.
+- Une main touche vraiment ce qu'elle tient : le feutre touche la feuille, les doigts pincent le paquet, les mains sont posées sur les cheveux, les coudes sur la table.
+- Une main qui tient un téléphone de près n'est pas réussie pour l'instant : poser le téléphone sur une table.
+- Textes : rien ne déborde du téléphone. Sur la 1re image, seulement le gros titre ; les sous-titres viennent après, au-dessus du téléphone.
+- « Montre-moi » veut dire : images corrigées + zooms sur les mains et le cou, et on attend son accord avant le montage.

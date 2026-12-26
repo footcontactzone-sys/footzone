@@ -50,7 +50,9 @@ for r,y,c,i in((1.02,8.70,'#1f2937',147),(.90,8.62,'#f8fafc',148)): B.obj('horl'
 tube([([(3.5,8.55,16.6),(3.5,8.55,17.15)],.055),([(3.5,8.55,16.6),(3.92,8.55,16.42)],.055)],1,mt('aig','#111827'),'aig',149,1)
 # --- table d'écolier
 ZT=4.35; TA=[boxo('table',(0,-3.6,ZT-.13),(8.6,4.0,.26),mt('table','#e2a866',rough=.5),150),boxo('chant',(0,-3.6,ZT-.33),(8.3,3.7,.16),mt('chant','#7a4a25',rough=.6),151)]+[boxo('pied',(x,y,ZT/2-.2),(.24,.24,ZT-.4),mt('pied','#475569',rough=.4,spec=.7),152) for x in(-3.9,3.9) for y in(-5.3,-1.9)]
-LIV=boxo('livre',(0,0,-.34),(3.5,2.3,.62),mt('livre','#7c3aed',rough=.6),158)
+SAC=bpy.data.objects.new('paquet_table',[o for n,o in KV.hand[-1] if 'paquet' in o.name][0].data); bpy.context.scene.collection.objects.link(SAC); SAC.pass_index=157          # le paquet posé sur la table
+m_=SAC.data.copy(); v=np.empty(len(m_.vertices)*3,np.float32); m_.vertices.foreach_get('co',v); v=v.reshape(-1,3); zt=v[:,2].max(); d=np.sqrt((.75*(v[:,0]-.0))**2+(v[:,2]-zt+.02)**2); k=np.clip((d-.26)/.46,0,1); k=k*k*(3-2*k); v[:,1]=-.03+(v[:,1]+.03)*(.10+.90*k); v[:,2]-=zt; v[:,1]+=.03; m_.vertices.foreach_set('co',v.ravel()); m_.update()
+SAP=bpy.data.objects.new('paquet_pince',m_); bpy.context.scene.collection.objects.link(SAP); SAP.pass_index=157          # le même, pincé en haut : tenu entre le pouce et les doigts (origine au milieu du bord du haut)
 # --- la feuille : un terrain colorié au feutre
 def feuille(k):
     """k : part coloriée"""
@@ -65,10 +67,14 @@ def feuille(k):
     for x,y,c in((430,440,'#ef4444'),(980,700,'#3b82f6'),(1090,380,'#3b82f6'),(560,800,'#ef4444')):                     # bonshommes bâtons
         d.ellipse((x-24,y-72,x+24,y-24),fill='#fcd9b6',outline=L,width=6); d.line((x,y-24,x,y+44),fill=c,width=16); d.line((x-36,y+2,x+36,y-14),fill=c,width=10); d.line((x,y+42,x-26,y+92),fill=L,width=9); d.line((x,y+42,x+30,y+88),fill=L,width=9)
     d.ellipse((800,610,838,648),fill='#ffffff',outline=L,width=7); return np.array(im)
-FE=quad('feuille',[(-1.75,-1.21,0),(1.75,-1.21,0),(1.75,1.21,0),(-1.75,1.21,0)],texmat('feuille',feuille(.80),em=np.uint8(feuille(.80)*.30),strength=.5,rough=.95),153); cv2.imwrite('/tmp/rv/feuille.jpg',feuille(.8)[...,::-1])
+FE=quad('feuille',[(-1.50,-1.04,0),(1.50,-1.04,0),(1.50,1.04,0),(-1.50,1.04,0)],texmat('feuille',feuille(.80),em=np.uint8(feuille(.80)*.30),strength=.5,rough=.95),153); cv2.imwrite('/tmp/rv/feuille.jpg',feuille(.8)[...,::-1])
 FT_=[]
-for i,(x,y,a,c) in enumerate(((2.75,-3.1,.5,'#ef4444'),(3.15,-3.7,.9,'#3b82f6'),(2.65,-4.4,-.3,'#facc15'),(3.35,-4.7,.2,'#a855f7'))):
+for i,(x,y,a,c) in enumerate(((2.75,-3.3,.5,'#ef4444'),(3.15,-3.9,.9,'#3b82f6'),(2.65,-4.5,-.3,'#facc15'),(3.35,-4.8,.2,'#a855f7'))):
     o=tube([([(-.42,0,0),(.12,0,0)],.085),([(.12,0,0),(.46,0,0)],.098)],1,mt('fe%d'%i,c,rough=.35,spec=.5),'feutre',154+i%2,2); o.matrix_world=Matrix.Translation((x,y,ZT+.10))@Matrix.Rotation(a,4,'Z'); FT_.append(o)
+STY=[]                                                                                # deux vrais feutres (corps blanc, bouchon de couleur avec agrafe) pour le plan de dessus
+for i,c in enumerate(('#ef4444','#2563eb')):
+    L=[]; add=lambda P,r,m,ix: L.append(tube([(P,r)],1,m,'stylo%d'%i,ix,2)); mb=mt('stb%d'%i,'#f4f1ea',rough=.45,spec=.4); mc=mt('stc%d'%i,c,rough=.35,spec=.5)
+    add([(-.40,0,0),(.08,0,0)],.030,mb,154); add([(.06,0,0),(.34,0,0)],.034,mc,155); add([(-.42,0,0),(-.37,0,0)],.032,mc,155); add([(.10,0,.036),(.30,0,.036)],.009,mc,155); STY.append(L)
 # --- chips : une dans la main, des miettes sur la table
 def chip(nom,k=1.):
     r_=np.linspace(0,1,9); th=np.linspace(0,2*np.pi,37)[:-1]; V=[]; 
@@ -80,7 +86,11 @@ def chip(nom,k=1.):
     F+=[(8*n+j,17*n+j,17*n+(j+1)%n,8*n+(j+1)%n) for j in range(n)]; return B.obj(nom,V,F,mt('chip','#fbbf24',rough=.55,spec=.3),156)
 CH=chip('chip'); MI=[]
 rg=np.random.default_rng(3)
-for i in range(9): o=chip('miette',rg.uniform(.16,.34)); x,y=rg.uniform(-3.3,-1.9),rg.uniform(-5.2,-3.7); o.matrix_world=Matrix.Translation((x,y,ZT+.05))@Matrix.Rotation(rg.uniform(0,6),4,'Z')@Matrix.Rotation(math.pi/2,4,'X'); MI.append(o)
-# --- téléphone tenu par Kévin (manche crème, poignet marron)
+for i in range(9): o=chip('miette',rg.uniform(.16,.34)); x,y=rg.uniform(-3.0,-1.9),rg.uniform(-5.3,-4.7); o.matrix_world=Matrix.Translation((x,y,ZT+.05))@Matrix.Rotation(rg.uniform(0,6),4,'Z')@Matrix.Rotation(math.pi/2,4,'X'); MI.append(o)
+# --- téléphone posé sur la table (BOIS : le plateau vu de près, avec les veines du bois)
 from telephone import Telephone
-TEL=Telephone(B,ICI0+'/cap/chat1.png',idx=96); TEL.main(peau='#dda07c',manche='#e8dcc4',poignet='#7c4a21')
+TEL=Telephone(B,ICI0+'/cap/chat1.png',idx=96)
+def bois():
+    g=np.random.default_rng(5); h,w=1500,1000; im=np.zeros((h,w,3),np.float32)+np.float32((226,168,102)); yy,xx=np.mgrid[0:h,0:w].astype(np.float32); u=xx+16*np.sin(yy/310+.6)+7*np.sin(yy/120); a=cv2.GaussianBlur(np.float32(g.normal(0,1,(1,1100))),(0,0),5)[0]; a/=a.std(); n=a[np.clip(u.astype(int)+40,0,1099)]; im+=n[...,None]*np.float32((9,9,8))
+    im-=(n>1.35)[...,None]*np.float32((20,22,20)); return np.uint8(np.clip(cv2.GaussianBlur(im,(0,0),1.4),0,255))
+BOIS=quad('bois',[(-1.0,-5.45,ZT+.003),(1.0,-5.45,ZT+.003),(1.0,-2.45,ZT+.003),(-1.0,-2.45,ZT+.003)],texmat('bois',bois(),em=np.uint8(bois()*.2),strength=.4,rough=.6),150)

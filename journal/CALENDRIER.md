@@ -13,10 +13,10 @@ Vidéos, couvertures et textes : `../buche3d/LEGENDES.md`.
 > 🎁 Et si ton prochain maillot te coûtait 0 € ? Jusqu'à 2 maillots du club de ton choix à gagner 👕 (1 débloqué dès 10 participants, 2 dès 20)
 > Du 26/12 au 04/01 : invite le plus de potes avec ton lien ou sois le joueur le plus actif sur footzone.app ⚽
 > Concours gratuit, sans achat, règlement dans l'appli. Ni organisé ni parrainé par Instagram, Facebook ou TikTok.
-3. 13 h 30 : carrousel `concours-v3/concours-v3-1.png` à `-5.png` (commit 19d63bbf8c8942da15da825c72ae9767649a8f81). Seule la 1re image change : « jusqu'à 2 maillots » au lieu de « 2 maillots ». À VALIDER PAR KILYAN. Ancien : `concours-v2` (commit 5caad6b3ad4b5e21de14ee0b18bc0845f31b9799).
+3. 14 h 30 : carrousel `concours-v3/concours-v3-1.png` à `-5.png` (commit 19d63bbf8c8942da15da825c72ae9767649a8f81). Seule la 1re image change : « jusqu'à 2 maillots » au lieu de « 2 maillots ». À VALIDER PAR KILYAN. Ancien : `concours-v2` (commit 5caad6b3ad4b5e21de14ee0b18bc0845f31b9799).
 
 ## 27/12, 18 h : STMG (style mème)
-Brouillon envoyé le 25/12 au soir (script, 2 prises de voix, images). À VALIDER PAR KILYAN, puis montage avec le son. Tout est dans `../stmg3d/SCRIPT.md`.
+Script, classe et captures de l'appli VALIDÉS le 26/12 à 10 h 28, voix = prise 1 (`../voix/stmg-3d.mp3`). Images corrigées envoyées le 26/12 : attendre SON ACCORD avant le montage avec le son. Tout est dans `../stmg3d/SCRIPT.md`.
 
 ## 29/12, 18 h (idée) : Blindé en 3D + vraie vie
 Script et voix validés le 25/12 (`voix/blinde-3d.mp3`). Montage seulement après les plans filmés du dimanche 27/12 et le nouveau décor : `../blinde3d/SCRIPT.md`.

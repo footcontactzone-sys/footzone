@@ -14,3 +14,8 @@ Fiche d'un city → Matchs → « Créer un match ici » → date et heure, nomb
 
 ## Commentaire à épingler (Kilyan)
 Tag le STMG de ton groupe, il mérite des excuses 😭
+
+## Images corrigées (26/12)
+Dans `rendus/` (1080 x 1920, déjà stylées, prêtes pour `monte.py`) : `python3 monte.py SORTIE.mp4 rendus --fixes 0.6,1.8,4.9`.
+Changé à la demande de Kilyan : cordon du sifflet, téléphone posé sur la table (la main ne réussissait pas), mains de Hugo dans les cheveux, coudes de Kévin sur la table, feutre et main à plat, paquet de chips pincé, textes au-dessus du téléphone.
+Reste à faire après son accord : `son.py` (voix recalée avec `EDITS`, musique, bruitages) et l'encodage dans `monte.py`.

@@ -8,15 +8,16 @@ FIC=lambda p,e:DOS+'/%s.%s'%(p,e)
 def ecran(im,pp,cc,cap):
     from telephone import Telephone; t=Telephone.__new__(Telephone); t.M=np.array(cc['tel']); t.cap=cv2.imread(ICI0+'/cap/%s.png'%cap); return t.coller(np.clip(im,0,1).astype(np.float32),pp['Object Index'],cc,im.shape[1],im.shape[0])
 def eclaire(pp,cc,g=1.22,li=(-.45,.95,.55)):
-    if not cc.get('persos'): return
+    if not cc.get('persos') and 'tel' not in cc: return
     R=cc['cam'][:3,:3]; cc.setdefault('lumiere',li[0]*R[:,0]+li[1]*R[:,2]+A(0,0,li[2])); i=np.round(pp['Object Index']); m=((i>=10)&(i<30)&(i%10<=1))[...,None]; c=pp['Combined'].copy(); c[...,:3]=np.where(m,c[...,:3]*g,c[...,:3]); pp['Combined']=c
+import style_peau,garcons as GA
 ECRANS=('chat1','chat2','demarrage2')
 if 'style' in ARG:
     LS=int(os.environ.get('PETIT',1080)); st=style(LS,LS*16//9,{1:encre('kevin'),2:encre('hugo')})
     for f in sorted(os.listdir(DOS)):
         n=f[:-4]
         if not f.endswith('.pkl') or (os.path.exists(FIC(n,'jpg')) and os.path.getmtime(FIC(n,'jpg'))>os.path.getmtime(FIC(n,'pkl'))): continue
-        cc=pickle.load(open(FIC(n,'pkl'),'rb')); pp=st.load(FIC(n,'exr')); eclaire(pp,cc); im=st.grade(pp,cc,sum(map(ord,n))%50); ec=lambda q,i:cv2.imwrite(FIC(q,'jpg'),np.uint8(np.clip(i,0,1)*255+.5)[...,::-1],[1,98,cv2.IMWRITE_JPEG_SAMPLING_FACTOR,cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444])
+        cc=pickle.load(open(FIC(n,'pkl'),'rb')); pp=st.load(FIC(n,'exr')); eclaire(pp,cc); im=np.clip(st.grade(pp,cc,sum(map(ord,n))%50),0,1).astype(np.float32); ix_=np.round(pp['Object Index']); im=style_peau.chaude(im,cv2.resize(np.float32(ix_==11),(LS,LS*16//9)),'#dda07c',1. if 'tel' in cc else .75); im=style_peau.chaude(im,cv2.resize(np.float32(ix_==21),(LS,LS*16//9)),GA.config('hugo')['skin'],.75); im=style_peau.chaude(im,cv2.resize(np.float32(ix_==150),(LS,LS*16//9)),'#e2a866',.9) if 'tel' in cc else im; ec=lambda q,i:cv2.imwrite(FIC(q,'jpg'),np.uint8(np.clip(i,0,1)*255+.5)[...,::-1],[1,98,cv2.IMWRITE_JPEG_SAMPLING_FACTOR,cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444])
         if 'tel' in cc: [ec('%s_%d'%(n,i),ecran(im,pp,cc,c)) for i,c in enumerate(ECRANS)]
         ec(n,im); print('STYLE',n,flush=True)
     sys.exit()
@@ -24,12 +25,10 @@ import importlib,encrage,accessoires as AC; lin=B.lin; t0=_t.time(); s=scene(10)
 for o in list(bpy.data.objects):
     if o.type not in('CAMERA','LIGHT') and o is not s.E.ball: bpy.data.objects.remove(o)
 s.sun.data.energy=0; s.sun2.data.energy=0
-@AC.acc
-def feutre(s):
-    """gros feutre vert, tenu comme pour colorier"""
-    P0=A(-.125,-.315,-.570); d=B.unit(A(.12,-.62,-.78)); u=[-.62,-.60,-.05,.30,.42,.47,.60]; r=[.050,.066,.066,.066,.040,.026,.012]; s.hand[1].append(('poing',B.tubes([(P0+np.outer(u,d),np.array(r))],B.mat(s.n+'feutre','#22a24a',rough=.3,spec=.6),s.n+'feutre',s.I+7,12)))
 import garcons as GA
-KV=perso('kevin',1,accessoires=GA.config('kevin')['accessoires']+[('feutre',)]); print('kevin',round(_t.time()-t0),flush=True); HG=perso('hugo',2,accessoires=GA.config('hugo')['accessoires']+[('lunettes','#17191f','rond',.030)]); print('hugo',round(_t.time()-t0),flush=True)
+KV=perso('kevin',1); print('kevin',round(_t.time()-t0),flush=True); HG=perso('hugo',2,accessoires=GA.config('hugo')['accessoires']+[('lunettes','#17191f','rond',.030)]); print('hugo',round(_t.time()-t0),flush=True)
+import mains_poses as MP
+MP.ajoute(KV,'posee'); MP.ajoute(KV,'sachet'); MP.ajoute(KV,'ecrit',(1,)); POINTE=MP.objet_feutre(KV,'#22a24a',1); MP.ajoute(HG,'ecartee'); MP.ajoute(HG,'posee',(1,))
 def _garde(q):
     o=q.pose
     def pose(P,*a,**k):

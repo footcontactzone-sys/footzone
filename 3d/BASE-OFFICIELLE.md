@@ -257,3 +257,11 @@ Planches finales : `persos/groupe5/recruteur.jpg`, `daronne.jpg`, `petit_frere.j
 - Nouveau décor, à valider avec les images : `decors/bus.py` (bus inventé, ligne « 12 LE CITY », aucun réseau réel).
 - Veste du recruteur : `tenues5.veste_libre`, elle passe par-dessus la cuisse quand il lève le genou. `ecrire()` : pose la pointe du stylo sur le carnet.
 - Pour les finales : persos éloignés avec `loupe.py` (Enzo, Karim, Moussa, petit frère).
+
+## 26/12 : CORDON, MAINS QUI TIENNENT, PEAU SANS VIOLET (demande de Kilyan ; images envoyées, à valider)
+- **Cordon du sifflet** (Kévin et l'arbitre) : `persos/v2/cordon.py`. À chaque pose, le cordon tombe vraiment sur le tissu : il fait le tour du cou, passe par-dessus le col et repose sur la veste. Rien à régler dans les scènes. `p.cordons[0].marge` > 0 = aucun croisement. Pour un badge ou une médaille : `cordon.Cordon(s, couleur, longueur, bout=(objet, épaisseur))`.
+- **Contrôle** : `verif_croise.liens(capture)` compare cordons, sifflets, chaînes et sacs avec les habits. Debout, en situation, bras levé : Kévin et l'arbitre OK. La chaîne de Jordan touche son col de 0,5 cm (déjà là avant, perso validé, pas modifié).
+- **Mains à la demande** : `mains_poses.py`, même dessin que la main au repos validée. `ecartee` (dans les cheveux), `posee` (à plat), `ecrit` (tient un feutre, `objet_feutre`), `sachet` (pince un paquet ou une chips), `tel`. `ajoute(p,'sachet')` puis `mainl='sachet'`. `oriente(doigts, paume)` donne l'orientation. Sens gauche/droite contrôlé : `hand[1]` (à droite de l'image, de face) = main gauche du perso.
+- **Aides de pose** dans `../stmg3d/plans.py` : `bras` (poignet et coude placés dans la scène), `sur_tete` (mains posées sur les cheveux), `tient_paquet`.
+- **Peau** : `style_peau.chaude` enlève les ombres violettes sur la peau, après le style.
+- `objets/telephone.py` : `main_fine` existe mais les doigts font encore « orteils » de près : ne pas l'utiliser en gros plan.

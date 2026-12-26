@@ -73,6 +73,17 @@ def soi(g,tol=1.):
                     q=np.array(o); P=v[f[np.unique(q[:,0])]].reshape(-1,3); e=float(np.sort(np.ptp(P,axis=0))[0]*17.65)
                     if e>tol: R.append((n,m,len(o),e))
     return R
+LIENS=('cordon','sifflet','chaine','collier','pendentif','badge','sac','sacs','sacb','bretelle','paquet','gourde'); HABITS=('top','col','colz','capuche','pan','bas','chasub','chasub2','jambes')
+def liens(g,tol=.35):
+    """colliers, cordons, sifflets et sacs du perso dans ses propres habits (demande de Kilyan, 26/12) : simple contact permis, moins de tol cm. Rapide : distance signée au tissu le plus proche"""
+    from scipy.spatial import cKDTree
+    R=[]; H=[q for q in g['parts'] if q[0] in HABITS]
+    for n,v,f in g['parts']:
+        if n not in LIENS or not len(H): continue
+        for m,w,h in H:
+            c=np.cross(w[h[:,1]]-w[h[:,0]],w[h[:,2]]-w[h[:,0]]); N=np.zeros_like(w); [np.add.at(N,h[:,i],c) for i in range(3)]; N/=np.linalg.norm(N,axis=1)[:,None]+1e-9; d,i=cKDTree(w).query(v,k=5); e=((v[:,None]-w[i])*N[i]).sum(2).mean(1); pr=(d[:,0]<.25*g.get('k',1.)); q=pr&(e<-tol/17.65)
+            if q.any(): R.append((n,m,int(q.sum()),float(-e[q].min()*17.65)))
+    return R
 def cale_ballon(g,c,sens,r=.64,jeu=.006):
     """pousse le ballon depuis c dans la direction sens jusqu'à ce qu'il touche le buste sans y entrer ; renvoie son centre"""
     s=A(*sens)/np.linalg.norm(sens); V=np.vstack([v[::2] for n,v,_ in g['parts'] if n in('top','bas','pan','cuff')]) ; c=A(*c)
@@ -88,7 +99,7 @@ def verifie(G,mini=0.,mains=True,dit=True):
     """mini : distance minimale voulue entre deux persos, en cm. Renvoie la liste des problèmes (vide = tout va bien)."""
     N=list(G); R=[]; B={n:_boite(G[n]) for n in N}
     for i,a in enumerate(N):
-        if mains and G[a]['sorte']=='perso': R+=[(a,a)+q for q in soi(G[a])]
+        if mains and G[a]['sorte']=='perso': R+=[(a,a)+q for q in soi(G[a])+liens(G[a])]
         for b in N[i+1:]:
             if G[a]['sorte']==G[b]['sorte']=='objet' or (np.maximum(B[a][0],B[b][0])>np.minimum(B[a][1],B[b][1])+max(.12,mini/17.65)).any(): continue
             c=croise(G[a],G[b]); R+=[(a,b)+q for q in c]

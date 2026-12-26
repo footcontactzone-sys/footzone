@@ -56,6 +56,17 @@ class Telephone:
             for nom,a,b,r1,r2,c_,ti,k in(('poignetp',A(-.036,.180,-.70),A(-.044,.19,-.92),.160,.168,poignet,'cotes',5),('manchep',A(-.044,.19,-.88),A(-.25,.42,-3.3),.205,.34,manche,'molleton',4)):
                 lo_,hi_=np.minimum(a,b)-.45,np.maximum(a,b)+.45; p,lo,h=B.grid(tuple(lo_),tuple(hi_),.03 if k==4 else .015); u=(b-a)/np.linalg.norm(b-a); t=(p-np.float32(a))@np.float32(u); d=cone(p,a,b,r1,r2); d=d-(.035*np.exp(-((t-.25)/.3)**2)*B.pli(7*t+B.warp(p)*1.3) if k==4 else 0); d=np.maximum(d,-t); d=np.maximum(d,t-np.linalg.norm(b-a)) if k==5 else d; v,f=B.mesh(d,lo,h); v[:,0]*=sd; f=[q[::-1] for q in f] if sd<0 else f; o=B.obj(nom,v,f,B.mat(nom,c_,rough=.9,**(dict(tissu=ti) if k==4 else {})),I+k); B.patron(o,v,f,[(lambda C:np.ones(len(C),bool),a*A(sd,1,1),u*A(sd,1,1),.25,.25)]); s.O.append(o)
         s.poser(s.M)
+    def main_fine(s,peau='#dda07c',manche='#e8dcc4',poignet='#7c4a21',I=10,th=.25,bout=.168,z0=-.02,bras=True):
+        """main gauche, refaite le 26/12 (doigts fins et longs, phalanges visibles, un seul petit bout dépasse à droite, pouce naturel sur le bord gauche) : même dessin que la main au repos (mains_poses.py)
+        th : penchant des doigts (radians) ; bout : où se trouve la 2e articulation du majeur (le bord du téléphone est à .218)"""
+        import mains_poses as MP; B=s.B; A=lambda *a:np.array(a,float); c,q=np.cos(th),np.sin(th); R_=np.stack([A(-q,0,c),A(0,1,0),A(-c,0,-q)],1); W=A(bout-.745*c,.128,z0-.745*q); ver=lambda P:R_.T@(A(*P)-W)
+        T0=A(.120,-.040,-.150); T3=ver((-.186,-.066,z0+.235)); G=dict(MP.poses()['tel'],p=(T0,ver((-.305,.052,z0+.010)),ver((-.262,-.022,z0+.130)),T3),np=R_.T@A(-.35,-.90,.10)); boite=lambda x:B.box(np.tensordot(x,R_.T,1)+np.float32(W),(0,0,0),(L_/2-.004,EP/2-.003,H_/2),.02)
+        v,f,(k,pl),a=MP.gauche(G,.0070,boite,.84); v=v@R_.T+W; co=np.c_[np.asarray(B.lin(peau))[:3]*k+pl,a]; s.O.append(B.obj('mainp',v,f,B.mat('mainp',vcol=True,rough=.5,spec=.30),I+1,co))
+        if bras:
+            f_=A(c,0,q); a0=W-f_*.02; u0=(-f_*.45+A(-.10,.12,-.85)); u0/=np.linalg.norm(u0)
+            for nom,a,b,r1,r2,c_,ti,k in(('poignetp',a0+u0*.10,a0+u0*.34,.168,.178,poignet,'cotes',5),('manchep',a0+u0*.30,a0+u0*2.6,.215,.33,manche,'molleton',4)):
+                lo_,hi_=np.minimum(a,b)-.45,np.maximum(a,b)+.45; p,lo,h=B.grid(tuple(lo_),tuple(hi_),.03 if k==4 else .015); u=(b-a)/np.linalg.norm(b-a); t=(p-np.float32(a))@np.float32(u); d=B.cone(p,a,b,r1,r2); d=d-(.035*np.exp(-((t-.25)/.3)**2)*B.pli(7*t+B.warp(p)*1.3) if k==4 else 0); d=np.maximum(d,-t); d=np.maximum(d,t-np.linalg.norm(b-a)) if k==5 else d; v,f=B.mesh(d,lo,h); o=B.obj(nom,v,f,B.mat(nom,c_,rough=.9,**(dict(tissu=ti) if k==4 else {})),I+k); B.patron(o,v,f,[(lambda C:np.ones(len(C),bool),a,u,.25,.25)]); s.O.append(o)
+        s.poser(s.M)
     def coller(s,im,rendu,cc,L,H,reflet=.10):
         """im : image finale (float 0-1, RVB) ; rendu : passe Object Index"""
         c=cc['cam']; f=cc['lens']/24*H; P=np.array([(x,-EP/2-.0032,z,1) for x,z in((-EL/2,EH/2),(EL/2,EH/2),(EL/2,-EH/2),(-EL/2,-EH/2))])@s.M.T; q=(P[:,:3]-c[:3,3])@c[:3,:3]; X=np.float32(np.c_[L/2+q[:,0]/-q[:,2]*f,H/2-q[:,1]/-q[:,2]*f]); h,w=s.cap.shape[:2]; G=cv2.getPerspectiveTransform(np.float32([(0,0),(w,0),(w,h),(0,h)]),X); src=np.float32(s.cap[...,::-1])/255; src=cv2.resize(src,(w*3,h*3),interpolation=cv2.INTER_CUBIC); G=G@np.diag([1/3,1/3,1.]); k=max(1.,3*w/np.linalg.norm(X[1]-X[0])); src=cv2.GaussianBlur(src,(0,0),max(.3,.42*k)) if k>1.2 else src
