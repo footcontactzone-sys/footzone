@@ -43,3 +43,7 @@ Les posts promo de Decathlon et Intersport : **un seul message par image**, peu 
 
 ## Usage (21/12/2026)
 Testé en vidéo motion design (motion/m.html) : **on préfère ce style en photo** (posts, carrousels). Les vidéos restent sur le format animé avec Mehdi et des galères.
+
+## Ajouté le 26/12 (Kilyan) : les persos 3D font partie de l'image de marque
+- **Toujours mettre nos persos 3D validés dans les photos et carrousels**, un différent par photo quand c'est possible, avec une expression qui colle au message (Mehdi fier avec les maillots, Karim pas convaincu devant « Comment participer ? », toute la bande pour « Plus on est »).
+- Modèle à jour : `carrousel/slides3.html` + `node shot3.js DOSSIER`. Persos détourés prêts : `carrousel/persos/` (transparents). Pour en détourer d'autres : `carrousel/decoupe.py` (image finale + masque « Object Index » recalculé en 1 échantillon, environ 1 min).

@@ -13,7 +13,7 @@ Vidéos, couvertures et textes : `../buche3d/LEGENDES.md`.
 > 🎁 Et si ton prochain maillot te coûtait 0 € ? Jusqu'à 2 maillots du club de ton choix à gagner 👕 (1 débloqué dès 10 participants, 2 dès 20)
 > Du 26/12 au 04/01 : invite le plus de potes avec ton lien ou sois le joueur le plus actif sur footzone.app ⚽
 > Concours gratuit, sans achat, règlement dans l'appli. Ni organisé ni parrainé par Instagram, Facebook ou TikTok.
-3. 14 h 30 : carrousel `media/concours-v4/concours-v4-1.jpg` à `-5.jpg` (commit 36cb955cd791a9d98b6d1d70b9ba64ae492c343a) : « jusqu'à 2 maillots », page de l'appli à jour, valeur jusqu'à 85 € (décision de Kilyan le 26/12 à 13 h 04, PR 66). Photos remontrées à 13 h 25. ATTENDRE SON « GO ».
+3. 14 h 30 : carrousel `media/concours-v5/concours-v5-1.jpg` à `-5.jpg` (commit 270e937390d1e7e142daf974df33d9647d32e651) : avec les persos 3D (demande de Kilyan, 26/12 à 13 h 25), « jusqu'à 2 maillots », valeur jusqu'à 85 € (PR 66). Remontré à 13 h 40. ATTENDRE SON « GO ».
 
 ## 27/12, 18 h : STMG (style mème)
 Script, classe et captures de l'appli VALIDÉS le 26/12 à 10 h 28, voix = prise 1 (`../voix/stmg-3d.mp3`). Images corrigées VALIDÉES le 26/12 à 13 h 06. Vidéo montée et envoyée le 26/12 : à valider, puis attendre son « go » pour publier. Textes : `../stmg3d/LEGENDES.md`. Tout est dans `../stmg3d/SCRIPT.md`.
