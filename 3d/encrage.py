@@ -110,7 +110,10 @@ def poser(m,s0,s,p,c,idx,hero,oeil):
             Bb=np.linalg.inv(q['os'][2][1]); lb=P@Bb[:3,:3].T+Bb[:3,3]; lx,lz=carte(np.abs(lb[:,0]),1.),carte(lb[:,2],1.); sf=max(1.,.15*tp); cour=ti&(kk!=4)&(lz>3.45); m_=(cour*ss(.84,.66,lx)).astype(np.float32); fm=cour.astype(np.float32); zo=out[sy,sx]; rf=np.median(zo[cour&(lx<.6)],0) if (cour&(lx<.6)).any() else A(1,1,1); sat=lambda c:c/(c.sum(-1,keepdims=True)+.05); pp_=np.exp(-(np.linalg.norm(sat(zo)-sat(rf),axis=-1)/.16)**2)*ss(.30,.46,(zo@A(.3,.59,.11))/(rf@A(.3,.59,.11)+1e-3)); fm=fm*pp_; m_=m_*cv2.GaussianBlur(pp_.astype(np.float32),(0,0),1.5); fb=cv2.GaussianBlur(fm*(lx<.80),(0,0),sf); fl_=cv2.GaussianBlur(zo*(fm*(lx<.80))[...,None],(0,0),sf)/np.maximum(fb,.02)[...,None]; m_*=ss(5.35,5.05,lz)*.92; out[sy,sx]=zo*(1-m_[...,None])+fl_*m_[...,None]
             jambe=(np.where(cour,cv2.GaussianBlur(jambe[0].astype(np.float32),(0,0),sf)*.34,jambe[0]),jambe[1])
         if jambe is not None: omb=np.where(jambe[1],jambe[0],omb); omb=np.where(ti&(kk!=4)&~jambe[1]&(carte(np.array([1. if v<0 else 0. for v in (P@np.linalg.inv(q['os'][2][1])[2,:3]+np.linalg.inv(q['os'][2][1])[2,3]-4.9)]),1.)>.5),0,omb)          # chaussures : aplat, pas d'ombre qui saute
-        omb=propre(omb,(W//90)**2*(1.+6*gros)); prof=np.maximum(ss(se-.16,se-.52,g_),port*ss(se+.35,se-.05,g_))*mm
+        omb=propre(omb,(W//90)**2*(1.+6*gros))
+        if q.get('ombre_douce'):          # veste (26/12) : petite ombre sous l'aisselle côté sombre, bord fondu, jamais de bord droit
+            Bc=np.linalg.inv(q['os'][1][1]); lc=P@Bc[:3,:3].T+Bc[:3,3]; Lc=Bc[:3,:3]@Lu; c_=-1. if Lc[0]>0 else 1.; e2=((lc[:,0]*c_-.98)/.30)**2+((lc[:,1]+.10)/.80)**2+((lc[:,2]-6.75)/.75)**2; dz=carte(np.exp(-e2*1.1),fl*2); sf_=max(1.5,.030*tp); g4=mm&(kk==4); dz=cv2.GaussianBlur((dz*g4*ss(.55,.95,tronc)).astype(np.float32),(0,0),sf_)/np.maximum(cv2.GaussianBlur(g4.astype(np.float32),(0,0),sf_),.3); omb=np.where(g4,.34*q['ombre_douce']*dz,omb)
+        prof=np.maximum(ss(se-.16,se-.52,g_),port*ss(se+.35,se-.05,g_))*mm
         # repère accroché au perso, pixel par pixel (seulement où il y a un motif)
         zone=mm&((prof>.02)|((g_<se+D['bande']+.02)&(g_>se-.05)))&(moy>0)&~ch
         ra,po=np.zeros_like(g_),np.zeros_like(g_)

@@ -1,7 +1,7 @@
 """BUS DE VILLE inventé (aucun réseau réel), à l'arrêt devant le city, porte avant ouverte. Construit le long de x, il roule vers +x, portes côté trottoir (-y).
     from bus import rue_du_bus ; rue_du_bus(s)      trottoir, route, bus, poteau d'arrêt. PORTE = (x, y, z) du bas de la porte"""
 from outils import *
-X0,X1,YA,YB=-52.,14.,20.,34.4; ZB,ZF,ZT=1.5,7.9,17.4; D0,D1=3.2,10.6; TR=.9; SOL=2.7; PORTE=((D0+D1)/2,YA,SOL); CO,CR='#f59a23','#f4ead6'
+X0,X1,YA,YB=-52.,14.,20.,34.4; ZB,ZF,ZT=1.5,7.9,17.4; D0,D1=3.2,10.6; TR=.9; SOL=2.7; PORTE=((D0+D1)/2,YA,SOL); HP=12.9; CO,CR='#f59a23','#f4ead6'
 def affiche(nom,txt,w,h,fond=(14,16,26),col=(255,176,40)):
     im=Image.new('RGB',(w,h),fond); d=ImageDraw.Draw(im); t=int(h*.74); f=ImageFont.truetype(ANT,t)
     while d.textlength(txt,font=f)>w*.92: t-=2; f=ImageFont.truetype(ANT,t)
@@ -16,17 +16,18 @@ def bus():
     b('plancher',X0,X1,YA+.2,YB,ZB,SOL,no,124); b('marche',D0,D1,YA-.06,YA+.35,SOL-.45,SOL,B.mat('nez','#ffd84a',rough=.5),125)
     li=B.mat('busi','#e7a860',rough=.8,emit=.55); b('fondi',X0+1,X1-1,YB-1,YB-.6,SOL,14.6,li,122); b('plaf',X0+1,X1-1,YA+.6,YB-1,14.2,14.5,B.mat('busl','#ffe6b0',emit=1.6),123)
     b('siege',D0-9,D0-5.6,YB-5,YB-1.4,SOL,7.6,B.mat('siege','#7b3fa0',rough=.8),125); b('dossier',D0-9.6,D0-8.7,YB-5,YB-1.4,7.6,10.8,B.mat('siege','#7b3fa0',rough=.8),125)
-    for x in(D0+.9,D1-.5): tube([([(x,YA+1.4,SOL),(x,YA+1.4,14.3)],.17)],1,B.mat('barre','#ffd21f',rough=.35),'barre',126,2)
+    for x in(D0+.9,D1-.5): tube([([(x,YA+1.4,SOL),(x,YA+1.4,14.1)],.17)],1,B.mat('barre','#ffd21f',rough=.35),'barre',126,2)
+    b('dessusp',D0-.05,D1+.05,YA+.02,YA+.5,HP+.2,14.75,cr,121)
     xs=[X0+.8,-44,-36,-28.4]; V=[(xs[i]+.25,xs[i+1]-.25) for i in range(3)]+[(-20.6,-13.2),(-12.8,-5.2),(-4.8,D0-.6)]
     for x0,x1 in V: b('vitreb',x0,x1,YA+.05,YA+.15,ZF+.25,14.2,B.mat('busf','#8a7fb8',rough=.2,spec=.7,emit=.25),123)
     for x in[X0+.4,-44,-36,-28.2,-20.9,-13,-5,D0-.3,D1+.25,X1-.35]: b('montant',x-.30,x+.30,YA,YA+.4,ZF,14.6,no,124)
-    b('montant',D1+.5,X1-.6,YA+.05,YA+.15,ZF+.25,14.2,vi,123); b('montant',D0-.2,D1+.2,YA,YA+.4,14.0,14.7,no,124)
+    b('montant',D1+.5,X1-.6,YA+.05,YA+.15,ZF+.25,14.2,vi,123); b('montant',D0-.2,D1+.2,YA-.02,YA+.4,HP-.1,HP+.35,no,124)
     b('portem',-28,-21,YA+.02,YA+.3,SOL,14.4,vi,123); [b('montant',x-.18,x+.18,YA-.04,YA+.3,ZB,14.6,no,124) for x in(-28,-24.5,-21)]
     for x,s_ in((D0,-1),(D1,1)):                                                     # porte ouverte : un battant de chaque côté, replié vers l'extérieur
-        b('battant',x-.12+.25*s_,x+.12+.25*s_,YA-2.6,YA,SOL,14.1,vi,123); xx=x+.25*s_; tube([([(xx,YA-2.6,SOL),(xx,YA-2.6,14.1),(xx,YA,14.1),(xx,YA,SOL),(xx,YA-2.6,SOL)],.20)],1,no,'battc',124,2)
+        b('battant',x-.12+.25*s_,x+.12+.25*s_,YA-2.6,YA,SOL,HP-.1,vi,123); xx=x+.25*s_; tube([([(xx,YA-2.6,SOL),(xx,YA-2.6,HP-.1),(xx,YA,HP-.1),(xx,YA,SOL),(xx,YA-2.6,SOL)],.20)],1,no,'battc',124,2)
     # avant : pare-brise, girouette, phares, pare-chocs
     b('avant',X1-.5,X1,YA,YB,ZB,ZF-.4,co,120); b('parebrise',X1-.45,X1-.1,YA+.55,YB-.55,ZF-.4,14.5,vi,123); [b('montant',X1-.5,X1+.02,y-.35,y+.35,ZF-.4,14.7,no,124) for y in(YA+.35,YB-.35)]; b('avanth',X1-.5,X1,YA,YB,14.5,ZT,no,124); b('bandeau',X1-.05,X1+.06,YA,YB,ZF-1.1,ZF-.7,cr,121)
-    q=X1+.08; quad('girouette',[(q,YA+1.2,14.9),(q,YB-1.2,14.9),(q,YB-1.2,17.1),(q,YA+1.2,17.1)],affiche('gir','12  LE CITY',900,140),122); quad('girouette2',[(D0-.3,YA-.14,15.0),(D1+.3,YA-.14,15.0),(D1+.3,YA-.14,17.0),(D0-.3,YA-.14,17.0)],affiche('gir2','12 LE CITY',480,144),122)
+    q=X1+.08; quad('girouette',[(q,YA+1.2,14.9),(q,YB-1.2,14.9),(q,YB-1.2,17.1),(q,YA+1.2,17.1)],affiche('gir','12  LE CITY',900,140),122); quad('girouette2',[(D0-.1,YA-.14,13.35),(D1+.1,YA-.14,13.35),(D1+.1,YA-.14,15.25),(D0-.1,YA-.14,15.25)],affiche('gir2','12 LE CITY',480,144),122)
     b('parechoc',X1-.4,X1+.35,YA-.05,YB+.05,ZB-.2,ZB+1.1,no,124)
     for y in(YA+2.1,YB-2.1): b('phare',X1,X1+.22,y-1.1,y+1.1,4.2,5.2,B.mat('phareb','#fff0c0',emit=2.6),122)
     for y in(YA+2.,YA+7.4): tube([([(X1+.05,y+1.6,8.0),(X1+.12,y+3.6,12.2)],.09)],1,no,'essuie',124,2)

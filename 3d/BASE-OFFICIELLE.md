@@ -265,3 +265,12 @@ Planches finales : `persos/groupe5/recruteur.jpg`, `daronne.jpg`, `petit_frere.j
 - **Aides de pose** dans `../stmg3d/plans.py` : `bras` (poignet et coude placés dans la scène), `sur_tete` (mains posées sur les cheveux), `tient_paquet`.
 - **Peau** : `style_peau.chaude` enlève les ombres violettes sur la peau, après le style.
 - `objets/telephone.py` : `main_fine` existe mais les doigts font encore « orteils » de près : ne pas l'utiliser en gros plan.
+
+## 26/12 : vidéo « Le faux recruteur », 3 images corrigées (EN ATTENTE de l'accord de Kilyan, pas d'image finale avant)
+- Images : `scenes/images/recruteur1_{bus,main,carnet}_brouillon.jpg`, zooms : `…_zooms.jpg` (outil `scenes/zooms.py`). Il aime les scènes, le bus et les décors.
+- **Manches de veste** : `tenues5.manches_veste`, une seule surface souple de l'épaule au poignet, trois plis au coude, ourlet et poignet de chemise fermés. Cause de l'ancienne cassure : `costume` écrasait aussi le bas des manches.
+- **Mains** : `mains_poses.py`, deux positions en plus : `tendue` (serrer la main) et `porte` (carnet posé sur la paume). Stylo : `ecrit` + `objet_feutre`, la pointe est calée sur la page (`recruteur1.ecrit`).
+- **Ombre de la veste** : `infos['ombre_douce']` dans `encrage.py` et `veste_egale` dans la scène : petite, fondue, sans bord droit. Contour du bras redessiné quand il passe devant la veste.
+- **Traits du visage** : `sans_traits` (sourcils, bouc, cou).
+- **Bras plus épais** pour ces images seulement : `GROS` dans `scenes/recruteur1.py` (petit frère, Enzo). Leurs fiches ne changent pas.
+- Persos du fond calculés avec `loupe.py`.

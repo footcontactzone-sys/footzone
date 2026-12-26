@@ -26,6 +26,8 @@ def poses():
         posee=dict(d=[(.045,rad(6,24,34)),(.0,rad(4,24,36)),(-.05,rad(6,26,38)),(-.12,rad(10,28,38))],p=(A(.120,-.040,-.150),A(.262,-.085,-.310),A(.352,-.120,-.455),A(.400,-.150,-.580))),
         ecrit=dict(d=[plie(0,Q+haut*R_*1.02+d*.02)[0],plie(1,Q-haut*R_*.55-cote*R_*.85+d*.03)[0],plie(2,A(-.045,-.30,-.60))[0],plie(3,A(-.150,-.27,-.545))[0]],p=(A(.120,-.040,-.150),A(.262,-.120,-.330),A(.292,-.215,-.520),Q+cote*R_*.96-d*.02)),
         sachet=dict(d=[plie(0,(.128,-.225,-.800))[0],plie(1,(.038,-.225,-.850))[0],plie(2,(-.052,-.225,-.825))[0],plie(3,(-.140,-.205,-.745))[0]],p=(A(.120,-.040,-.150),A(.262,-.150,-.330),A(.255,-.285,-.545),A(.120,-.352,-.755))),          # pince le haut d'un sachet : quatre doigts devant, pouce derrière (le bord du sachet passe en y = -.29)
+        tendue=dict(d=[(.030,rad(4,10,14)),(.0,rad(3,10,14)),(-.030,rad(4,11,16)),(-.075,rad(6,13,18))],p=(A(.120,-.040,-.150),A(.285,-.050,-.290),A(.385,-.055,-.420),A(.440,-.062,-.548))),          # main tendue pour serrer la main : doigts joints, pouce ouvert
+        porte=dict(d=[(.10,rad(5,9,13)),(.02,rad(4,9,13)),(-.06,rad(5,10,14)),(-.16,rad(7,12,16))],p=(A(.120,-.040,-.150),A(.312,-.110,-.310),A(.285,-.228,-.460),A(.165,-.243,-.590))),          # carnet ouvert posé sur la paume, pouce sur la page
         tel=dict(d=[(.055,rad(0,22,50)),(.010,rad(2,26,56)),(-.035,rad(3,27,58)),(-.085,rad(4,26,54))],p=(A(.120,-.040,-.150),A(.275,-.075,-.285),A(.360,-.130,-.420),A(.395,-.175,-.545))))
 def oriente(doigts,paume):
     """matrice (repère de la main -> monde) pour une direction des doigts et une direction de la paume"""

@@ -39,6 +39,46 @@ def veste_libre(s,o,N,M,r=(.60,.52)):
             d+=q.reshape(N,M,3)*bas[...,None]; e=np.pad(d,((1,1),(1,1),(0,0)),mode='edge'); d=.5*d+.5*(e[:-2,1:-1]+e[2:,1:-1]+e[1:-1,:-2]+e[1:-1,2:])/4; d*=bas[...,None]**.15
         B.setv(o,v0+d.reshape(-1,3)); o.data.update()
     s.pose=poser
+def PHI(surf,u1,f1,dans):
+    """angle, autour du bras, du creux du coude"""
+    a=np.linspace(0,2*np.pi,181); Q=surf(np.full(181,1.8),a); return float(a[int(np.argmax(Q@dans))])
+def manches_veste(s,mt,chemise):
+    """manches de veste en tissu souple (26/12) : une seule surface de l'épaule au poignet, coude arrondi, trois plis qui partent du creux du coude, bout ourlé et fermé sur un poignet de chemise. Reposées à chaque pose."""
+    base=s.pose; q=objet(s,'top'); n,I=s.n,s.I; g=s.c.get('carrure',{}).get('br',1.); M={}; NA=48; ph=np.linspace(0,2*np.pi,NA,endpoint=False)
+    BV=((3.05,.302),(3.17,.308),(3.215,.305),(3.222,.290),(3.19,.268),(3.08,.252)); BC=((3.04,.246),(3.20,.246),(3.335,.245),(3.355,.232),(3.342,.205),(3.27,.120)); F_=lambda k:[(i*NA+j,i*NA+(j+1)%NA,(i+1)*NA+(j+1)%NA,(i+1)*NA+j) for i in range(k-1) for j in range(NA)]; mc=B.mat(n+'colch',chemise,rough=.8); O={}
+    for sd in(-1,1):
+        O[sd]=(B.obj(n+'ourlet%d'%sd,np.zeros((len(BV)*NA,3)),F_(len(BV)),mt,I+4,rest=np.stack([np.r_[np.cos(a)*.3,np.sin(a)*.3,5.-t] for t,_ in BV for a in ph])),B.obj(n+'poignet%d'%sd,np.zeros((len(BC)*NA,3)),F_(len(BC)),mc,I+5))
+        pl_=B.obj(n+'plis%d'%sd,np.zeros((3*16*6,3)),[(k*96+i*6+j,k*96+i*6+(j+1)%6,k*96+(i+1)*6+(j+1)%6,k*96+(i+1)*6+j) for k in range(3) for i in range(15) for j in range(6)],B.mat(n+'plis','#3a3d56',rough=.95),I+4); O[sd]+=(pl_,)
+        for o in O[sd]: s.lie(o,'chest')
+    RT=([.4,.8,1.2,1.8,2.4,2.8,3.05,3.3],[.405,.388,.372,.350,.326,.310,.302,.302])
+    def poser(P,peau=True):
+        base(P,peau)
+        if 'tissu_' not in q: return
+        X=B.getv(q['o']).astype(float)
+        for sd in(-1,1):
+            if sd not in M: S,E0=s.J['s',sd],s.J['e',sd]; u=B.unit(E0-S); f0=A(0,-1,0); f0=B.unit(f0-u*(f0@u)); h0=np.cross(u,f0); v=q['v']; t,a=q['tissu_'][3][sd],q['tissu_'][2][sd]; m=np.where((a>.5)&(t>.45))[0]; r=v[m]-S-np.outer(t[m],u); M[sd]=(m,t[m],np.arctan2(r@h0,r@f0),(B.ss1(.50,1.0,t)*B.ss1(.7,1.,a))[m][:,None],u,f0,S,E0)
+            m,t,phi,w,u,f0,S,E0=M[sd]; U,F=[np.array(s.B[k,sd],float) for k in('up','fore')]; Sp=U[:3,:3]@S+U[:3,3]; E=U[:3,:3]@E0+U[:3,3]; u1,u2=B.unit(U[:3,:3]@u),B.unit(F[:3,:3]@u); f1,f2=U[:3,:3]@f0,F[:3,:3]@f0; f1=B.unit(f1-u1*(f1@u1)); f2=B.unit(f2-u2*(f2@u2)); h=np.cross(u1,u2); l=np.linalg.norm(h); an=float(np.arctan2(l,u1@u2)); h=h/l if l>1e-5 else np.cross(u1,f1)
+            rot=lambda x,ax,th:x*np.cos(th)[:,None]+np.cross(ax,x)*np.sin(th)[:,None]+ax*(x@ax if np.ndim(ax)==1 else (x*ax).sum(1))[:,None]*(1-np.cos(th))[:,None]
+            fe=rot(f1[None],h,np.array([an]))[0]; tau=float(np.arctan2(np.cross(fe,f2)@u2,fe@f2)); L=float(np.clip(.56*np.tan(min(an,2.3)/2),.10,.80)); dans=B.unit(u2-u1) if an>.05 else -f1; pl=float(B.ss1(.20,1.45,an))
+            def surf(t,phi,r=None):
+                b=np.clip((t-(1.8-L))/(2*L),0,1)[:,None]; c=np.where(b<=0,Sp+np.outer(t,u1),np.where(b>=1,E+np.outer(t-1.8,u2),E-u1*L*(1-b)**2+u2*L*b**2)); al=an*B.ss1(0,1,b[:,0]); al=np.arctan2(b[:,0]*np.sin(an),(1-b[:,0])+b[:,0]*np.cos(an)); T=rot(np.repeat(u1[None],len(t),0),h,al); f=rot(np.repeat(f1[None],len(t),0),h,al); f=rot(f,T,tau*B.ss1(1.6,3.0,t)); e=np.cross(T,f); d=f*np.cos(phi)[:,None]+e*np.sin(phi)[:,None]; nd=dans-T*(T@dans)[:,None]; nd/=np.linalg.norm(nd,axis=1)[:,None]+1e-9; ci=(d*nd).sum(1)
+                if r is None:
+                    r=np.interp(t,*RT)*g; k=np.zeros_like(t)
+                    for s0,pe,am in((-.30,-.24,.050),(-.01,.03,.062),(.29,.27,.050)):          # trois plis : creux net au pli du coude, ils s'ouvrent en éventail et s'effacent vers le dehors
+                        x=t-1.8-s0-pe*(1-ci); wi=B.ss1(-.50,.35,ci); k+=wi*am*(-np.exp(-(x/.050)**2)+.55*np.exp(-((np.abs(x)-.125)/.065)**2))
+                    r=r+pl*k+pl*.030*B.ss1(.1,1.,-ci)*np.exp(-((t-1.8)/.30)**2)-pl*.05*B.ss1(0,1,ci)*np.exp(-((t-1.8)/.45)**2)+.016*np.maximum(0,-d[:,2])*np.exp(-((t-2.45)/.45)**2)+.007*np.sin(3*phi+t*4.1)*B.ss1(.9,1.4,t)
+                    x=t-2.86-.10*np.sin(phi+.8); r+=.020*B.ss1(-.6,.6,np.sin(phi+2.2))*(-np.exp(-(x/.045)**2)+.6*np.exp(-((np.abs(x)-.11)/.06)**2))          # petit pli au-dessus du poignet
+                return c+d*r[:,None]
+            Y=surf(np.minimum(t,3.10),phi); fin=t>3.10
+            if fin.any(): Y[fin]=surf(np.full(fin.sum(),3.10),phi[fin],np.full(fin.sum(),.27*g))
+            X[m]=X[m]*(1-w)+Y*w
+            o=O[sd][2]; G_=[]          # le creux des trois plis est aussi dessiné : un trait de tissu foncé, épais au pli du coude, qui s'affine
+            for j,(s0,pe,am,lg) in enumerate(((-.30,-.24,.050,1.65),(-.01,.03,.062,2.0),(.29,.27,.050,1.5))):
+                p0=PHI(surf,u1,f1,dans); a_=np.linspace(-lg*(.75 if j!=1 else 1.),lg*(1. if j!=1 else .8),16)+p0; ci=np.cos(a_-p0); t_=1.8+s0+pe*(1-ci); Q=surf(t_,a_); C0=surf(t_,a_,np.full(16,1e-4)); Q=Q+(Q-C0)/np.linalg.norm(Q-C0,axis=1)[:,None]*.016; T_=np.gradient(Q,axis=0); T_/=np.linalg.norm(T_,axis=1)[:,None]+1e-9; e1=np.cross(T_,A(.31,.77,.55)); e1/=np.linalg.norm(e1,axis=1)[:,None]; e2=np.cross(T_,e1); w_=np.sin(np.linspace(.12,1.,16)*np.pi)**.8*.040*pl; G_.append((Q[:,None]+w_[:,None,None]*(e1[:,None]*np.cos(np.arange(6)*np.pi/3)[None,:,None]+e2[:,None]*np.sin(np.arange(6)*np.pi/3)[None,:,None])).reshape(-1,3))
+            V_=np.vstack(G_); n0=len(o.data.vertices); B.setv(o,V_) if n0==len(V_) else print('plis',n0,len(V_)); o.data.update()
+            for o,BB in zip(O[sd],(BV,BC)): tt=np.repeat([b for b,_ in BB],NA); rr=np.repeat([r for _,r in BB],NA)*(g if BB is BV else 1.); B.setv(o,surf(tt,np.tile(ph,len(BB)),rr)); o.data.update()
+        B.setv(q['o'],X); q['o'].data.update()
+    s.pose=poser
 @AC.acc
 def costume(s,chemise='#f1f1f4'):
     """veste de costume trop grande : épaules larges, pan long, manches qui mangent les mains ; pantalon qui tombe sur les baskets"""
@@ -48,11 +88,12 @@ def costume(s,chemise='#f1f1f4'):
     r0=B.gaussian_filter1d(np.array(r0),2.,mode='wrap') if hasattr(B,'gaussian_filter1d') else np.convolve(np.pad(r0,3,mode='wrap'),np.ones(7)/7,'valid')
     for i,t in enumerate(np.linspace(0,1,N)):                                       # le bas de la veste part de la poitrine et tombe droit : ni bosse, ni taille serrée
         z=ZH-2.52*t; g=.20*float(B.ss1(.28,1.,t)); th=g+TH*(1-2*g/(2*np.pi)); e=1/np.sqrt((np.sin(th)/(1.10+.03*t))**2+(np.cos(th)/(.80+.03*t))**2); k=float(B.ss1(0,.75,t)); r=(r0+.022)*(1-k)+e*k+.012*np.sin(th*6+1)*t; V.append(np.c_[np.sin(th)*r,.03-np.cos(th)*r,np.full(M,z)-.10*np.exp(-((np.minimum(th,2*np.pi-th)-g)/.35)**2)*t])
-    q=objet(s,'top'); v=q['v']; m=(np.abs(v[:,0])<1.16)|(v[:,2]<6.3); k=.80+.20*B.ss1(6.15,ZH+.02,v[:,2]); v[m,0]*=k[m]; v[m,1]=.03+(v[m,1]-.03)*k[m]          # le sweat dessous est rentré
+    q=objet(s,'top'); v=q['v']; m=(np.abs(v[:,0])<1.16)|(v[:,2]<6.3)&(np.abs(v[:,0])<1.62);          # seulement le buste : avant, le bas des manches était écrasé aussi (cassure au coude)
+    k=.80+.20*B.ss1(6.15,ZH+.02,v[:,2]); v[m,0]*=k[m]; v[m,1]=.03+(v[m,1]-.03)*k[m]          # le sweat dessous est rentré
     Vp,Fp=np.vstack(V),B.grid_faces(N,M); op=B.obj(n+'pans',Vp,Fp,mt,I+4); B.patron(op,Vp,Fp,[(lambda C:np.ones(len(C),bool),A(0,.03,0),A(0,0,1),1.08,.74)]); s.lie(op,'top')          # même tissu que le haut
     for sd in(-1,1):
-        W=s.J['w',sd]; u=B.unit(W-s.J['e',sd]); s.bague(W-u*.62,W-u*.10,(.300,.300),mt,'manchel%d'%sd,I+4,('fore',sd),.035); s.bague(A(sd*.52,.05,.24),A(sd*.52,.05,1.50),(.335,.375),mp,'basp%d'%sd,I+6,('sh',sd),.060); s.bague(A(sd*.52,.04,.52),A(sd*.52,.04,.80),(.375,.415),mp,'pli%d'%sd,I+6,('sh',sd),.055)
-    veste_libre(s,op,N,M)
+        s.bague(A(sd*.52,.05,.24),A(sd*.52,.05,1.50),(.335,.375),mp,'basp%d'%sd,I+6,('sh',sd),.060); s.bague(A(sd*.52,.04,.52),A(sd*.52,.04,.80),(.375,.415),mp,'pli%d'%sd,I+6,('sh',sd),.055)
+    veste_libre(s,op,N,M); manches_veste(s,mt,chemise)
     mc=B.mat(n+'colch',chemise,rough=.8); q=np.linspace(.03,2*np.pi-.03,60); C=[]   # col de chemise : pied de col près du cou, puis deux pans rabattus qui finissent en pointe
     for z,r1,r2,yc in((8.02,.47,.42,.05),(8.24,.435,.405,.07),(8.44,.415,.395,.085)): C.append(np.c_[np.sin(q)*r1,yc-np.cos(q)*r2,np.full(60,z)-.13*(1+np.cos(q))/2*(z>8.1)])
     C=[np.c_[c_[:,0],np.minimum(c_[:,1],.40),c_[:,2]] for c_ in C]          # derrière, le pied de col reste sous la veste
@@ -187,7 +228,7 @@ def pan_daron(x,y,z):
     c=x.abs().sup(.50); yy=(z-2.92).max(0.)*.0202-(2.92-z).max(0.)*-.056-.17; d=y-yy; return [(c*d.abs().inf(.10),'#e6dac0'),(c*d.abs().inf(.030),'#8c2f36')]
 def haut_recruteur(x,y,z):
     """costume : chemise dans l'ouverture, revers, boutons, pochette"""
-    av=y.inf(-.05,.02); ax=x.abs(); v=(z-6.42)*.33; e=ax-v; o=z.sup(6.42); lar=.27; rev=o*e.sup(0.)*e.inf(lar)*z.inf(8.3); cr=(z-7.60-(ax-v)*.35).abs().inf(.016)*rev*(ax-v).sup(.10); bt=lambda c:((x-.02)*(x-.02)+(z-c)*(z-c)).inf(.0030,.0008); r=((x/.21).frac()-.5).abs().inf(.020,.012); return [(r,'#8a8fa8'),(av*rev,'#7d829b'),(av*o*(e-lar).abs().inf(.016)*z.inf(8.0),'#3c4054'),(av*cr,'#3c4054'),(av*o*e.inf(0.),'#f1f1f4'),(av*o*e.abs().inf(.014),'#3c4054'),(av*(1-o)*x.abs().inf(.016),'#3c4054'),(av*bt(6.25),'#262938'),(av*bt(5.88),'#262938')]
+    av=y.inf(-.05,.02); ax=x.abs(); v=(z-6.42)*.33; e=ax-v; o=z.sup(6.42); lar=.27; rev=o*e.sup(0.)*e.inf(lar)*z.inf(8.3); cr=(z-7.60-(ax-v)*.35).abs().inf(.016)*rev*(ax-v).sup(.10); bt=lambda c:((x-.02)*(x-.02)+(z-c)*(z-c)).inf(.0030,.0008); r=((x/.21).frac()-.5).abs().inf(.020,.012)*ax.inf(2.50,.25); return [(r,'#8a8fa8'),(av*rev,'#7d829b'),(av*o*(e-lar).abs().inf(.016)*z.inf(8.0),'#3c4054'),(av*cr,'#3c4054'),(av*o*e.inf(0.),'#f1f1f4'),(av*o*e.abs().inf(.014),'#3c4054'),(av*(1-o)*x.abs().inf(.016),'#3c4054'),(av*bt(6.25),'#262938'),(av*bt(5.88),'#262938')]
 def pan_recruteur(x,y,z): return [(((x/.21).frac()-.5).abs().inf(.020,.012),'#8a8fa8'),((x.abs()-.50).abs().inf(.018)*y.inf(0.),'#555a72')]
 def haut_frere(x,y,z):
     """maillot de grand : larges rayures verticales marine, bande claire au bas"""
