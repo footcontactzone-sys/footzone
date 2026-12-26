@@ -22,7 +22,7 @@ def voile(h0,h1,k,coul,bas=None):
     if bas: a=np.maximum(a,bas[2]*np.clip((YY-bas[0])/(bas[1]-bas[0]),0,1)**1.1)
     Q=np.uint8(np.round(a*255))[...,None].repeat(3,2); return cv2.bitwise_not(Q),np.uint8(np.float32(rgb(coul))*a[...,None]+.5)
 pv=lambda f,V:cv2.add(cv2.multiply(f,V[0],scale=1/255.),V[1])
-VN=voile(300,760,.80,NUIT); VB=voile(560,800,.88,NUIT); VA=voile(330,640,.62,NUIT); VZ=voile(560,800,.88,NUIT,(1230,1430,.90))
+VN=voile(300,760,.80,NUIT); VB=voile(560,800,.88,NUIT); VA=voile(330,640,.62,NUIT); VD=voile(430,640,.90,NUIT); VZ=voile(560,800,.88,NUIT,(1230,1430,.90))
 haut=lambda L,y=360,e=1.10,m=980:Calque([([(a,BL),(b,JA)],s_) for a,b,s_ in L],y,ecart=e,maxi=m)
 bas=lambda a,b='',y=1556,s_=78:Calque([([(a,BL),(b,JA)],s_)],y,maxi=980,ombre=.95)
 # --- appli : vraies captures (cap/), même téléphone que d'habitude, la carte du match au milieu de l'écran
@@ -68,10 +68,11 @@ def image2(i):
     elif t<TC4-e: f=pz('C3',TC3,TC4,.04)
     elif t<TC1-e: f=pz('C4',TC4,TC1,.05,540,1180,VN,1.10)
     elif t<TD-e: f=pv(tf(im('C1'),1.+.05*ez((t-TC1)/.12)+.015*(t-TC1),540,1010,*sec(t,TC1+.02,24,.30)),VN); f=blanc(f,.6*(1-(t-TC1)/.10)) if t-TC1<.10 else f
-    elif t<TD1-e: f=pz('D0',TD,TD1,.07,560,1080)
+    elif t<TD1-e: f=pz('D0',TD,TD1,.07,560,1080,VD)
     elif t<TA2-e: f=pz('D1',TD1,TA2,.05)
     elif t<TE-e: f=pz('A_2',TA2,TE,.06,540,1300)
-    elif t<TF-e: f=appli(t)
+    elif t<TF-e: f=appli(t); f=blanc(f,.62*(1-(t-TOKK)/.22)) if 0<=t-TOKK<.22 else f                                   # « Terminé » : flash blanc du snipe
+    elif TCR-.04<=t<TZ-e: f=pv(tf(im('F'),1.42+.03*(t-TCR)/(TZ-TCR),1080,1120),VB) if t>TCR+.04 else pv(tf(im('F'),1.25,1080,1120),VB)          # « hein ? » : Kévin croque sa chips
     elif t<TZ-e: f=pv(tf(im('F'),1.+.035*ez((t-TG)/.14),540,900,*sec(t,TG+.02,18,.28)),VB)
     else: f=couverture(t)
     SIG.pose(f)
@@ -82,3 +83,8 @@ def image2(i):
 if FX is not None:
     for t in FX: cv2.imwrite('%s_%05.2f.jpg'%(OUT_[:-4],t),image2(int(round(t*24))),[1,94])
     sys.exit()
+N=int(round(FIN*24)); AU=OUT_[:-4]+'.wav'; subprocess.run([sys.executable,ICI2+'/son.py',AU],check=True)
+p=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','bgr24','-s','%dx%d'%(W,H),'-r','24','-i','-','-i',AU,'-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-crf','14','-preset','slow','-x264-params','aq-mode=3:aq-strength=0.9:deblock=-1,-1:psy-rd=1.0,0.15','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-c:a','aac','-b:a','256k','-movflags','+faststart','-t',str(FIN),OUT_[:-4]+'_tmp.mp4'],stdin=subprocess.PIPE)
+GRAIN=np.random.default_rng(5); GR_=[GRAIN.integers(-1,2,(H,W,1),np.int16).repeat(3,2) for _ in range(5)]
+for i in range(N): p.stdin.write(np.clip(image2(i).astype(np.int16)+GR_[i%5],0,255).astype(np.uint8).tobytes())
+p.stdin.close(); p.wait(); os.rename(OUT_[:-4]+'_tmp.mp4',OUT_) if p.returncode==0 else sys.exit('ffmpeg'); print('ok',OUT_)

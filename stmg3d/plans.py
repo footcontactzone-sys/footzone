@@ -75,7 +75,7 @@ def plan(p):
         print('pointe du feutre',np.round((H@np.r_[POINTE,1])[:3]-T_,3),flush=True)
         for m_,sd in(('gauche',-1),('droite',1)): o=[o for n,o in KV.hand[sd] if n==('posee' if sd<0 else 'ecrit')][0]; v=np.empty(len(o.data.vertices)*3,np.float32); o.data.vertices.foreach_get('co',v); M=np.array(o.matrix_world); print('main',m_,'plus bas point au-dessus de la table : %.1f cm'%(((v.reshape(-1,3)@M[:3,:3].T+M[:3,3])[:,2].min()-ZT)*17.65),flush=True)
         if p=='D0': return dict(cam=(-.24,-15.9,9.4),to=(-.24,-2.4,7.05),lens=36,focus=12.8,petit=.35)
-        return dict(cam=(1.12,-8.2,9.6),to=(1.02,-3.62,4.75),lens=36,focus=6.8,petit=.3,roulis=.05)
+        return dict(cam=(1.0,-8.2,9.6),to=(.90,-3.62,4.75),lens=36,focus=6.8,petit=.3,roulis=.05)
     if p in('F','Z'):
         monde(); montre(KV,True); montre(HG,True); P=debout(1.75,.2,yaw=-.10,chest=(-.03,-.02,0),head=(-.04,-.03,-.05),face=dict(MACHE,gx=-.1 if p=='F' else 0.,gz=0.),); KV.pose(attrape(KV,P)); C=bouche_chip(KV,(.46,-1.26,-1.02),(.35,.2,.3)); R=MP.oriente((-.72,.15,.65),(-.35,.90,-.20)); P['mainr']='sachet'; bras(KV,P,'r',C+A(.15,-.02,-.06)-R@(A(.03,-.285,-.79)*K_(KV)),R,dehors=(1,.3,-.7)); tient_paquet(KV,P,(.30,-1.72,6.68),(.40,-.20,-1),(.05,1,-.20),(-1,.5,-.12),(0,.24,.05))
         Q=debout(-1.75,1.1,yaw=.30,chest=(-.04,.04,.05),head=(-.03,.05,.12),face=dict(HG.expr('surprise'),gx=.75,gz=-.15)); sur_tete(HG,Q,'l',(-.52,-.52,.68),(.38,.30,.88),(-1,-.45,-.45),.0); sur_tete(HG,Q,'r',(.52,-.52,.68),(-.38,.30,.88),(.8,-.6,-.40),.0); HG.pose(attrape(HG,Q))

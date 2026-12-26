@@ -63,7 +63,7 @@ def feuille(k):
     P=P[:max(2,int(len(P)*k))]; e.line(P,fill='#35b558',width=34,joint='curve'); e.line([(a+12,b) for a,b in P],fill='#2aa24c',width=9,joint='curve'); im=G; d=ImageDraw.Draw(im); L='#1f2937'; w=9
     d.rectangle((x0,y0,x1,y1),outline=L,width=w); d.line((750,y0,750,y1),fill=L,width=w); d.ellipse((750-135,570-135,750+135,570+135),outline=L,width=w); d.ellipse((738,558,762,582),fill=L); d.rectangle((x0,400,x0+200,740),outline=L,width=w); d.rectangle((x1-200,400,x1,740),outline=L,width=w)
     d.ellipse((40,24,150,134),fill='#facc15',outline='#d97706',width=6); [d.line((95+72*math.cos(a),79+72*math.sin(a),95+98*math.cos(a),79+98*math.sin(a)),fill='#d97706',width=8) for a in np.linspace(0,2*np.pi,11)[:-1]]
-    d.text((800,84),'MON CITY',font=FM(120),fill='#e11d48',anchor='mm')
+    d.text((655,86),'MON CITY',font=FM(106),fill='#e11d48',anchor='mm')
     for x,y,c in((430,440,'#ef4444'),(980,700,'#3b82f6'),(1090,380,'#3b82f6'),(560,800,'#ef4444')):                     # bonshommes bâtons
         d.ellipse((x-24,y-72,x+24,y-24),fill='#fcd9b6',outline=L,width=6); d.line((x,y-24,x,y+44),fill=c,width=16); d.line((x-36,y+2,x+36,y-14),fill=c,width=10); d.line((x,y+42,x-26,y+92),fill=L,width=9); d.line((x,y+42,x+30,y+88),fill=L,width=9)
     d.ellipse((800,610,838,648),fill='#ffffff',outline=L,width=7); return np.array(im)
