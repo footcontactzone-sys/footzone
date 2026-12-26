@@ -24,7 +24,7 @@ Lancement 1 à 3, tuto 3 étapes, Les galères du city ép. 1 à 14, Blindé 1 �
 | 24/12 13 h | Réveillon en 3D | `footzone-reveillon-3d-24-12-v2.mp4` + `footzone-reveillon-3d-couverture-v2.jpg` | v2 publiée le 24/12 à 13 h sur Instagram (18104411999664762) et Facebook (post 1344265285446576_122123885265541477) ; TikTok : Kilyan |
 | 25/12 13 h | La bûche en 3D | v4 : `footzone-buche-3d-25-12-v4.mp4` + `footzone-buche-3d-couverture-v4.jpg` | PUBLIÉE le 25/12 à 13 h, Instagram 17947979736381597, Facebook 1909565963421127 |
 | 26/12 9 h 30 | **Annonce du concours en 3D** | `footzone-concours-3d-26-12.mp4` + `footzone-concours-3d-couverture.jpg` | envoyée le 25/12, à valider avant 9 h 30 (secours : `footzone-concours-annonce-26-12-v2.mp4`, 2D) |
-| 26/12 13 h 30 | Carrousel du concours | `concours-v3/` | 1re image corrigée « jusqu'à 2 maillots », à valider |
+| 26/12 14 h 33 | Carrousel du concours | `concours-v5/` | avec les persos 3D, publié sur Instagram et Facebook |
 
 ## Où sont les outils de chaque style
 - 3D actuel : `../3d/` (persos, décors), `../humilie/` (montage complet d'une vidéo : image, son, sous-titres).
