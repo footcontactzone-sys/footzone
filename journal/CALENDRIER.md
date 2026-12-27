@@ -15,7 +15,8 @@ Vidéos, couvertures et textes : `../buche3d/LEGENDES.md`.
 > Concours gratuit, sans achat, règlement dans l'appli. Ni organisé ni parrainé par Instagram, Facebook ou TikTok.
 3. 14 h 30 : carrousel `media/concours-v5/concours-v5-1.jpg` à `-5.jpg` (commit 270e937390d1e7e142daf974df33d9647d32e651) : avec les persos 3D (demande de Kilyan, 26/12 à 13 h 25), « jusqu'à 2 maillots », valeur jusqu'à 85 € (PR 66). PUBLIÉ le 26/12 à 14 h 33 sur Instagram (17919857043568412) et Facebook (1344265285446576_122124355569541477) sur son « go ».
 
-## 27/12, 18 h : STMG (style mème)
+## 28/12, 13 h : STMG (style mème), reporté du 27/12 (empêchement de Kilyan)
+Pas publiée le 27/12. À poster AVANT 18 h : la vidéo montre « Match lun. 28 déc. · 18h00 ». Après, refaire les captures avec une autre date (`../stmg3d/app.js` et `chat.js`). Attendre son « go ».
 Script, classe et captures de l'appli VALIDÉS le 26/12 à 10 h 28, voix = prise 1 (`../voix/stmg-3d.mp3`). Images corrigées VALIDÉES le 26/12 à 13 h 06. Vidéo montée et envoyée le 26/12 : à valider, puis attendre son « go » pour publier. Textes : `../stmg3d/LEGENDES.md`. Tout est dans `../stmg3d/SCRIPT.md`.
 
 ## 29/12, 18 h (idée) : Blindé en 3D + vraie vie
