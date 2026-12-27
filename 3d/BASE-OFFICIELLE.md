@@ -266,11 +266,17 @@ Planches finales : `persos/groupe5/recruteur.jpg`, `daronne.jpg`, `petit_frere.j
 - **Peau** : `style_peau.chaude` enlève les ombres violettes sur la peau, après le style.
 - `objets/telephone.py` : `main_fine` existe mais les doigts font encore « orteils » de près : ne pas l'utiliser en gros plan.
 
-## 26/12 : vidéo « Le faux recruteur », 3 images corrigées (EN ATTENTE de l'accord de Kilyan, pas d'image finale avant)
-- Images : `scenes/images/recruteur1_{bus,main,carnet}_brouillon.jpg`, zooms : `…_zooms.jpg` (outil `scenes/zooms.py`). Il aime les scènes, le bus et les décors.
+## 27/12 : vidéo « Le faux recruteur », 3 images FINALES (validées par Kilyan)
+- Images : `scenes/images/recruteur1_{bus,main,carnet}.jpg`, zooms : `…_zooms.jpg` (outil `scenes/zooms.py`). Il aime les scènes, le bus et les décors.
 - **Manches de veste** : `tenues5.manches_veste`, une seule surface souple de l'épaule au poignet, trois plis au coude, ourlet et poignet de chemise fermés. Cause de l'ancienne cassure : `costume` écrasait aussi le bas des manches.
 - **Mains** : `mains_poses.py`, deux positions en plus : `tendue` (serrer la main) et `porte` (carnet posé sur la paume). Stylo : `ecrit` + `objet_feutre`, la pointe est calée sur la page (`recruteur1.ecrit`).
 - **Ombre de la veste** : `infos['ombre_douce']` dans `encrage.py` et `veste_egale` dans la scène : petite, fondue, sans bord droit. Contour du bras redessiné quand il passe devant la veste.
 - **Traits du visage** : `sans_traits` (sourcils, bouc, cou).
 - **Bras plus épais** pour ces images seulement : `GROS` dans `scenes/recruteur1.py` (petit frère, Enzo). Leurs fiches ne changent pas.
 - Persos du fond calculés avec `loupe.py`.
+
+Versions finales du 27/12 : `scenes/images/recruteur1_bus.jpg`, `recruteur1_main.jpg`, `recruteur1_carnet.jpg` (1080×1920).
+- Calcul final : `python3 scenes/recruteur1.py bus|main|carnet SORTIE.jpg .5 10` (tout en double puis réduit : bords lisses). Ajouter `garde` pour refaire seulement le style.
+- Moustache et bouc du recruteur dans une scène : `poils_nets` les redessine à l'encre, fins et nets (jamais les poils bruts, qui font des taches de loin).
+- Stylo : carnet dans la main proche de la caméra, stylo dans l'autre, pour voir le pouce et les doigts qui le pincent (`ecrit`).
+- En double, les traits intérieurs (doigts, cravate, col) sont cherchés à la taille normale (`double`), sinon ils disparaissent.
