@@ -23,7 +23,7 @@ if MODE_S=='style':
     from outils import halo; import city
     PART=[int(v) for v in ARG_S[2].split('/')] if len(ARG_S)>2 else [0,1]; LS=int(os.environ.get('PETIT',1080)); HS=LS*16//9; BASES={}; import OpenEXR; VRAI=OpenEXR.File; COUR=[None]; OpenEXR.File=lambda q,*a:COUR[0] if q=='x' else VRAI(q,*a)
     while True:
-        L=[f[:-4] for f in sorted(os.listdir(DOS_S)) if f.endswith('.npz') and not os.path.exists(DOS_S+'/'+f[:-4]+'.jpg')]; L=[n for n in L if int(n.split('_')[-1])%PART[1]==PART[0]]
+        L=[f[:-4] for f in sorted(os.listdir(DOS_S)) if f.endswith('.npz') and f[0]!='_' and not os.path.exists(DOS_S+'/'+f[:-4]+'.jpg')]; L=[n for n in L if int(n.split('_')[-1])%PART[1]==PART[0]]
         if not L:
             if os.path.exists(DOS_S+'/FINI'): break
             _t.sleep(1); continue
@@ -49,7 +49,7 @@ if MODE_S=='style':
             for h in cc['halos']: im=halo(st,im,P0,cc,LS,HS,*h)
         if 'recruteur' in ids:
             import recruteur1 as R1_; P0=st.load(T); im=R1_.poils_nets(np.clip(im,0,1).astype(np.float32),P0,LS,HS,cc,cc['HD']['recruteur'],ids['recruteur'])
-        im=np.clip(im,0,1).astype(np.float32); cv2.imwrite(FIC_S(n,'tmp.jpg'),np.uint8(im*255+.5)[...,::-1],[1,95]); os.rename(FIC_S(n,'tmp.jpg'),FIC_S(n,'jpg')); print('STYLE',n,round(_t.time()-t,1),flush=True)
+        im=np.clip(im,0,1).astype(np.float32); cv2.imwrite(FIC_S(n,'tmp.jpg'),np.uint8(im*255+.5)[...,::-1],[1,95]); os.rename(FIC_S(n,'tmp.jpg'),FIC_S(n,'jpg')); (None if os.environ.get('GARDE') else os.remove(FIC_S(n,'npz'))); print('STYLE',n,round(_t.time()-t,1),flush=True)
     sys.exit()
 import recruteur1 as R1; from recruteur1 import *; import voir3 as V3; from voir3 import *; import garcons as GA,expressions,importlib,commun5,encrage,verif_croise as VC,math; from env import texmat,quad,boxo; from vieux import tube; import bpy; from mathutils import Matrix,Vector; from PIL import Image,ImageDraw,ImageFont; import cv2
 A=lambda *a:np.array(a,float); t0=_t.time(); s=scene(8); CITY=MODE_S=='city'; EX=expressions.E; DEC=[]

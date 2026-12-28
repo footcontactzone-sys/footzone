@@ -9,8 +9,8 @@ def descend(T1=1.75):
     """il descend du bus : un pied sur la marche, un pied sur le trottoir, puis l'autre"""
     import bus as BU; p=P_('recruteur'); sol,tr_=BU.SOL,BU.TR; y=.42; k=K_(p)
     x0=7.15; lx=tj(x0,(.0,T1,x0+.55)); ly=tj(21.15,(.0,.85,18.95),(.80,T1+.1,17.35)); lz=tj(sol,(.18,.88,tr_)); loc=(lx,ly,lz)
-    duck=tj(.62,(.55,1.25,0.)); P=dict(hip=(0,-.05,tj(-.55,(.25,.70,-.22),(.70,1.15,-.34),(1.15,T1+.25,-.05))),hipr=(.04+.10*duck,.03,0),chest=(-.02+.42*duck,-.03,.05),head=(-.04-.12*duck,.04,.10))
-    P=pieds_(p,P,loc,y,((6.72,21.35,sol,.20),(.86,T1,(7.15,17.95,tr_,.18),.75)),((7.65,20.95,sol,.52),(.05,.78,(8.05,17.50,tr_,.55),.55)))
+    duck=tj(.62,(.55,1.25,0.)); P=dict(hip=(0,-.05,tj(-.14,(.25,.70,-.16),(.70,1.15,-.24),(1.15,T1+.25,-.05))),hipr=(.04+.10*duck,.03,0),chest=(-.02+.42*duck,-.03,.05),head=(-.04-.12*duck,.04,.10))
+    P=pieds_(p,P,loc,y,((6.72,21.35,sol,.20),(.86,T1,(7.15,17.95,tr_,.18),.40)),((7.65,20.95,sol,.52),(.05,.78,(8.05,17.50,tr_,.55),.12)))
     return p,P,loc
 def b_bus():
     """0 à 4,2 s : il descend du bus, s'arrête, tire sur sa cravate"""

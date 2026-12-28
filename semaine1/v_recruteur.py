@@ -46,13 +46,13 @@ VH=voile(330,560,.86)
 def baisse(f,d):
     """descend l'image de d pixels : l'enseigne se lit sous le texte"""
     return cv2.warpAffine(f,np.float32([[1,0,0],[0,1,d]]),(W,H),borderMode=cv2.BORDER_REPLICATE)
-CDP=(420,900,1.10)
+CDP=(540,960,1.)
 def image2(t):
     L=lambda a,b:min(1.,max(0.,(t-a)/(b-a)))
     if t<TW: f=pv(an('b_bus',t),VN)
     elif t<TB: f=pv(baisse(tf(an('b_bus',9.),1.02+.08*ez((t-TW)/.12),560,300,*sec(t,TW,18,.28)),190),VH)
     elif t<TC: f=pv(an('b_cherche',t-TB),VN)
-    elif t<TS: f=pv(an('r_cost',t-TC),VN)
+    elif t<TS: f=pv(tf(an('r_cost',t-TC),1.2,560,1750),VN)
     elif t<TS2: f=pv(an('r_snack',t-TS),VN)
     elif t<TP: f=pv(baisse(tf(an('r_snack',t-TS),1.02+.10*ez((t-TS2-.35)/.12),560,240,*sec(t,TS2+.35,20,.28)),380*ez((t-TS2-.35)/.10)),VH)
     elif t<TN: f=pv(an('r_misere',t-TP),VN); f=flash(f,t,TP2+.02,.5,.14)

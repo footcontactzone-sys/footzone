@@ -88,8 +88,8 @@ def r_laisse():
     met3('petit_frere',P,['DEFI'],0.,0.,L=('hanche',),R=('hanche',(.05,.42,_b('coucou',h=(.55,-1.45,.05),x=(-.5,-.4,-.6),d=(-.55,-.60,.45)),(1.1,-1.2,-1.0)),(.52,.95,'paume',(1.0,-1.35,-.2))),clins=(.45,)); lum(0,0,6); return dict(cam=(.4,-17.,6.4),to=(.35,0.,6.3),lens=36,trait=.40,bouge=['petit_frere'])
 def r_fin2():
     """25 à 29,3 s : « celui qui attend encore l'appel du Real » : le recruteur tend l'oreille, le petit frère se moque"""
-    enseigne(0); Y=.42; P=dict(yaw=Y,hip=(0,-.05,-.05),hipr=(.02,.03,0),chest=tj((.02,-.02,-.10),(.10,.7,(.05,-.02,.05)),(1.25,1.75,(.08,.10,.16))),head=tj((-.02,.02,-.42),(.10,.65,(.06,.06,.16)),(1.25,1.75,(.02,.24,.02))),footl=(-.55,.25,0,0,-.26),footr=(.52,-.45,0,0,.20)); ref=dict(P,loc=(-2.15,1.4,0.),chest=(.05,-.02,.05),head=(0,0,0))
-    met3('recruteur',P,[LOUCHE(),(1.35,1.65,'surprise')],-2.15,1.4,L=lambda p,P:(solve(p,ref,'l','carnet2',carnet_l((-1.15,-1.25,6.25))),),R=lambda p,P:(solve(p,ref,'r','cravate',cravate_r),(1.05,1.60,'oreille',(.65,-1.35,-.4))))
+    enseigne(0); Y=.42; P=dict(yaw=Y,hip=(0,-.05,-.05),hipr=(.02,.03,0),chest=tj((.02,-.02,-.10),(.10,.7,(.05,-.02,.05)),(1.25,1.75,(.06,.08,.10))),head=tj((-.02,.02,-.42),(.10,.65,(.06,.06,.16)),(1.20,1.70,(.02,.20,-.74))),footl=(-.55,.25,0,0,-.26),footr=(.52,-.45,0,0,.20)); ref=dict(P,loc=(-2.15,1.4,0.),chest=(.05,-.02,.05),head=(0,0,0))
+    met3('recruteur',P,[LOUCHE()],-2.15,1.4,L=lambda p,P:(solve(p,ref,'l','carnet2',carnet_l((-1.15,-1.25,6.25))),),R=lambda p,P:(solve(p,ref,'r','cravate',cravate_r),(1.05,1.60,'oreille',(.65,-1.35,-.4))))
     S=Mpf.SITU; Q=dict(S,yaw=-.12); h,c=S['head'],S['chest']; Q['head']=tj((h[0]+.14,h[1],h[2]+.30),(.15,.70,(h[0]-.06,h[1]+.05,h[2])),(1.55,1.90,(h[0]-.20,h[1]-.12,h[2]+.05)),(2.05,2.5,(h[0]+.02,h[1]+.05,h[2]-.02))); r=.05*vit_(1.65,2.6,4.); Q['chest']=(c[0]-.03+r,c[1],c[2]); Q['epaules']=abs(r)*1.5; met2('petit_frere',Q,['DEFI',(1.45,1.75,R1.RI)],2.35,-.6,clins=(.95,3.2),ph=.4); y=-.12; k=PP['petit_frere'].k; b=tourne_(y,.52*k,-1.22*k,0); ballon(2.35+b[0],-.6+b[1])
     lum(0,0,7); return dict(cam=(.2,-24.,8.4),to=(.2,0.,7.3),lens=33,trait=.34,bouge=['recruteur','petit_frere'])
 # ------------------------------------------------------------------ « La daronne »
@@ -106,7 +106,7 @@ def solo(c,T0,n,C=(0.,22.-31.)):
 def n_joue():
     """2,7 à 4,6 s : il joue encore, tout seul, à fond"""
     enseigne(0); a,ba,cl=solo('nassim',13.,49); t=13.+T_*12; pose_joueur('nassim',a,t,cl,R1.RI if t<17 or t>26 else None); s.E.ball.matrix_world=ba.mat(float(min(cl,key=lambda v:abs(v-t)))); G['ballon']=VC.boule(np.array(s.E.ball.matrix_world)[:3,3],.64)
-    lum(0,-8,7); return dict(cam=(-23.5,-25.5,3.6),to=(-1.2,-9.6,6.6),lens=33,trait=.38,bouge=['nassim','ballon'])
+    lum(0,-8,7); return dict(cam=(-23.5,-25.5,3.6),to=(-.5,-10.8,6.4),lens=29.5,trait=.38,bouge=['nassim','ballon'])
 def n_stop():
     """4,6 à 6,9 s : il regarde son poignet (pas de montre), se fige, puis « j'y peux rien »"""
     enseigne(0); Q=dict(yaw=.10,hip=(0,0,-.05),chest=tj((.02,0,.05),(.0,.4,(.10,.0,-.08)),(1.15,1.55,(-.06,.0,.03))),head=tj((-.02,.0,.05),(.05,.45,(.28,.05,-.30)),(.85,1.10,(-.06,.0,.02)),(1.9,2.2,(-.02,.14,.05))),epaules=tj(0.,(1.15,1.5,.22),(1.9,2.3,.04)),**TOF)
@@ -130,7 +130,7 @@ def n_trouve():
 def n_fin():
     """24,9 à 29,3 s : la daronne fait non du doigt ; derrière, Nassim se cache les yeux"""
     enseigne(0); C=Mdr.CORPS; h=C['head']; w=bat(.35,2.0,1.9); Q=dict(C,yaw=-.06,head=tj((h[0],h[1],h[2]),(.30,.60,(h[0]+.03,h[1]+.05,h[2]+.12)))); Q['head']=(Q['head'][0],Q['head'][1]+.03*w,Q['head'][2]+.10*w)
-    def prep(p,P): PC_[0]=p; return bras_(P,'r',dict(h=C['handr'],e=C['elbr'],d=C['handdr'],x=C['handxr'],m='demi'),(.0,.40,dict(h=(.62+.10*w,-1.45,.25),e=(1.,.4,-.8),d=(.02+.42*w,-.25,1),x=(-.1,-1,0),m='ouverte')),(2.1,2.55,dict(h=C['handr'],e=C['elbr'],d=C['handdr'],x=C['handxr'],m='demi')))
+    def prep(p,P): PC_[0]=p; return bras_(P,'r',dict(h=C['handr'],e=C['elbr'],d=C['handdr'],x=C['handxr'],m='demi'),(.0,.40,dict(h=(.62+.12*w,-1.45,.05),e=(1.,.4,-.8),d=(-.05+.45*w,-.30,.95),x=C['handxr'],m='demi')),(2.1,2.55,dict(h=C['handr'],e=C['elbr'],d=C['handdr'],x=C['handxr'],m='demi')))
     met2('daronne',Q,'JUGE',-1.35,-2.6,prep=prep,clins=(1.15,3.1)); met_b('nassim',dict(DEB,yaw=-.25,chest=tj((-.05,.02,0),(.55,.95,(.06,.02,.0))),head=tj((.0,.06,-.10),(.55,.95,(.22,.06,-.05)),(2.2,2.7,(.0,.10,-.12)))),STR,3.0,6.0,L=('bas',(.50,.95,_b('front',h=(-.36,-1.30,1.45),x=(0,1,-.2)),(.95,-1.4,-.6)),(2.15,2.65,'paume')),ph=.3)
     lum(-1,-3,7); return dict(cam=(.0,-21.5,8.4),to=(.10,0.,7.4),lens=33,trait=.36,bouge=['daronne','nassim','ballon'])
 # ------------------------------------------------------------------ « Le daron »
