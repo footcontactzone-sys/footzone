@@ -22,7 +22,7 @@ def cases(f,t):
     return f
 PR=(('vingt-quatre',1.,540),('vingt-cinq',1.12,600),('vingt-six',1.26,560))
 def image2(t):
-    if t<TC: f=pv(tf(an('k_dit',t+3.10-T27-.02 if t>T27-.55 else min(t,2.95)),1.+.05*ez((t-T27)/.12),540,1000,*sec(t,T27,12,.22)),VN)
+    if t<TC: f=pv(tf(an('k_dit',float(np.interp(t,[0,1.2,T27-.02,T27+2.4],[0,1.2,3.08,5.50]))),1.+.05*ez((t-T27)/.12),540,1000,*sec(t,T27,12,.22)),VN)
     elif t<A1: f=pv(an('k_piege',t-TC),VN)
     elif t<TS:
         i=0 if t<A2 else 1 if t<A3 else 2; b=V(PR[i][0])-.04; u=t-b          # la même promesse, trois ans de suite : le même poing levé

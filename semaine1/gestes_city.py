@@ -93,6 +93,7 @@ def r_fin2():
     S=Mpf.SITU; Q=dict(S,yaw=-.12); h,c=S['head'],S['chest']; Q['head']=tj((h[0]+.14,h[1],h[2]+.30),(.15,.70,(h[0]-.06,h[1]+.05,h[2])),(1.55,1.90,(h[0]-.20,h[1]-.12,h[2]+.05)),(2.05,2.5,(h[0]+.02,h[1]+.05,h[2]-.02))); r=.05*vit_(1.65,2.6,4.); Q['chest']=(c[0]-.03+r,c[1],c[2]); Q['epaules']=abs(r)*1.5; met2('petit_frere',Q,['DEFI',(1.45,1.75,R1.RI)],2.35,-.6,clins=(.95,3.2),ph=.4); y=-.12; k=PP['petit_frere'].k; b=tourne_(y,.52*k,-1.22*k,0); ballon(2.35+b[0],-.6+b[1])
     lum(0,0,7); return dict(cam=(.2,-24.,8.4),to=(.2,0.,7.3),lens=33,trait=.34,bouge=['recruteur','petit_frere'])
 # ------------------------------------------------------------------ « La daronne »
+COLERE=dict(bi=-.115,bo=.045,ba=-.45,lu=.12,ll=.22,fur=1.,nas=.5,mw=.215,mo=.15,ol=1.15,teeth=1,jaw=.26,cl=-.035,cr=-.035)
 TOF=dict(footl=(-.55,.05,0,0,-.24),footr=(.56,-.10,0,0,.26))
 def solo(c,T0,n,C=(0.,22.-31.)):
     """la même course avec passement et crochet, sans adversaire"""
@@ -124,7 +125,7 @@ def n_trouve():
     enseigne(0); p=P_('daronne'); S=Mdr.SITU; x=tj(-5.6,(.0,.52,-2.55)); y0=-1.0; ya=.80; f=[ici(p,q,y0,ya,g) for q in(-6.3,-4.4,-2.55) for g in(S['footl'],S['footr'])]; tr_f=lambda v:(*tr(*v[:3]),v[3]+TR[2]); Q=dict(S,yaw=ya); Q=pieds_(p,Q,(x,y0,0.),ya,(f[0],(.0,.22,f[2]),(.30,.52,f[4],.35)),(f[1],(.14,.40,f[5]))); Q['chest']=tj((-.05,.0,.05),(.30,.60,S['chest'])); k=.05*bat(.55,1.2,3.2)
     def prep(p,P):
         PC_[0]=p; sd=1; h=S['handr']; P=bras_(P,'r',_b(dict(h=(.62,-1.25,.35),e=(1.,.3,-.6),d=(-.1,-.6,.8),x=(-.75,.10,-.65),m='ouverte')),(.28,.56,dict(h=(h[0],h[1],h[2]+3.*k),e=S['elbr'],d=S['handdr'],x=S['handxr'],m='ouverte'))); return P
-    met2('daronne',Q,[R1.CRI],x,y0,prep=prep)
+    met2('daronne',Q,[COLERE],x,y0,prep=prep)
     N=dict(DEB,yaw=-.45,hip=(0,tj(0.,(.40,.75,.18)),-.05),chest=tj((-.03,.0,-.10),(.40,.72,(-.24,.0,.04))),head=tj((-.02,.0,-.30),(.40,.72,(.02,.05,-.18)))); met_b('nassim',N,['surprise',(.45,.70,STR)],2.6,.6,L=('bas',(.38,.70,_b('coucou',h=(.70,-1.45,-.05)))))
     lum(0,0,7); return dict(cam=(-.1,-24.5,8.6),to=(.0,0.,7.4),lens=33,trait=.34,bouge=['daronne','nassim','ballon'])
 def n_fin():
@@ -134,15 +135,15 @@ def n_fin():
     met2('daronne',Q,'JUGE',-1.35,-2.6,prep=prep,clins=(1.15,3.1)); met_b('nassim',dict(DEB,yaw=-.25,chest=tj((-.05,.02,0),(.55,.95,(.06,.02,.0))),head=tj((.0,.06,-.10),(.55,.95,(.22,.06,-.05)),(2.2,2.7,(.0,.10,-.12)))),STR,3.0,6.0,L=('bas',(.50,.95,_b('front',h=(-.36,-1.30,1.45),x=(0,1,-.2)),(.95,-1.4,-.6)),(2.15,2.65,'paume')),ph=.3)
     lum(-1,-3,7); return dict(cam=(.0,-21.5,8.4),to=(.10,0.,7.4),lens=33,trait=.36,bouge=['daronne','nassim','ballon'])
 # ------------------------------------------------------------------ « Le daron »
-DBAS=dict(h=(.72,-.10,-2.85),e=(.8,.8,-.1),d=(.05,-.10,-1),x=(-.9,.30,0),m='relax'); DDOS=dict(h=(.90,.34,-1.98),e=(1,.45,0),d=(-.7,.35,-.45),x=(-.3,-.6,.3),m='poing'); DPI=dict(footl=(-.55,.10,0,0,-.28),footr=(.58,-.20,0,0,.20))
+DBAS=dict(h=(.72,-.10,-2.85),e=(.8,.8,-.1),d=(.05,-.10,-1),x=(-.9,.30,0),m='relax'); DDOS=dict(h=(.90,.34,-1.98),e=(1,.45,0),d=(-.7,.35,-.45),x=(-.3,-.6,.3),m='poing'); DH=dict(h=(1.02,-.12,-1.92),e=(1,.5,-.1),d=(-.75,-.25,-.45),x=(-.2,-.9,.3),m='poing'); DPI=dict(footl=(-.55,.10,0,0,-.28),footr=(.58,-.20,0,0,.20))
 def e_vante():
     """0 à 3,7 s : « à mon époque » (il montre le passé derrière lui), « j'ai failli signer pro » (il signe dans l'air)"""
     enseigne(0); sg=bat(2.35,3.45,2.6); P=dict(yaw=-.10,hip=(0,.05,-.05),hipr=(.04,0,.03),chest=tj((-.02,-.03,.0),(.55,1.0,(-.12,.0,-.12)),(1.55,2.0,(-.08,.0,.06)),(2.2,2.6,(.02,.0,.10))),head=tj((.0,.03,-.05),(.55,1.0,(-.14,.06,-.28)),(1.55,2.0,(-.10,.0,.12)),(2.2,2.6,(.06,.02,.16)),(3.3,3.65,(-.10,-.04,.0))),**DPI)
-    met3('daron',P,['content'],.2,0.,L=(DDOS,),R=(DBAS,(.05,.42,_b('montre',h=(.95,-1.75,-.75),d=(-.1,-.9,.4))),(.62,1.05,dict(h=(1.35,.25,.95),e=(1.,.6,-.4),d=(.35,.55,.75),x=(-.4,.6,-.3),m='ouverte'),(1.7,-.9,.1)),(1.6,2.05,dict(h=(-.35,-1.25,-.85),e=(1.,.45,-.6),d=(-1,.05,.35),x=(-.05,1,.1),m='tendue'),(1.35,-1.4,-.2)),(2.15,2.45,dict(h=(.45+.42*sg,-1.95,-.30+.13*math.sin(T_*21)*min(1,abs(sg)*2)),e=(.9,.4,-.7),d=(-.25,-.9,.25),x=(-.55,-.1,-.8),m='poing'))),clins=(1.3,3.2)); lum(0,0,7); return dict(cam=(.35,-19.,8.4),to=(.35,0.,7.9),lens=34,trait=.40,bouge=['daron'])
+    met3('daron',P,['content'],.2,0.,L=(DDOS,),R=(DBAS,(.05,.42,_b('montre',h=(.95,-1.75,-.75),d=(-.1,-.9,.4))),(.62,1.05,dict(h=(1.35,.25,.95),e=(1.,.6,-.4),d=(.35,.55,.75),x=(-.4,.6,-.3),m='ouverte'),(1.7,-.9,.1)),(1.6,2.05,dict(h=(-.35,-1.48,-.85),e=(1.,.45,-.6),d=(-1,.05,.35),x=(-.05,1,.1),m='tendue'),(1.35,-1.4,-.2)),(2.15,2.45,dict(h=(.45+.42*sg,-1.95,-.30+.13*math.sin(T_*21)*min(1,abs(sg)*2)),e=(.9,.4,-.7),d=(-.25,-.9,.25),x=(-.55,-.1,-.8),m='poing'))),clins=(1.3,3.2)); lum(0,0,7); return dict(cam=(.35,-19.,8.4),to=(.35,0.,7.9),lens=34,trait=.40,bouge=['daron'])
 def e_sur():
     """3,7 à 5,2 s : « alors tu l'as mis sur Footzone » : il gonfle le torse, il hoche la tête, sûr de lui"""
     enseigne(0); P=dict(yaw=.12,hip=(0,.05,-.05),chest=tj((.0,.0,.0),(.0,.45,(-.14,.0,.05))),head=tj((-.02,.0,.0),(.0,.40,(-.12,.03,.05))),epaules=tj(0.,(.0,.40,.14),(.6,1.0,.0)),**DPI); P['head']=(P['head'][0]+.08*bat(.42,1.45,1.7),P['head'][1],P['head'][2])
-    met3('daron',P,['content'],.2,0.,L=(DBAS,(.0,.45,'hanche')),R=(DBAS,(.05,.50,'hanche')),clins=(.55,)); lum(0,0,7); return dict(cam=(.3,-15.5,8.8),to=(.3,0.,9.0),lens=34,trait=.44,petit=.15,bouge=['daron'])
+    met3('daron',P,['content'],.2,0.,L=(DBAS,(.0,.45,DH)),R=(DBAS,(.05,.50,DH)),clins=(.55,)); lum(0,0,7); return dict(cam=(.3,-15.5,8.8),to=(.3,0.,9.0),lens=34,trait=.44,petit=.15,bouge=['daron'])
 def e_genou():
     """11,5 à 12,2 s : il s'arrête net et attrape son genou ; puis 5,2 à 7 s (à partir de 0,8 s) : plié en deux, il souffle comme un bœuf"""
     enseigne(0); C=Mda.CORPS; u=doux((T_-.05)/.42); so=math.sin(2*math.pi*(T_-.6)/.62)*min(1.,max(0.,(T_-.55)/.3)); mi=lambda a,b:tuple(np.array(a,float)*(1-u)+np.array(b,float)*u); P=dict(C,yaw=.10,hip=mi((0,0,-.05),C['hip']),hipr=mi((0,0,0),C['hipr']),chest=mi((-.05,0,0),C['chest']),head=mi((.0,.0,.05),C['head'])); P['chest']=(P['chest'][0]-.055*so,P['chest'][1],P['chest'][2]); P['head']=(P['head'][0]+.05*so,P['head'][1]+.02*so,P['head'][2]+tj(0.,(1.3,1.7,.22),(2.1,2.5,-.08))); P['epaules']=.07*so
@@ -158,7 +159,7 @@ def e_genou():
 def e_survet():
     """7 à 8,9 s : « il a sorti le survêt de 98 » : il fait le mannequin, un quart de tour à gauche, à droite, il tire sur son haut"""
     enseigne(0); p=P_('daron'); x,y=.2,0.; ya=tj(.05,(.10,.62,.62),(.95,1.55,-.42)); f=lambda a:[ici(p,x,y,a,DPI[k]) for k in('footl','footr')]; a0,a1,a2=f(.05),f(.62),f(-.42); P=pieds_(p,dict(hip=(0,.03,-.05)),(x,y,0.),ya,(a0[0],(.12,.42,a1[0],.30),(.98,1.28,a2[0],.30)),(a0[1],(.34,.64,a1[1],.30),(1.20,1.52,a2[1],.30))); P['chest']=tj((-.05,.0,.05),(.10,.60,(-.10,-.05,.12)),(.95,1.5,(-.10,.05,-.12))); P['head']=tj((-.04,.0,.0),(.10,.60,(-.10,.05,-.42)),(.95,1.5,(-.10,-.05,.40)))
-    met3('daron',P,['content'],x,y,L=('hanche',),R=('hanche',(.02,.30,_b('paume',h=(1.15,-.85,-1.55))),(.95,1.35,'hanche')),clins=(.80,)); lum(0,0,7); return dict(cam=(.1,-21.,8.2),to=(.1,0.,7.6),lens=33,trait=.38,bouge=['daron'])
+    met3('daron',P,['content'],x,y,L=(DH,),R=(DH,(.02,.30,_b('paume',h=(1.15,-.85,-1.55))),(.95,1.35,DH)),clins=(.80,)); lum(0,0,7); return dict(cam=(.1,-21.,8.2),to=(.1,0.,7.6),lens=33,trait=.38,bouge=['daron'])
 def e_echauf():
     """8,9 à 10,6 s : trente minutes d'échauffement : flexions du buste d'un côté, de l'autre"""
     enseigne(0); v=tj(-1.,(.10,.72,1.),(.95,1.57,-1.)); u=max(0.,v); w=max(0.,-v); up=dict(h=(.55,-.35,2.55),e=(1,.1,.6),d=(-.8,-.1,.55),x=(-.3,-1,-.3),m='ouverte'); hp=dict(h=(.62,-.62,-1.95),e=(1,.45,0),d=(-.7,.35,-.45),x=(-.3,-.6,.3),m='poing')
@@ -170,24 +171,25 @@ def coureur(c,al,n):
     return DR[k]
 def e_sprint():
     """10,6 à 11,5 s : premier sprint : il traverse l'image, à fond"""
-    enseigne(0); z=coureur('daron','sprint',1); t=.4+T_*12; q=dict(z.P(t)); q.pop('lag',None); l=np.array(q['loc'])-z.O; ca=-1.02; c_,s_=math.cos(ca),math.sin(ca); q['yaw']=q.get('yaw',0.)+ca; x,y=8.6+c_*l[0]-s_*l[1],4.6+s_*l[0]+c_*l[1]; met('daron',q,R1.EFF,x,y,l[2]); lum(0,0,7); return dict(cam=(.0,-24.,4.8),to=(-.2,0.,6.6),lens=33,trait=.36,bouge=['daron'])
+    enseigne(0); z=coureur('daron','sprint',1); t=.4+T_*12; q=dict(z.P(t)); q.pop('lag',None); l=np.array(q['loc'])-z.O; ca=-1.02; c_,s_=math.cos(ca),math.sin(ca); q['yaw']=q.get('yaw',0.)+ca; x,y=7.3+c_*l[0]-s_*l[1],4.3+s_*l[0]+c_*l[1]; met('daron',q,R1.EFF,x,y,l[2]); lum(0,0,7); return dict(cam=(.0,-24.,4.8),to=(-.2,0.,6.6),lens=33,trait=.36,bouge=['daron'])
 def e_pont():
     """12,2 à 15,1 s : le petit frère pousse le ballon entre les jambes du daron, le contourne et repart avec"""
-    enseigne(0); t=T_; bx=tj(-.6,(.30,1.75,-1.15)); by=float(np.interp(t,[0,.32,1.05,2.0,2.9],[-5.0,-4.4,.6,6.4,8.6])); lo=min(1.,max(0.,(t-1.05)/.35))
-    P=dict(yaw=-.10,hip=(0,.05,-.35),chest=tj((.20,.0,-.05),(.55,.95,(.55,.0,-.02)),(1.35,1.8,(.05,.05,.55))),head=tj((-.02,.05,.10),(.45,.85,(.34,.05,.02)),(1.35,1.8,(.0,.08,.75))),footl=(-1.02,.05,0,0,-.35),footr=(1.02,-.05,0,0,.35)); BO=dict(h=(1.35,-.75,-1.95),e=(.6,1,-.3),d=(.4,-.5,-.6),x=(-.6,-.4,.2),m='ouverte')
+    enseigne(0); t=T_; bx=tj(-.6,(.30,1.05,-1.05)); by=float(np.interp(t,[0,.30,1.02,1.75],[-5.6,-4.6,1.6,7.2]))
+    P=dict(yaw=-.10,hip=(0,.05,-.35),chest=tj((.20,.0,-.05),(.55,.95,(.55,.0,-.02)),(1.30,1.65,(.05,.05,.45)),(1.85,2.35,(.05,-.05,-.40))),head=tj((-.02,.05,.10),(.45,.85,(.34,.05,.02)),(1.30,1.65,(.0,.08,.65)),(1.85,2.35,(.05,-.05,-.55))),footl=(-1.02,.05,0,0,-.35),footr=(1.02,-.05,0,0,.35)); BO=dict(h=(1.35,-.75,-1.95),e=(.6,1,-.3),d=(.4,-.5,-.6),x=(-.6,-.4,.2),m='ouverte')
     met3('daron',P,[EX['concentration'],(.70,.95,'surprise')],-1.0,2.0,L=(BO,(.75,1.15,_b(BO,h=(1.75,-.75,-1.05)))),R=(BO,(.75,1.15,_b(BO,h=(1.75,-.55,-1.05)))))
     z=coureur('petit_frere','trot',1); th=.6+t*12; q=dict(z.P(th)); q.pop('lag',None); l=np.array(q['loc'])-z.O; d=-l[1]                                  # distance parcourue en trottinant
-    W=np.array([(-1.2,-9.5),(-.3,-7.4),(1.6,-4.6),(3.0,-1.2),(3.1,2.4),(2.2,5.8),(.6,8.6),(-1.2,11.),(-3.4,13.)]); S_l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(W,axis=0),axis=1))]; from scipy.interpolate import PchipInterpolator as PI_; fx,fy=PI_(S_l,W[:,0]),PI_(S_l,W[:,1]); u0=min(S_l[-1]-.3,1.4+d); x,y=float(fx(u0)),float(fy(u0)); dx,dy=float(fx(u0+.2)-fx(u0-.2)),float(fy(u0+.2)-fy(u0-.2)); cap=math.atan2(dx,-dy); q['yaw']=cap; met('petit_frere',q,R1.RI,x+0*l[0],y,l[2])
-    r=.64; ballon(bx,by,rot=(by/r,0.,.3)); lum(0,0,6); return dict(cam=(1.2,-25.,6.4),to=(.4,0.,6.9),lens=33,trait=.34,bouge=['daron','petit_frere','ballon'])
+    W=np.array([(-1.2,-9.5),(-.3,-7.4),(2.4,-4.6),(4.0,-.6),(4.1,3.4),(2.6,7.),(-1.,8.6),(-4.4,6.6),(-5.0,3.),(-4.4,-1.),(-2.9,-4.6),(-.8,-7.6),(1.6,-10.),(5.,-11.8),(10.,-13.)]); S_l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(W,axis=0),axis=1))]; from scipy.interpolate import PchipInterpolator as PI_; fx,fy=PI_(S_l,W[:,0]),PI_(S_l,W[:,1]); u0=min(S_l[-1]-.3,1.4+d); x,y=float(fx(u0)),float(fy(u0)); dx,dy=float(fx(u0+.2)-fx(u0-.2)),float(fy(u0+.2)-fy(u0-.2)); cap=math.atan2(dx,-dy); q['yaw']=cap; met('petit_frere',q,R1.RI,x+0*l[0],y,l[2])
+    if t>1.45: u_=min(S_l[-1]-.05,u0+2.0+.45*math.sin(t*9.4)); ux,uy=float(fx(u_)),float(fy(u_)); g_=doux((t-1.45)/.30); bx,by=bx+(ux-bx)*g_,by+(uy-by)*g_          # il le récupère derrière le daron et repart avec
+    r=.64; ballon(bx,by,rot=((by-.6*bx)/r,0.,.3)); lum(0,0,6); return dict(cam=(1.2,-25.,6.4),to=(.4,0.,6.9),lens=33,trait=.34,bouge=['daron','petit_frere','ballon'])
 def e_respect():
     """15,1 à 17,6 s : « respect, au moins il est venu » : le petit frère lui tend le poing, le daron tape dedans"""
     enseigne(0); so=math.sin(2*math.pi*T_/.7)*max(0.,1-T_/1.3); P=dict(yaw=.62,hip=(0,.05,-.12),chest=tj((.34,.0,.0),(.55,1.05,(.10,-.02,.06))),head=tj((.10,.0,.10),(.30,.75,(-.02,.0,.16)),(1.6,2.0,(-.08,.06,.10))),**DPI); P['chest']=(P['chest'][0]-.04*so,*P['chest'][1:]); po=lambda h:dict(h=h,e=(.8,.7,-.5),d=(-.15,-1,.10),x=(-.9,.1,-.1),m='poing')
-    met3('daron',P,[R1.SOUF,(.7,1.1,'content')],-2.0,.6,L=('hanche',),R=(DBAS,(.70,1.18,po((.35,-2.35,-1.45)),(.9,-1.2,-2.2)),(1.60,2.1,DBAS)))
-    y=-.75; Q=dict(DEB,yaw=y,chest=tj((.0,.0,.0),(.10,.55,(.06,.0,.05))),head=(-.12,.04,-.02)); met3('petit_frere',Q,['DEFI',(1.1,1.5,R1.RI)],2.15,-.35,L=('bas',(.12,.62,po((.35,-2.25,.10)),(.8,-1.3,-1.4)),(1.60,2.1,'bas')),R=('hanche',),clins=(.9,)); ballon(3.9,-.6); lum(0,0,7); return dict(cam=(.1,-22.,8.0),to=(.1,0.,7.5),lens=33,trait=.36,bouge=['daron','petit_frere'])
+    met3('daron',P,[R1.SOUF,(.7,1.1,'content')],-2.35,.6,L=(DH,),R=(DBAS,(.70,1.18,po((.35,-2.25,-1.45)),(.9,-1.2,-2.2)),(1.60,2.1,DBAS)))
+    y=-.75; Q=dict(DEB,yaw=y,chest=tj((.0,.0,.0),(.10,.55,(.06,.0,.05))),head=(-.12,.04,-.02)); met3('petit_frere',Q,['DEFI',(1.1,1.5,R1.RI)],2.45,-.35,L=('bas',(.12,.62,po((.35,-2.25,.10)),(.8,-1.3,-1.4)),(1.60,2.1,'bas')),R=('hanche',),clins=(.9,)); ballon(4.2,-.6); lum(0,0,7); return dict(cam=(-.2,-22.5,8.0),to=(-.2,0.,7.5),lens=33,trait=.36,bouge=['daron','petit_frere'])
 def e_fin():
     """23,3 à 28,2 s : « envoie ça à ton daron » : il nous montre le téléphone… « non, en fait, l'envoie pas » : grands gestes, non non non"""
     enseigne(0); w=bat(1.45,2.95,2.3); P=dict(yaw=.18,hip=(0,.05,-.08),chest=tj((.10,.0,.0),(1.20,1.5,(-.08,.0,-.04)),(3.0,3.4,(.0,.02,.0))),head=tj((.0,.02,.05),(.10,.5,(-.06,.05,-.05)),(3.0,3.4,(.0,.06,-.05))),**DPI); P['head']=(P['head'][0],P['head'][1],P['head'][2]+.18*w)
-    met3('daron',P,['content',(1.15,1.45,'AIE'),(3.1,3.5,'content')],-1.75,1.2,L=(DBAS,(1.18,1.55,_b('coucou',h=(.85-.55*w,-1.65,-.20))),(3.0,3.5,'hanche')),R=(DBAS,(.05,.50,_b('montre',h=(.45,-2.25,-.35),d=(.0,-1,.2))),(1.18,1.55,_b('coucou',h=(.85-.55*w,-1.70,-.05))),(3.0,3.5,DBAS)),clins=(.7,3.8))
+    met3('daron',P,['content',(1.15,1.45,'AIE'),(3.1,3.5,'content')],-1.75,1.2,L=(DBAS,(1.18,1.55,_b('coucou',h=(.85-.55*w,-1.65,-.20))),(3.0,3.5,DH)),R=(DBAS,(.05,.50,_b('montre',h=(.45,-2.25,-.35),d=(.0,-1,.2))),(1.18,1.55,_b('coucou',h=(.85-.55*w,-1.70,-.05))),(3.0,3.5,DBAS)),clins=(.7,3.8))
     S=Mpf.SITU; y=-.16; h,c=S['head'],S['chest']; r=.05*vit_(1.55,2.9,5.); Q=dict(S,yaw=y,head=tj((h[0],h[1],h[2]),(1.35,1.7,(h[0],h[1]+.10,h[2]-.55)),(3.0,3.4,h)),chest=(c[0]-.03+r,c[1],c[2]),epaules=abs(r)*1.4); met2('petit_frere',Q,['DEFI',(1.4,1.75,R1.RI)],2.35,-.8,clins=(.5,3.5),ph=.4); k=PP['petit_frere'].k; b=tourne_(y,.52*k,-1.22*k,0); ballon(2.35+b[0],-.8+b[1]); lum(0,0,7); return dict(cam=(.1,-23.,8.3),to=(.1,0.,7.2),lens=33,trait=.34,bouge=['daron','petit_frere'])
 # ------------------------------------------------------------------ « Le tribunal du city »
 def t_card():

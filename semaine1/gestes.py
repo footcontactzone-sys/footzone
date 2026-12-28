@@ -67,4 +67,4 @@ def ballon_bras(c,p,x,y,yaw):
 def met_b(c,P,ex,x,y,L=('bas',),**k):
     """perso, ballon sous le bras (à droite de l'image), l'autre bras animé"""
     def f(p,Q): PC_[0]=p; Q=dict(Q,**chemin.BRAS_BALLON2); Q=bras_(Q,'l',*L) if L else Q; p.P_=dict(Q); return Q
-    p=met2(c,P,ex,x,y,prep=f,**k); ballon_bras(c,p,x,y,P.get('yaw',0.)); return p
+    p=met2(c,P,ex,x,y,prep=f,**k); p.P_['face']=O[-1][3]; ballon_bras(c,p,x,y,P.get('yaw',0.)); return p

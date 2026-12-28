@@ -40,7 +40,7 @@ def dodo(f,t):
 ZZ=[Calque([([('Z',BL)],s_)],y,cx=x) for s_,x,y in((110,690,800),(150,770,760),(200,860,720))]
 def image2(t):
     if t<TH: f=pv(tf(an('n_porte',t),1.+.05*ez((t-T10)/.12),540,1050,*sec(t,T10,10,.2)),VN)
-    elif t<TS: f=pv(tf(an('n_joue',t-TH),1.02,540,1100,*sec(t,TW,14,.25)),VN); k=ez(lim(t,TH,TW+.05)); f=horloge(f,18.17+3.95*k,820,850,190,1.+.10*max(0,1-abs(t-TW)/.12))
+    elif t<TS: f=pv(tf(an('n_joue',t-TH),1.02,540,1100,*sec(t,TW,14,.25)),VN); k=ez(lim(t,TH,TW+.05)); q=1-ez((t-TW-.16)/.16); f=horloge(f,18.17+3.95*k,820,850,190,(1.+.10*max(0,1-abs(t-TW)/.12))*q) if q>.12 else f
     elif t<TR: f=pv(tf(an('n_stop',t-TS),1.+.06*ez((t-TP)/.14),540,900),VN)
     elif t<TD: f=pv(tf(im('m_plat'),1.+.08*ez((t-TF1)/.12)+.03*lim(t,TR,TD),540,1300,*sec(t,TF1,16,.25)),VN)
     elif t<TE: f=dodo(pv(an('n_ronfle',t-TD),VN),t)
@@ -54,7 +54,7 @@ def image2(t):
     elif t<TX2: f=pv(an('n_entend',t-TX),VN)
     elif t<TZ0: f=pv(tf(an('n_trouve',t-TX2),1.+.04*ez((t-TX2-.45)/.10),480,980,*sec(t,TX2+.45,26,.32)),VN); f=flash(f,t,TX2,.5,.14)
     elif t<TZ: f=pv(an('n_fin',t-TZ0),VN)
-    else: return finit(couverture(cadre(an('n_fin',t-TZ0),500,960,1.10),t,TZ,COUV),t,[])
+    else: return finit(couverture(an('n_fin',t-TZ0),t,TZ,COUV),t,[])
     return finit(f,t,ST)
 def son(sortie):
     B=Bande(FIN); p=B.pose; bo=B.boom; p(toc(.7),T10,-14); p(wh(),TH-.10,-18); [p(tic(),TH+.09*i,-19) for i in range(int((TW-TH)/.09))]; p(bo,TW,-10.5); p(wh(),TS-.08,-20); p(toc(.6),TF,-16); p(wh(),TR-.10,-20); p(tinte(3100,.6),TF1,-15); p(toc(),TF1,-13); p(ronfle(),TD1-.05,-11); p(wh(),TE-.10,-20); p(B.court(bo,1.2),TC,-9.5)
