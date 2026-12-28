@@ -1,5 +1,10 @@
-"""Vidéo 1, mardi 29/12 : « Le faux recruteur ». Voir moteur.py. Images : ../3d/scenes/images/recruteur1_*.jpg (validées) + rendus/r_fin.jpg (couverture)."""
-from moteur import *
+"""Vidéo 1, mardi 29/12 : « Le faux recruteur ». Voir moteur.py. Plans animés : anim/*.mp4 (gestes : gestes_bus.py, gestes_city.py)."""
+from moteur import *; from anime import Seq
+SQ={}
+def an(n,t):
+    """plan animé n, à la seconde t du plan"""
+    if n not in SQ: SQ.clear() if len(SQ)>1 else None; SQ[n]=Seq(n)
+    return SQ[n](t)
 V=Voix('recruteur'); T=V.total(); BUS,SNA,CAR,FINI='recruteur1_bus','recruteur1_main','recruteur1_carnet','r_fin'
 TW=V('wallah')-.02; TB=V('cherche')-.22; TB2=V('connaît')-.30; TBF=V('footzone')-.03; TC=V('costume')-.06; TC2=V('lunettes')-.05; TC3=V('nuit')-.45; TS=V('bureau')-.18; TS2=V('snack')-.12; TP=V('là')-.05; TP2=V('misère')-.10; TN=V('lui')-.18; TN2=V('carnet')-.10; TG=V('salade')-.10; TG2=V('tomate'); TG3=V('oignon'); TL=V('laisse')-.05; TA=V('sur')-.04; TM=V('chaque')-.04; TJ=V('joues'); TK=V('compte'); TCL=V('classement'); TE=V('envoie')-.05; TR=V('real')-.03; TZ=V('footzone',2)-.06; FIN=round((T+.62)*24)/24
 # --- la page du carnet : la liste des « joueurs repérés »
@@ -46,26 +51,22 @@ VH=voile(330,560,.86)
 def baisse(f,d):
     """descend l'image de d pixels : l'enseigne se lit sous le texte"""
     return cv2.warpAffine(f,np.float32([[1,0,0],[0,1,d]]),(W,H),borderMode=cv2.BORDER_REPLICATE)
+CDP=(420,900,1.10)
 def image2(t):
     L=lambda a,b:min(1.,max(0.,(t-a)/(b-a)))
-    if t<TW: f=pv(tf(im(BUS),1.+.05*L(0,TW),540,1050),VN)
-    elif t<TB: f=pv(baisse(tf(im(BUS),1.02+.08*ez((t-TW)/.12),560,300,*sec(t,TW,18,.28)),340),VH)
-    elif t<TB2: f=pv(cadre(BUS,520,760,1.55+.06*L(TB,TB2)),VN)
-    elif t<TC: f=pv(cadre(BUS,520,690,2.25+.10*L(TB2,TC)),VN)
-    elif t<TC2: f=pv(tf(im(SNA),1.02+.05*L(TC,TC2),420,1150),VN)
-    elif t<TC3: f=pv(cadre(SNA,420,640,2.5+.08*L(TC2,TC3)),VN)
-    elif t<TS: f=pv(tf(np.uint8(im(SNA)*.62),1.+.04*L(TC3,TS),540,960),VN)
-    elif t<TS2: f=pv(tf(im(SNA),1.04+.03*L(TS,TS2),700,820),VN)
-    elif t<TP: f=pv(baisse(tf(im(SNA),1.02+.10*ez((t-TS2)/.12),560,240,*sec(t,TS2,20,.28)),380),VH)
-    elif t<TP2: f=pv(cadre(CAR,690,1010,1.75+.06*L(TP,TP2)),VN)
-    elif t<TN: f=pv(cadre(CAR,720,880,1.42+.05*L(TP2,TN)),VN); f=flash(f,t,TP2+.02,.5,.14)
-    elif t<TN2: f=pv(tf(im(CAR),1.+.05*L(TN,TN2),260,1000),VN)
-    elif t<TG: f=pv(cadre(CAR,300,1080,2.1+.10*L(TN2,TG)),VN)
+    if t<TW: f=pv(an('b_bus',t),VN)
+    elif t<TB: f=pv(baisse(tf(an('b_bus',9.),1.02+.08*ez((t-TW)/.12),560,300,*sec(t,TW,18,.28)),190),VH)
+    elif t<TC: f=pv(an('b_cherche',t-TB),VN)
+    elif t<TS: f=pv(an('r_cost',t-TC),VN)
+    elif t<TS2: f=pv(an('r_snack',t-TS),VN)
+    elif t<TP: f=pv(baisse(tf(an('r_snack',t-TS),1.02+.10*ez((t-TS2-.35)/.12),560,240,*sec(t,TS2+.35,20,.28)),380*ez((t-TS2-.35)/.10)),VH)
+    elif t<TN: f=pv(an('r_misere',t-TP),VN); f=flash(f,t,TP2+.02,.5,.14)
+    elif t<TG: f=pv(an('r_note',t-TN),VN)
     elif t<TL: k=np.interp(t,[TG,TG+.42,TG2,TG2+.42,TG3,TG3+.42],[0,1,1,2,2,3]); f=pv(carnet(k,1.+.03*L(TG,TL),*sec(t,TG3+.40,14,.25)),VN)
-    elif t<TA: f=pv(cadre(FINI,790,900,2.0+.06*L(TL,TA)),VN)
+    elif t<TA: f=pv(an('r_laisse',t-TL),VN)
     elif t<TE: f=appli(t)
-    elif t<TZ: f=pv(tf(im(FINI),1.+.045*L(TE,TZ)+.05*ez((t-TR)/.12),540,1000,*sec(t,TR,16,.25)),VN)
-    else: return finit(couverture(cadre(FINI,400,900,1.12),t,TZ,COUV),t,[])
+    elif t<TZ: f=pv(tf(an('r_fin2',t-TE),1.+.05*ez((t-TR)/.12),540,1000,*sec(t,TR,16,.25)),VN)
+    else: return finit(couverture(cadre(an('r_fin2',t-TE),*CDP),t,TZ,COUV),t,[])
     return finit(f,t,ST)
 def son(sortie):
     B=Bande(FIN); p=B.pose; bo,sn=B.boom,B.snipe
