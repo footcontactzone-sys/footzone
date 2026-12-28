@@ -9,8 +9,8 @@ def appli(t):
         f=T1.frame('k_nouveau' if t<TR else 'k_repete'); T1.doigt(f,I['repete'],(t-TR+.24)/.32); T1.ligne(f,I['repete'],ez((t-TR)/.10)); T1.habille(f)
     else: f=T2.frame('x_kevin0' if t<TL else 'x_kevin1' if t<TN+.35 else 'x_kevin2'); BD_.pose(f); EXB_.pose(f)
     return monte_ecran(f,t-TB)
-TIT=haut(('« EN 2027, JE ME','',140),('','REMETS AU FOOT »',160),y=388,e=1.10)
-ST=[(0.,TC,TIT),(TC,TP,haut(('CETTE ANNÉE,','',150),y=400)),(TP,A1,haut(('ON LE ','PIÈGE',150),('AVEC ','FOOTZONE.',140),y=372,e=1.04)),(A1,A2,haut(("IL L'A DIT ",'EN 24.',160))),(A2,A3,haut(("IL L'A DIT ",'EN 25.',160))),(A3,TW,haut(("IL L'A DIT ",'EN 26,',160))),(TW,TS,haut(('','WALLAH.',200),y=430)),(TS,TE,haut(('SES ','CRAMPONS,',160))),(TE,TB,haut(('ILS ONT ENCORE','',110),('',"L'ÉTIQUETTE.",160),y=356,e=1.04)),
+TIT=haut(("CE SOIR À MINUIT, Y'A",'',124),('','UN GARS IL VA TE DIRE :',140),y=378,e=1.12); TDI=V('en')-.06
+ST=[(0.,TDI,TIT),(TDI,TC,haut(('« EN 2027, JE ME','',140),('','REMETS AU FOOT. »',160),y=388,e=1.10)),(TC,TP,haut(('CETTE ANNÉE,','',150),y=400)),(TP,A1,haut(('ON LE ','PIÈGE',150),('AVEC ','FOOTZONE.',140),y=372,e=1.04)),(A1,A2,haut(("IL L'A DIT ",'EN 24.',160))),(A2,A3,haut(("IL L'A DIT ",'EN 25.',160))),(A3,TW,haut(("IL L'A DIT ",'EN 26,',160))),(TW,TS,haut(('','WALLAH.',200),y=430)),(TS,TE,haut(('SES ','CRAMPONS,',160))),(TE,TB,haut(('ILS ONT ENCORE','',110),('',"L'ÉTIQUETTE.",160),y=356,e=1.04)),
  (TB,TM,haut(('FOOTZONE, ',"C'EST UNE APPLI GRATUITE.",124),y=366)),(TM,TR,haut(('TU CRÉES ','LE MATCH,',124),y=366)),(TR,TV,haut(('TU METS ','RÉPÉTER CHAQUE SEMAINE,',124),y=366)),(TV,V('avant')-.05,haut(('ET TU LUI ENVOIES ','LE LIEN',124),y=366)),(V('avant')-.05,T8,haut(('AVANT ','MINUIT.',124),y=366)),(T8,TZE,haut(('','HUIT MATCHS,',180),y=410)),(TZE,TX,haut(('ZÉRO EXCUSE ','ZARMA.',160))),(TX,TX2,haut(('ENVOIE ÇA À ','TON POTE,',140))),(TX2,TZ,haut(('IL VA SE','',110),('','RECONNAÎTRE DIRECT, MISKINE.',130),y=352,e=1.08))]
 COUV=haut(('« EN 2027, JE ME','',130),('','REMETS AU FOOT »',160),y=362,e=1.10)
 def cases(f,t):

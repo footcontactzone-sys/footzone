@@ -34,8 +34,8 @@ def appli(t):
     global TELE
     TELE=TELE or Tel(CAR,-70); D=[TM+.10,V('match'),TJ,TK]; k=sum(t>=x for x in D[1:]) if t>=TM else 0; k=min(k,3); a=k; u=(t-D[k])/.16 if k else 1.
     f=TELE.frame('r_cl%d'%(k-1),'r_cl%d'%k,ez(u)) if k and u<1 else TELE.frame('r_cl%d'%k); TELE.ligne(f,CLB['cl%d'%k],1. if t>=TM else ez((t-TA-.45)/.2),4); BD_.pose(f); EXB_.pose(f); return monte_ecran(f,t-TA)
-TIT=haut(('UN RECRUTEUR','',150),('','EST VENU EN BUS',150),y=388,e=1.12)
-ST=[(0.,TW,TIT),(TW,TB,haut(('','WALLAH.',200),y=430)),(TB,TB2,haut(('IL CHERCHE LE PROCHAIN','',104),('',"BALLON D'OR",170),y=350,e=1.06)),(TB2,TC,haut(('IL CONNAÎT MÊME PAS','',112),('','FOOTZONE, MISKINE',140),y=360,e=1.06)),
+TIT=haut(("Y'A UN RECRUTEUR",'',140),('QUI DÉBARQUE ','AU CITY,',140),y=386,e=1.12); TVB=V('et')-.06
+ST=[(0.,TVB,TIT),(TVB,TW,haut(('ET IL EST VENU','',130),('','EN BUS,',190),y=372,e=1.06)),(TW,TB,haut(('','WALLAH.',200),y=430)),(TB,TB2,haut(('IL CHERCHE LE PROCHAIN','',104),('',"BALLON D'OR",170),y=350,e=1.06)),(TB2,TC,haut(('ET IL CONNAÎT MÊME PAS','',112),('','FOOTZONE, MISKINE',140),y=360,e=1.06)),
  (TC,TC2,haut(('COSTUME ','TROP GRAND',150))),(TC2,TC3,haut(('LUNETTES ','NOIRES',150))),(TC3,TS,haut(('IL FAIT ','NUIT',180),y=410)),(TS,TS2,haut(('SON BUREAU ?','',170),y=410)),(TS2,TP,haut(('','LE SNACK.',210),y=440)),
  (TP,TP2,haut(('LÀ, ','LE PETIT FRÈRE,',140))),(TP2,TN,haut(('IL MET ','LA MISÈRE',150),('À TROIS GRANDS','',120),y=370,e=1.06)),(TN,TN2,haut(('ET LUI, ','IL NOTE TOUT',140))),(TN2,TG,haut(('DANS ','SON CARNET',150))),
  (TG,TG2,haut(('','SALADE.',200),y=420)),(TG2,TG3,haut(('','TOMATE.',200),y=420)),(TG3,TL,haut(('','OIGNON.',200),y=420)),(TL,TA,haut(('LAISSE TOMBER, ','FRÈRE.',130))),
