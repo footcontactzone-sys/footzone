@@ -31,7 +31,8 @@ class Seq:
         f,g=s.flux(i); h,w=a.shape[:2]; X,Y=np.meshgrid(np.arange(w,dtype=np.float32),np.arange(h,dtype=np.float32)); wa=lambda im,v,k:cv2.remap(im,X-v[...,0]*k,Y-v[...,1]*k,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
         A_,B_=wa(a,f,u),wa(b,g,1-u); d=cv2.GaussianBlur(cv2.absdiff(A_,B_).max(2).astype(np.float32),(0,0),2.); e=np.clip((d-26)/30,0,1)[...,None]          # là où les deux ne sont pas d'accord : le dessin le plus proche
         m=A_.astype(np.float32)*(1-u)+B_.astype(np.float32)*u; n=(A_ if u<.5 else B_).astype(np.float32)
-        if (d>40).mean()>.0025: return a          # geste trop rapide : on garde le vrai dessin; return np.uint8(np.clip(m*(1-e)+n*e+.5,0,255))
+        if (d>40).mean()>.0025: return a          # geste trop rapide : on garde le vrai dessin
+        return np.uint8(np.clip(m*(1-e)+n*e+.5,0,255))
     def __call__(s,t,taille=(1080,1920)):
         i=int(np.searchsorted(s.t,t+1e-4)-1); i=max(0,min(i,len(s.t)-1)); f=s.brut(i)
         if i<len(s.t)-1:

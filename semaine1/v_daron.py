@@ -19,21 +19,18 @@ ST=[(0.,TMO,TIT),(TMO,TJF,haut(('« À MON ','ÉPOQUE,',160))),(TJF,TA,haut(("J'
  (TB,TC,haut(('FOOTZONE, ',"C'EST UNE APPLI GRATUITE.",124),y=366)),(TC,TN,haut(('TU CRÉES ','LE MATCH,',124),y=366)),(TN,TD,haut(('ET TU CHOISIS ','LE NIVEAU.',124),y=366)),(TD,TH,haut(('','DÉBUTANT,',130),y=368)),(TH,TX,haut(("Y'A PAS DE HONTE, ",'FRÈRE.',124),y=366)),(TX,TNO,haut(('ENVOIE ÇA ','À TON DARON.',140))),(TNO,TP,haut(('','NON, EN FAIT,',170),y=410)),(TP,TZ,haut(("L'ENVOIE ",'PAS.',200),y=428))]
 COUV=haut(("« J'AI FAILLI",'',130),('','SIGNER PRO »',170),y=360,e=1.08)
 def image2(t):
-    if t<TE: f=pv(tf(im('d_vante'),1.+.05*lim(t,0,TE),540,1100),VN)
-    elif t<TA: f=pv(cadre('d_vante',540,800,1.45+.10*ez((t-TPR)/.10)+.04*lim(t,TE,TA),),VN)
-    elif t<T4: f=pv(cadre('d_vante',540,740,1.95+.06*lim(t,TA,T4)),VN)
-    elif t<TS: f=pv(tf(im('d_genou'),1.02+.04*lim(t,T4,TS),430,1050,*sec(t,TW,20,.28)),VN); f=chrono(f,t)
-    elif t<TEC: f=pv(cadre('d_vante',540,1150,1.55+.05*lim(t,TS,TEC)+.10*ez((t-T98)/.12)),VN)
-    elif t<TSP: f=pv(tf(im('d_echauf'),1.02+.03*lim(t,TEC,TSP),540,1100,0,0,2.2*math.sin((t-TEC)*7)),VN)
-    elif t<TG: f=pv(tf(im('d_sprint'),1.05+.06*lim(t,TSP,TG),540,1100,*sec(t,TSP2,16,.40)),VN)
-    elif t<TPF: f=pv(cadre('d_genou',560,1300,1.35+.12*ez((t-TG2)/.10)),VN); f=blanc(f,.6*(1-(t-TG2)/.12)) if 0<=t-TG2<.12 else f
-    elif t<TPA: f=(tf(im('d_pont'),1.+.04*lim(t,TPF,TPA)+.05*ez((t-TPP)/.12),500,1200,*sec(t,TPP,16,.25))); f=pv(f,VN)
-    elif t<TM: f=pv(cadre('d_pont',820,960,1.9+.08*lim(t,TPA,TM)),VN)
-    elif t<TB: f=pv(tf(im('d_fin'),1.+.05*lim(t,TM,TB),540,1050),VN)
+    if t<TA: f=pv(tf(an('e_vante',t),1.+.05*ez((t-TPR)/.10),540,1000,*sec(t,TPR,12,.22)),VN)
+    elif t<T4: f=pv(an('e_sur',t-TA),VN)
+    elif t<TS: f=pv(tf(an('e_genou',t-T4+.80),1.02,430,1050,*sec(t,TW,20,.28)),VN); f=chrono(f,t)
+    elif t<TEC: f=pv(tf(an('e_survet',t-TS),1.+.05*ez((t-T98)/.12),540,1000,*sec(t,T98,12,.22)),VN)
+    elif t<TSP: f=pv(an('e_echauf',t-TEC),VN)
+    elif t<TG: f=pv(tf(an('e_sprint',t-TSP),1.03,540,1100,*sec(t,TSP2,12,.40)),VN)
+    elif t<TPF: f=pv(tf(an('e_genou',t-TG),1.04+.08*ez((t-TG2)/.10),560,1200),VN); f=blanc(f,.6*(1-(t-TG2)/.12)) if 0<=t-TG2<.12 else f
+    elif t<TM: f=pv(tf(an('e_pont',t-TPF),1.,540,1200,*sec(t,TPP,14,.25)),VN)
+    elif t<TB: f=pv(an('e_respect',t-TM),VN)
     elif t<TX: f=appli(t)
-    elif t<TNO: f=pv(cadre('d_fin',380,860,1.5+.05*lim(t,TX,TNO)),VN)
-    elif t<TZ: f=pv(cadre('d_fin',380,800,2.1+.20*ez((t-TP)/.10)),VN)
-    else: return finit(couverture(im('d_fin'),t,TZ,COUV),t,[])
+    elif t<TZ: f=pv(tf(an('e_fin',t-TX),1.+.05*ez((t-TNO)/.10),440,900,*sec(t,TNO,12,.22)),VN)
+    else: return finit(couverture(an('e_fin',t-TX),t,TZ,COUV),t,[])
     return finit(f,t,ST)
 def son(sortie):
     B=Bande(FIN); p=B.pose; bo=B.boom; p(grille(1.2),.05,-22); p(toc(),TPR,-13); p(wh(),TA-.08,-20); p(toc(.6),TFZ,-16); p(wh(),T4-.10,-20); [p(tic(),T4+.12*i,-17) for i in range(int((TW-T4)/.12))]; p(bo,TW,-10.); p(wh(),TS-.10,-20); p(tinte(2500,.5),T98,-17); p(wh(.4,300,3000),TEC+.1,-19); p(wh(.4,300,3000),TEC+.75,-19); p(sifflet(.45),TSP-.02,-19); [p(toc(.8),TSP+.12+.20*i,-16) for i in range(4)]; p(B.court(bo,1.1),TG2,-8.5); p(ouie(B),TG2+.42 if TPF-TG2>.35 else TG2+.2,-15)

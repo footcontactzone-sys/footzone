@@ -1,10 +1,5 @@
 """Vidéo 1, mardi 29/12 : « Le faux recruteur ». Voir moteur.py. Plans animés : anim/*.mp4 (gestes : gestes_bus.py, gestes_city.py)."""
-from moteur import *; from anime import Seq
-SQ={}
-def an(n,t):
-    """plan animé n, à la seconde t du plan"""
-    if n not in SQ: SQ.clear() if len(SQ)>1 else None; SQ[n]=Seq(n)
-    return SQ[n](t)
+from moteur import *
 V=Voix('recruteur'); T=V.total(); BUS,SNA,CAR,FINI='recruteur1_bus','recruteur1_main','recruteur1_carnet','r_fin'
 TW=V('wallah')-.02; TB=V('cherche')-.22; TB2=V('connaît')-.30; TBF=V('footzone')-.03; TC=V('costume')-.06; TC2=V('lunettes')-.05; TC3=V('nuit')-.45; TS=V('bureau')-.18; TS2=V('snack')-.12; TP=V('là')-.05; TP2=V('misère')-.10; TN=V('lui')-.18; TN2=V('carnet')-.10; TG=V('salade')-.10; TG2=V('tomate'); TG3=V('oignon'); TL=V('laisse')-.05; TA=V('sur')-.04; TM=V('chaque')-.04; TJ=V('joues'); TK=V('compte'); TCL=V('classement'); TE=V('envoie')-.05; TR=V('real')-.03; TZ=V('footzone',2)-.06; FIN=round((T+.62)*24)/24
 # --- la page du carnet : la liste des « joueurs repérés »

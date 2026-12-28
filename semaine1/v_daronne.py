@@ -31,24 +31,30 @@ ST=[(0.,TJR,TIT),(TJR,TH,haut(('« JE REVIENS DANS','',130),('','DIX MINUTES. »
  (TU,TU2,haut(("T'ES PLUS UN",'',120),('','FOOTBALLEUR,',160),y=366,e=1.06)),(TU2,TB,haut(("T'ES ",'UN FUGITIF.',180),y=420)),(TB,TM,haut(('FOOTZONE, ',"C'EST UNE APPLI GRATUITE.",124),y=366)),(TM,TL,haut(('TU CRÉES ','LE MATCH,',124),y=366)),(TL,TH1,haut(("Y'A ",'LE LIEU,',124),y=366)),(TH1,TV,haut(("Y'A ","L'HEURE,",124),y=366)),(TV,TT1,haut(('ET TU LUI ENVOIES ','LE LIEN.',124),y=366)),
  (TT1,TX,haut(('ELLE EST ','RASSURÉE.',124),y=366) if 0 else haut(('ELLE EST ','RASSURÉE.',160))),(TX,V('elle',3)-.05,haut(('PAR CONTRE, ','MAINTENANT,',140))),(V('elle',3)-.05,TX2,haut(('ELLE SAIT ','OÙ',170))),(TX2,TZ0,haut(('TE TROUVER, ','MISKINE.',160))),(TZ0,V('encore')-.10,haut(('ENVOIE ÇA À ','CELUI QUI',130))),(V('encore')-.10,TZ,haut(('A ENCORE DIT','',120),('','DIX MINUTES.',160),y=366,e=1.06))]
 COUV=haut(('« JE REVIENS DANS','',120),('','10 MINUTES »',190),y=360,e=1.10)
+def dodo(f,t):
+    """les Z du daron qui ronfle"""
+    for k in range(3):
+        u=(t-TD-.10-k*.40)/1.1
+        if 0<u<1: pose_a(ZZ[k],f,min(1.,4*u,4*(1-u)),40*math.sin(u*5+k),-190*u)
+    return f
+ZZ=[Calque([([('Z',BL)],s_)],y,cx=x) for s_,x,y in((110,690,800),(150,770,760),(200,860,720))]
 def image2(t):
-    if t<TH: f=pv(tf(im('m_porte'),1.+.06*lim(t,0,TH)+.05*ez((t-T10)/.12),540,1050,*sec(t,T10,10,.2)),VN)
-    elif t<TS: f=pv(tf(im('m_joue'),1.02+.05*lim(t,TH,TS),540,1100,*sec(t,TW,14,.25)),VN); k=ez(lim(t,TH,TW+.05)); f=horloge(f,18.17+3.95*k,820,850,190,1.+.10*max(0,1-abs(t-TW)/.12))
-    elif t<TP: f=pv(cadre('m_joue',560,640,1.85+.08*lim(t,TS,TP)),VN)
-    elif t<TR: f=pv(cadre('m_joue',560,620,2.3+.08*lim(t,TP,TR)),VN)
+    if t<TH: f=pv(tf(an('n_porte',t),1.+.05*ez((t-T10)/.12),540,1050,*sec(t,T10,10,.2)),VN)
+    elif t<TS: f=pv(tf(an('n_joue',t-TH),1.02,540,1100,*sec(t,TW,14,.25)),VN); k=ez(lim(t,TH,TW+.05)); f=horloge(f,18.17+3.95*k,820,850,190,1.+.10*max(0,1-abs(t-TW)/.12))
+    elif t<TR: f=pv(tf(an('n_stop',t-TS),1.+.06*ez((t-TP)/.14),540,900),VN)
     elif t<TD: f=pv(tf(im('m_plat'),1.+.08*ez((t-TF1)/.12)+.03*lim(t,TR,TD),540,1300,*sec(t,TF1,16,.25)),VN)
-    elif t<TE: f=pv(tf(im('m_ronfle'),1.02+.03*math.sin((t-TD)*3.2)+.03*lim(t,TD,TE),560,1050),VN)
-    elif t<TC: f=pv(cadre('m_attend',560,700,1.35+.05*lim(t,TE,TC)),VN)
-    elif t<TA: f=pv(tf(im('m_pieds'),1.+.05*lim(t,TC,TA)+.05*ez((t-TC)/.10),540,1500,*sec(t,TC,20,.28)),VN)
+    elif t<TE: f=dodo(pv(an('n_ronfle',t-TD),VN),t)
+    elif t<TC: f=pv(an('n_attend',t-TE),VN)
+    elif t<TA: f=pv(tf(an('n_pieds',t-TC),1.+.05*ez((t-TC)/.10),540,1500,*sec(t,TC,20,.28)),VN)
     elif t<TU: f=appels(t)
-    elif t<TU2-.10: f=pv(tf(im('m_joue'),1.10,540,1100),VN)
+    elif t<TU2-.10: f=pv(an('n_panique',t-TU),VN)
     elif t<TB: f=pv(recherche(t),VN); f=flash(f,t,TU2,.45,.14)
     elif t<TT1: f=appli(t)
-    elif t<TX: f=pv(tf(im('m_rassure'),1.+.05*lim(t,TT1,TX),540,1000),VN)
-    elif t<TX2: f=pv(cadre('m_city',760,900,1.55+.10*lim(t,TX,TX2)),VN)
-    elif t<TZ0: f=pv(tf(im('m_city'),1.+.10*ez((t-TX2)/.10)+.02*lim(t,TX2,TZ0),480,980,*sec(t,TX2,26,.32)),VN); f=flash(f,t,TX2,.5,.14)
-    elif t<TZ: f=pv(tf(im('m_fin'),1.+.05*lim(t,TZ0,TZ),540,1000),VN)
-    else: return finit(couverture(cadre('m_fin',500,960,1.10),t,TZ,COUV),t,[])
+    elif t<TX: f=pv(an('n_rassure',t-TT1),VN)
+    elif t<TX2: f=pv(an('n_entend',t-TX),VN)
+    elif t<TZ0: f=pv(tf(an('n_trouve',t-TX2),1.+.04*ez((t-TX2-.45)/.10),480,980,*sec(t,TX2+.45,26,.32)),VN); f=flash(f,t,TX2,.5,.14)
+    elif t<TZ: f=pv(an('n_fin',t-TZ0),VN)
+    else: return finit(couverture(cadre(an('n_fin',t-TZ0),500,960,1.10),t,TZ,COUV),t,[])
     return finit(f,t,ST)
 def son(sortie):
     B=Bande(FIN); p=B.pose; bo=B.boom; p(toc(.7),T10,-14); p(wh(),TH-.10,-18); [p(tic(),TH+.09*i,-19) for i in range(int((TW-TH)/.09))]; p(bo,TW,-10.5); p(wh(),TS-.08,-20); p(toc(.6),TF,-16); p(wh(),TR-.10,-20); p(tinte(3100,.6),TF1,-15); p(toc(),TF1,-13); p(ronfle(),TD1-.05,-11); p(wh(),TE-.10,-20); p(B.court(bo,1.2),TC,-9.5)

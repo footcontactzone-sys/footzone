@@ -18,6 +18,16 @@ class Voix:
     def fin(s,m,k=0): return s.sh(s.M[s._i(m,k)][2])
     def brut(s,m,k=0): return s.M[s._i(m,k)][1:]
     def total(s): return s.sh(s.M[-1][2])
+def pose_a(c,f,op,dx,dy):
+    """pose un texte décalé de (dx, dy)"""
+    y0,y1,x0,x1=c.b; y0+=int(dy); y1+=int(dy); x0+=int(dx); x1+=int(dx)
+    if op>.01 and x0>=0 and y0>=0 and x1<=W and y1<=H: R=f[y0:y1,x0:x1]; R[:]=np.uint8(np.clip(R*(1-c.A*op)+c.C*op+.5,0,255))
+SQ_={}
+def an(n,t):
+    """plan animé n (anim/<n>.mp4), à la seconde t du plan"""
+    from anime import Seq
+    if n not in SQ_: SQ_.clear() if len(SQ_)>1 else None; SQ_[n]=Seq(n)
+    return SQ_[n](t)
 def im(n):
     if n not in IM:
         for p in(ICI1+'/rendus/%s.jpg'%n,G3_+'scenes/images/%s.jpg'%n):

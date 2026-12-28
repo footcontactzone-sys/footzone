@@ -56,3 +56,15 @@ def met3(c,P,ex,x,y,z=0.,L=('bas',),R=('bas',),prep=None,**k):
         if R: Q=bras_(Q,'r',*(R(p,Q) if callable(R) else R))
         return Q
     return met2(c,P,ex,x,y,z,prep=f,**k)
+def bat(t0,t1,f,k=1.):
+    """aller-retour régulier (coucou, doigt qui fait non, pied qui tape) qui commence et finit en douceur"""
+    u=T_-t0
+    return 0. if u<=0 or T_>=t1 else k*math.sin(2*math.pi*f*u)*min(1.,u/.18)*min(1.,(t1-T_)/.18)
+def bras_ballon(P): return {k:v for k,v in chemin.BRAS_BALLON2.items()}
+def ballon_bras(c,p,x,y,yaw):
+    """ballon calé sous le bras droit de l'image, après la pose"""
+    chemin.ballon_sous_le_bras(p,s,dict(p.P_,**{}) if hasattr(p,'P_') else dict(chemin.BRAS_BALLON2,loc=tr(x,y,0),yaw=yaw+TR[2]),centre=chemin.CENTRE2); G[c]=VC.capture(p); G['ballon']=VC.boule(np.array(s.E.ball.matrix_world)[:3,3],.64,tenu=c)
+def met_b(c,P,ex,x,y,L=('bas',),**k):
+    """perso, ballon sous le bras (à droite de l'image), l'autre bras animé"""
+    def f(p,Q): PC_[0]=p; Q=dict(Q,**chemin.BRAS_BALLON2); Q=bras_(Q,'l',*L) if L else Q; p.P_=dict(Q); return Q
+    p=met2(c,P,ex,x,y,prep=f,**k); ballon_bras(c,p,x,y,P.get('yaw',0.)); return p

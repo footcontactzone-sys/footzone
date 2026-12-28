@@ -20,20 +20,19 @@ def cases(f,t):
         if u<0: break
         x,y=190+(i%4)*234,1290+(i//4)*230; k=1.+.25*(1-min(1,u/.10)); r=int(92*k); cv2.circle(f,(x,y),r+7,(38,18,10),-1,cv2.LINE_AA); cv2.circle(f,(x,y),r,(94,197,34),-1,cv2.LINE_AA); q=[(x-int(44*k),y+int(4*k)),(x-int(12*k),y+int(38*k)),(x+int(48*k),y-int(34*k))]; cv2.polylines(f,[np.int32(q)],False,(255,255,255),int(20*k),cv2.LINE_AA)
     return f
+PR=(('vingt-quatre',1.,540),('vingt-cinq',1.12,600),('vingt-six',1.26,560))
 def image2(t):
-    if t<TC: f=pv(tf(im('k_promet'),1.+.05*lim(t,0,TC)+.05*ez((t-T27)/.12),540,1000,*sec(t,T27,12,.22)),VN)
-    elif t<TP: f=pv(cadre('k_promet',560,800,1.7+.05*lim(t,TC,TP)),VN)
-    elif t<A1: f=pv(cadre('k_choc',560,860,1.12+.06*lim(t,TP,A1)),VN)
+    if t<TC: f=pv(tf(an('k_dit',t+3.10-T27-.02 if t>T27-.55 else min(t,2.95)),1.+.05*ez((t-T27)/.12),540,1000,*sec(t,T27,12,.22)),VN)
+    elif t<A1: f=pv(an('k_piege',t-TC),VN)
     elif t<TS:
-        i=0 if t<A2 else 1 if t<A3 else 2; a=(A1,A2,A3)[i]; b=(V('vingt-quatre'),V('vingt-cinq'),V('vingt-six'))[i]-.04; f=im('k_promet') if i!=1 else cv2.flip(im('k_promet'),1) if 0 else im('k_promet'); f=pv(tf(f,1.+.03*i+.03*lim(t,a,a+1.4)+(.08*ez((t-TW)/.12) if t>=TW else 0),540,1000,*sec(t,b,18,.22)),VN); g=(1.,.86,.72)[i]; f=np.uint8(f*g+np.uint8((0,8,16))*i) if i else f
-        for j in range(i): AN[j].pose(f,.35) if 0 else None
+        i=0 if t<A2 else 1 if t<A3 else 2; b=V(PR[i][0])-.04; u=t-b          # la même promesse, trois ans de suite : le même poing levé
+        f=an('k_dit',3.42+max(-.55,min(.45,u))); f=pv(tf(f,PR[i][1]*(1+(.05*ez((t-TW)/.12) if t>=TW else 0)),PR[i][2],820,*sec(t,b,18,.22)),VN); g=(1.,.86,.72)[i]; f=np.uint8(f*g+np.uint8((0,8,16))*i) if i else f
         if t>=b: AN[i].pose(f,1.,1.+.5*(1-min(1,(t-b)/.09))**2)
     elif t<TB: f=pv(tf(im('k_crampons'),1.+.10*ez((t-TE)/.14)+.03*lim(t,TS,TB),560,1380,*sec(t,TE,14,.25)),VN)
     elif t<T8: f=appli(t)
-    elif t<TX: f=pv(tf(np.uint8(im('k_choc')*.78),1.02+.04*lim(t,T8,TX),540,900,*sec(t,TZE,18,.25)),VN); f=cases(f,t)
-    elif t<TX2: f=pv(tf(im('k_canape'),1.+.05*lim(t,TX,TX2),540,1050),VN)
-    elif t<TZ: f=pv(cadre('k_canape',545,1010,1.9+.10*lim(t,TX2,TZ)),VN)
-    else: return finit(couverture(im('k_fin'),t,TZ,COUV),t,[])
+    elif t<TX: f=pv(tf(np.uint8(an('k_grille',t-T8)*.80),1.02,540,900,*sec(t,TZE,18,.25)),VN); f=cases(f,t)
+    elif t<TZ: f=pv(tf(an('k_chips',t-TX),1.+.10*ez((t-TX2)/.14),545,900,*sec(t,TX2,12,.2)),VN)
+    else: return finit(couverture(an('k_doigt',t-TZ),t,TZ,COUV),t,[])
     return finit(f,t,ST)
 def son(sortie):
     B=Bande(FIN); p=B.pose; bo=B.boom; p(feu(),.0,-17); p(feu(),.9,-22); p(toc(),T27,-13); p(wh(),TC-.10,-19); p(B.snipe,TP-.08,-12); p(wh(),A1-.10,-20)

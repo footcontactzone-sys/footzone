@@ -25,16 +25,16 @@ def score(t):
     ZS=ZS or Tel('c_groupe',-330); f=ZS.frame('a_conf%d'%(0 if t<TV+.45 else 1 if t<TV+.75 else 2)); ZS.habille(f); return monte_ecran(f,t-TV)
 def image2(t):
     if t<TA: f=pv(tf(im('c_maillot'),1.+.05*lim(t,0,TA)+.05*ez((t-T0)/.10),540,1050,*sec(t,T0,18,.25)),VN)
-    elif t<TC: f=pv(tf(im('c_allonge'),1.+.04*lim(t,TA,TC)+.07*ez((t-TW)/.12),540,1150,*sec(t,TW,18,.28)),VN)
+    elif t<TC: f=pv(tf(an('c_allonge2',t-TA),1.+.05*ez((t-TW)/.12),540,1150,*sec(t,TW,18,.28)),VN)
     elif t<TJ: f=pv(tf(im('c_maillot'),1.12,540,1000),VN); f=horloge(f,18+6*ez(lim(t,TC,TD+.55)),540,1060,300)
     elif t<T10: f=pv(cadre('c_maillot',540,960,1.25+.06*lim(t,TJ,T10)),VN)
     elif t<TP: f=pv(cv2.GaussianBlur(tf(im('c_maillot'),1.10,540,1000),(0,0),11),voile(300,1900,.55)); pop(PA1,f,t-T10,1.3); pop(PA2,f,t-T20,1.3)
-    elif t<TV: f=pv(tf(im('c_groupe'),1.10+.05*lim(t,TP,TV),540,1300),VN)
+    elif t<TV: f=pv(tf(an('c_match',t-TP),1.06,540,1300),VN)
     elif t<TR: f=score(t)
-    elif t<TG: f=noms(pv(tf(im('c_groupe'),1.,540,1000),VN),t)
+    elif t<TG: f=noms(pv(an('c_ramene',t-TR),VN),t)
     elif t<TL: f=pv(cadre('c_maillot',540,1080,1.05+.10*ez((t-TAC)/.12)),VN)
-    elif t<TZ: f=pv(tf(im('c_groupe'),1.03+.05*lim(t,TL,TZ),540,1100),VN)
-    else: f=finit(couverture(im('c_groupe'),t,TZ,COUV),t,[]); LEG.pose(f); return f
+    elif t<TZ: f=pv(tf(an('c_clique',t-TL),1.03,540,1100),VN)
+    else: f=finit(couverture(an('c_clique',t-TL),t,TZ,COUV),t,[]); LEG.pose(f); return f
     finit(f,t,ST); LEG.pose(f); return f
 def son(sortie):
     B=Bande(FIN); p=B.pose; bo=B.boom; p(tinte(2600,.6),T0,-14); p(toc(),T0,-12); p(wh(),TA-.10,-19); p(bo,TW,-10.5); p(wh(),TC-.10,-20); [p(tic(),TC+.11*i,-17) for i in range(int((TD+.55-TC)/.11))]; p(toc(1.),TD+.55,-12); p(wh(),TJ-.08,-19); p(toc(),T10,-13); p(B.succes,T1,-16); p(toc(),T20,-12); p(B.succes,T2+.1,-15); p(wh(),TP-.08,-19); p(wh(.26,400,4600),TV,-21); p(B.poc,TV+.45,-15); p(B.succes,TV+.75,-15); p(wh(),TR-.08,-19)
