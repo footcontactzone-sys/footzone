@@ -15,17 +15,27 @@ Vidéos, couvertures et textes : `../buche3d/LEGENDES.md`.
 > Concours gratuit, sans achat, règlement dans l'appli. Ni organisé ni parrainé par Instagram, Facebook ou TikTok.
 3. 14 h 30 : carrousel `media/concours-v5/concours-v5-1.jpg` à `-5.jpg` (commit 270e937390d1e7e142daf974df33d9647d32e651) : avec les persos 3D (demande de Kilyan, 26/12 à 13 h 25), « jusqu'à 2 maillots », valeur jusqu'à 85 € (PR 66). PUBLIÉ le 26/12 à 14 h 33 sur Instagram (17919857043568412) et Facebook (1344265285446576_122124355569541477) sur son « go ».
 
-## 28/12, 13 h : STMG (style mème), reporté du 27/12 (empêchement de Kilyan)
-Pas publiée le 27/12. À poster AVANT 18 h : la vidéo montre « Match lun. 28 déc. · 18h00 ». Après, refaire les captures avec une autre date (`../stmg3d/app.js` et `chat.js`). Attendre son « go ».
-Script, classe et captures de l'appli VALIDÉS le 26/12 à 10 h 28, voix = prise 1 (`../voix/stmg-3d.mp3`). Images corrigées VALIDÉES le 26/12 à 13 h 06. Vidéo montée et envoyée le 26/12 : à valider, puis attendre son « go » pour publier. Textes : `../stmg3d/LEGENDES.md`. Tout est dans `../stmg3d/SCRIPT.md`.
+## 28/12 : STMG (style mème)
+**PUBLIÉE le 28/12 à 13 h 42 sur Instagram (18659341609014359) et Facebook (vidéo 1238594862450598), sur le « go » de Kilyan. Ne pas republier.** TikTok : Kilyan. Textes : `../stmg3d/LEGENDES.md`.
 
-## 29/12, 18 h (idée) : Blindé en 3D + vraie vie
-Script et voix validés le 25/12 (`voix/blinde-3d.mp3`). Montage seulement après les plans filmés du dimanche 27/12 et le nouveau décor : `../blinde3d/SCRIPT.md`.
+## Du 29/12 au 3/01 : une vidéo par jour (dossier `../semaine1/`)
+Demande de Kilyan du 28/12, 13 h 40 : « prépare les autres vidéos de la semaine jusqu'à dimanche ». Scripts, voix, images et textes À VALIDER. **Attendre son « go » pour chacune.** Scripts : `../semaine1/SCRIPTS.md`, textes des 3 réseaux : `../semaine1/LEGENDES.md`.
+
+| Jour | Heure | Vidéo | À respecter |
+|---|---|---|---|
+| Mar 29/12 | 18 h | Le faux recruteur | |
+| Mer 30/12 | 13 h | La daronne | avant 18 h (match du 30 à 18 h à l'écran) |
+| Jeu 31/12 | 13 h | « En 2027 je me remets au foot » | avant minuit |
+| Ven 1/01 | 18 h | Le daron | |
+| Sam 2/01 | 13 h | Le tribunal du city | avant 17 h, ce jour-là seulement (« la Ligue 1 reprend aujourd'hui », Brest - Marseille à 17 h) |
+| Dim 3/01 | 13 h | Concours : il finit demain | ce jour-là seulement |
+
+« Blindé » (`../blinde3d/SCRIPT.md`) attend toujours les plans filmés par Kilyan : semaine du 5/01.
 
 ## 4/01, 18 h : messages pour trouver des joueurs à Lyon (compte perso)
 Facebook :
 > Salut les gars, je cherche du monde pour jouer au city sur Lyon et autour, en janvier. Le niveau on s'en fout, faut juste venir et être correct.
-> J'en avais marre de demander « qui est chaud ? » à des gens qui répondent jamais, alors j'ai créé une appli gratuite, FootZone. Tu ouvres la carte et tu vois les city autour de toi. Tu lances un match ou tu rejoins celui d'un autre. Tu vois qui vient et combien il manque. Après le match, vous mettez le score et ça compte dans le classement du city.
+> J'en avais marre de demander « qui est chaud ? » à des gens qui répondent jamais, alors j'ai créé une appli gratuite, FootZone. Tu ouvres la carte et tu vois les city autour de toi. Tu lances un match ou tu rejoins celui d'un autre. Tu vois qui vient et combien il manque. Après le match, vous mettez le score et ça compte dans le classement de ta ville.
 > Ça s'ouvre dans le navigateur, rien à télécharger. Et je préfère être honnête : ça démarre, on est encore peu sur Lyon. Les premiers, c'est nous.
 > Vous êtes de quel coin, et quels jours vous arrangent ? 👇 https://footzone.app/?src=fbgroupe
 

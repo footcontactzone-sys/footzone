@@ -1,0 +1,50 @@
+{
+ "concours-prise1": {
+  "id": "cyMUYDqGbwmQRH7yas92",
+  "duree": 24.96
+ },
+ "concours-prise2": {
+  "id": "rCHhKdMcy43QKlirDclS",
+  "duree": 24.96
+ },
+ "daronne-prise1": {
+  "id": "uNaeag2WcZoHHdvjjxtx",
+  "duree": 28.56
+ },
+ "daronne-prise2": {
+  "id": "Ln8aY20i2ha5xCb1PmqS",
+  "duree": 27.36
+ },
+ "annee2027-prise1": {
+  "id": "NvmBBFzTQI2Itf4ssSbc",
+  "duree": 26.4
+ },
+ "annee2027-prise2": {
+  "id": "fzv89LEJtVUvsBLUIeX4",
+  "duree": 26.0
+ },
+ "daron-prise1": {
+  "id": "Qbrzr2jmST9xCjUykwAK",
+  "duree": 27.52
+ },
+ "daron-prise2": {
+  "id": "MDqSRwXBtfA5LcbEFzwP",
+  "duree": 27.76
+ },
+ "tribunal-prise1": {
+  "id": "elYck82sP49jhgEK5LG8",
+  "duree": 25.28
+ },
+ "tribunal-prise2": {
+  "id": "5TZIcuLMb0pIlI8pV3L9",
+  "duree": 25.28
+ },
+ "recruteur-prise1": {
+  "id": "hSobUdhTVARUJVVc8GGD",
+  "duree": 28.56
+ },
+ "recruteur-prise2": {
+  "id": "lgdPxy0Jdb0WXCRFRznI",
+  "duree": 28.72
+ }
+}
