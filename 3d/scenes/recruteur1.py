@@ -116,15 +116,21 @@ def poils_nets(im,P0,L,H,cc,HD,i=1):
     Y,X=np.mgrid[z].astype(np.float32); D_=np.stack([((X+.5)*w_/L-w_/2)/f_,-((Y+.5)*h/H-h/2)/f_,-np.ones_like(X)],-1); l=(T+cv2.resize(np.minimum(P0['Depth'],900).astype(np.float32),(L,H),interpolation=0)[z][...,None]*(D_@R.T))@Hi[:3,:3].T+Hi[:3,3]; lx,lz=l[...,0],l[...,2]
     B_=lambda a,s_:cv2.GaussianBlur(a,(0,0),s_); m=g((em>.0015)&(em<.12)&(I==i*10+1))[z]*(np.abs(lx)<.5)*(lz<-.42)*(lz>-1.6); k=g((I==i*10+1)&(em<.0015))[z]; J=im[z].copy()
     la=cv2.dilate(m,np.ones((int(3*u)|1,)*2,np.uint8)); w=((k>.9)&(la<.05)).astype(np.float32); f=B_(J*w[...,None],3*u)/np.maximum(B_(w,3*u),1e-3)[...,None]; ef=np.clip(B_(la,.7*u),0,1)*np.clip(B_(w,3*u)/.05,0,1); J=J*(1-ef[...,None])+f*ef[...,None]; t=np.zeros_like(m); co=np.float32([.10,.075,.075])
-    mo=(m>.3)&(lz>-.88)
-    for sd in(-1,1):          # moustache : un trait effilé de chaque côté
-        n=[]
-        for a in np.linspace(.03,.23,11):
-            v=mo&(np.abs(lx*sd-a)<.012)
-            if v.sum()>=2: n.append((a,X[v].mean(),Y[v].mean()))
-        if len(n)<6: continue
-        n=np.array(n); v=(np.linspace(.022,.262,60)); fx,fy=np.polyfit(n[:,0],n[:,1],2),np.polyfit(n[:,0],n[:,2],2); tt=(v-.022)/.24; px,py=np.polyval(fx,v)-x0,np.polyval(fy,v)-y0+sc*(.050*tt**2.2-.006); r=sc*.024*np.interp(tt,[0,.12,.35,.7,1],[.55,.95,1.,.62,.12]); S=8
-        for a in range(59): cv2.line(t,(int(px[a]*S),int(py[a]*S)),(int(px[a+1]*S),int(py[a+1]*S)),1.,max(1,int(round(2*r[a]))),cv2.LINE_AA,3)
+    axe=next((q['axe'] for q in cc.get('persos',()) if q['id']==i and q.get('axe') is not None),None); mo=(m>.3)&(lz>-.88)
+    if axe is not None:          # une seule moustache, d'un bout à l'autre, d'après la vraie ligne du perso : elle ne se coupe jamais quand la bouche s'ouvre (28/12)
+        N_=81; T_=np.linspace(-1,1,N_); X3=np.stack([np.interp(T_,np.linspace(-1,1,len(axe)),axe[:,j]) for j in range(3)],1); X3[:,2]+=-.050*np.abs(T_)**2.6+.010*np.exp(-(T_/.10)**2)*-1; Q=[vu(x) for x in X3]; xy=np.array([q[0] for q in Q])-A(x0,y0); pr=np.array([q[1] for q in Q]); a=np.abs(T_); ep=sc*.026*np.interp(a,[0,.06,.22,.45,.75,1],[.50,.66,1.,.98,.60,.12]); S=8; Z=g(np.minimum(P0['Depth'],900))[z]; ec=float(np.linalg.norm(Hd[:3,0]))
+        for j in range(N_-1):
+            f1=np.zeros((t.shape[0]*4,t.shape[1]*4),np.uint8); cv2.line(f1,tuple(int((v+.5)*4*S) for v in xy[j]),tuple(int((v+.5)*4*S) for v in xy[j+1]),255,max(1,int(round(8*ep[j]))),cv2.LINE_AA,3); f1=cv2.resize(f1,(t.shape[1],t.shape[0]),interpolation=cv2.INTER_AREA).astype(np.float32)/255          # quatre fois plus grand puis réduit : bords lisses
+            t=np.maximum(t,f1*np.clip((Z-pr[j]+.16*ec)/(.03*ec),0,1))
+    else:
+        for sd in(-1,1):          # moustache : un trait effilé de chaque côté
+            n=[]
+            for a in np.linspace(.03,.23,11):
+                v=mo&(np.abs(lx*sd-a)<.012)
+                if v.sum()>=2: n.append((a,X[v].mean(),Y[v].mean()))
+            if len(n)<6: continue
+            n=np.array(n); v=(np.linspace(.022,.262,60)); fx,fy=np.polyfit(n[:,0],n[:,1],2),np.polyfit(n[:,0],n[:,2],2); tt=(v-.022)/.24; px,py=np.polyval(fx,v)-x0,np.polyval(fy,v)-y0+sc*(.050*tt**2.2-.006); r=sc*.024*np.interp(tt,[0,.12,.35,.7,1],[.55,.95,1.,.62,.12]); S=8
+            for a in range(59): cv2.line(t,(int(px[a]*S),int(py[a]*S)),(int(px[a+1]*S),int(py[a+1]*S)),1.,max(1,int(round(2*r[a]))),cv2.LINE_AA,3)
     c=((m>.3)&(lz<=-.88)).astype(np.float32); s_=max(1.2*u,.032*sc); c=B_(cv2.morphologyEx(c,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(int(.10*sc)|1,)*2)),s_); bo=np.clip((c-.66)/.14+.5,0,1); de=np.clip((c-.88)/.2+.5,0,1)[...,None]
     J=J*(1-.96*bo[...,None])+.96*bo[...,None]*(co*(1-de)+np.float32([.215,.185,.185])*de); t=np.clip(t,0,1)[...,None]*.96; im[z]=J*(1-t)+co*t; return im
 def infos(n,p,f):

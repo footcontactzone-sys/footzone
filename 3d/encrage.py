@@ -10,6 +10,7 @@ def ss(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
 DOSAGES=dict(leger=dict(seuil=-.02,ombre=.80,raies=.30,points=.45,traits=.50,bande=.09,decor=.35),moyen=dict(seuil=.10,ombre=.92,raies=.60,points=.75,traits=.75,bande=.13,decor=.55),fort=dict(seuil=.20,ombre=1.,raies=.90,points=1.,traits=1.,bande=.16,decor=.80))
 SCENES=dict(calme=dict(raies=.30,points=.40,ombre=.90,couleur=1.),jour=dict(raies=.15,points=.40,ombre=.90,couleur=1.),nuit=dict(raies=1.,points=1.,ombre=1.,couleur=1.),tension=dict(raies=1.05,points=.6,ombre=1.,couleur=1.),punchline=dict(raies=1.,points=1.1,ombre=1.,couleur=1.18))
 def _lum(h): return sum(k*int(h[i:i+2],16)/255 for k,i in((.30,1),(.59,3),(.11,5)))
+VESTES=('costume','veste','veste_libre','blouson','gilet','tablier')
 def infos(p,face=None,doux=None):
     """ce que le style a besoin de savoir d'un perso posé : repère de la tête et des os (à mettre dans cc['persos'], après p.pose)"""
     doux=bool(p.c.get('femme') or 'visage' in p.c or p.c.get('age',30)<=19) if doux is None else doux          # filles et jeunes : reconnus tout seuls
@@ -17,7 +18,8 @@ def infos(p,face=None,doux=None):
     def os(n,b,a,c,r): O.append((n,S@np.array(B[b],float),np.array(J[a] if not isinstance(a,np.ndarray) else a,float),np.array(J[c] if not isinstance(c,np.ndarray) else c,float),r))
     v=lambda *a:np.array(a,float); os('cou','neck',v(0,.08,8.0),v(0,.02,8.75),.33); os('buste','chest',v(0,.03,6.3),v(0,.03,7.9),.85); os('bassin','pelvis',v(0,.03,5.0),v(0,.03,6.0),.80)
     for sd in(-1,1): os('bras%d'%sd,('up',sd),('s',sd),('e',sd),.34); os('avant%d'%sd,('fore',sd),('e',sd),('w',sd),.28); os('cuisse%d'%sd,('th',sd),('h',sd),('k',sd),.48); os('tibia%d'%sd,('sh',sd),('k',sd),('a',sd),.36)
-    return dict(id=p.c['id'],HD=np.array(p.HD,float),os=O,face=dict(face or {}),doux=bool(doux),k=float(getattr(p,'k',1.)),clair=p.c.get('type')!='sweat' and _lum(p.c.get('pants','#000000'))>.55)          # clair : short clair, ombre plus douce entre les jambes
+    haut_=p.c.get('type')=='sweat' or any(a[0] in VESTES for a in p.c.get('accessoires',()))
+    return dict(id=p.c['id'],souple=1. if haut_ else 0.,HD=np.array(p.HD,float),os=O,face=dict(face or {}),axe=getattr(getattr(p,'face',None),'axe_moustache',None),doux=bool(doux),k=float(getattr(p,'k',1.)),clair=p.c.get('type')!='sweat' and _lum(p.c.get('pants','#000000'))>.55)          # clair : short clair, ombre plus douce entre les jambes
 def traits(f):
     """2 à 4 petits traits selon l'expression, dans le repère de la tête (azimut, hauteur). Visage calme : aucun."""
     if 'bz0' in f: d=float(f['bfin']-f['bz0']); f=dict(fur=max(float(f['ride']),.6 if d>.07 else 0.),bi=-.1 if d>.07 else 0.,grin=float(f['plis']))          # visages des filles : autres noms de réglages
@@ -113,6 +115,9 @@ def poser(m,s0,s,p,c,idx,hero,oeil):
         omb=propre(omb,(W//90)**2*(1.+6*gros))
         if q.get('ombre_douce'):          # veste (26/12) : petite ombre sous l'aisselle côté sombre, bord fondu, jamais de bord droit
             Bc=np.linalg.inv(q['os'][1][1]); lc=P@Bc[:3,:3].T+Bc[:3,3]; Lc=Bc[:3,:3]@Lu; c_=-1. if Lc[0]>0 else 1.; e2=((lc[:,0]*c_-.98)/.30)**2+((lc[:,1]+.10)/.80)**2+((lc[:,2]-6.75)/.75)**2; dz=carte(np.exp(-e2*1.1),fl*2); sf_=max(1.5,.030*tp); g4=mm&(kk==4); dz=cv2.GaussianBlur((dz*g4*ss(.55,.95,tronc)).astype(np.float32),(0,0),sf_)/np.maximum(cv2.GaussianBlur(g4.astype(np.float32),(0,0),sf_),.3); omb=np.where(g4,.34*q['ombre_douce']*dz,omb)
+        elif q.get('souple'):          # vestes et sweats (28/12) : l'ombre reste sous le bras mais fond doucement dans le tissu, plus jamais de bloc foncé
+            Bc=np.linalg.inv(q['os'][1][1]); lc=P@Bc[:3,:3].T+Bc[:3,3]; Lc=Bc[:3,:3]@Lu; c_=-1. if Lc[0]>0 else 1.; e2=((lc[:,0]*c_-.98)/.34)**2+((lc[:,1]+.10)/.80)**2+((lc[:,2]-6.65)/.85)**2; g5=mm&(kk>=4)&(zb>4.6); g5=g5&~jambe[1] if jambe is not None else g5; sf_=max(1.5,.030*tp); fo=lambda v,s_:cv2.GaussianBlur((v*g5).astype(np.float32),(0,0),s_)/np.maximum(cv2.GaussianBlur(g5.astype(np.float32),(0,0),s_),.3)
+            omb=np.where(g5,q['souple']*np.maximum(.36*fo(carte(np.exp(-e2*1.1),fl*2)*ss(.45,.95,tronc),sf_),.24*fo(omb,max(2.5,.060*tp))),omb)
         prof=np.maximum(ss(se-.16,se-.52,g_),port*ss(se+.35,se-.05,g_))*mm
         # repère accroché au perso, pixel par pixel (seulement où il y a un motif)
         zone=mm&((prof>.02)|((g_<se+D['bande']+.02)&(g_>se-.05)))&(moy>0)&~ch

@@ -238,3 +238,14 @@ def haut_arbitre(x,y,z):
     m=TE.manche(x,y,z); av=y.inf(-.05,.02); q=z+x.abs()*.10; d=(x.abs()-.46); pc=d.abs().inf(.215)*(z-7.02).abs().inf(.25); pi=d.abs().inf(.188)*(z-7.02).abs().inf(.223); return [((1-m)*q.sup(7.72),'#17171c'),((1-m)*(q-7.66).abs().inf(.022),'#ffffff'),(m,'#17171c'),(m*TE.bout(x,y,z).sup(.93),'#ffd21f'),(av*pc*(1-pi),'#17171c'),(av*d.abs().inf(.20)*(z-7.19).abs().inf(.022),'#17171c'),(z.inf(5.11),'#17171c')]
 def bas_arbitre(x,y,z): return [(z.sup(1.84),'#ffd21f'),((z-1.72).abs().inf(.030),'#ffd21f')]
 TE.T.update(daronne=dict(haut=haut_daronne,pan=pan_daronne),daron=dict(haut=haut_daron,pan=pan_daron),recruteur=dict(haut=haut_recruteur,pan=pan_recruteur),petit_frere=dict(haut=haut_frere,short=TE.short('#ff7a3d','#ff7a3d','#ffe9b8'),ch=TE.chausse('#17324f','#ffe9b8')),arbitre=dict(haut=haut_arbitre,short=TE.short('#17171c','#2a2a32','#ffd21f'),ch=bas_arbitre))
+@AC.acc
+def main_genou(s,seuil=1.0):
+    """vraie main posée sur le genou, doigts longs et séparés (28/12). Position « genou » ; une main « ouverte » qui arrive sur le genou la prend toute seule, les plans déjà écrits n'ont rien à changer"""
+    import mains_poses as MP; MP.ajoute(s,'genou'); base=s.pose
+    def pose(P,peau=True):
+        base(P,peau)
+        for sd,k in((-1,'l'),(1,'r')):
+            if P.get('main'+k)!='ouverte' or not getattr(s,'on',True): continue
+            H={n:o for n,o in s.hand[sd]}; w=np.array(H['genou'].matrix_world)[:3,3]; d=min(np.linalg.norm(w-np.asarray(s.world['k',c],float)) for c in(-1,1))/getattr(s,'k',1.); g=d<seuil
+            H['genou'].hide_render=not g; H['ouverte'].hide_render=bool(g)
+    s.pose=pose

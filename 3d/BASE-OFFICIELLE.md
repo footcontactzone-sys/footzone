@@ -280,3 +280,10 @@ Versions finales du 27/12 : `scenes/images/recruteur1_bus.jpg`, `recruteur1_main
 - Moustache et bouc du recruteur dans une scène : `poils_nets` les redessine à l'encre, fins et nets (jamais les poils bruts, qui font des taches de loin).
 - Stylo : carnet dans la main proche de la caméra, stylo dans l'autre, pour voir le pouce et les doigts qui le pincent (`ecrit`).
 - En double, les traits intérieurs (doigts, cravate, col) sont cherchés à la taille normale (`double`), sinon ils disparaissent.
+
+## 29/12 : corrections de la base commune (avant/après : `scenes/images/base_28-12_avant_apres.jpg`, montré à Kilyan)
+Rien à changer dans les plans ni les montages : **il suffit de relancer le programme (nouveau `anim.py` ou `atelier.py`) et de recalculer le plan**. Les dessins et les vidéos déjà calculés gardent l'ancien aspect.
+- **Moustaches** (`persos/groupe4/commun4.py`, `suit_la_levre`) : elles bougent d'un seul bloc avec la lèvre, jamais coupées. Recruteur : `poils_nets` suit la vraie ligne de la moustache (`axe`, transmis par `encrage.infos`).
+- **Main sur le genou** (`mains_poses.py`, position `genou`) : doigts longs et séparés, posés sur le pantalon. Le daron l'a toute seule : une main « ouverte » qui arrive sur un genou devient « genou » (`tenues5.main_genou`). Dans `CORPS`, il est un peu plus penché, sinon son bras était trop court pour toucher le genou. Vérifié sur `e_genou` : le geste s'enchaîne bien.
+- **Pointes noires** (`trait.py`) : chaque perso a son propre contour, plus de pointes là où deux persos se touchent.
+- **Ombres des vestes et sweats** (`encrage.py`, `souple`) : ombre fondue sous le bras, plus de bloc foncé. Les maillots ne changent pas.

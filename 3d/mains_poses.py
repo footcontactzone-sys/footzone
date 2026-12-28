@@ -1,6 +1,6 @@
 """Mains à la demande, même dessin que la main au repos validée (mains_repos.py : peau, ongles, plis, traits), avec d'autres positions de doigts. Ajouté le 26/12 (demande de Kilyan : doigts fins et longs, phalanges visibles, vrais contacts).
 Repère : poignet en 0, doigts vers -z, dos de la main vers +y, paume vers -y, pouce vers +x pour la main gauche (sd=1).
-  v,f,co = main('ecartee', sd, peau)          'ecartee' : doigts séparés, un peu courbés (mains dans les cheveux) · 'posee' : à plat sur une table · 'ecrit' : tient un feutre entre le pouce, l'index et le majeur · 'tel' : derrière un téléphone · 'sachet' : pince le haut d'un sachet
+  v,f,co = main('ecartee', sd, peau)          'ecartee' : doigts séparés, un peu courbés (mains dans les cheveux) · 'posee' : à plat sur une table · 'genou' : posée sur le genou ou la cuisse, doigts séparés · 'ecrit' : tient un feutre entre le pouce, l'index et le majeur · 'tel' : derrière un téléphone · 'sachet' : pince le haut d'un sachet
   ajoute(p, 'ecartee')                        l'ajoute à un perso : p.pose(dict(mainl='ecartee', …))
 Aperçu : python3 mains_poses.py SORTIE.jpg ecartee"""
 import numpy as np
@@ -24,6 +24,7 @@ def poses():
     return dict(
         ecartee=dict(d=[(.19,rad(6,15,22)),(.04,rad(4,15,24)),(-.12,rad(6,17,26)),(-.31,rad(9,20,28))],p=(A(.120,-.040,-.150),A(.275,-.085,-.300),A(.395,-.130,-.425),A(.480,-.185,-.530))),
         posee=dict(d=[(.045,rad(6,24,34)),(.0,rad(4,24,36)),(-.05,rad(6,26,38)),(-.12,rad(10,28,38))],p=(A(.120,-.040,-.150),A(.262,-.085,-.310),A(.352,-.120,-.455),A(.400,-.150,-.580))),
+        genou=dict(d=[(.17,rad(3,15,20)),(.045,rad(1,15,21)),(-.085,rad(3,16,22)),(-.23,rad(6,18,24))],p=(A(.120,-.040,-.150),A(.290,-.070,-.300),A(.402,-.105,-.430),A(.478,-.150,-.548))),          # posée sur le genou : doigts longs, bien séparés, qui suivent l'arrondi (28/12)
         ecrit=dict(d=[plie(0,Q+haut*R_*1.02+d*.02)[0],plie(1,Q-haut*R_*.55-cote*R_*.85+d*.03)[0],plie(2,A(-.045,-.30,-.60))[0],plie(3,A(-.150,-.27,-.545))[0]],p=(A(.120,-.040,-.150),A(.262,-.120,-.330),A(.292,-.215,-.520),Q+cote*R_*.96-d*.02)),
         sachet=dict(d=[plie(0,(.128,-.225,-.800))[0],plie(1,(.038,-.225,-.850))[0],plie(2,(-.052,-.225,-.825))[0],plie(3,(-.140,-.205,-.745))[0]],p=(A(.120,-.040,-.150),A(.262,-.150,-.330),A(.255,-.285,-.545),A(.120,-.352,-.755))),          # pince le haut d'un sachet : quatre doigts devant, pouce derrière (le bord du sachet passe en y = -.29)
         tendue=dict(d=[(.030,rad(4,10,14)),(.0,rad(3,10,14)),(-.030,rad(4,11,16)),(-.075,rad(6,13,18))],p=(A(.120,-.040,-.150),A(.285,-.050,-.290),A(.385,-.055,-.420),A(.440,-.062,-.548))),          # main tendue pour serrer la main : doigts joints, pouce ouvert

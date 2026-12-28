@@ -30,10 +30,21 @@ def poignets(s,cols,cote=(-1,)):
         E,W=s.J['e',sd],s.J['w',sd]; u=B.unit(W-E)
         for j,c_ in enumerate(cols): q=.12+.11*j; s.bague(W-u*(q+.052),W-u*(q-.052),(.168,.168),B.mat(s.n+'poign%d%d'%(sd,j),c_,rough=.9),'poign%d'%j,s.I+(7 if j else 5),('fore',sd),.044)
 def suit_la_levre(s,o,n_):
-    """moustache en poils (n_ points par poil x 4) : elle suit la lèvre du haut dans toutes les expressions, sans jamais passer dans la bouche"""
-    base=s.pose; V0=B.getv(o).astype(float).reshape(n_,-1,3); C0=V0.mean(1); R={}
+    """moustache en poils (n_ poils) : elle suit la lèvre du haut d'un seul bloc dans toutes les expressions (28/12). Elle monte, s'arque un peu et se tasse sous le nez quand la bouche s'ouvre ; jamais coupée, jamais étirée, jamais dans la bouche"""
+    from scipy.spatial import cKDTree
+    base=s.pose; V0=B.getv(o).astype(float).reshape(n_,-1,3); C0=V0.mean(1); la=np.abs(V0[:,:,0]).max(); ha0,ba0=[float(np.percentile(V0[:,:,2],q)) for q in(98,3)]; R={}
+    W=np.exp(-(C0[:,0]/(.60*la))**2)
     def levre(): v=B.getv(s.up).astype(float).reshape(s.NM,-1,3); return v[:,:,0].mean(1),v[:,:,2].max(1)
+    def peau():
+        v=np.asarray(s.local,float); m=(v[:,1]<-.45)&(np.abs(v[:,0])<la+.25)&(v[:,2]<-.30)&(v[:,2]>-1.05); v=v[m]; t=cKDTree(v[:,[0,2]])
+        def y(x,z): d,i=t.query(np.c_[x,z],k=6); w=1/(d+.01)**2; return (v[i][:,:,1]*w).sum(1)/w.sum(1)
+        return y
     def pose(E):
-        if not R: base(s.expr('neutre')); R['z']=levre()
-        base(E); x,z=levre(); k=(x[-1]-x[0])/(R['z'][0][-1]-R['z'][0][0]); sx=1+.12*(np.clip(k,.6,1.6)-1); dz=np.interp(C0[:,0]*sx,x,z)-np.interp(C0[:,0],*R['z']); dz=.10*np.tanh(dz/.10); X=C0[:,0]*sx; dy=s.S(X,np.clip(C0[:,2]+dz,-1.,-.44))-s.S(C0[:,0],C0[:,2]); v=V0.copy(); v[:,:,0]=X[:,None]+(V0[:,:,0]-C0[:,None,0]); v[:,:,1]+=np.minimum(dy,.05)[:,None]; v[:,:,2]+=dz[:,None]; B.setv(o,v.reshape(-1,3))
+        if not R: base(s.expr('neutre')); R['z']=levre(); R['y']=peau()(V0[:,:,0].ravel(),V0[:,:,2].ravel()).reshape(n_,-1)
+        base(E); x,z=levre(); k=(x[-1]-x[0])/(R['z'][0][-1]-R['z'][0][0]); sx=1+.10*(np.clip(k,.7,1.5)-1); xs=np.linspace(-.8,.8,33)*la; g=np.exp(-(xs/(.60*la))**2); d=np.interp(xs*sx,x,z)-np.interp(xs,*R['z'])
+        M=np.c_[np.ones(33),(xs/la)**2]; a_,b_=np.linalg.lstsq(M*g[:,None],d*g,rcond=None)[0]; b_=.030*np.tanh(b_/.030); a_=float((d*g).sum()/g.sum()-b_*((xs/la)**2*g).sum()/g.sum()); mont=max(0.,a_); a2=a_ if a_<0 else .034*math.tanh(a_/.040)          # la moustache monte d'un bloc, sans entrer dans le nez
+        tasse=1-.20*float(np.clip((mont-a2*.55)/.10,0,1))                                                                    # et se tasse un peu si la lèvre monte encore
+        v=V0.copy(); v[:,:,0]=V0[:,:,0]*sx; v[:,:,2]=ha0+(V0[:,:,2]-ha0)*tasse+a2*.75+b_*(V0[:,:,0]/la)**2; dy=peau()(v[:,:,0].ravel(),v[:,:,2].ravel()).reshape(n_,-1)-R['y']; dy=np.clip(dy.min(1),-.25,.05)
+        t=cKDTree(C0[:,[0,2]]); q=t.query(C0[:,[0,2]],k=min(24,n_))[1]; dy=.5*dy[q].mean(1)+.5*dy[q].min(1)-.045*float(np.clip(mont/.06,0,1))*W; v[:,:,1]=V0[:,:,1]+dy[:,None]; B.setv(o,v.reshape(-1,3))
+        c=v.mean(1); u=np.linspace(-1,1,41)*la*sx*.94; w=np.exp(-((u[:,None]-c[None,:,0])/(.10*la))**2)+1e-9; s.axe_moustache=np.c_[u,(c[None,:,1]*w).sum(1)/w.sum(1)-.012,(c[None,:,2]*w).sum(1)/w.sum(1)]          # ligne du milieu, pour le trait à l'encre des scènes
     s.pose=pose; return o
