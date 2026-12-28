@@ -46,7 +46,7 @@ def d_genou():
     met('daron',corps('daron',yaw=.10),'AIE',.0,0.); lum(0,0,6); return dict(cam=(.1,-17.5,7.6),to=(.1,0.,7.5),lens=34,trait=.40)
 def d_pont():
     """petit pont : le ballon passe entre les jambes du daron, le petit frère est déjà parti le chercher"""
-    P=dict(yaw=-.10,hip=(0,.05,-.35),chest=(.34,.0,-.05),head=(.22,.05,.05),footl=(-1.02,.05,0,0,-.35),footr=(1.02,-.05,0,0,.35),handl=(-1.35,-.75,-1.95),handr=(1.35,-.75,-1.95),elbl=(-.6,1,-.3),elbr=(.6,1,-.3),mainl='ouverte',mainr='ouverte',handdl=(-.4,-.5,-.6),handdr=(.4,-.5,-.6)); met('daron',P,'surprise',-1.0,2.0); ballon(-.75,4.4)
+    P=dict(yaw=-.10,hip=(0,.05,-.35),chest=(.34,.0,-.05),head=(.22,.05,.05),footl=(-1.02,.05,0,0,-.35),footr=(1.02,-.05,0,0,.35),handl=(-1.35,-.75,-1.95),handr=(1.35,-.75,-1.95),elbl=(-.6,1,-.3),elbr=(.6,1,-.3),mainl='ouverte',mainr='ouverte',handdl=(-.4,-.5,-.6),handdr=(.4,-.5,-.6)); met('daron',P,'surprise',-1.0,2.0); ballon(-1.22,4.2)
     q=P_('petit_frere'); Q=dict(Coureur(q,'petit_frere','trot').P(1.4)); Q.pop('lag',None); z=Q['loc'][2]; Q['yaw']=-.75; met('petit_frere',Q,R1.RI,3.0,.2,z); lum(0,0,6); return dict(cam=(.5,-23.,5.4),to=(.6,0.,6.9),lens=33,trait=.34)
 def d_fin():
     met('daron',corps('daron',yaw=.18),'AIE',-1.75,1.2); y=-.16; met('petit_frere',situ('petit_frere',yaw=y),'DEFI',2.35,-.8); k=PP['petit_frere'].k; b=tourne_(y,.52*k,-1.22*k,0); ballon(2.35+b[0],-.8+b[1]); lum(0,0,7); return dict(cam=(.1,-23.,8.3),to=(.1,0.,7.2),lens=33,trait=.34)

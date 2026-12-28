@@ -13,7 +13,7 @@ def noms(f,t):
     for x,y,s,a in((760,700,'COUSIN',TCO),(985,640,'VOISIN',TVO),(545,600,'GARS DU SNACK',TSN),(170,640,'DARON',TDA)):
         if t>=a: pop(NO[s],f,t-a,1.3)
     return f
-NO={s:Calque([([(s,JA)],58)],y,cx=x,ombre=1.,maxi=320) for s,x,y in(('COUSIN',800,690),('VOISIN',930,590),('GARS DU SNACK',540,560),('DARON',170,590))}
+NO={s:Calque([([(s,JA)],58)],y,cx=x,ombre=1.,maxi=320) for s,x,y in(('COUSIN',738,1140),('VOISIN',885,708),('GARS DU SNACK',525,655),('DARON',190,722))}
 PAL=lambda a,b,y:Calque([([(a,BL)],96),([(b,JA)],150)],y,ecart=1.05,ombre=.95); PA1=PAL('10 PARTICIPANTS','1 MAILLOT',1190); PA2=PAL('20 PARTICIPANTS','2 MAILLOTS',1560)
 TIT=haut(('UN MAILLOT','',170),('À GAGNER, ','0 €',170),y=400,e=1.06)
 ST=[(0.,TA,TIT),(TA,TW,haut(("ET TOI T'ES ",'ALLONGÉ,',150))),(TW,TC,haut(('','WALLAH.',200),y=430)),(TC,TD,haut(('LE CONCOURS ','FOOTZONE,',130))),(TD,TJ,haut(('IL FINIT ','DEMAIN À MINUIT.',140))),(TJ,TCL,haut(("JUSQU'À ",'DEUX MAILLOTS',140))),(TCL,T10,haut(('DU CLUB ','DE TON CHOIX.',140))),(T10,T20,haut(('DIX PARTICIPANTS, ','UN MAILLOT.',120))),(T20,TP,haut(('VINGT, ','DEUX MAILLOTS.',150))),(TP,TM,haut(('POUR PARTICIPER,','',110),('TU JOUES ','UN MATCH AU CITY,',130),y=350,e=1.08)),(TM,TV,haut(('POUR PARTICIPER,','',110),('TU JOUES ','UN MATCH AU CITY,',130),y=350,e=1.08)),(TV,TR,haut(('ET VOUS VALIDEZ ',"LE SCORE SUR L'APPLI.",124),y=366)),

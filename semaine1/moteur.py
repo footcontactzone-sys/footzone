@@ -1,11 +1,11 @@
 """Moteur de montage des vidéos de la semaine (images fixes 3D, petits zooms, gros textes, vraie appli). Utilisé par v_*.py :
-python3 v_recruteur.py SORTIE.mp4 [--prise 1] [--fixes 0,1.2] [--sans-voix]     1080 x 1920, 24 images/s
+python3 v_recruteur.py SORTIE.mp4 [--prise 1] [--fixes 0,1.2] [--sans-voix] [--son VIDEO]     1080 x 1920, 24 images/s
 La voix : ../voix/semaine1-<nom>.mp3. Les temps des mots : mots/<nom>-prise<N>.json."""
 import sys,os,json,math,subprocess,re; ICI1=os.path.dirname(os.path.abspath(__file__)); AV=sys.argv[1:]
 def _opt(n,d=None):
     if n in AV: q=AV.index(n); v=AV[q+1]; del AV[q:q+2]; return v
     return d
-PRISE=_opt('--prise','1'); FX=_opt('--fixes'); FX=[float(x) for x in FX.split(',')] if FX else None; SANS='--sans-voix' in AV; AV=[a for a in AV if a!='--sans-voix']; OUT_=AV[0]
+PRISE=_opt('--prise','1'); FX=_opt('--fixes'); FX=[float(x) for x in FX.split(',')] if FX else None; SANS='--sans-voix' in AV; SON=_opt('--son'); AV=[a for a in AV if a!='--sans-voix']; OUT_=AV[0]
 sys.argv=['x',OUT_,'-','-']; sys.path.insert(0,ICI1+'/../humilie'); from montage import *; import montage as MT
 e=1e-6; IM={}; G3_=ICI1+'/../3d/'; HAND=ICI1+'/../stmg3d/hand.ttf'; MARK=ICI1+'/../stmg3d/marker.ttf'
 class Voix:
@@ -149,6 +149,8 @@ def sort(image2,FIN,son):
         for t in FX: cv2.imwrite('%s_%05.2f.jpg'%(OUT_[:-4],t),image2(t),[1,92])
         sys.exit()
     N=int(round(FIN*24)); AU=OUT_[:-4]+'.wav'; son(AU)
+    if SON:          # --son VIDEO : même prise, images déjà calculées, on ne refait que le son
+        subprocess.run(['ffmpeg','-y','-v','error','-i',SON,'-i',AU,'-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','256k','-movflags','+faststart','-t',str(FIN),OUT_],check=True); print('ok son',OUT_); sys.exit()
     p=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','bgr24','-s','%dx%d'%(W,H),'-r','24','-i','-','-i',AU,'-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-crf','15','-preset','medium','-x264-params','aq-mode=3:aq-strength=0.9:deblock=-1,-1:psy-rd=1.0,0.15','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-c:a','aac','-b:a','256k','-movflags','+faststart','-t',str(FIN),OUT_[:-4]+'_tmp.mp4'],stdin=subprocess.PIPE)
     R=np.random.default_rng(5); GR_=[R.integers(-1,2,(H,W,1),np.int16).repeat(3,2) for _ in range(5)]
     for i in range(N): p.stdin.write(np.clip(image2(i/24).astype(np.int16)+GR_[i%5],0,255).astype(np.uint8).tobytes())
