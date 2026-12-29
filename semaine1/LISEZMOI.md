@@ -12,3 +12,9 @@
 - `anime.py range DOSSIER plan…` : range les dessins dans `anim/<plan>.mp4`. Dans les montages : `an('n_porte', t)`. L'image du milieu suit le mouvement (24 images/s).
 - `flou.py` : décor flou derrière un objet.
 - Mémoire : un seul atelier, plus un seul programme de style. Compter 10 à 15 s par dessin.
+
+## Un city plein (29/12, demande de Kilyan : « Je trouve le City trop vide j'ai pas fait 20 personnages pour rien »)
+- `gestes_foule.py` : chaque perso validé, seul, regarde l'action et fait un geste (`f_<perso>`, 3 s) ou trottine derrière le ballon (`g_` vers la droite, `h_` vers la gauche). Calcul : `anim.py DOSSIER city`, style avec PETIT=405.
+- `anim.py` : `"vide":1` calcule le même plan sans personne (décor nu + profondeur) ; `"masque":1` calcule la silhouette exacte des persos du plan (`masques/`).
+- `foule.py range_gens DOSSIER`, `foule.py range_fonds DOSSIER`, `foule.py essai PLAN 0.8,1.6 SORTIE.jpg`, `foule.py fait PLAN…` : pose les gens derrière la scène (ombres au sol, cachés par le grillage et les poteaux) -> `anim_f/`. Les montages prennent `anim_f/` tout seuls.
+- `placement.py` : qui est où, plan par plan. Un perso de la scène n'est jamais aussi dans le fond. Tous tournés vers l'action ou derrière le même ballon.

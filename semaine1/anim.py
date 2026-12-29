@@ -17,6 +17,9 @@ def brut(path):
     """les couches brutes d'un calcul : [ {canal: image} … ]"""
     import OpenEXR
     return [{k:v.pixels for k,v in q.channels.items()} for q in OpenEXR.File(path).parts]
+def detoure(idx,L,H,ids):
+    """transparence d'un spectateur : le perso et son trait"""
+    import cv2,numpy as np; i=np.round(idx); m=(np.isin(i//10,list(ids))&(i>=10)|(i==97)).astype(np.uint8); m=cv2.dilate(m,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(3,3))); a=cv2.GaussianBlur(cv2.resize(m.astype(np.float32),(L,H),interpolation=cv2.INTER_AREA),(0,0),.7); return np.uint8(np.clip((a-.15)/.7,0,1)*255)
 if MODE_S=='style':
     """style des dessins calculés, au fur et à mesure (deux programmes possibles : --part 0/2 et 1/2) ; s'arrête quand FINI existe et que tout est fait"""
     import voir3 as V3; from voir3 import *; import commun5,style_peau,cv2,numpy as np; cv2.setNumThreads(1)
@@ -49,7 +52,7 @@ if MODE_S=='style':
             for h in cc['halos']: im=halo(st,im,P0,cc,LS,HS,*h)
         if 'recruteur' in ids:
             import recruteur1 as R1_; P0=st.load(T); im=R1_.poils_nets(np.clip(im,0,1).astype(np.float32),P0,LS,HS,cc,cc['HD']['recruteur'],ids['recruteur'])
-        im=np.clip(im,0,1).astype(np.float32); cv2.imwrite(FIC_S(n,'tmp.jpg'),np.uint8(im*255+.5)[...,::-1],[1,95]); os.rename(FIC_S(n,'tmp.jpg'),FIC_S(n,'jpg')); (None if os.environ.get('GARDE') else os.remove(FIC_S(n,'npz'))); print('STYLE',n,round(_t.time()-t,1),flush=True)
+        im=np.clip(im,0,1).astype(np.float32); (cv2.imwrite(FIC_S(n,'webp'),np.dstack([np.uint8(im*255+.5)[...,::-1],detoure(st.load(T)['Object Index'],LS,HS,ids.values())]),[cv2.IMWRITE_WEBP_QUALITY,92]) if cc.get('alpha') else None); cv2.imwrite(FIC_S(n,'tmp.jpg'),np.uint8(im*255+.5)[...,::-1],[1,95]); os.rename(FIC_S(n,'tmp.jpg'),FIC_S(n,'jpg')); (None if os.environ.get('GARDE') else os.remove(FIC_S(n,'npz'))); print('STYLE',n,round(_t.time()-t,1),flush=True)
     sys.exit()
 import recruteur1 as R1; from recruteur1 import *; import voir3 as V3; from voir3 import *; import garcons as GA,expressions,importlib,commun5,encrage,verif_croise as VC,math; from env import texmat,quad,boxo; from vieux import tube; import bpy; from mathutils import Matrix,Vector; from PIL import Image,ImageDraw,ImageFont; import cv2
 A=lambda *a:np.array(a,float); t0=_t.time(); s=scene(8); CITY=MODE_S=='city'; EX=expressions.E; DEC=[]
@@ -120,6 +123,13 @@ def met2(c,P,ex,x,y,z=0.,prep=None,clins=(),ph=0.,**k):
 if MODE_S=='bus':
     import bus as BU; BU.rue_du_bus(s)
 s.S.render.use_persistent_data=True
+class Faux:
+    k=1.; n='x'; P_={}; O=np.zeros(3); c={}
+    def P(s,t): return dict(loc=(0.,0.,0.),yaw=0.)
+    def mat(s,t): return Matrix.Translation((0,-900,0))
+def sans_persos():
+    """les plans ne posent plus aucun perso ni ballon : il reste la caméra, la lumière et le décor vide"""
+    F=Faux(); g=globals(); g['PP']=type('Vide',(dict,),dict(__missing__=lambda s,k:F))(); rien=lambda *a,**k:F; g.update(P_=rien,met=rien,met2=rien,met3=rien,met_b=rien,pose_joueur=rien,ballon=rien,K_=lambda p:(1.,1.,1.),dribble=lambda *a,**k:(F,F,F,[0.]),solo=lambda *a,**k:(F,F,[0.]),coureur=rien)
 print('prêt',round(_t.time()-t0),flush=True)
 while True:
     if os.path.exists(DOS_S+'/job.json'):
@@ -128,12 +138,19 @@ while True:
         try:
             if MODE_S=='int' and (J.get('decor') or not DEC): bati()
             [oublie(c) for c in J.get('oublie',[]) if c in PP]
-            exec(open(ICI_S+('/plans_int.py' if MODE_S=='int' else '/plans_city.py')).read(),globals()); exec(open(ICI_S+'/gestes.py').read(),globals()); exec(open(ICI_S+'/gestes_%s.py'%MODE_S).read(),globals()); w=J.get('w',1080); h=w*16//9; s.S.cycles.samples=J.get('ech',4)
+            exec(open(ICI_S+('/plans_int.py' if MODE_S=='int' else '/plans_city.py')).read(),globals()); exec(open(ICI_S+'/gestes.py').read(),globals()); exec(open(ICI_S+'/gestes_%s.py'%MODE_S).read(),globals()); w=J.get('w',1080); h=w*16//9; s.S.cycles.samples=J.get('ech',4); (sans_persos() if J.get('vide') else None)
             for job in (J['plans'] if 'plans' in J else [J]):
                 q=job['plan']; fps=24; n=int(round(job['d']*24)) if 'd' in job else job['n']*2; I=[2*v for v in job['images']] if 'images' in job else sorted(set([i for i in range(0,n+2,2) if not any(a<=i/24<b and i%4 for a,b in job.get('tenue',[]))])); f=globals()[q]
                 def pose(i):
                     global O,G,T_
                     O=[]; G={}; T_=i/fps; [montre_(p,False) for p in PP.values()]; s.ball((0,-900,0)); boite_salon(0) if 'boite_salon' in globals() else None; TR[:]=[0.,0.,0.]; c=f(); bpy.context.view_layer.update(); c['cam'],c['to']=tr(*c['cam']),tr(*c['to']); return c
+                if J.get('masque'):          # silhouettes exactes des persos du plan, pour poser les gens derrière (foule.py)
+                    import base64; Tm=json.load(open(ICI_S+'/anim/%s.json'%q))['t']; B_=[]; t=_t.time(); os.makedirs(ICI_S+'/masques',exist_ok=True)
+                    for tt in Tm:
+                        c=pose(int(round(tt*24))); m=np.zeros((1440,810),np.uint8)
+                        for v in VC.ecran({k:v for k,v in G.items() if k!='bus'},c['cam'],c['to'],c['lens'],810,1440).values(): m|=v
+                        B_.append(np.packbits(m,axis=None))
+                    np.savez_compressed(ICI_S+'/masques/%s.npz'%q,t=np.float32(Tm),m=np.array(B_)); print('MASQUE',q,len(Tm),round(_t.time()-t),'s',flush=True); continue
                 # 1. contrôle et zone qui bouge
                 bx=[]; t=_t.time()
                 for i in (I if J.get('tout') else sorted(set(I[::(5 if J.get('vue') else 3)]+[I[-1]]))):
@@ -148,7 +165,7 @@ while True:
                     cv2.imwrite(DOS_S+'/vue_%s.jpg'%q,np.vstack([np.hstack(L_[a:a+n6]) for a in range(0,len(L_),n6)])[...,::-1]); s.S.cycles.samples=av; print('VUE',q,flush=True)
                 if J.get('verif') or J.get('vue'): continue
                 def donnees(c,cc):
-                    d=float(np.linalg.norm(A(*c['cam'])-A(*c['to']))); cc.update(focus=c.get('focus',d),petit=c.get('petit',.4),recul=d,trait=c.get('trait',.42),finesse=.5,trames=.35,bras_clairs=.75,encrage=dict(scene=c.get('scene','jour' if MODE_S=='int' else 'nuit'),peau='simple'),persos=[R1.infos(n_,p,fa) for n_,_,p,fa in O],ids={n_:i for n_,i,_,_ in O},halos=c.get('halos',city.HALOS if MODE_S=='city' else []),clarte=c.get('clarte',1.18 if MODE_S=='int' else 0),HD={n_:np.array(p.HD) for n_,_,p,_ in O}); return cc
+                    d=float(np.linalg.norm(A(*c['cam'])-A(*c['to']))); cc.update(focus=c.get('focus',d),petit=c.get('petit',.4),recul=d,trait=c.get('trait',.42),finesse=.5,trames=.35,bras_clairs=.75,encrage=dict(scene=c.get('scene','jour' if MODE_S=='int' else 'nuit'),peau='simple'),persos=[R1.infos(n_,p,fa) for n_,_,p,fa in O],ids={n_:i for n_,i,_,_ in O},halos=c.get('halos',city.HALOS if MODE_S=='city' else []),clarte=c.get('clarte',1.18 if MODE_S=='int' else 0),alpha=c.get('alpha'),vue=dict(cam=tuple(map(float,c['cam'])),to=tuple(map(float,c['to'])),lens=c['lens']),HD={n_:np.array(p.HD) for n_,_,p,_ in O}); return cc
                 c=pose(I[0]); s.camera(c['cam'],c['to'],c['lens'],c.get('roulis',0)); base=DOS_S+'/%s_base.exr'%q; t=_t.time()
                 if not os.path.exists(base) or not J.get('suite'): s.render(DOS_S+'/_b.exr',w,h); os.rename(DOS_S+'/_b.exr',base)
                 print('FOND',q,round(_t.time()-t,1),flush=True)

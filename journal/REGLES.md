@@ -92,3 +92,4 @@ Il n'aime pas se répéter : relire avant chaque vidéo. Détails dans `../refer
 - **Avant de calculer, récupérer les corrections de « Persos 3D »** sur la branche studio (`git pull`), puis relancer le programme.
 - Concours : écrire « répliques de maillot » dans les légendes, comme dans le règlement (version supporter, jusqu'à 85 €).
 - Une vidéo finale = le son + la couverture, envoyée la veille au soir ; il la regarde avant de dire « go ».
+- **City jamais vide** (29/12, 9 h 13 : « Je trouve le City trop vide j'ai pas fait 20 personnages pour rien ») : dans tous les plans au city, mettre les persos validés derrière la scène (joueurs, gens qui attendent, clients du snack). Outil : `../semaine1/foule.py`, places dans `../semaine1/placement.py`. Un perso de la scène n'est jamais aussi dans le fond.
