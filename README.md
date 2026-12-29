@@ -11,6 +11,7 @@ Branche de secours : scripts, réglages, mèmes et bruitages des vidéos.
 
 ## Règles de Kilyan (à appliquer à TOUTES les vidéos)
 - Passage en 3D : lire `references/VRAIE-VIE.md` avant chaque script. La 3D raconte la galère, le filmé montre l'appli. On doit comprendre que c'est une appli dans la vraie vie, pas un jeu ni un dessin animé.
+- Storytelling et montage : `references/METHODE-EGO.md` (analyse du youtubeur EGO : structure, voix, zooms, silences, et comment l'appliquer à FootZone, ArcVerse VI et Corbuse).
 - Voix de Mehdi devant : musique basse (mgain 0.16) + ducking fort sous la voix.
 - Mots qui auraient eu un « ! » : volume monté au montage (bgain 1.9) — liste `boost` dans chaque config, à remplir à chaque vidéo.
 - Vine boom à l'arrivée de chaque mème ; « ahhh » en entier dans un blanc de 2 s.

@@ -55,6 +55,7 @@ Références : les 4 vidéos de ce dossier. Toute nouvelle vidéo part de là, P
 
 ## Accroche (08/12) — OBLIGATOIRE
 - **Lire `ACCROCHES.md` avant d'écrire le script** (règle, test en 5 questions, phrases validées et refusées).
+- Pour le storytelling et le montage (énigme, silences, zoom lent, flou sélectif, écran noir) : piocher dans `METHODE-EGO.md` (analyse du youtubeur EGO, 29/12). Un ou deux effets par vidéo.
 - Chaque vidéo démarre par une phrase d'accroche (voix de Mehdi + gros titre à l'écran dès la 1re seconde) qui pique : une expression, un truc drôle et un peu choquant qui donne envie de rester (ex. commencer par la fin, chiffre absurde, phrase provocante). Il manquait ça dans le JT du city du 08/12 : ne plus jamais l'oublier.
 - Quand Mehdi cite un lieu ou un objet (bâtiment C, cage d'escalier, parking, faux Ballon d'or…), on MONTRE vraiment ce lieu et cet objet à l'écran (gag visuel, ex. le Ballon d'or en plastique qui se casse).
 - Échauffements animés pour de vrai : jumping jacks, montées de genoux, moulinets de bras + fente.
