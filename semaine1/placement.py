@@ -22,3 +22,9 @@ PLACES['n_joue']=pres([('f_yanis',4.6,38.,.0),('f_ravi',8.4,40.,.2),('f_jordan',
 # --- Le daron (dans la scène : le daron, son fils)
 PLACES['e_vante']=vue(.35,-19.,R1_,course(-2.,37.)); PLACES['e_sur']=vue(.3,-15.5,R1_); PLACES['e_genou']=vue(.1,-17.5,R1_); PLACES['e_survet']=vue(.1,-21.,R1_); PLACES['e_echauf']=vue(.1,-23.5,R1_)          # il s'échauffe : tout le monde regarde
 PLACES['e_sprint']=vue(1.2,-25.,R1_); PLACES['e_pont']=vue(1.2,-25.,R1_); PLACES['e_respect']=vue(1.2,-25.,R1_); PLACES['e_fin']=vue(.1,-24.,R1_)
+# --- Le tribunal du city (dans la scène : l'arbitre, Karim, Moussa, Enzo) : le match est arrêté, tout le monde regarde
+def tour(L,D): return [dict(c=c,u=x,d=y+D,t=q[0] if q else 0.) for c,x,y,*q in L]
+PLACES.update(t_card=tour(R1_,24.),t_dispute=tour(R1_,26.5),t_paix=tour(R1_,26.5),t_fin=tour(R1_,24.5),t_enzo=tour(R1_,17.5))
+# --- Le concours (dans la scène : daron, gérant, Ibrahim, petit frère, Nassim, Mehdi)
+_ech={'f_ibrahim':'f_karim','f_nassim':'f_moussa','f_mehdi':'f_theo'}; C1_=[(_ech.get(q[0],q[0]),)+tuple(q[1:]) for q in R1_]
+PLACES.update({p:tour(C1_,32.) for p in('c_match','c_ramene','c_clique')})
