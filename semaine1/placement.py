@@ -28,3 +28,8 @@ PLACES.update(t_card=tour(R1_,24.),t_dispute=tour(R1_,26.5),t_paix=tour(R1_,26.5
 # --- Le concours (dans la scène : daron, gérant, Ibrahim, petit frère, Nassim, Mehdi)
 _ech={'f_ibrahim':'f_karim','f_nassim':'f_moussa','f_mehdi':'f_theo'}; C1_=[(_ech.get(q[0],q[0]),)+tuple(q[1:]) for q in R1_]
 PLACES.update({p:tour(C1_,32.) for p in('c_match','c_ramene','c_clique')})
+# --- Le bus du recruteur : deux passagers restés dans le bus le regardent descendre (z : hauteur du plancher)
+def bus(L,sol): return [dict(c=c,u=u,d=d,t=t,z=sol) for c,u,d,t in L]
+PLACES['b_bus']=bus([('f_mehdi',-2.5,33.,.3),('f_theo',2.15,34.,.0)],2.7); PLACES['b_cherche']=bus([('f_mehdi',-2.7,33.,1.2),('f_theo',2.5,34.5,.9)],2.7)
+# Temps du plan repris autrement : au tout début du bus, son pied passait à travers la marche ; on part du pied déjà au-dessus, au ralenti, et on retrouve le temps normal à 1,2 s
+TEMPS={'b_bus':lambda t:.42+t*.65 if t<1.2 else t}

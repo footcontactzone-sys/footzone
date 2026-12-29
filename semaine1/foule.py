@@ -68,8 +68,8 @@ class Plan:
                 x,y,w,k=cv2.boundingRect(c); q=np.zeros((k,w),np.uint8); cv2.drawContours(q,[c-[x,y]],-1,1,-1); q=cv2.erode(q,np.ones((3,3),np.uint8))
                 if q.sum()>150 and np.percentile(d[y:y+k,x:x+w][q>0],75)<40: o[y:y+k,x:x+w][q>0]=0          # un vrai trou (entre le bras et le corps) : on voit derrière
         return cv2.GaussianBlur(o.astype(np.float32),(0,0),.7)
-    def image(s,t,f=None):
-        f=s.q.fluide(t) if f is None else f; M=(s.silhouette(t) if s.m is not None else s.devant(f))[...,None]; B=f.astype(np.float32); P=[]
+    def image(s,t,f=None,tq=None):
+        f=s.q.fluide(t) if f is None else f; M=(s.silhouette(t if tq is None else tq) if s.m is not None else s.devant(f))[...,None]; B=f.astype(np.float32); P=[]
         for g in s.L:
             u,d=s.ou(g,t); V=(s.C[0]+s.G[0]*d+s.R[0]*u,s.C[1]+s.G[1]*d+s.R[1]*u,g.get('z',0.)); x,y,p,e=proj(V,s.cam,s.to,s.lens,W,H); P.append((p,x,y,e,g))
         for p,x,y,e,g in P:          # ombres au sol
@@ -86,7 +86,8 @@ class Plan:
         return np.uint8(np.clip(B*(1-M)+f*M,0,255)+.5)
 def fait(n,L,fps=24):
     P=Plan(n,L); os.makedirs(ICF+'anim_f',exist_ok=True); T=np.arange(0,float(P.q.t[-1])+1e-3,1/fps); tm=ICF+'anim_f/%s_tmp.mp4'%n; q=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s','%dx%d'%(W,H),'-r','24','-i','-','-c:v','libx264','-crf','13','-preset','veryfast','-pix_fmt','yuv444p',tm],stdin=subprocess.PIPE)
-    for t in T: q.stdin.write(P.image(float(t)).tobytes())
+    from placement import TEMPS; w=TEMPS.get(n)
+    for t in T: q.stdin.write(P.image(float(t),P.q.fluide(w(float(t))) if w else None,w(float(t)) if w else None).tobytes())
     q.stdin.close(); assert q.wait()==0; os.rename(tm,ICF+'anim_f/%s.mp4'%n); json.dump(dict(t=[round(float(t),4) for t in T]),open(ICF+'anim_f/%s.json'%n,'w')); print(n,len(T),'images',len(L),'personnes',round(os.path.getsize(ICF+'anim_f/%s.mp4'%n)/1e6,1),'Mo',flush=True)
 if __name__=='__main__':
     q=sys.argv[1]
