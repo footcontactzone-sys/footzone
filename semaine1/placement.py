@@ -19,3 +19,6 @@ _ech={'f_nassim':'f_karim','f_aminata':'f_moussa'}; N1_=[(_ech.get(q[0],q[0]),)+
 PLACES['n_stop']=vue(.0,-17.5,N1_,course(-3.,37.)); PLACES['n_panique']=vue(-.3,-18.5,N1_,course(6.,37.)); PLACES['n_entend']=vue(1.7,-17.5,N1_,course(-1.,37.,'h'))
 PLACES['n_trouve']=vue(-.1,-24.5,N1_); PLACES['n_fin']=vue(.0,-21.5,N1_)          # la daronne est là : plus personne ne court, tout le monde regarde
 PLACES['n_joue']=pres([('f_yanis',4.6,38.,.0),('f_ravi',8.4,40.,.2),('f_jordan',-8.6,37.,.0),('f_hugo',1.4,52.,.3),('f_ibrahim',6.8,56.,.4),('f_mathis',11.6,54.,.1),('f_wei',-12.,56.,.3),('f_kevin',-5.4,60.,.0),('f_karim',14.6,60.,.2),('f_ancien',-9.4,62.,.0)])
+# --- Le daron (dans la scène : le daron, son fils)
+PLACES['e_vante']=vue(.35,-19.,R1_,course(-2.,37.)); PLACES['e_sur']=vue(.3,-15.5,R1_); PLACES['e_genou']=vue(.1,-17.5,R1_); PLACES['e_survet']=vue(.1,-21.,R1_); PLACES['e_echauf']=vue(.1,-23.5,R1_)          # il s'échauffe : tout le monde regarde
+PLACES['e_sprint']=vue(1.2,-25.,R1_); PLACES['e_pont']=vue(1.2,-25.,R1_); PLACES['e_respect']=vue(1.2,-25.,R1_); PLACES['e_fin']=vue(.1,-24.,R1_)
