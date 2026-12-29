@@ -30,7 +30,7 @@ Demande de Kilyan du 28/12, 13 h 40 : « prépare les autres vidéos de la semai
 | Sam 2/01 | 13 h | Le tribunal du city | avant 17 h, ce jour-là seulement (« la Ligue 1 reprend aujourd'hui », Brest - Marseille à 17 h) |
 | Dim 3/01 | 13 h | Concours : il finit demain | ce jour-là seulement |
 
-**État le 29/12, 13 h** : 9 h 13, Kilyan : « Je trouve le City trop vide j'ai pas fait 20 personnages pour rien ». Le city est rempli avec les persos validés dans le recruteur, la daronne, le daron et le tribunal (aussi deux passagers dans le bus). Ces 4 montages et « 2027 » sont finis **sans la voix** : il manque les MP3 de Mehdi (prise 1). Le concours est en calcul (`c_match`, `c_ramene`, `c_clique`), puis silhouettes (`"masque":1`) et `foule.py fait`. En attente du « go » de Kilyan : un silence de 0,7 s avant « Le snack » et, dans l'appli, tout flou sauf la ligne du joueur qui monte (idées tirées de METHODE-EGO). Avant dimanche : demander le vrai nombre de participants du concours.
+**État le 29/12, 14 h 30** : 9 h 13, Kilyan : « Je trouve le City trop vide j'ai pas fait 20 personnages pour rien ». Le city est rempli avec les persos validés dans le recruteur, la daronne, le daron, le tribunal (aussi deux passagers dans le bus). et le concours. Les 6 montages sont finis **sans la voix** : il manque les MP3 de Mehdi (prise 1). Couvertures : dernière image de chaque montage. En attente du « go » de Kilyan : un silence de 0,7 s avant « Le snack » et, dans l'appli, tout flou sauf la ligne du joueur qui monte (idées tirées de METHODE-EGO).
 
 « Blindé » (`../blinde3d/SCRIPT.md`) attend toujours les plans filmés par Kilyan : semaine du 5/01.
 

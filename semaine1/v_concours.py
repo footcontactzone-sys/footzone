@@ -13,7 +13,7 @@ def noms(f,t):
     for x,y,s,a in((760,700,'COUSIN',TCO),(985,640,'VOISIN',TVO),(545,600,'GARS DU SNACK',TSN),(170,640,'DARON',TDA)):
         if t>=a: pop(NO[s],f,t-a,1.3)
     return f
-NO={s:Calque([([(s,JA)],58)],y,cx=x,ombre=1.,maxi=320) for s,x,y in(('COUSIN',738,1140),('VOISIN',885,708),('GARS DU SNACK',525,655),('DARON',190,722))}
+NO={s:Calque([([(s,JA)],58)],y,cx=x,ombre=1.,maxi=320) for s,x,y in(('COUSIN',768,806),('VOISIN',905,692),('GARS DU SNACK',535,692),('DARON',165,728))}
 PAL=lambda a,b,y:Calque([([(a,BL)],96),([(b,JA)],150)],y,ecart=1.05,ombre=.95); PA1=PAL('10 PARTICIPANTS','1 MAILLOT',1190); PA2=PAL('20 PARTICIPANTS','2 MAILLOTS',1560)
 TIT=haut(('IL TE RESTE','',150),('','UN JOUR',220),y=380,e=1.04); TPG=V('pour')-.06
 ST=[(0.,TPG,TIT),(TPG,TA,haut(('POUR GAGNER','',120),('UN MAILLOT ','À ZÉRO EURO,',130),y=364,e=1.10)),(TA,TW,haut(("ET TOI T'ES ",'ALLONGÉ,',150))),(TW,TC,haut(('','WALLAH.',200),y=430)),(TC,TD,haut(('LE CONCOURS ','FOOTZONE,',130))),(TD,TJ,haut(('IL FINIT ','DEMAIN À MINUIT.',140))),(TJ,TCL,haut(("JUSQU'À ",'DEUX MAILLOTS',140))),(TCL,T10,haut(('DU CLUB ','DE TON CHOIX.',140))),(T10,T20,haut(('DIX PARTICIPANTS, ','UN MAILLOT.',120))),(T20,TP,haut(('VINGT, ','DEUX MAILLOTS.',150))),(TP,TM,haut(('POUR PARTICIPER,','',110),('TU JOUES ','UN MATCH AU CITY,',130),y=350,e=1.08)),(TM,TV,haut(('POUR PARTICIPER,','',110),('TU JOUES ','UN MATCH AU CITY,',130),y=350,e=1.08)),(TV,TR,haut(('ET VOUS VALIDEZ ',"LE SCORE SUR L'APPLI.",124),y=366)),
@@ -26,8 +26,8 @@ def score(t):
 def image2(t):
     if t<TA: f=pv(tf(im('c_maillot'),1.+.05*lim(t,0,TA)+.05*ez((t-T0)/.10),540,1050,*sec(t,T0,18,.25)),VN)
     elif t<TC: f=pv(tf(an('c_allonge2',t-TA),1.+.05*ez((t-TW)/.12),540,1150,*sec(t,TW,18,.28)),VN)
-    elif t<TJ: f=pv(tf(im('c_maillot'),1.12,540,1000),VN); f=horloge(f,18+6*ez(lim(t,TC,TD+.55)),540,1060,300)
-    elif t<T10: f=pv(cadre('c_maillot',540,960,1.25+.06*lim(t,TJ,T10)),VN)
+    elif t<TJ: f=pv(tf(im('c_maillot'),1.05,540,1050),VN); f=horloge(f,18+6*ez(lim(t,TC,TD+.55)),540,1060,300)
+    elif t<T10: f=pv(cadre('c_maillot',540,1000,1.04+.05*lim(t,TJ,T10)),VN)
     elif t<TP: f=pv(cv2.GaussianBlur(tf(im('c_maillot'),1.10,540,1000),(0,0),11),voile(300,1900,.55)); pop(PA1,f,t-T10,1.3); pop(PA2,f,t-T20,1.3)
     elif t<TV: f=pv(tf(an('c_match',t-TP),1.06,540,1300),VN)
     elif t<TR: f=score(t)
