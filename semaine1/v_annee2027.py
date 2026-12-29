@@ -28,7 +28,7 @@ def image2(t):
         i=0 if t<A2 else 1 if t<A3 else 2; b=V(PR[i][0])-.04; u=t-b          # la même promesse, trois ans de suite : le même poing levé
         f=an('k_dit',3.42+max(-.55,min(.45,u))); f=pv(tf(f,PR[i][1]*(1+(.05*ez((t-TW)/.12) if t>=TW else 0)),PR[i][2],820,*sec(t,b,18,.22)),VN); g=(1.,.86,.72)[i]; f=np.uint8(f*g+np.uint8((0,8,16))*i) if i else f
         if t>=b: AN[i].pose(f,1.,1.+.5*(1-min(1,(t-b)/.09))**2)
-    elif t<TB: f=pv(tf(im('k_crampons'),1.+.10*ez((t-TE)/.14)+.03*lim(t,TS,TB),560,1380,*sec(t,TE,14,.25)),VN)
+    elif t<TB: f=pv(tf(im('k_crampons'),1.+.03*lim(t,TS,TB),560,1300) if t<TE else tf(cadre('k_crampons',755,1600,1.12+.55*ez((t-TE)/.18)+.05*lim(t,TE,TB)),1.,540,960,*sec(t,TE+.05,14,.25)),VN)
     elif t<T8: f=appli(t)
     elif t<TX: f=pv(tf(np.uint8(an('k_grille',t-T8)*.80),1.02,540,900,*sec(t,TZE,18,.25)),VN); f=cases(f,t)
     elif t<TZ: f=pv(tf(an('k_chips',t-TX),1.+.10*ez((t-TX2)/.14),545,900,*sec(t,TX2,12,.2)),VN)

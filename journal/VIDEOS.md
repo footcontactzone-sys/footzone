@@ -26,7 +26,7 @@ Lancement 1 à 3, tuto 3 étapes, Les galères du city ép. 1 à 14, Blindé 1 �
 | 26/12 9 h 30 | **Annonce du concours en 3D** | `footzone-concours-3d-26-12.mp4` + `footzone-concours-3d-couverture.jpg` | envoyée le 25/12, à valider avant 9 h 30 (secours : `footzone-concours-annonce-26-12-v2.mp4`, 2D) |
 | 26/12 14 h 33 | Carrousel du concours | `concours-v5/` | avec les persos 3D, publié sur Instagram et Facebook |
 | 28/12 13 h 42 | Le STMG a réveillé le groupe | `footzone-stmg-27-12.mp4` + `-couverture.jpg` | publiée sur Instagram (18659341609014359) et Facebook (1238594862450598) |
-| 29/12 au 3/01 | Faux recruteur, daronne, « 2027 », daron, tribunal, concours | `../semaine1/` | en préparation, à valider |
+| 29/12 au 3/01 | Faux recruteur, daronne, « 2027 », daron, tribunal, concours | `../semaine1/` | scripts validés le 29/12 ; persos animés (28/12 : « fais-les bouger un peu plus ») ; voix et « go » attendus |
 
 ## Où sont les outils de chaque style
 - 3D actuel : `../3d/` (persos, décors), `../humilie/` (montage complet d'une vidéo : image, son, sous-titres).

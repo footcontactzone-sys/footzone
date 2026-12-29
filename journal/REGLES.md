@@ -84,3 +84,11 @@ Il n'aime pas se répéter : relire avant chaque vidéo. Détails dans `../refer
 - Une main qui tient un téléphone de près n'est pas réussie pour l'instant : poser le téléphone sur une table.
 - Textes : rien ne déborde du téléphone. Sur la 1re image, seulement le gros titre ; les sous-titres viennent après, au-dessus du téléphone.
 - « Montre-moi » veut dire : images corrigées + zooms sur les mains et le cou, et on attend son accord avant le montage.
+
+## Ajouté le 29/12 (demandes de Kilyan sur la semaine du 29/12)
+- **Images fixes qui zooment = « c'est pas trop ça ».** Les persos bougent pour de vrai : un geste clair par phrase, entrée en marchant, vrai dribble. Outils : `../semaine1/anim.py`, `gestes*.py`, `anime.py` (voir `../semaine1/LISEZMOI.md`). Si le temps manque : gestes sur les plans importants, images fixes pour le reste.
+- **Téléphone tenu par un perso : un vrai smartphone noir, caméras au dos** (`tel_main`, base commune). Le brun faisait « portefeuille ».
+- **Jamais de fond vide derrière un objet** (boîte, assiette…) : un vrai décor de pièce, un peu flou (`../semaine1/flou.py`, cuisine et salon dans `decor_int.py`).
+- **Avant de calculer, récupérer les corrections de « Persos 3D »** sur la branche studio (`git pull`), puis relancer le programme.
+- Concours : écrire « répliques de maillot » dans les légendes, comme dans le règlement (version supporter, jusqu'à 85 €).
+- Une vidéo finale = le son + la couverture, envoyée la veille au soir ; il la regarde avant de dire « go ».

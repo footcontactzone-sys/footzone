@@ -19,7 +19,7 @@ Vidéos, couvertures et textes : `../buche3d/LEGENDES.md`.
 **PUBLIÉE le 28/12 à 13 h 42 sur Instagram (18659341609014359) et Facebook (vidéo 1238594862450598), sur le « go » de Kilyan. Ne pas republier.** TikTok : Kilyan. Textes : `../stmg3d/LEGENDES.md`.
 
 ## Du 29/12 au 3/01 : une vidéo par jour (dossier `../semaine1/`)
-Demande de Kilyan du 28/12, 13 h 40 : « prépare les autres vidéos de la semaine jusqu'à dimanche ». Scripts, voix, images et textes À VALIDER. **Attendre son « go » pour chacune.** Scripts : `../semaine1/SCRIPTS.md`, textes des 3 réseaux : `../semaine1/LEGENDES.md`.
+Demande de Kilyan du 28/12, 13 h 40 : « prépare les autres vidéos de la semaine jusqu'à dimanche ». **29/12, 0 h 11 : Kilyan valide les 6 scripts et les gestes du faux recruteur.** Il veut chaque vidéo finale (son + couverture) la veille au soir, dans l'ordre des dates, et le faux recruteur avant 18 h le 29/12. **Rien n'est publié sans son « go » pour chacune.** Les MP3 de Mehdi viennent de lui (ElevenLabs, prise 1) : aucun reçu le 29/12 à 2 h. Scripts : `../semaine1/SCRIPTS.md`, textes des 3 réseaux : `../semaine1/LEGENDES.md`.
 
 | Jour | Heure | Vidéo | À respecter |
 |---|---|---|---|

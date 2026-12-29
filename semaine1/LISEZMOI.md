@@ -4,3 +4,11 @@
 - `rendus/` : les 28 images finales (1080 x 1920). Recruteur : aussi `../3d/scenes/images/recruteur1_*.jpg`.
 - `app.js`, `ecrans.js` : vraies captures de l'appli et écrans de messages (`cap/`). Dates à l'écran : daronne 30/12 18 h ; 2027 : 2/01 16 h ; daron : 3/01 10 h 30 ; tribunal : 1/01 18 h.
 - `moteur.py` + `v_recruteur.py`, `v_daronne.py`, `v_annee2027.py`, `v_daron.py`, `v_tribunal.py`, `v_concours.py` : montages. Voix attendues : `../voix/semaine1-<nom>.mp3` (Kilyan les envoie), prise 1 par défaut (`--prise 2` sinon). Si la vidéo existe déjà avec la même prise : `python3 v_X.py SORTIE.mp4 --son VIDEO.mp4` refait seulement le son.
+
+## Persos animés (28 et 29/12)
+- `anim.py DOSSIER city|int|bus` : le décor est calculé une fois par plan, puis seule la zone qui bouge, dessin par dessin (810 x 1440, agrandi au montage). Travail à écrire dans DOSSIER/job.json : `{"plans":[{"plan":"n_porte","d":2.75,"tenue":[[1.0,1.5]]}],"w":810,"ech":4}`. `"vue":1` = petit aperçu rapide (`vue_<plan>.jpg`), `"suite":1` = reprend. 12 dessins par seconde, 24 quand une main, un pied ou le ballon va vite.
+- `anim.py DOSSIER style 0/1` : met en style au fur et à mesure (PETIT=810), puis efface les calculs. Créer DOSSIER/FINI pour l'arrêter.
+- `gestes.py` : positions de bras réutilisables (`BR`), petits pas (`pieds_`), `bat` (coucou, non de la tête), `met3` (perso + deux bras animés), `met_b` (ballon sous le bras). `gestes_city.py`, `gestes_int.py`, `gestes_bus.py` : les plans (r_ recruteur, b_ bus, n_ daronne, k_ Kévin 2027, e_ daron, t_ tribunal, c_ concours).
+- `anime.py range DOSSIER plan…` : range les dessins dans `anim/<plan>.mp4`. Dans les montages : `an('n_porte', t)`. L'image du milieu suit le mouvement (24 images/s).
+- `flou.py` : décor flou derrière un objet.
+- Mémoire : un seul atelier, plus un seul programme de style. Compter 10 à 15 s par dessin.
