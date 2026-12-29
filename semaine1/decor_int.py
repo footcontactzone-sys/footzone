@@ -98,3 +98,36 @@ for x,y,r,co in((230,190,150,(255,214,92)),(560,130,120,(255,92,140)),(600,330,1
     for a in np.linspace(0,2*np.pi,27)[:-1]:
         r_=r*g_.uniform(.82,1.08); cv2.line(fe,(int(x+.25*r_*math.cos(a)),int(y+.25*r_*math.sin(a))),(int(x+r_*math.cos(a)),int(y+r_*math.sin(a)+.10*r_)),co,5,cv2.LINE_AA); cv2.circle(fe,(int(x+r_*math.cos(a)),int(y+r_*math.sin(a)+.10*r_)),8,(255,255,255),-1,cv2.LINE_AA)
 fv=np.uint8(np.clip(vue_+fe+.7*cv2.GaussianBlur(fe,(0,0),14),0,255)); FEUX=quad('vue2',[(X0,8.86,Z0),(X1,8.86,Z0),(X1,8.86,Z1),(X0,8.86,Z1)],texmat('i_vue2',np.zeros_like(fv),em=fv,strength=1.),154)
+# --- CUISINE derrière l'assiette (demande de Kilyan, 29/12) : meubles bas, four, plan de travail, carrelage, meubles hauts, cocotte, bouilloire, bouteilles, frigo
+for o in list(bpy.data.objects):
+    if o.name.split('.')[0]=='fondt': bpy.data.objects.remove(o)
+cm=lambda n,c,**k:mt('cu_'+n,c,**k); Cq=lambda n,x0,x1,y0,y1,z0,z1,m,i:boxo('cui_'+n,((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),(x1-x0,y1-y0,z1-z0),m,i)
+CA=np.zeros((720,1200,3),np.uint8)+np.uint8((246,238,224))
+for i in range(0,1200,60): CA[:,i:i+4]=(206,190,170)
+for j in range(0,720,60): CA[j:j+4]=(206,190,170)
+for i,j in((3,4),(9,2),(14,6),(6,8),(17,4),(11,9),(2,10)): cv2.rectangle(CA,(i*60+4,j*60+4),(i*60+59,j*60+59),(120,176,170),-1)
+quad('cui_mur',[(TX-9,8.4,4.),(TX+9,8.4,4.),(TX+9,8.4,14.8),(TX-9,8.4,14.8)],texmat('i_cui_mur',CA,rough=.35),120); quad('cui_sol',[(TX-14,-14,-.02),(TX+14,-14,-.02),(TX+14,8.4,-.02),(TX-14,8.4,-.02)],cm('sol','#b98a62',rough=.7),121)
+bas,poi,pla,inox=cm('bas','#2f7a78',rough=.45),cm('poi','#e7c56a',rough=.25,spec=.9),cm('pla','#e9c793',rough=.4),cm('inox','#c3cad6',rough=.22,spec=.9)
+Cq('bas',TX-9,TX+3.4,5.5,8.4,0,4.6,bas,122); Cq('plan',TX-9,TX+3.5,5.2,8.4,4.6,4.95,pla,123)
+for x in(-6.6,.0,1.75): Cq('porte',TX+x,TX+x+1.6,5.40,5.5,.4,3.2,cm('bas2','#398b88',rough=.45),124); Cq('tiroir',TX+x,TX+x+1.6,5.40,5.5,3.45,4.4,cm('bas2','#398b88',rough=.45),124); Cq('poi',TX+x+.45,TX+x+1.15,5.25,5.36,3.85,3.98,poi,125)
+Cq('four',TX-3.9,TX-.3,5.35,5.5,.3,4.45,cm('four','#1c2029',rough=.25,spec=.8),126); Cq('vitre',TX-3.5,TX-.7,5.28,5.36,1.0,3.1,cm('vitre','#ff9b45',emit=1.0),127); Cq('barre',TX-3.6,TX-.6,5.1,5.25,3.45,3.60,inox,128)
+for i in range(4): Cq('bout',TX-3.4+.75*i,TX-3.15+.75*i,5.2,5.36,3.95,4.2,inox,128)
+Cq('plaque',TX-3.8,TX-.4,5.6,8.0,4.95,5.02,cm('plaque','#14171e',rough=.2,spec=.8),126)
+co=cm('cocotte','#d8412f',rough=.28,spec=.7)
+tour('cui_coc',[(0,0),(1.02,0),(1.10,.15),(1.10,1.05),(1.0,1.10),(0,1.10)],co,129,40).matrix_world=MP_(TX-2.2,6.8,5.02); tour('cui_couv',[(1.12,0),(1.05,.12),(.6,.34),(.18,.42),(.18,.55),(.26,.60),(.24,.70),(0,.74)],co,130,40).matrix_world=MP_(TX-2.2,6.8,6.12)
+for s_ in(-1,1): Cq('anse',TX-2.2+s_*1.12-.16,TX-2.2+s_*1.12+.16,6.55,7.05,5.75,5.90,co,130)
+bl=cm('bouil','#f2ead8',rough=.25,spec=.7); tour('cui_boui',[(0,0),(.62,0),(.66,.1),(.56,1.25),(.36,1.45),(0,1.5)],bl,131,36).matrix_world=MP_(TX+.55,7.0,4.95); tube([([(TX+1.1,7.,5.2),(TX+1.45,7.,5.5),(TX+1.4,7.,6.1),(TX+1.0,7.,6.2)],.09)],1,cm('anse','#2a2d36',rough=.4),'cui_anse',132,2)
+for x,h,c,i in((1.95,1.7,'#3c7a3a',133),(2.45,1.45,'#d9a13a',134),(2.9,1.25,'#7b2f3a',135)): tour('cui_bout%d'%i,[(0,0),(.22,0),(.24,.1),(.24,h*.62),(.09,h*.80),(.09,h),(0,h)],cm('b%d'%i,c,rough=.2,spec=.7),i,24).matrix_world=MP_(TX+x,7.3,4.95)
+fr=cm('frigo','#e9edf2',rough=.3,spec=.6); Cq('fri',TX+3.6,TX+7.6,4.9,8.4,0,11.6,fr,136); Cq('frj',TX+3.62,TX+7.6,4.86,4.92,7.35,7.45,cm('frj','#9aa3b0',rough=.5),137); Cq('frp',TX+3.85,TX+4.0,4.6,4.86,4.6,7.0,inox,128); Cq('frp',TX+3.85,TX+4.0,4.6,4.86,7.8,9.4,inox,128)
+for x,z,c,w,h in((4.6,6.2,'#ffd24a',.55,.7),(5.3,5.4,'#ff7a59',.6,.45),(4.5,8.6,'#7fd1ff',.6,.6)): Cq('note',TX+x,TX+x+w,4.82,4.86,z,z+h,cm('n'+c[1:],c,rough=.9),138)
+Cq('haut',TX-9,TX+3.4,6.7,8.4,8.7,12.5,cm('haut','#f3e7d2',rough=.5),139)
+for x in(-6.6,-3.9,-2.15,-.4,1.6): Cq('hp',TX+x,TX+x+1.6,6.62,6.7,8.95,12.2,cm('haut2','#fbf3e4',rough=.5),140); Cq('hpoi',TX+x+.72,TX+x+.88,6.5,6.62,9.2,9.5,poi,125)
+Cq('led',TX-6,TX+3.2,6.9,7.1,8.60,8.68,cm('led','#ffe2b0',emit=3.),119)
+env.light('cuil',(TX-1,3.2,12.5),(TX-.5,8,5.),620,(1,.84,.62),5).visible_camera=False; env.light('cuil2',(TX,7.0,8.5),(TX,7.4,5.),130,(1,.86,.64),3).visible_camera=False
+# --- la boîte de crampons, posable dans le salon
+BOI=[]
+bpy.context.view_layer.update()
+for o in bpy.data.objects:
+    if o.type in('MESH','CURVE') and o.name.split('.')[0]!='fondb':
+        c_=[o.matrix_world@Vector(v) for v in o.bound_box]; x_=[v.x for v in c_]
+        if max(x_)<BX+9 and min(x_)>BX-9 and o not in s.R.tout() if hasattr(s,'R') and hasattr(s.R,'tout') else max(x_)<BX+9 and min(x_)>BX-9: BOI.append((o,o.matrix_world.copy()))

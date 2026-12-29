@@ -133,12 +133,12 @@ while True:
                 q=job['plan']; fps=24; n=int(round(job['d']*24)) if 'd' in job else job['n']*2; I=[2*v for v in job['images']] if 'images' in job else sorted(set([i for i in range(0,n+2,2) if not any(a<=i/24<b and i%4 for a,b in job.get('tenue',[]))])); f=globals()[q]
                 def pose(i):
                     global O,G,T_
-                    O=[]; G={}; T_=i/fps; [montre_(p,False) for p in PP.values()]; s.ball((0,-900,0)); TR[:]=[0.,0.,0.]; c=f(); bpy.context.view_layer.update(); c['cam'],c['to']=tr(*c['cam']),tr(*c['to']); return c
+                    O=[]; G={}; T_=i/fps; [montre_(p,False) for p in PP.values()]; s.ball((0,-900,0)); boite_salon(0) if 'boite_salon' in globals() else None; TR[:]=[0.,0.,0.]; c=f(); bpy.context.view_layer.update(); c['cam'],c['to']=tr(*c['cam']),tr(*c['to']); return c
                 # 1. contrôle et zone qui bouge
                 bx=[]; t=_t.time()
                 for i in (I if J.get('tout') else sorted(set(I[::(5 if J.get('vue') else 3)]+[I[-1]]))):
                     c=pose(i); R_=VC.verifie(dict(G),dit=False); print('VERIF',q,i,[(a[0],a[2],a[1],a[3],round(a[5],1)) for a in R_] or 'ok',flush=True); bo=c.get('bouge') or list(G); import loupe; Z=loupe.boites({k:v for k,v in G.items() if k in bo},c['cam'],c['to'],c['lens'],270,480,8); bx+=list(Z.values())
-                b=np.array(bx); b=[max(0,b[:,0].min()-3)/270,min(270,b[:,2].max()+3)/270,max(0,b[:,1].min()-3)/480,min(480,b[:,3].max()+c.get('ombre',14))/480]; print('ZONE',q,[round(v,2) for v in b],'contrôle',round(_t.time()-t),'s',flush=True)
+                b=np.array(bx if bx else [(3,3,267,466)]); b=[max(0,b[:,0].min()-3)/270,min(270,b[:,2].max()+3)/270,max(0,b[:,1].min()-3)/480,min(480,b[:,3].max()+c.get('ombre',14))/480]; print('ZONE',q,[round(v,2) for v in b],'contrôle',round(_t.time()-t),'s',flush=True)
                 if J.get('vue'):
                     import post; av=s.S.cycles.samples; s.S.cycles.samples=2; L_=[]; I2=[2*v for v in job['vues']] if 'vues' in job else [int(round(v*24)) for v in job['vt']] if 'vt' in job else I[::max(1,len(I)//8)]
                     for i in I2:

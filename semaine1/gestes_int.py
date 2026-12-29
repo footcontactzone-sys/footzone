@@ -53,3 +53,12 @@ def c_allonge2():
     lampe(CX,2,5); POUF.hide_render=False; b=tj(0.,(.10,.65,1.),(1.0,1.45,0.)); P=dict(yaw=0.,hip=(0,-.85,-1.90),hipr=(-.72,0,0),chest=(.14-.12*b,.05,.04),epaules=.18*b,head=(.42-.34*b,.16-.08*b,.12),footl=(-.62,-5.1,1.42,-.35+.15*bat(.1,1.7,1.6),-.24),footr=(.50,-5.3,1.42,-.35-.15*bat(.1,1.7,1.6),.26),kneel=(-.35,-.3,1.),kneer=(.35,-.3,1.))
     BA=dict(h=(1.75,-.55,-1.85),e=(.9,.3,-.5),d=(.05,-.6,-.8),x=(0,.3,-1),m='relax'); e=dict(expr('yanis',P_('yanis'),'blase')); e.update(jaw=e.get('jaw',0)+.30*b,mo=e.get('mo',0)+.13*b,lu=min(1.,e.get('lu',0)+.6*b))
     met3('yanis',P,[e],CX,4.4,L=(BA,),R=(_b(BA,h=(1.55,-.55,-1.95)),(.05,.62,dict(h=(.55,-.20,1.75),e=(1.,.2,.1),d=(-.15,.10,1),x=(-.3,-1,0),m='poing'),(1.7,-1.0,-.2)),(1.0,1.5,_b(BA,h=(1.55,-.55,-1.95)),(1.7,-1.0,-.2)))); return dict(cam=(CX,-16.5,7.4),to=(CX,3.,7.0),lens=33,trait=.40,bouge=['yanis'])
+# ------------------------------------------------------------------ objets, avec un vrai décor derrière (demande de Kilyan, 29/12) ; le flou est fait par flou.py
+def boite_salon(on,x=0.,y=0.,z=0.):
+    for o,M in BOI: o.matrix_world=Matrix.Translation((x-BX,y,z))@M if on else M
+def k_boite():
+    """la boîte de crampons sur le tapis du salon, devant le canapé"""
+    x=CX-3.3; y=-9.2; lampe(CX,2,6); boite_salon(1,x,y,.0); s.lights((x,y,3),(0,1),.80); s.key.data.size=5; s.key.data.color=(1,.95,.88); s.r1.data.color=(1,.6,.3); s.r2.data.color=(.6,.5,1.); return dict(cam=(x-.5,y-10.8,6.3),to=(x+.05,y+.2,2.9),lens=33,trait=.5,petit=0.,clarte=0)
+def n_plat():
+    """l'assiette gelée, dans la cuisine"""
+    boite_salon(0); return m_plat()

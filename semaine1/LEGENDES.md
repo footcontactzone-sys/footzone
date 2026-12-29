@@ -127,8 +127,8 @@ Il tombe tout seul, il demande un penalty, la vidéo et un avocat.
 ## 6. Dimanche 3/01, 13 h : concours, il finit demain
 À poster le 3/01 seulement : Mehdi dit « il finit demain à minuit ».
 **TikTok**
-Il te reste un jour pour tenter de gagner un maillot à 0 € 👕
-Jusqu'à 2 maillots du club de ton choix (1 débloqué dès 10 participants, 2 dès 20).
+Il te reste un jour pour tenter de gagner une réplique de maillot à 0 € 👕
+Jusqu'à 2 répliques de maillot du club de ton choix (1 débloquée dès 10 participants, 2 dès 20), dans la limite des modèles disponibles.
 
 Pour participer : joue un match au city, validez le score sur footzone.app ⚽
 Concours gratuit, sans achat, règlement dans l'appli. Ni organisé ni parrainé par Instagram, Facebook ou TikTok.
@@ -136,9 +136,9 @@ Concours gratuit, sans achat, règlement dans l'appli. Ni organisé ni parrainé
 #concours #maillot #foot #city #footzone
 
 **Instagram / Facebook**
-Il te reste un jour pour tenter de gagner un maillot à 0 € 👕
+Il te reste un jour pour tenter de gagner une réplique de maillot à 0 € 👕
 
-Jusqu'à 2 maillots du club de ton choix : 1 débloqué dès 10 participants, 2 dès 20. Fin lundi 4 janvier à minuit, gagnants le 5.
+Jusqu'à 2 répliques de maillot (version supporter) du club de ton choix, dans la limite des modèles disponibles : 1 débloquée dès 10 participants, 2 dès 20. Fin lundi 4 janvier à minuit, gagnants le 5.
 
 ⚽ Joue un match au city, validez le score sur l'appli. Tu peux aussi inviter tes potes avec ton lien perso.
 📍 footzone.app (lien en bio)

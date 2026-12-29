@@ -198,9 +198,19 @@ def torchon(s,col='#f4efe4',raies='#3f6ea8',sd=-1):
     for a in(6.70,6.86): C[np.abs(z-a)<.050]=lin(raies)
     at=o.data.color_attributes.get('Col') or o.data.color_attributes.new('Col','FLOAT_COLOR','POINT'); at.data.foreach_set('color',np.c_[C,np.zeros(len(C))].astype(np.float32).ravel())
 @AC.acc
-def tel_main(s,sd=1,main='demi',col='#23283a'):
-    """téléphone dans la main, écran vers la personne ; dos uni, sans logo"""
-    v,f=pave((sd*.02,-.185,-.90),(.225,.028,.450),.013,.03); tenir(s,sd,main,'tel',v,f,B.mat(s.n+'tel',col,rough=.35,spec=.6),7); v,f=pave((-sd*.09,-.150,-1.22),(.070,.016,.080),.009,.02); tenir(s,sd,main,'telcam',v,f,B.mat(s.n+'telcam','#0b0d14',rough=.2,spec=.8),5); v,f=pave((sd*.02,-.220,-.90),(.205,.004,.425),.008,.002); tenir(s,sd,main,'ecran',v,f,B.mat(s.n+'ecran','#cfe3ff',emit=1.1),5)
+def tel_main(s,sd=1,main='demi',col='#050609'):
+    """vrai smartphone noir dans la main, écran vers la personne : cadre métal, dos noir brillant, bloc de trois caméras et flash au dos, sans logo (demande de Kilyan, 29/12)"""
+    def rond(cx,cz,r,y0,y1,n=22):
+        a=np.linspace(0,2*np.pi,n,endpoint=False); V=np.r_[np.c_[cx+r*np.cos(a),np.full(n,y0),cz+r*np.sin(a)],np.c_[cx+r*np.cos(a),np.full(n,y1),cz+r*np.sin(a)],[(cx,y0,cz),(cx,y1,cz)]]; F=[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)]+[(2*n,(i+1)%n,i,i) for i in range(n)]+[(2*n+1,n+i,n+(i+1)%n,n+(i+1)%n) for i in range(n)]; return V,F
+    cx,y,cz=sd*.02,-.185,-.90; mt=lambda n,c,**k:B.mat(s.n+n,c,**k)
+    v,f=pave((cx,y,cz),(.232,.020,.458),.013,.03); tenir(s,sd,main,'telcadre',v,f,mt('telcadre','#9aa1ad',rough=.25,spec=.9),7)          # tranche en métal
+    v,f=pave((cx,y,cz),(.219,.030,.445),.013,.02); tenir(s,sd,main,'tel',v,f,mt('tel',col,rough=.75,spec=.06),6)                          # dos noir brillant
+    x0,z0=cx-sd*.095,cz-.315; v,f=pave((x0,y+.034,z0),(.112,.016,.112),.009,.03); tenir(s,sd,main,'telcam',v,f,mt('telcam','#14161c',rough=.7,spec=.08),5)          # bloc des caméras
+    P_=[(x0-.050,z0-.050),(x0-.050,z0+.050),(x0+.052,z0)]
+    for j,(a,b) in enumerate(P_):
+        v,f=rond(a,b,.042,y+.040,y+.060); tenir(s,sd,main,'telbag%d'%j,v,f,mt('telbag','#b9c0cc',rough=.2,spec=.9),7); v,f=rond(a,b,.030,y+.050,y+.066); tenir(s,sd,main,'telobj%d'%j,v,f,mt('telobj','#05070c',rough=.1,spec=.9),6)
+    v,f=rond(x0+.055,z0-.075,.014,y+.045,y+.056,10); tenir(s,sd,main,'telflash',v,f,mt('telflash','#fff3c4',emit=.8),5)
+    v,f=pave((cx,-.220,cz),(.205,.004,.425),.008,.002); tenir(s,sd,main,'ecran',v,f,mt('ecran','#cfe3ff',emit=1.1),5)
 @AC.acc
 def carnet(s,sd=-1,main='demi',col='#27406b'):
     """petit carnet à spirale ouvert sur la main"""
