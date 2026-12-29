@@ -23,14 +23,14 @@ Demande de Kilyan du 28/12, 13 h 40 : « prépare les autres vidéos de la semai
 
 | Jour | Heure | Vidéo | À respecter |
 |---|---|---|---|
-| Mar 29/12 | 18 h | Le faux recruteur | |
+| Mar 29/12 | 22 h (« go » à 21 h 52) | Le faux recruteur | ✅ Instagram (18096619130703266) et Facebook (1608475161008220) à 21 h 54 ; TikTok : par Kilyan |
 | Mer 30/12 | 13 h | La daronne | avant 18 h (match du 30 à 18 h à l'écran) |
 | Jeu 31/12 | 13 h | « En 2027 je me remets au foot » | avant minuit |
 | Ven 1/01 | 18 h | Le daron | |
 | Sam 2/01 | 13 h | Le tribunal du city | avant 17 h, ce jour-là seulement (« la Ligue 1 reprend aujourd'hui », Brest - Marseille à 17 h) |
 | Dim 3/01 | 13 h | Concours : il finit demain | ce jour-là seulement |
 
-**État le 29/12, 16 h 45** : les 6 vidéos sont **finies avec la voix de Mehdi** (`../voix/semaine1-*.mp3`, prise 1, reçues à 16 h 30) et envoyées à Kilyan avec leurs couvertures (dernière image de chaque montage). Le city est plein partout (29/12, 9 h 13 : « Je trouve le City trop vide j'ai pas fait 20 personnages pour rien »). Pour les refaire : `python3 semaine1/v_<nom>.py SORTIE.mp4`. **On attend son « go » pour chacune**, le recruteur d'abord (18 h). Idées de METHODE-EGO proposées pour le recruteur (silence de 0,7 s avant « Le snack », flou dans l'appli) : pas de réponse, donc pas faites.
+**État le 29/12, 16 h 45** : les 6 vidéos sont **finies avec la voix de Mehdi** (`../voix/semaine1-*.mp3`, prise 1, reçues à 16 h 30) et envoyées à Kilyan avec leurs couvertures (dernière image de chaque montage). Le city est plein partout (29/12, 9 h 13 : « Je trouve le City trop vide j'ai pas fait 20 personnages pour rien »). Pour les refaire : `python3 semaine1/v_<nom>.py SORTIE.mp4`. Le recruteur est publié ; **on attend son « go » pour chacune des 5 autres**, la daronne d'abord (30/12, 13 h). Idées de METHODE-EGO proposées pour le recruteur (silence de 0,7 s avant « Le snack », flou dans l'appli) : pas de réponse, donc pas faites.
 
 « Blindé » (`../blinde3d/SCRIPT.md`) attend toujours les plans filmés par Kilyan : semaine du 5/01.
 
