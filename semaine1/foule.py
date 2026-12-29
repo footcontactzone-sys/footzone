@@ -89,11 +89,17 @@ def fait(n,L,fps=24):
     from placement import TEMPS; w=TEMPS.get(n)
     for t in T: q.stdin.write(P.image(float(t),P.q.fluide(w(float(t))) if w else None,w(float(t)) if w else None).tobytes())
     q.stdin.close(); assert q.wait()==0; os.rename(tm,ICF+'anim_f/%s.mp4'%n); json.dump(dict(t=[round(float(t),4) for t in T]),open(ICF+'anim_f/%s.json'%n,'w')); print(n,len(T),'images',len(L),'personnes',round(os.path.getsize(ICF+'anim_f/%s.mp4'%n)/1e6,1),'Mo',flush=True)
+def vide(n,L,nom,duree,fps=24):
+    """le même endroit sans les persos principaux, avec les gens : anim_f/<nom>"""
+    P=Plan(n,L); T=np.arange(0,duree+1e-3,1/fps); P.silhouette=lambda t:np.zeros((H,W),np.float32); P.m=1; tm=ICF+'anim_f/%s_tmp.mp4'%nom; q=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s','%dx%d'%(W,H),'-r','24','-i','-','-c:v','libx264','-crf','13','-preset','veryfast','-pix_fmt','yuv444p',tm],stdin=subprocess.PIPE)
+    for t in T: q.stdin.write(P.image(float(t),P.E).tobytes())
+    q.stdin.close(); assert q.wait()==0; os.rename(tm,ICF+'anim_f/%s.mp4'%nom); json.dump(dict(t=[round(float(t),4) for t in T]),open(ICF+'anim_f/%s.json'%nom,'w')); print(nom,len(T),'images')
 if __name__=='__main__':
     q=sys.argv[1]
     if q=='range_gens': range_gens(sys.argv[2])
     elif q=='range_fonds': range_fonds(sys.argv[2])
     else:
         from placement import PLACES
-        if q=='essai': P=Plan(sys.argv[2],PLACES[sys.argv[2]]); cv2.imwrite(sys.argv[4],np.hstack([P.image(float(t)) for t in sys.argv[3].split(',')]),[1,93])
+        if q=='vide': vide(sys.argv[2],PLACES[sys.argv[2]],sys.argv[3],float(sys.argv[4]))
+        elif q=='essai': P=Plan(sys.argv[2],PLACES[sys.argv[2]]); cv2.imwrite(sys.argv[4],np.hstack([P.image(float(t)) for t in sys.argv[3].split(',')]),[1,93])
         else: [fait(n,PLACES[n]) for n in sys.argv[2:]]

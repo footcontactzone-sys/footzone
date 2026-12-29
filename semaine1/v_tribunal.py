@@ -3,6 +3,7 @@ from moteur import *
 V=Voix('tribunal'); T=V.total(); TM=V('mais')-.06; TD=V('scandale')-.06; TC=V('dans')-.30; TW=V('wallah')-.02; TS=V('sans')-.08; TT=V('tribunal')-.05; TY=V("y'a")-.08; TY2=V("d'arbitre")-.05; TE=V('enzo')-.08; TE2=V('seul')-.10; TPE=V('demande')-.18; TPE2=V('penalty')-.03; TVI=V('la',1)-.05; TAV=V('avocat')-.10; TSC=V('le',1)-.08; T54=V('cinq-quatre')-.05; T72=V('sept-deux')-.05
 TB=V('footzone',1)-.06; TA=V('après')-.05; TME=V('score',1)-.05; TCO=V('autres',1)-.15; TCF=V('confirment')-.05; TAF=V('affaire')-.08; TAC=V('classée')-.05; TX=V('envoie')-.06; TF=V("y'avait")-.10; TF2=V('faute')-.03; TZ=V('footzone',2)-.06; FIN=round((T+.62)*24)/24
 T1=None; I=json.load(open(ICI1+'/cap/a_score.json'))
+EXS_=Calque([([('Exemple',BL)],46)],1862,ombre=.8)
 def appli(t):
     global T1
     T1=T1 or Tel('a_dispute',-160 if t<TCO else -330)
@@ -10,7 +11,8 @@ def appli(t):
     if t>=TCO and T1.yt!=-330: T1=Tel('a_dispute',-330)
     if t<TCO: f=T1.frame('a_res0' if t<TME else 'a_res1' if t<TME+.16 else 'a_res2'); T1.ligne(f,I['score'],ez((t-TME)/.10))
     else: k=0 if t<TCF else 1 if t<TCF+.22 else 2; f=T1.frame('a_conf%d'%k); c=I['card']; T1.ligne(f,[c[0]+8,c[1]+103,300,22],1.,4)
-    BD_.pose(f); (EXB_ if t<TCO else EX_).pose(f); return monte_ecran(f,t-TB)
+    if t<TCO: f=cv2.warpAffine(f,np.float32([[.94,0,540*.06],[0,.94,440*.06]]),(W,H),flags=cv2.INTER_AREA,borderMode=cv2.BORDER_REPLICATE)          # le téléphone tient en entier : « Exemple » est dessous, pas dessus
+    BD_.pose(f); (EXS_ if t<TCO else EX_).pose(f); return monte_ecran(f,t-TB)
 SC1=Calque([([('5 – 4',BL)],210)],1330,cx=265,ombre=.95,maxi=440); SC2=Calque([([('7 – 2',JA)],210)],1330,cx=815,ombre=.95,maxi=440); CL=tampon('AFFAIRE CLASSÉE',1230,(22,163,74),190,-7.); TR_=tampon('TRIBUNAL',1240,(214,38,54),250,-8.)
 def video(f,t):
     """la vidéo : l'écran de contrôle"""
@@ -25,7 +27,7 @@ COUV=haut(("« Y'AVAIT",'',150),('','FAUTE ! »',210),y=370,e=1.06)
 def image2(t):
     if t<TC: f=pv(tf(an('t_card',t),1.+.06*ez((t-TD)/.12),560,900,*sec(t,TD,14,.22)),VN); f=flash(f,t,TD,.4,.12)
     elif t<TY: f=pv(tf(an('t_dispute',t-TC),1.+.04*ez((t-TW)/.12),540,1000,*(sec(t,TW,20,.28) if t<TT else sec(t,TT,22,.28))),VN); (TR_.pose(f,1.,1.+.5*(1-min(1,(t-TT)/.09))**2) if t>=TT else None)
-    elif t<TE: f=pv(tf(an('t_card',3.4) if t<TY2 else im('a_vide'),1.,540,1050),VN); f=flash(f,t,TY2,.7,.18)
+    elif t<TE: f=pv(tf(an('t_card',3.4) if t<TY2 else an('t_vide',t-TY2),1.,540,1050),VN); f=flash(f,t,TY2,.7,.18)
     elif t<TVI: f=pv(tf(an('t_enzo',t-TE),1.+.05*ez((t-TPE2)/.10),430,930,*sec(t,TPE2,14,.25)),VN)
     elif t<TAV-.12: f=pv(video(an('t_enzo',t-TE),t),VN)
     elif t<TSC: f=pv(tf(an('t_enzo',t-TE),1.12,430,900),VN)
