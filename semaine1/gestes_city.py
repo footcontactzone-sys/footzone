@@ -232,3 +232,4 @@ def c_match(): return _groupe(dict(mehdi=.25,nassim=.55,ibrahim=.95))           
 def c_ramene(): return _groupe(dict(mehdi=.68,nassim=1.30,gerant=2.05,daron=3.05,ibrahim=2.45))     # 15,6 à 19,7 s : ton cousin, ton voisin, le gars du snack, même ton daron
 def c_clique(): return _groupe(dict(nassim=.45,mehdi=.85,daron=1.2,gerant=1.35,ibrahim=1.5))        # 21,4 à 25,7 s
 exec(open(ICI_S+'/gestes_foule.py').read(),globals())
+exec(open(ICI_S+'/gestes_fins.py').read(),globals())
