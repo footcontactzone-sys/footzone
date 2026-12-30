@@ -17,7 +17,8 @@
 Pas retenus : Gaspard B, Ruben, Daron 2, Daronne 1. Casting complet : flow ElevenLabs `zOq96h5BAuqLyShBuE14`.
 
 ## Réglages
-- Modèle `eleven_v4`, langue `fr`, sans balise de ton, jamais de « ! » dans le texte.
+- Modèle `eleven_v4`, langue `fr`, jamais de « ! » dans le texte. Mehdi : sans balise de ton. Les persos peuvent en avoir une si la scène le demande.
+- Gardien (Max Doré) dans « Le débrief du city » : `[talking with his mouth full of food] [slowly]`, avec des points de suspension entre les mots.
 - Une réplique = une génération par perso. On assemble au montage, même volume pour tous (environ -16 LUFS).
 
 ## Règles (30/12, 15 h 47)
