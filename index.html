@@ -2100,7 +2100,7 @@ async function renderLigues(){
       <span style="width:22px;font-weight:800;color:${i<3?'#facc15':'var(--text-dim)'};">${i+1}</span>${avatarHtml(r.avatar_url,'','width:30px;height:30px;flex-shrink:0;')}
       <div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:13.5px;">${esc(r.pseudo||'Joueur')}${r.user_id===uid()?' (toi)':''}</div><div style="font-size:11.5px;color:var(--text-faint);">${r.pronos} prono${r.pronos>1?'s':''}</div></div>
       <span style="font-family:'Saira Stencil One',sans-serif;font-size:20px;">${r.points}</span><span style="font-size:11px;color:var(--text-faint);">pts</span></div>`).join('')
-    :`<div style="padding:14px;font-size:13px;color:var(--text-dim);text-align:center;">Pas encore de points ${per?'cette semaine':''}. Vote 1 / N / 2 dans Avant-match : 1 point par bon prono.</div>`;
+    :`<div style="padding:14px;font-size:13px;color:var(--text-dim);text-align:center;">Pas encore de points${per?' cette semaine':''}. Vote 1 / N / 2 dans Avant-match : 1 point par bon prono.</div>`;
   box.innerHTML=`
     <div style="display:flex;gap:8px;overflow-x:auto;">${state.ligues.map(l=>`<div class="pill ${sel&&sel.id===l.id?'active':''}" onclick="state.ligSel='${l.id}';renderLigues()">${esc(l.nom)}</div>`).join('')}
       <div class="pill" onclick="creerLigue()"><i class="ic ic-plus"></i> Créer</div><div class="pill" onclick="rejoindreLigue()">Rejoindre</div></div>
@@ -6793,7 +6793,7 @@ function tribHero(m){const ms=new Date(m.debut)-Date.now(),h=Math.floor(ms/36e5)
   const quand=ms<864e5?`Coup d'envoi dans ${h?h+' h ':''}${String(mn).padStart(h?2:1,'0')}${h?'':' min'}`:new Date(m.debut).toLocaleDateString('fr-FR',{weekday:'long',hour:'2-digit',minute:'2-digit'});
   const [,c1]=tribClub(m.dom),[,c2]=tribClub(m.ext);
   return `<div class="card" style="padding:16px 14px;cursor:pointer;background:linear-gradient(120deg,${tribA(c1)},transparent 45%,transparent 55%,${tribA(c2)}),var(--bg-card);border:1px solid var(--border);" onclick="openProMatch(${m.id})">
-    <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;"><span style="color:#facc15;">🔥 Le choc ${ms<864e5?'du jour':'à venir'}</span><span style="color:var(--text-faint);">${esc(m.ligue)}</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;"><span style="color:#facc15;">🔥 Le choc ${new Date(m.debut).toDateString()===new Date().toDateString()?'du jour':'à venir'}</span><span style="color:var(--text-faint);">${esc(m.ligue)}</span></div>
     <div style="display:flex;align-items:center;gap:8px;margin-top:12px;">${tribTeam(m.dom,0)}<div style="text-align:center;min-width:90px;"><div style="font-family:Anton,sans-serif;font-size:28px;">${new Date(m.debut).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div>
       <div style="font-size:11.5px;color:var(--text-dim);font-weight:700;">${esc(quand)}</div></div>${tribTeam(m.ext,1)}</div>
     ${tribVote(m)}
@@ -6911,7 +6911,7 @@ async function openProMatch(id){
       ${a.image?`<img src="${esc(a.image)}" alt="" loading="lazy" style="width:64px;height:48px;object-fit:cover;border-radius:8px;flex:none;">`:''}
       <div style="min-width:0;"><div style="font-weight:700;font-size:13px;line-height:1.3;">${esc(a.titre)}</div><div style="font-size:11.5px;color:var(--text-faint);margin-top:3px;">${esc(a.source||'')}</div></div></a>`).join('')
     :`<div class="card" style="padding:14px;margin-top:12px;font-size:13.5px;color:var(--text-dim);text-align:center;">Pas encore d'article sur ce match.<br><span style="color:var(--accent);cursor:pointer;" onclick="closeSheets();showTab('actu');setActuCat('${fin?'resultats':'avant'}');">Voir ZoneActu ›</span></div>`;
-  const buts=(m.buteurs||[]).map(b=>`<div style="font-size:13px;">⚽ ${esc(b.joueur)} <span style="color:var(--text-faint);">${b.minute}' · ${esc(b.equipe)}</span></div>`).join('');
+  const buts=(m.buteurs||[]).map(b=>`<div style="font-size:13px;">⚽ ${esc(b.joueur)} <span style="color:var(--text-faint);">${b.minute!=null?b.minute+'\' · ':''}${esc(b.equipe||'')}</span></div>`).join('');
   openSheet('sheetShare',`<div class="sheet-handle"></div>
     <div class="section-pad" style="display:flex;justify-content:space-between;align-items:center;"><div style="font-weight:800;font-size:16px;">${esc(m.ligue)}</div>${closeBtn}</div>
     <div class="sheet-body section-pad">
@@ -6962,7 +6962,7 @@ async function openMaCompo(mid,eq){if(!needAuth('Connecte-toi pour faire ta comp
   state.mc={mid,eq,nom:eq===m.dom_id?m.dom:m.ext,form:C?.formation||'4-3-3',picks,sel:null,tous:false,eff:(E?.joueurs||[]).map(p=>({...p,cat:mcCat(p.pos)}))};
   renderMC();}
 function renderMC(){const c=state.mc,S=mcSlots(c.form),n=Object.keys(c.picks).length,sel=c.sel!=null?S[c.sel]:null,pris=new Set(Object.values(c.picks).map(p=>p.id));
-  const liste=sel?c.eff.filter(p=>c.tous||p.cat===sel.cat).sort((a,b)=>a.name.localeCompare(b.name)):[];
+  const liste=sel?c.eff.filter(p=>c.tous||p.cat===sel.cat).sort((a,b)=>(a.name||'').localeCompare(b.name||'')):[];
   openSheet('sheetShare',`<div class="sheet-handle"></div>
    <div class="section-pad" style="display:flex;justify-content:space-between;align-items:center;"><div style="font-weight:800;font-size:16px;">Ma compo · ${esc(c.nom)}</div>${closeBtn}</div>
    <div class="sheet-body section-pad">
@@ -6991,7 +6991,7 @@ async function mcSave(){const c=state.mc;if(Object.keys(c.picks).length<11)retur
   const {error}=await sb.from('compos_fans').upsert({match_id:c.mid,equipe_id:c.eq,user_id:uid(),formation:c.form,joueurs,maj:new Date().toISOString()});
   if(error)return toastErr(/row-level/.test(error.message)?'Le match a commencé : les compos sont fermées.':error.message);
   toast('Compo enregistrée ✅');
-  const S=mcSlots(c.form),txt=['G','D','M','A'].map(k=>joueurs.filter(j=>S[j.slot].cat===k).map(j=>j.name.split(' ').slice(-1)[0]).join(', ')).join(' – ');
+  const S=mcSlots(c.form),txt=['G','D','M','A'].map(k=>joueurs.filter(j=>S[j.slot].cat===k).map(j=>(j.name||'').split(' ').slice(-1)[0]).join(', ')).join(' – ');
   openSheet('sheetShare',`<div class="sheet-handle"></div><div class="section-pad" style="display:flex;justify-content:space-between;align-items:center;"><div style="font-weight:800;font-size:16px;">Ta compo est enregistrée</div>${closeBtn}</div>
    <div class="sheet-body section-pad">${mcPitch(c.form,c.picks,null)}
     <div style="display:flex;gap:8px;margin-top:12px;"><button class="pill" style="flex:1;justify-content:center;" onclick="openProMatch(${c.mid})">Voir la compo des fans</button>
