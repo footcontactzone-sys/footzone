@@ -128,8 +128,8 @@ class Bande:
     def pose(s,x,t,g,B=None):
         B=s.F if B is None else B; i=max(0,int(t*SR)); j=min(len(B),i+len(x)); x=x[:max(0,j-i)]; B[i:j]+=db(g)*(x if x.ndim==2 else x[:,None])
     def court(s,x,d,f=.25): n=int(d*SR); x=x[:n].copy(); k=min(int(f*SR),n); x[-k:]*=np.linspace(1,0,k); return x
-def mixe(sortie,V,B,forts,musique,FIN,niveau=-24.5,coupes=()):
-    """voix (blancs réglés, mots forts montés) + bruitages + musique : la voix passe toujours devant. musique : liste (fichier, début dans le fichier, t0, t1, dB en plus). coupes : (t0, t1, réduction 0 à 1)"""
+def mixe(sortie,V,B,forts,musique,FIN,niveau=-24.5,coupes=(),silence=None):
+    """voix (blancs réglés, mots forts montés) + bruitages + musique : la voix passe toujours devant. musique : liste (fichier, début dans le fichier, t0, t1, dB en plus). coupes : (t0, t1, réduction 0 à 1). silence : (t0, t1), plus aucun son entre les deux (musique et bruitages compris)"""
     N=B.N; T_=np.arange(N)/SR; vo=np.zeros(N); port=lambda a,b,x,y:np.clip((T_-a)/x,0,1)*np.clip((b-T_)/y,0,1)
     if not SANS and os.path.exists(V.mp3):
         v=nm(V.mp3); M=[]; p=0; f=int(.008*SR)
@@ -150,6 +150,7 @@ def mixe(sortie,V,B,forts,musique,FIN,niveau=-24.5,coupes=()):
     for a,b,k in coupes: m_*=(1-k*port(a,b,.04,.06))[:,None]
     F=B.F.copy()
     if vo.any(): env=lisse(np.abs(vo),.12); m_*=lisse(1-.42*np.clip(env/.05,0,1),.08)[:,None]; F*=(1-.28*np.clip(lisse(np.abs(vo),.10)/.05,0,1))[:,None]
+    if silence: q=1-port(silence[0],silence[1],.02,.004); m_*=q[:,None]; F*=q[:,None]
     x=vo[:,None]+F+m_; LIM=db(-1.5); g=np.minimum(1,LIM/np.maximum(np.abs(x).max(1),1e-9)); g=minimum_filter1d(g,int(.012*SR)); g=np.minimum(lisse(g,.010),1); x*=g[:,None]; x*=np.clip((FIN-T_)/.25,0,1)[:,None]; wavfile.write(sortie,SR,np.int16(np.clip(x,-1,1)*32767))
     if vo.any(): P=np.abs(lisse(np.abs(vo),.05))>.02; print('durée %.2f | voix %.1f dB | musique sous la voix %.1f | effets sous la voix %.1f'%(FIN,rms(vo[P]),rms(m_[P]),rms(F[P])))
     return vo,m_,F

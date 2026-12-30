@@ -18,3 +18,8 @@
 - `anim.py` : `"vide":1` calcule le même plan sans personne (décor nu + profondeur) ; `"masque":1` calcule la silhouette exacte des persos du plan (`masques/`).
 - `foule.py range_gens DOSSIER`, `foule.py range_fonds DOSSIER`, `foule.py essai PLAN 0.8,1.6 SORTIE.jpg`, `foule.py fait PLAN…` : pose les gens derrière la scène (ombres au sol, cachés par le grillage et les poteaux) -> `anim_f/`. Les montages prennent `anim_f/` tout seuls.
 - `placement.py` : qui est où, plan par plan. Un perso de la scène n'est jamais aussi dans le fond. Tous tournés vers l'action ou derrière le même ballon.
+
+## « 2027 », montage du 30/12
+- `gestes_int.py` : `k_etiq` / `k_etiq0` (étiquette de près, avec et sans), `k_seul` / `k_seul0` (Kévin au bout du canapé, fenêtre avec et sans feux d'artifice). `etiquette.py DOSSIER` garde l'étiquette nette et floute le reste. Dans `v_annee2027.py`, les feux éclatent l'un après l'autre (`seul`).
+- `mixe(…, silence=(t0,t1))` coupe la musique et les bruitages ; le blanc de la voix se règle avec `Voix(nom,[(t,durée ajoutée)])`.
+

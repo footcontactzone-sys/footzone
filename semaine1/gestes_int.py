@@ -62,3 +62,41 @@ def k_boite():
 def n_plat():
     """l'assiette gelée, dans la cuisine"""
     boite_salon(0); return m_plat()
+# ------------------------------------------------------------------ « 2027 », nouveau montage (demande de Kilyan, 30/12)
+def etiquette(on):
+    for o in bpy.data.objects:
+        if o.name.split('.')[0] in('etiq','etiqf','ficelle'): o.hide_render=not on
+def k_etiq(on=True):
+    """1re image : gros plan sur l'étiquette « NEUFS, JAMAIS PORTÉS » ; le reste est flouté au montage (etiquette.py)"""
+    x=CX-3.3; y=-9.2; lampe(CX,2,6); boite_salon(1,x,y,.0); etiquette(on); s.lights((x,y,3),(0,1),.80); s.key.data.size=5; s.key.data.color=(1,.95,.88); s.r1.data.color=(1,.6,.3); s.r2.data.color=(.6,.5,1.)
+    return dict(cam=(x+.25,y-6.3,1.75),to=(x+.50,y-1.8,1.12),lens=33,trait=.5,petit=0.,clarte=0)
+def k_etiq0(): return k_etiq(False)
+def vue_feux():
+    """la même fenêtre, vue un peu plus vers le ciel : plus de place pour les feux d'artifice ; deux images (avec et sans)"""
+    if 'vue3' in [o.name for o in bpy.data.objects]: return
+    v=vue_/np.where(np.arange(900)[:,None,None]<470,.45,1.); ciel=cv2.resize(v[:470],(810,640))*.40; sol=v[470:730]; b=np.vstack([ciel,sol]).astype(np.float32); f=np.zeros_like(b); g=np.random.default_rng(5)
+    for x,y,r,co in FEUX3:
+        for k,(n,ra) in enumerate(((30,1.),(18,.62))):
+            for a in np.linspace(0,2*np.pi,n+1)[:-1]+k*.1:
+                q=r*ra*g.uniform(.86,1.06); p0=(int(x+.22*q*math.cos(a)),int(y+.22*q*math.sin(a))); p1=(int(x+q*math.cos(a)),int(y+q*math.sin(a)+.08*q)); cv2.line(f,p0,p1,co if k==0 else (255,250,225),4 if k==0 else 3,cv2.LINE_AA); cv2.circle(f,p1,7 if k==0 else 4,(255,255,255),-1,cv2.LINE_AA)
+    for n,i in(('vue3',np.uint8(np.clip(b+f+.8*cv2.GaussianBlur(f,(0,0),16),0,255))),('vue4',np.uint8(np.clip(b,0,255)))): o=quad(n,[(X0,8.84,Z0),(X1,8.84,Z0),(X1,8.84,Z1),(X0,8.84,Z1)],texmat('i_'+n,np.zeros_like(i),em=i,strength=1.),154); o.name=n; o.hide_render=True
+FEUX3=((205,330,165,(255,206,84)),(575,250,150,(255,92,140)),(650,520,120,(96,220,255)),(395,560,105,(150,255,150)),(120,585,90,(255,140,70)),(385,120,95,(190,140,255)))
+def feux3(m):
+    """m : 1 avec les feux, 0 sans, None : rien (autres plans)"""
+    for o in bpy.data.objects:
+        if o.name=='vue3': o.hide_render=m!=1
+        if o.name=='vue4': o.hide_render=m!=0
+XS=CX+4.05; CAN0=[o.matrix_world.copy() for o in CAN]
+def canape(k):
+    """canapé plus long pour le plan large de la fin (k=1 : canapé normal)"""
+    for i,(o,M) in enumerate(zip(CAN,CAN0)): o.matrix_world=(Matrix.Translation((CX,0,0))@Matrix.Scale(k,4,(1,0,0))@Matrix.Translation((-CX,0,0))@M if i<2 else Matrix.Translation(((-1 if i==2 else 1)*5.0*(k-1),0,0))@M)
+def k_seul(m=1):
+    """la fin : Kévin tout seul au bout de son grand canapé, il mange sa chips, les feux d'artifice derrière lui ; le dossier bleu à gauche reste libre pour le logo"""
+    vue_feux(); feux3(m); lampe(CX+.6,2,5,feux=False); COU.hide_render=True; canape(1.40); k_=k_chips_en(XS)
+    return dict(cam=(CX,-30.,9.5),to=(CX,3.,9.55),lens=33,trait=.34,bouge=['kevin'])
+def k_seul0(): return k_seul(0)
+def k_chips_en(x):
+    m=tj(0.,(.30,.78,1.),(.95,1.4,0.),(1.65,1.95,.45)); ma=bat(.85,1.65,3.4)
+    P=dict(yaw=.0,hip=(0,.45,-1.90),hipr=(-.26,0,0),chest=(.02+.03*m,.03,.04),head=tj((.16,-.10,.10),(.30,.78,(.05,-.05,.02)),(.95,1.4,(.14,-.10,.14)),(1.68,1.95,(-.04,.04,.0))),footl=(-1.10,-3.2,0,0,-.30),footr=(1.05,-3.0,0,0,.28),kneel=(-.35,-.6,1.),kneer=(.35,-.6,1.),handl=(-1.35,-.95,-1.55),elbl=(-1,.3,-.5),mainl='poing',handdl=(-.08,-.2,-.95))
+    e=dict(expr('kevin',P_('kevin'),'blase')); e['jaw']=e.get('jaw',0)+.10*abs(ma)+(.16*max(0.,1-abs(T_-.74)/.14)); e['mo']=e.get('mo',0)+.05*max(0.,1-abs(T_-.74)/.14); BR_=dict(h=(.55,-1.25,-1.70),e=(1,.3,-.3),d=(-.75,-.45,-.40),x=(0,.5,-.8),m='relax')
+    return met3('kevin',P,[e,(1.68,1.95,'surprise')],x,4.2,L=None,R=(BR_,(.30,.76,dict(h=(-.52,-1.42,.42),e=(1.,.35,-.8),d=(-.45,.45,.75),x=(-.3,.95,-.2),m='relax'),(.35,-1.95,-.6)),(.92,1.40,BR_,(.35,-1.95,-.6)),(1.66,2.0,dict(h=(.35,-1.85,-.75),e=(1,.35,-.6),d=(-.55,-.35,.45),x=(-.4,.8,-.2),m='relax'))),clins=(.15,2.45))

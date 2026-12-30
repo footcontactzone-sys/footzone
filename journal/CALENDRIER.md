@@ -25,7 +25,7 @@ Demande de Kilyan du 28/12, 13 h 40 : « prépare les autres vidéos de la semai
 |---|---|---|---|
 | Mar 29/12 | 22 h (« go » à 21 h 52) | Le faux recruteur | ✅ Instagram (18096619130703266) et Facebook (1608475161008220) à 21 h 54 ; TikTok : par Kilyan |
 | Mer 30/12 | 15 h (« go » à 14 h 55) | La daronne | ✅ Instagram (18000957410840205) et Facebook (1851728399442554) ; TikTok : par Kilyan |
-| Jeu 31/12 | 13 h | « En 2027 je me remets au foot » | avant minuit |
+| Jeu 31/12 | 13 h | « En 2027 je me remets au foot » | avant minuit ; montage refait le 30/12 à 15 h 36 à sa demande, « go » attendu |
 | Ven 1/01 | 18 h | Le daron | |
 | Sam 2/01 | 13 h | Le tribunal du city | avant 17 h, ce jour-là seulement (« la Ligue 1 reprend aujourd'hui », Brest - Marseille à 17 h) |
 | Dim 3/01 | 13 h | Concours : il finit demain | ce jour-là seulement |
