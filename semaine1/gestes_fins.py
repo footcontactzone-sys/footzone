@@ -105,9 +105,9 @@ def decor_cintre():
     g.update(mt=B.mat,FT=FA,extrude=outils.extrude); exec(T_[a:b],g); L=g['MAI']          # le même maillot que dans la vidéo (motif inventé, aucun logo)
     M0=Matrix.Translation((VUE_G[0],VUE_G[1],0))@Matrix.Rotation(VUE_G[2],4,'Z'); M_=M0@Matrix.Translation((CI['x'],5.55,CI['z']))@Matrix.Rotation(.05,4,'Y')@Matrix.Scale(CI['k'],4)@Matrix.Translation((-.12,0,-.50))
     for o in L: o.matrix_world=M_
-    im=Image.new('RGB',(700,700),'#fde047'); d=ImageDraw.Draw(im); d.text((350,290),'0 €',font=FA(412),fill='#dc2626',anchor='mm'); d.text((350,565),'À GAGNER',font=FA(120),fill='#dc2626',anchor='mm')
-    E_=[outils.extrude('etoile',[((1.18 if i%2 else .98)*math.cos(i*math.pi/18),(1.18 if i%2 else .98)*math.sin(i*math.pi/18)) for i in range(36)],0,.14,B.mat('eto','#fde047',emit=.25),173),quad('etoilef',[(-.67,-.012,-.67),(.67,-.012,-.67),(.67,-.012,.67),(-.67,-.012,.67)],texmat('eto0',np.array(im),em=np.uint8(np.array(im)*.45),strength=.6,rough=.6),173)]
-    for o in E_: o.matrix_world=M0@Matrix.Translation((CI['x']+CI['k']*.92,5.0,CI['z']-CI['k']*2.05))@Matrix.Rotation(-.12,4,'Y')@Matrix.Scale(CI['k']*.62,4)
+    im=Image.new('RGB',(900,900),'#fde047'); d=ImageDraw.Draw(im); d.text((450,280),'MAILLOT',font=FA(222),fill='#7f1d1d',anchor='mm'); d.text((450,560),'À 0 €',font=FA(330),fill='#dc2626',anchor='mm'); im=np.array(im); yy,xx=np.mgrid[-1:1:900j,-1:1:900j]; rond=np.uint8(255*(np.hypot(xx,yy)<1.04)); qe=.90
+    E_=[outils.extrude('etoile',[((1.18 if i%2 else .98)*math.cos(i*math.pi/18),(1.18 if i%2 else .98)*math.sin(i*math.pi/18)) for i in range(36)],0,.14,B.mat('eto','#fde047',emit=.25),173),quad('etoilef',[(-qe,-.012,-qe),(qe,-.012,-qe),(qe,-.012,qe),(-qe,-.012,qe)],texmat('eto1',np.dstack([im,rond]),em=np.uint8(im*.45),strength=.6,rough=.6,alpha=True),173)]
+    for o in E_: o.matrix_world=M0@Matrix.Translation(ETO_)@Matrix.Rotation(-.10,4,'Y')@Matrix.Scale(CI['k']*.62,4)
     # le panneau de bois peint, pendu au grillage par deux ficelles, un peu de travers
     x0,x1,z0,z1=PAN; m_=B.mat('panneau','#4a0a2c',rough=.95,spec=.05); b_=m_.node_tree.nodes['Principled BSDF']; b_.inputs['Emission Color'].default_value=(*B.lin('#c4176b'),1); b_.inputs['Emission Strength'].default_value=.85
     cx,cz=(x0+x1)/2,(z0+z1)/2; MP=M0@Matrix.Translation((cx,5.60,cz))@Matrix.Rotation(PANR,4,'Y'); w,h=(x1-x0)/2,(z1-z0)/2; Q=[boxo('panneau',(0,0,0),(2*w,.16,2*h),m_,126)]; bo=B.mat('panbord','#ffd23f',rough=.7,emit=.35)
@@ -117,15 +117,17 @@ def decor_cintre():
     return dict(maillot=L)
 import env
 def tr_g(x,y,z): c_,s_=math.cos(VUE_G[2]),math.sin(VUE_G[2]); return (VUE_G[0]+c_*x-s_*y,VUE_G[1]+s_*x+c_*y,z)
-CI=dict(x=.0,z=10.95,k=2.45); PAN=(-4.3,4.3,11.35,14.45); PANR=.03; LUX=1700.
+CI=dict(x=.0,z=12.05,k=2.45); ETO_=(1.95,5.0,6.55); PAN=(-3.75,3.75,12.35,14.95); PANR=.03; LUX=1700.
 def c_cintre():
     """fin du concours : le maillot accroché au grillage ; tout le monde lève la tête vers lui, le petit frère essaie de l'attraper"""
     enseigne(0); F_=fins('cintre',decor_cintre); TR[:]=VUE_G; G['maillot']=VC.objets(F_['maillot'][:2]) if F_ and not isinstance(PP,Vide_) else None; (G.pop('maillot') if G.get('maillot') is None else 0); so=.02*math.sin(2*math.pi*T_/2.4)
     def reg(c,x,y,yaw,ex,ph,L=('bas',),R=('bas',),he=(-.30,.0,.0),**k): met3(c,dict(DEB,yaw=yaw,chest=(-.08+so,.0,.0),head=he,**k),[ex],x,y,L=L,R=R,clins=((ph*3)%2+.4,(ph*7)%2+2.0),ph=ph)
-    reg('mehdi',-3.55,3.2,1.25,'content',.2,he=(-.30,.0,-.10)); reg('gerant',-4.85,-.7,1.45,'surprise',.45,he=(-.34,.0,.10))
-    reg('nassim',3.65,3.2,-1.25,'surprise',.85,he=(-.32,.0,.10),R=(_b('tete',),) if 0 else ('bas',)); reg('ibrahim',4.85,-.7,-1.45,'content',.55,he=(-.32,.0,-.10))
-    a=.16*bat(.1,3.8,2.2); reg('petit_frere',-1.35,1.0,math.pi+.22,'content',.7,R=(dict(h=(.55,-.55,2.05+a),e=(1.,.1,-.2),d=(.05,-.25,1),x=(0,-1,0),m='ouverte'),),L=('bas',),he=(-.38,.0,.0),hip=(0,-.05,.10+.3*a))
-    lum(0,-3,8,.55); return dict(cam=tr_l(0.,-29.5,8.9),to=tr_l(0.,0.,7.9),lens=33,trait=.34,bouge=['mehdi','gerant','nassim','ibrahim','petit_frere'])
+    reg('mehdi',-3.5,4.2,1.30,'content',.2,he=(-.05,.0,.30),regard=(1.1,.05)); reg('gerant',-4.82,-.55,1.10,'surprise',.45,he=(-.06,.0,.56),regard=(1.1,.05))
+    for o in bpy.data.objects:          # ses bras pendent : la ficelle du tablier traversait la manche (trait rouge, Kilyan 30/12)
+        if o.name.startswith('gerant_cordt'): o.hide_render=True
+    reg('nassim',3.95,4.3,-1.30,'surprise',.85,he=(-.14,.0,-.30),regard=(-1.1,.2)); reg('ibrahim',4.92,.0,-1.25,'content',.55,he=(-.04,.0,-.46),regard=(-1.1,.0))
+    a=.16*bat(.1,3.8,2.2); reg('petit_frere',-2.0,-3.2,math.pi-.12,'content',.7,R=(dict(h=(.16,-1.0,2.15+a),e=(1.,-.2,.1),d=(.05,-.25,1),x=(0,-1,0),m='ouverte'),),L=('bas',),he=(-.42,.0,.0),hip=(0,-.05,.10+.3*a))
+    lum(0,-3,8,.55); OS_=ombres(sum([ombres_debout(c,1.4) for c in('mehdi','gerant','nassim','ibrahim','petit_frere')],[])); return dict(ombres_sol=OS_,cam=tr_l(0.,-29.5,8.9),to=tr_l(0.,0.,7.9),lens=33,trait=.34,bouge=['mehdi','gerant','nassim','ibrahim','petit_frere'])
 def tr_l(x,y,z): return (x,y,z)
 def bouche_trous(c,tailles):
     """rebouche les petits trous du maillot sous les bras (cachés tant que les bras pendent) : même matière, couleurs reprises des points voisins"""
