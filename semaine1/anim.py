@@ -138,16 +138,10 @@ while True:
         try:
             if MODE_S=='int' and (J.get('decor') or not DEC): bati()
             [oublie(c) for c in J.get('oublie',[]) if c in PP]
-<<<<<<< Updated upstream
-            exec(open(ICI_S+('/plans_int.py' if MODE_S=='int' else '/plans_city.py')).read(),globals()); exec(open(ICI_S+'/gestes.py').read(),globals()); exec(open(ICI_S+'/gestes_%s.py'%MODE_S).read(),globals()); w=J.get('w',1080); h=w*16//9; s.S.cycles.samples=J.get('ech',4); (sans_persos() if J.get('vide') else None)
+            exec(open(ICI_S+('/plans_int.py' if MODE_S=='int' else '/plans_city.py')).read(),globals()); exec(open(ICI_S+'/gestes.py').read(),globals()); exec(open(ICI_S+'/gestes_%s.py'%MODE_S).read(),globals()); [exec(open(x_).read(),globals()) for x_ in J.get('plus',[])]; w=J.get('w',1080); h=w*16//9; s.S.cycles.samples=J.get('ech',4); (sans_persos() if J.get('vide') else None)
             if J.get('py'): exec(open(J['py']).read(),globals())          # essai : un petit script lancé dans l'atelier
             for job in (J['plans'] if 'plans' in J else [J] if 'plan' in J else []):
-                q=job['plan']; fps=24; n=int(round(job['d']*24)) if 'd' in job else job['n']*2; I=[2*v for v in job['images']] if 'images' in job else sorted(set([i for i in range(0,n+2,2) if not any(a<=i/24<b and i%4 for a,b in job.get('tenue',[]))])); f=globals()[q]
-=======
-            exec(open(ICI_S+('/plans_int.py' if MODE_S=='int' else '/plans_city.py')).read(),globals()); exec(open(ICI_S+'/gestes.py').read(),globals()); exec(open(ICI_S+'/gestes_%s.py'%MODE_S).read(),globals()); [exec(open(x_).read(),globals()) for x_ in J.get('plus',[])]; w=J.get('w',1080); h=w*16//9; s.S.cycles.samples=J.get('ech',4); (sans_persos() if J.get('vide') else None)
-            for job in (J['plans'] if 'plans' in J else [J]):
                 q=job['plan']; fps=24; n=int(round(job['d']*24)) if 'd' in job else job['n']*2; I=job['images24'] if 'images24' in job else list(range(0,n)) if job.get('tout24') else [2*v for v in job['images']] if 'images' in job else sorted(set([i for i in range(0,n+2,2) if not any(a<=i/24<b and i%4 for a,b in job.get('tenue',[]))])); f=globals()[q]
->>>>>>> Stashed changes
                 def pose(i):
                     global O,G,T_
                     O=[]; G={}; T_=i/fps; [montre_(p,False) for p in PP.values()]; s.ball((0,-900,0)); boite_salon(0) if 'boite_salon' in globals() else None; TR[:]=[0.,0.,0.]; c=f(); c.update(J.get('cadre',{})); bpy.context.view_layer.update(); c['cam'],c['to']=tr(*c['cam']),tr(*c['to']); return c
