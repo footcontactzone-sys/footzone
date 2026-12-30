@@ -139,11 +139,12 @@ while True:
             if MODE_S=='int' and (J.get('decor') or not DEC): bati()
             [oublie(c) for c in J.get('oublie',[]) if c in PP]
             exec(open(ICI_S+('/plans_int.py' if MODE_S=='int' else '/plans_city.py')).read(),globals()); exec(open(ICI_S+'/gestes.py').read(),globals()); exec(open(ICI_S+'/gestes_%s.py'%MODE_S).read(),globals()); w=J.get('w',1080); h=w*16//9; s.S.cycles.samples=J.get('ech',4); (sans_persos() if J.get('vide') else None)
-            for job in (J['plans'] if 'plans' in J else [J]):
+            if J.get('py'): exec(open(J['py']).read(),globals())          # essai : un petit script lancé dans l'atelier
+            for job in (J['plans'] if 'plans' in J else [J] if 'plan' in J else []):
                 q=job['plan']; fps=24; n=int(round(job['d']*24)) if 'd' in job else job['n']*2; I=[2*v for v in job['images']] if 'images' in job else sorted(set([i for i in range(0,n+2,2) if not any(a<=i/24<b and i%4 for a,b in job.get('tenue',[]))])); f=globals()[q]
                 def pose(i):
                     global O,G,T_
-                    O=[]; G={}; T_=i/fps; [montre_(p,False) for p in PP.values()]; s.ball((0,-900,0)); boite_salon(0) if 'boite_salon' in globals() else None; TR[:]=[0.,0.,0.]; c=f(); bpy.context.view_layer.update(); c['cam'],c['to']=tr(*c['cam']),tr(*c['to']); return c
+                    O=[]; G={}; T_=i/fps; [montre_(p,False) for p in PP.values()]; s.ball((0,-900,0)); boite_salon(0) if 'boite_salon' in globals() else None; TR[:]=[0.,0.,0.]; c=f(); c.update(J.get('cadre',{})); bpy.context.view_layer.update(); c['cam'],c['to']=tr(*c['cam']),tr(*c['to']); return c
                 if J.get('masque'):          # silhouettes exactes des persos du plan, pour poser les gens derrière (foule.py)
                     import base64; Tm=json.load(open(ICI_S+'/anim/%s.json'%q))['t']; B_=[]; t=_t.time(); os.makedirs(ICI_S+'/masques',exist_ok=True)
                     for tt in Tm:
@@ -159,13 +160,13 @@ while True:
                 if J.get('vue'):
                     import post; av=s.S.cycles.samples; s.S.cycles.samples=2; L_=[]; I2=[2*v for v in job['vues']] if 'vues' in job else [int(round(v*24)) for v in job['vt']] if 'vt' in job else I[::max(1,len(I)//8)]
                     for i in I2:
-                        c=pose(i); s.camera(c['cam'],c['to'],c['lens'],c.get('roulis',0)); s.render(DOS_S+'/_v.exr',270,480); a=next(v for q_ in brut(DOS_S+'/_v.exr') for k,v in q_.items() if 'Combined' in k) if False else post.load(DOS_S+'/_v.exr')['Combined'][...,:3]; a=np.uint8(255*np.clip(a*1.6,0,1)**(1/2.2)).copy(); cv2.putText(a,'%.2f'%(i/fps),(8,24),0,.7,(255,255,0),2); L_.append(a)
+                        c=pose(i); s.camera(c['cam'],c['to'],c['lens'],c.get('roulis',0)); s.render(DOS_S+'/_v.exr',J.get('taille',270),J.get('taille',270)*16//9); a=next(v for q_ in brut(DOS_S+'/_v.exr') for k,v in q_.items() if 'Combined' in k) if False else post.load(DOS_S+'/_v.exr')['Combined'][...,:3]; a=np.uint8(255*np.clip(a*1.6,0,1)**(1/2.2)).copy(); cv2.putText(a,'%.2f'%(i/fps),(8,24),0,.7,(255,255,0),2); L_.append(a)
                     n6=min(6,len(L_)); 
                     while len(L_)%n6: L_.append(np.zeros_like(L_[0]))
                     cv2.imwrite(DOS_S+'/vue_%s.jpg'%q,np.vstack([np.hstack(L_[a:a+n6]) for a in range(0,len(L_),n6)])[...,::-1]); s.S.cycles.samples=av; print('VUE',q,flush=True)
                 if J.get('verif') or J.get('vue'): continue
                 def donnees(c,cc):
-                    d=float(np.linalg.norm(A(*c['cam'])-A(*c['to']))); cc.update(focus=c.get('focus',d),petit=c.get('petit',.4),recul=d,trait=c.get('trait',.42),finesse=.5,trames=.35,bras_clairs=.75,encrage=dict(scene=c.get('scene','jour' if MODE_S=='int' else 'nuit'),peau='simple'),persos=[R1.infos(n_,p,fa) for n_,_,p,fa in O],ids={n_:i for n_,i,_,_ in O},halos=c.get('halos',city.HALOS if MODE_S=='city' else []),clarte=c.get('clarte',1.18 if MODE_S=='int' else 0),alpha=c.get('alpha'),vue=dict(cam=tuple(map(float,c['cam'])),to=tuple(map(float,c['to'])),lens=c['lens']),HD={n_:np.array(p.HD) for n_,_,p,_ in O}); return cc
+                    d=float(np.linalg.norm(A(*c['cam'])-A(*c['to']))); cc.update(focus=c.get('focus',d),petit=c.get('petit',.4),recul=d,trait=c.get('trait',.42),finesse=.5,trames=.35,bras_clairs=.75,encrage=dict(scene=c.get('scene','jour' if MODE_S=='int' else 'nuit'),peau='simple'),persos=[dict(R1.infos(n_,p,fa),moustache=n_=='daron') for n_,_,p,fa in O],ids={n_:i for n_,i,_,_ in O},halos=c.get('halos',city.HALOS if MODE_S=='city' else []),clarte=c.get('clarte',1.18 if MODE_S=='int' else 0),alpha=c.get('alpha'),vue=dict(cam=tuple(map(float,c['cam'])),to=tuple(map(float,c['to'])),lens=c['lens']),HD={n_:np.array(p.HD) for n_,_,p,_ in O}); return cc
                 c=pose(I[0]); s.camera(c['cam'],c['to'],c['lens'],c.get('roulis',0)); base=DOS_S+'/%s_base.exr'%q; t=_t.time()
                 if not os.path.exists(base) or not J.get('suite'): s.render(DOS_S+'/_b.exr',w,h); os.rename(DOS_S+'/_b.exr',base)
                 print('FOND',q,round(_t.time()-t,1),flush=True)

@@ -34,6 +34,18 @@ def verres(idx,c,W,H,u):
             m_=(lb==j).astype(np.uint8); g=cv2.dilate(m_,np.ones((5,5),np.uint8))-m_
             if (z[g>0]%10<=1).mean()>.85: r[y0:y1,x0:x1]=np.maximum(r[y0:y1,x0:x1],cv2.dilate(m_,np.ones((2*int(10*u)+1,)*2,np.uint8)))
     return r
+def moustaches(c,W,H,u):
+    """moustache vue de loin : le trait n'en cernait qu'un bout, comme un carré gris sous le nez (Kilyan, 30/12). De loin, pas de trait dedans ; de près, rien ne change"""
+    r=np.zeros((H,W),np.uint8); C=c['cam']; fo=c['lens']/24*H; cu,cv_=c.get('centre',(.5,.5))
+    for q in c.get('persos',()):
+        if not q.get('moustache'): continue
+        P=[]
+        for a in np.linspace(0,2*np.pi,25)[:-1]:
+            v=(q['HD']@np.array([.46*np.cos(a),-.92,-.62+.20*np.sin(a),1.]))[:3]-C[:3,3]; d=v@C[:3,:3]; P.append((W*cu-d[0]/d[2]*fo,H*cv_+d[1]/d[2]*fo,-d[2]))
+        P=np.array(P)
+        if P[:,2].min()<.5 or np.linalg.norm(q['HD'][:3,0])*fo/P[:,2].mean()>120*u: continue
+        cv2.fillPoly(r,[np.int32(np.round(P[:,:2]))],1)
+    return r>0
 def poser(m,s,E,N,p,c,idx,hero,char,TT,MI):
     W,H=m.W,m.H; f0=float(c['trait']); tenu=(idx>=96)&(idx<=99); per=(((idx>=10)&(idx<90))|tenu).astype(np.uint8);          # ballon et téléphone : même trait que le perso
     u=W/1080
@@ -53,6 +65,7 @@ def poser(m,s,E,N,p,c,idx,hero,char,TT,MI):
     ex=ex*lieu
     # traits intérieurs : même axe que l'ancien, toujours plus fins que le contour
     ki=k&(np.abs(sd)>W0*.9+1.2*u)&(sd>0); ob=((k10>=5)&(per>0)).astype(np.uint8); r_=2*int(round(3.5*u))+1; fil=(ob>0)&(cv2.morphologyEx(ob,cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(r_,r_)))==0); ki=ki&~fil          # cordon trop fin pour deux bords : jamais de trait au milieu
+    ki=ki&~moustaches(c,W,H,u)
     n_,lb_,st_,_=cv2.connectedComponentsWithStats(ki.astype(np.uint8),connectivity=8); ki=ki&(st_[:,4]>=10*u)[lb_]          # pas de miettes de trait isolées
     D=cv2.distanceTransform((~ki).astype(np.uint8),cv2.DIST_L2,5); D=cv2.GaussianBlur(np.minimum(D,40),(0,0),.8*u); li=np.minimum(hw,W0*1.1)*f0*(c.get('dedans',DEDANS)+(c.get('visage',VISAGE)-c.get('dedans',DEDANS))*cl(peau*1.6))*(.88+.34*omb)*vit; li=np.maximum(li,.50*u*mn); inn=cl(li-D+.75)*(sd>-1)
     bord=ss(-.02,.02,ex-inn).astype(np.float32); bord=np.maximum(bord,ss(.02,.2,ex)); zone=cv2.GaussianBlur(cv2.dilate(per,np.ones((27,27),np.uint8)).astype(np.float32),(0,0),1.5); A=np.maximum(ex,inn)*zone+I*(1-zone)*(1-ss(.2,.6,zone)); c.setdefault('mesure_trait',{})['t']=dict(ancien=2*W0,contour=2*float(np.mean(la[(np.abs(sd)<1)&(lieu>.9)])),dedans=2*float(np.mean(li[ki])) if ki.any() else 0)
