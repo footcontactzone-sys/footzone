@@ -29,6 +29,8 @@ PLACES['t_part']=[dict(q,d=q['d']+27.2-24.5) for q in PLACES['t_fin']]          
 # --- Le concours (dans la scène : daron, gérant, Ibrahim, petit frère, Nassim, Mehdi)
 _ech={'f_ibrahim':'f_karim','f_nassim':'f_moussa','f_mehdi':'f_theo'}; C1_=[(_ech.get(q[0],q[0]),)+tuple(q[1:]) for q in R1_]
 PLACES.update({p:tour(C1_,32.) for p in('c_match','c_ramene','c_clique')})
+# la fin du concours : des gars de l'autre côté du grillage, dans la rue, s'arrêtent pour regarder le maillot (jamais un perso qui est déjà devant)
+PLACES['c_cintre']=pres([('f_yanis',-2.55,41.5,.3),('f_theo',2.75,41.,.1),('f_ravi',-6.6,43.,.4),('f_hugo',6.1,43.5,.2),('f_wei',-.55,44.5,.3),('f_jordan',4.4,46.,.0),('f_ancien',-4.6,46.5,.0),('f_mathis',1.0,48.,.5)])
 # --- Le bus du recruteur : deux passagers restés dans le bus le regardent descendre (z : hauteur du plancher)
 def bus(L,sol): return [dict(c=c,u=u,d=d,t=t,z=sol) for c,u,d,t in L]
 PLACES['b_bus']=bus([('f_mehdi',-2.5,33.,.3),('f_theo',2.15,34.,.0)],2.7); PLACES['b_cherche']=bus([('f_mehdi',-2.7,33.,1.2),('f_theo',2.5,34.5,.9)],2.7)

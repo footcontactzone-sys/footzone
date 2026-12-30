@@ -25,14 +25,14 @@ Demande de Kilyan du 28/12, 13 h 40 : « prépare les autres vidéos de la semai
 |---|---|---|---|
 | Mar 29/12 | 22 h (« go » à 21 h 52) | Le faux recruteur | ✅ Instagram (18096619130703266) et Facebook (1608475161008220) à 21 h 54 ; TikTok : par Kilyan |
 | Mer 30/12 | 15 h (« go » à 14 h 55) | La daronne | ✅ Instagram (18000957410840205) et Facebook (1851728399442554) ; TikTok : par Kilyan |
-| Jeu 31/12 | 13 h | « En 2027 je me remets au foot » | avant minuit ; montage refait le 30/12 à 15 h 36 à sa demande, « go » attendu |
+| Jeu 31/12 | 13 h | « En 2027 je me remets au foot » | avant minuit ; « go » reçu le 30/12 à 17 h 51 pour 13 h : **publication programmée** (Instagram, Facebook ; commit de `media` 5240781dc6212969039fbb51376f40fb349a33b8) ; TikTok : par Kilyan |
 | Ven 1/01 | 18 h | Le daron | |
 | Sam 2/01 | 13 h | Le tribunal du city | avant 17 h, ce jour-là seulement (« la Ligue 1 reprend aujourd'hui », Brest - Marseille à 17 h) |
 | Dim 3/01 | 13 h | Concours : il finit demain | ce jour-là seulement |
 
 **État le 29/12, 16 h 45** : les 6 vidéos sont **finies avec la voix de Mehdi** (`../voix/semaine1-*.mp3`, prise 1, reçues à 16 h 30) et envoyées à Kilyan avec leurs couvertures (dernière image de chaque montage). Le city est plein partout (29/12, 9 h 13 : « Je trouve le City trop vide j'ai pas fait 20 personnages pour rien »). Pour les refaire : `python3 semaine1/v_<nom>.py SORTIE.mp4`. Le recruteur et la daronne sont publiés ; **on attend son « go » pour chacune des 4 autres**, « 2027 » d'abord (31/12, 13 h, avant minuit). Idées de METHODE-EGO proposées pour le recruteur (silence de 0,7 s avant « Le snack », flou dans l'appli) : pas de réponse, donc pas faites.
 
-**« Le débrief du city », épisode 1 (environ 25 s)** : script donné par Kilyan le 30/12 à 15 h 47. Voix choisies à 16 h 16 (`../references/VOIX.md`). **Ni voix ni rendu avant son « go ».**
+**« Le débrief du city », épisode 1 (environ 25 s)** : script donné par Kilyan le 30/12 à 15 h 47. Voix choisies à 16 h 16 (`../references/VOIX.md`). **30/12, 17 h 51 : « go » pour les voix seulement, pas d'images avant son « go ».** Voix faites (flow ElevenLabs `EOnEh6RPy6tZe7pUlkHu`), à valider : version A (gardien Max Doré, lent, bouche pleine) ou B (gardien plus aigu : Hugo « Breezy and Playful », `ma0VAF0g0SUBIfA6Hu3t`). Après sa validation : ranger une réplique par fichier dans `../voix/` pour Persos 3D (bouche animée).
 > MEHDI : Wesh, arrête tout. Il est où, le gardien ?
 > GARDIEN (au snack, bouche pleine) : J'arrive, frère, y'a plus de sauce.
 > MEHDI : Voilà ce qui arrive quand t'as pas Footzone. Regarde l'attaquant, il est tout seul, but vide.
@@ -41,6 +41,12 @@ Demande de Kilyan du 28/12, 13 h 40 : « prépare les autres vidéos de la semai
 > ATTAQUANT : C'est le terrain, il penche.
 > MEHDI : Miskine. Footzone, c'est gratuit, tu crées ton match et des joueurs peuvent te rejoindre. Envoie ça au pote qui rate tout. Footzone point app.
 > GARDIEN : Quelqu'un veut une frite ?
+
+**Trois fins à refaire (Kilyan, 30/12 à 17 h 51)** : dans la scène, sans fond sombre, logo et footzone.app bien lisibles, sans toucher à la voix ni au reste. Images envoyées le 30/12 au soir (`../semaine1/fins_images/`), **on attend son accord avant de calculer les animations** :
+- Daron (vendredi 1/01, 18 h ; à lui envoyer jeudi soir) : sur le banc, poche de glace sur le genou, le petit frère jongle ; logo sur une bâche bleue. Plan `e_banc`.
+- Tribunal (samedi 2/01, 13 h ; à lui envoyer vendredi soir) : l'arbitre s'en va, Enzo par terre réclame ; logo sur une banderole violette. Plan `t_part`.
+- Concours (dimanche 3/01, 13 h ; à lui envoyer samedi soir) : le maillot sur un cintre accroché au grillage, tout le monde le regarde ; logo sur un panneau rose. Plan `c_cintre`.
+Outils : `../semaine1/gestes_fins.py` (plans 3D), `fins.py` (pose du vrai logo en perspective), `fins_essai.py`, `fins_trib.py`, `fins_conc.py` (images de contrôle).
 
 « Blindé » (`../blinde3d/SCRIPT.md`) attend toujours les plans filmés par Kilyan : semaine du 5/01.
 
