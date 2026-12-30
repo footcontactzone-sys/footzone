@@ -55,3 +55,33 @@ def e_banc():
     met2('petit_frere',pf(u),R1.RI,X0,Y0,clins=(1.6,3.4),ph=.4); c0=CONT.get('jong',(0,-900,0)); ballon(c0[0],c0[1],c0[2]+z,rot=(-T_*5.,.2,.6))
     lum(XB+1,YB_-4,6); cx=XB+1.20; return dict(cam=(cx,YB_-29.5,7.6),to=(cx,YB_,7.15),lens=33,trait=.34,bouge=['daron','petit_frere','ballon','karim'])
 HB=-2.6; KG=1.12; DG=.86; GR=(.34,-.30,1.92); GL=(.0,-.30,.75); TIL=.55
+# ------------------------------------------------------------------ « Le tribunal du city » : l'arbitre s'en va, Enzo réclame toujours ; derrière, les gars tiennent une banderole
+from mouvements import marche_ballon as MBA
+def marcheur(c,t):
+    """marche normale validée (sans ballon) : pose au temps t (secondes) et distance parcourue"""
+    if isinstance(P_(c),Faux): return {},0.,0.          # décor vide
+    k=(c,'marche')
+    if k not in DR: DR[k]=MBA.acteur()(P_(c),(0.,0.))
+    q=dict(DR[k].P(t*12.)); q.pop('lag',None); l=q.pop('loc'); return q,-l[1]*K_(P_(c))[0],l[2]
+def banderole(nom,x0,x1,z0,z1,y,col):
+    """banderole de supporters : deux hampes, le tissu entre les deux, un peu creusé ; rend ses quatre coins"""
+    nx,nz=61,21; V=[]
+    for j in range(nz):
+        v=j/(nz-1)
+        for i in range(nx): u=i/(nx-1); V.append((x0+(x1-x0)*u,y-.22*math.sin(3*math.pi*u+1.2*v)*(1-abs(2*u-1)**6),z0+(z1-z0)*v-.16*math.sin(math.pi*u)*(1 if v>.5 else .6)))
+    m_=B.mat(nom,'#160a33',rough=.95,spec=.05); b_=m_.node_tree.nodes['Principled BSDF']; b_.inputs['Emission Color'].default_value=(*B.lin(col),1); b_.inputs['Emission Strength'].default_value=.85; B.obj(nom,V,[(j*nx+i,j*nx+i+1,(j+1)*nx+i+1,(j+1)*nx+i) for j in range(nz-1) for i in range(nx-1)],m_,126)
+    tube([([(x,y+.05,3.),(x,y+.05,z1+.9)],.17) for x in(x0,x1)],1,B.mat(nom+'hampe','#e9d9b0',rough=.7),nom+'hampe',127,2); return [(x0,y,z1),(x1,y,z1),(x1,y,z0),(x0,y,z0)]
+TIFO=dict(x0=-11.2,x1=4.6,z0=9.7,z1=15.6,y=29.)
+def decor_part():
+    av=set(bpy.data.objects); q=banderole('banderole',col='#6a24d6',**TIFO); M=Matrix.Rotation(VUE_A[2],4,'Z'); M.translation=(VUE_A[0],VUE_A[1],0)
+    for o in bpy.data.objects:
+        if o not in av: o.matrix_world=M
+    return dict(coins=q)
+def t_part():
+    """fin du tribunal : l'arbitre en a marre, il s'en va avec un geste de la main ; Enzo, toujours par terre, réclame son penalty"""
+    enseigne(0); fins('part',decor_part); TR[:]=VUE_A
+    q,d,z=marcheur('arbitre',T_); cap=.36; xf,yf=2.85,-2.8; D=FIN_A-T_; v=.6167*12*K_(P_('arbitre'))[0]; x,y=xf-math.sin(cap)*v*D,yf+math.cos(cap)*v*D; q['yaw']=q.get('yaw',0.)+cap; h=q.get('head',(0,0,0)); q['head']=(h[0]+.10,h[1]+.05,h[2]-.30); w=.10*bat(FIN_A-1.1,FIN_A+.2,2.2)
+    met3('arbitre',q,['SERIEUX' if 0 else 'blase'],x,y,z=z,L=(dict(h=(1.05,-.30+w,.70+w),e=(1.,.35,-.7),d=(.25,.10+w,1),x=(-.55,.80,0),m='ouverte'),),R=None,clins=())
+    a=.14*bat(.0,FIN_A+1,2.6); P=dict(ENZ,yaw=.62,chest=(.16,.0,-.06),head=(-.10,.05,.10+.3*a)); met3('enzo',P,[R1.CRI],-2.95,.8,L=(POS,),R=(dict(h=(.60,-1.35,1.10+a),e=(.8,.1,-.5),d=(.15,-.55,.85),x=(-.3,-.8,-.5),m='ouverte'),)); lum(0,0,7)
+    return dict(cam=(-.1,-27.2,8.4),to=(-.1,0.,6.55),lens=33,trait=.34,bouge=['arbitre','enzo'])
+FIN_A=2.2
