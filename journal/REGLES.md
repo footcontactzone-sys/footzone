@@ -26,7 +26,7 @@ Il n'aime pas se répéter : relire avant chaque vidéo. Détails dans `../refer
 - Toujours prendre les derniers persos de la branche studio.
 - Vrais décors variés (city, rue, snack, salon, vestiaire). Fonds abstraits réservés aux pubs. Jamais quelqu'un qui dort dehors.
 - Le gros titre ne cache jamais un dribble ni un visage. La voix nomme le vrai geste.
-- Quand Mehdi parle en voix off, aucun perso ne bouge la bouche.
+- Quand Mehdi parle en voix off, aucun perso ne bouge la bouche. (Complété le 30/12 : voir « Les persos parlent avec leur propre voix ».)
 - Vrai logo FootZone, jamais redessiné. Pas de gros contour noir autour des textes.
 - Pas de visage de joueur pro, pas de logo de club ni de marque.
 - Sous-titres assez hauts pour ne pas être cachés par la légende TikTok.
@@ -95,3 +95,4 @@ Il n'aime pas se répéter : relire avant chaque vidéo. Détails dans `../refer
 - **City jamais vide** (29/12, 9 h 13 : « Je trouve le City trop vide j'ai pas fait 20 personnages pour rien ») : dans tous les plans au city, mettre les persos validés derrière la scène (joueurs, gens qui attendent, clients du snack). Outil : `../semaine1/foule.py`, places dans `../semaine1/placement.py`. Un perso de la scène n'est jamais aussi dans le fond.
 - **Fin des vidéos** (30/12, 15 h) : plus de logo sur fond sombre comme dans le recruteur et la daronne. La fin se passe dans la scène, avec le logo et footzone.app bien lisibles dans le décor (« 2027 » : Kévin seul sur son canapé, feux d'artifice derrière, logo sur le dossier bleu). Une fin différente par vidéo. À refaire : daron, tribunal, concours.
 - **1re image** (30/12, pour « 2027 ») : gros plan net sur l'objet qui pose l'énigme, tout le reste flou, zoom lent, avec le gros titre ; le perso arrive au plan suivant, avant 2 s. Un seul silence de 0,7 s juste avant la chute, puis le boom.
+- **Les persos parlent avec leur propre voix** (30/12, 15 h 47). Quand Mehdi est en voix off, leurs bouches restent fermées. Une voix fixe par perso (la liste validée est dans `../references/VOIX.md`), 2 ou 3 voix par vidéo, jamais deux en même temps, sous-titres d'une couleur par perso.
