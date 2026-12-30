@@ -101,7 +101,7 @@ def cou_sdf(q,rc,prof):
     return np.maximum(np.maximum(d,7.95-z),z-9.35)
 class Face:
     """tout ce qui bouge sur le visage ; reçoit un dict d'expression"""
-    ZERO=dict(bi=0,bo=0,ba=0,bl=0,br=0,lu=.10,ls=0,ll=.02,es=1,gx=0,gz=0,mw=.19,mo=0,ol=1,cl=0,cr=0,mx=0,teeth=0,jaw=0,grin=0,fur=0,nas=0,fro=0,moue=0,clin=0,clinl=0,clinr=0,plisse=0,ovale=0)
+    ZERO=dict(bi=0,bo=0,ba=0,bl=0,br=0,lu=.10,ls=0,ll=.02,es=1,gx=0,gz=0,mw=.19,mo=0,ol=1,cl=0,cr=0,mx=0,teeth=0,jaw=0,grin=0,fur=0,nas=0,fro=0,moue=0,clin=0,clinl=0,clinr=0,plisse=0,ovale=0,fv=0,lie=0)
     def __init__(s,ch,n,I,sk,hc,rng):
         s.ch=ch; c=ch.c; s.sk=sk; HM=dict(MACH,**c.get('machoire',{})); hs=lambda p:head_sdf(p,HM)
         gx=np.arange(-1,1.0001,.02); gz=np.arange(-1.4,1.0001,.02); y=np.linspace(-1.6,.2,260,dtype=np.float32); G=np.stack(np.meshgrid(gx,y,gz,indexing='ij'),-1).astype(np.float32); d=hs(G); i=np.argmax(d<0,1); s.Y=y[i]; s.Y[~(d<0).any(1)]=0
@@ -203,15 +203,19 @@ class Face:
         prof=np.clip(1-np.abs(t)**2.4,0.02,1); bow=1-.35*np.exp(-(t/.16)**2); zs=lambda z:np.clip(z,-1.02,-.5)
         fat=1+.5*e['moue']; nt=e.get('net') or 0; ru=.030*prof**.6*bow*fat*(1-.15*nt); rl=.040*prof**.6*fat*(1-.12*nt); du=.018+.006*op; yb=.002+.01*e['moue']
         nt=e.get('net') or 0; pr=.24+.30*op+.02*nt*(1-op); en=.35 if op else .9-.45*nt                                                                           # relief des lèvres
-        if op:                                                                                     # bouche ouverte : lèvres d'origine (validées)
+        if e['lie']>0:                                                                             # il parle (parle.py) : les lèvres passent sans saut de fermées à ouvertes
+            k_=min(1.,e['lie']); pr_=np.maximum(prof,.02+.16*k_); bo_=1-.35*(1-.85*k_*min(1.,e['moue']*1.6))*np.exp(-(t/.16)**2); fa_=1+(.5-.22*k_)*e['moue']; ru=.030*pr_**.6*bo_*fa_*(1-.15*nt); rl=.040*pr_**.6*fa_*(1-.12*nt)
+            u_=max(float(ss1(0,.075,mo)),.62*min(1.,e['lie'])); du=.018+.006*u_; en=.9-.45*nt; pr=.24+.02*nt; m_=lambda a,b:a*(1-u_)+b*u_
+            setv(s.up,sweep(np.c_[x,m_(s.S(x,zs(zu+du),-ru*en),s.S(x,zs(zu+du),.006)),zu+du],m_(ru*(en+pr)+.001,ru*.95+.002),ru*m_(1.5,1.))); setv(s.lo,sweep(np.c_[x,m_(s.S(x,zs(zl-.026),-rl*en),s.S(x,zs(zl-.026),.010+.018*e['jaw'])),zl-.026],m_(rl*(en+pr)+.001,rl*.95+.002),rl*m_(1.5,1.)))
+        elif op:                                                                                   # bouche ouverte : lèvres d'origine (validées)
             setv(s.up,sweep(np.c_[x,s.S(x,zs(zu+du),.006),zu+du],ru*.95+.002,ru)); setv(s.lo,sweep(np.c_[x,s.S(x,zs(zl-.026),.010+.018*e['jaw']),zl-.026],rl*.95+.002,rl))
         else:
             setv(s.up,sweep(np.c_[x,s.S(x,zs(zu+du),-ru*en),zu+du],ru*(en+pr)+.001,ru*(1.1 if op else 1.5))); setv(s.lo,sweep(np.c_[x,s.S(x,zs(zl-.026),-rl*en),zl-.026],rl*(en+pr)+.001,rl*(1.1 if op else 1.5)))
-        setv(s.trait,sweep(np.c_[x*1.06-e['mx']*.06,s.S(x*1.06,zs((zu+zl)/2),(.011+.008*e['moue'])*(1-np.abs(t)**6)-.008*np.abs(t)**6+.016*nt),(zu+zl)/2],np.full(s.NM,.005 if not op else .001),.011 if not op else .001))
+        setv(s.trait,sweep(np.c_[x*1.06-e['mx']*.06,s.S(x*1.06,zs((zu+zl)/2),(.011+.008*e['moue'])*(1-np.abs(t)**6)-.008*np.abs(t)**6+.024*min(1.,e['lie'])*(1-np.abs(t)**6)-(.3*float(ss1(.030,.045,mo)) if op and e['lie']>0 else 0)+.016*nt),(zu+zl)/2],np.full(s.NM,.005 if not op or (e['lie']>0 and mo<.04) else .001),(.011*(1-min(1.,e['lie']))+.0062*min(1.,e['lie'])*np.clip(1-np.abs(t)**5,.02,1)**.5) if not op or (e['lie']>0 and mo<.04) else .001))
         F=[]; 
-        for r in np.linspace(0,1,5): zz=zu*(1-r)+zl*r; F.append(np.c_[x,s.S(x,zs(zz),(-.10*(1-e['ovale'])+.016*e['ovale']) if op else -.2),zz])
-        setv(s.fond,np.vstack(F)); xt=np.linspace(-w*.93,w*.93,s.NT)+e['mx']; a_,b_=cur(xt); T=e['teeth']; full=T>=2; H=np.maximum(a_-b_,0)
-        hh=np.minimum(H*(.52 if full else .62),.085*(1.25 if full else 1)) if T else H*0; hb=np.minimum(H*.46,.095) if full else H*0
+        for r in np.linspace(0,1,5): zz=zu*(1-r)+zl*r; F.append(np.c_[x,s.S(x,zs(zz),((-.10*(1-e['ovale'])+.016*e['ovale']) if not e['lie']>0 else -.056+.052*np.abs(t)**3) if op else -.2),zz])
+        setv(s.fond,np.vstack(F)); xt=np.linspace(-w*.93,w*.93,s.NT)+e['mx']; a_,b_=cur(xt); T=e['teeth']; full=float(np.clip(T-1,0,1)); T=float(np.clip(T,0,1)); fv=float(np.clip(e['fv'],0,1)); H=np.maximum(a_-b_,0)          # dents progressives (0 à 2) et « fv » : les dents du haut se posent sur la lèvre du bas (30/12)
+        hh=np.minimum(H*(.62-.10*full+.36*fv),.085*(1+.25*full))*T; hb=np.minimum(H*.46,.095)*full
         for o,top,ht,bot in((s.th,a_+.012,hh,0),(s.tb,b_-.012,hb,1)):
             R=[np.c_[xt,s.S(xt,zs(top),-.035-.35*(xt-e['mx'])**2) + (.3 if ht.max()<.004 else 0),(top-(ht+.012)*r) if not bot else (top+(ht+.012)*r)] for r in np.linspace(0,1,4)]; setv(o,np.vstack(R))
         if hasattr(s,'mou'):

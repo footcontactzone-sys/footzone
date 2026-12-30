@@ -26,7 +26,7 @@ def traits(f):
     g=lambda k:float(f.get(k) or 0); L=[]; n=lambda *P:np.array(P,float)
     if g('fur')>=.3 and g('bi')<0: L+=[n((-.055,.21),(-.040,.29),(-.050,.38)),n((.060,.19),(.050,.27),(.065,.34))]             # entre les sourcils
     if g('fro')>.4 or g('bi')>.09: L+=[n((-.24,.44),(-.05,.47),(.13,.45)),n((-.13,.53),(.02,.55),(.16,.53))]                    # front plissé
-    if g('grin')>=.3 or g('mw')>.23: d=g('mw')+.10; L+=[n((-d-.01,-.42),(-d-.075,-.54),(-d-.055,-.68)),n((d+.01,-.42),(d+.075,-.54),(d+.055,-.68))]      # coins de bouche
+    if g('grin')>=.3 or (g('mw')>.23 and not g('lie')>0): d=g('mw')+.10; L+=[n((-d-.01,-.42),(-d-.075,-.54),(-d-.055,-.68)),n((d+.01,-.42),(d+.075,-.54),(d+.055,-.68))]      # coins de bouche
     if g('ll')>.4: L+=[n((.60,-.02),(.70,.01),(.79,.06))]                                                                        # coin de l'oeil qui rit
     if g('fur')>=.6 and len(L)<4: L+=[n((.52,-.36),(.60,-.44),(.65,-.54))]                                                       # joue
     return L[:4]

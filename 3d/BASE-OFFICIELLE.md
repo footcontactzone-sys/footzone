@@ -287,3 +287,11 @@ Rien à changer dans les plans ni les montages : **il suffit de relancer le prog
 - **Main sur le genou** (`mains_poses.py`, position `genou`) : doigts longs et séparés, posés sur le pantalon. Le daron l'a toute seule : une main « ouverte » qui arrive sur un genou devient « genou » (`tenues5.main_genou`). Dans `CORPS`, il est un peu plus penché, sinon son bras était trop court pour toucher le genou. Vérifié sur `e_genou` : le geste s'enchaîne bien.
 - **Pointes noires** (`trait.py`) : chaque perso a son propre contour, plus de pointes là où deux persos se touchent.
 - **Ombres des vestes et sweats** (`encrage.py`, `souple`) : ombre fondue sous le bras, plus de bloc foncé. Les maillots ne changent pas.
+
+## 30/12 : la bouche qui parle, commune à tous les persos (ESSAI, EN ATTENTE DU « GO » DE KILYAN : ne pas l'utiliser dans une vidéo avant)
+Essai : `scenes/images/bouche_essai_attaquant.mp4` (Yanis le Solo, voix de Zak, réplique 4 du débrief). Plan : `scenes/parle_essai.py`.
+- **Outil** : `parle.py`, mode d'emploi en haut du fichier. `Voix(son, mots=…)` lit le fichier son et le temps des mots, `parle(t)` donne le visage de celui qui parle, `ecoute(t)` celui qui écoute, bouche fermée.
+- **9 formes** : repos, M/B/P (lèvres fermées), F/V (dents sur la lèvre), S, I, È, A, O, OU. Réglages existants, plus `fv` (dents posées sur la lèvre) et `lie` (lèvres qui s'ouvrent sans saut) dans `persos.py`. Sans `lie`, rien ne change pour les autres scènes.
+- **Calage** : phonèmes du texte recalés sur la vraie voix (espeakng-loader et librosa, à installer avec pip) ; Rhubarb en mode phonetic sert de secours sans texte (chemin dans `RHUBARB`). `controle()` vérifie les fermetures et l'avance des lèvres sur le son.
+- **Calcul** : dans `semaine1/anim.py`, mettre `"tout24":1` (24 dessins par seconde, obligatoire quand un perso parle). Environ 45 s par dessin en gros plan 1080 px.
+- **Montage** : poser le son à `Voix.debut` et ne le décaler qu'une fois.
