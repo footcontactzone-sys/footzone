@@ -17,7 +17,7 @@ TIT=haut(('TON DARON','',170),('','IL A DIT :',190),y=390,e=1.06); TMO=V('à')-.
 ST=[(0.,TMO,TIT),(TMO,TJF,haut(('« À MON ','ÉPOQUE,',160))),(TJF,TA,haut(("J'AI FAILLI",'',150),('','SIGNER PRO. »',190),y=384,e=1.08)),(TA,T4,haut(("ALORS TU L'AS MIS",'',110),('SUR ','FOOTZONE.',160),y=356,e=1.04)),(T4,TW,haut(('IL A TENU','',110),('','QUATRE MINUTES,',170),y=356,e=1.06)),(TW,TS,haut(('','WALLAH.',200),y=430)),(TS,T98,haut(('IL A SORTI ','LE SURVÊT',150))),(T98,TEC,haut(('DE ','QUATRE-VINGT-DIX-HUIT.',150))),(TEC,TSP,haut(('IL A FAIT TRENTE MINUTES','',100),('',"D'ÉCHAUFFEMENT.",150),y=346,e=1.08)),(TSP,TG,haut(('PREMIER ','SPRINT.',180),y=420)),(TG,TPF,haut(('LE ','GENOU.',210),y=436)),
  (TPF,TPP,haut(('ET LE PETIT FRÈRE,','',130),y=390)),(TPP,TPA,haut(('IL LUI MET ','UN PETIT PONT,',140))),(TPA,TM,haut(('IL DIT MÊME PAS ','PARDON.',140))),(TM,TV,haut(('MAIS SAH, ','RESPECT,',160))),(TV,TB,haut(('LUI AU MOINS, ','IL EST VENU.',140))),
  (TB,TC,haut(('FOOTZONE, ',"C'EST UNE APPLI GRATUITE.",124),y=366)),(TC,TN,haut(('TU CRÉES ','LE MATCH,',124),y=366)),(TN,TD,haut(('ET TU CHOISIS ','LE NIVEAU.',124),y=366)),(TD,TH,haut(('','DÉBUTANT,',130),y=368)),(TH,TX,haut(("Y'A PAS DE HONTE, ",'FRÈRE.',124),y=366)),(TX,TNO,haut(('ENVOIE ÇA ','À TON DARON.',140))),(TNO,TP,haut(('','NON, EN FAIT,',170),y=410)),(TP,TZ,haut(("L'ENVOIE ",'PAS.',200),y=428))]
-COUV=haut(("« J'AI FAILLI",'',130),('','SIGNER PRO »',170),y=360,e=1.08)
+COUV=haut(("« J'AI FAILLI",'',104),('','SIGNER PRO »',140),y=272,e=1.12); VFIN=voile(330,540,.36)          # fin du 31/12 : le daron sur le banc, sa glace, Karim et le petit frère (e_banc)
 def image2(t):
     if t<TA: f=pv(tf(an('e_vante',t),1.+.05*ez((t-TPR)/.10),540,1000,*sec(t,TPR,12,.22)),VN)
     elif t<T4: f=pv(an('e_sur',t-TA),VN)
@@ -30,7 +30,7 @@ def image2(t):
     elif t<TB: f=pv(an('e_respect',t-TM),VN)
     elif t<TX: f=appli(t)
     elif t<TZ: f=pv(tf(an('e_fin',t-TX),1.+.05*ez((t-TNO)/.10),440,900,*sec(t,TNO,12,.22)),VN)
-    else: return finit(couverture(an('e_fin',t-TX),t,TZ,COUV),t,[])
+    else: return fin_scene('e_banc',t,TZ,COUV,VFIN)
     return finit(f,t,ST)
 def son(sortie):
     B=Bande(FIN); p=B.pose; bo=B.boom; p(grille(1.2),.05,-22); p(toc(),TPR,-13); p(wh(),TA-.08,-20); p(toc(.6),TFZ,-16); p(wh(),T4-.10,-20); [p(tic(),T4+.12*i,-17) for i in range(int((TW-T4)/.12))]; p(bo,TW,-10.); p(wh(),TS-.10,-20); p(tinte(2500,.5),T98,-17); p(wh(.4,300,3000),TEC+.1,-19); p(wh(.4,300,3000),TEC+.75,-19); p(sifflet(.45),TSP-.02,-19); [p(toc(.8),TSP+.12+.20*i,-16) for i in range(4)]; p(B.court(bo,1.1),TG2,-8.5); p(ouie(B),TG2+.42 if TPF-TG2>.35 else TG2+.2,-15)

@@ -38,22 +38,26 @@ import outils
 JONG=.50          # une touche toutes les 0,5 s : le ballon monte à 30 cm, il ne cache jamais son visage
 def e_banc():
     """fin du daron : assis sur le banc, la poche de glace sur le genou ; à côté, le petit frère jongle"""
-    enseigne(0); F_=fins('banc',decor_banc); x,y=XB-2.40,YB_-.25; K=dict(yaw=.22,hip=(0,-.10,HB),hipr=(-.16,0,0),chest=tj((.16,.0,-.02),(1.3,1.7,(.10,.0,-.10))),head=tj((-.12,.05,-.10),(1.3,1.7,(-.10,.04,-.42)),(3.0,3.5,(-.12,.06,-.10))),footl=(-.95,-2.75,0,0,-.30),footr=(1.05,-4.15,0,.0,.22),kneel=(-.30,-.5,1.),kneer=(.20,-.35,1.),mainr='genou',handdr=(-.9,-5.2,-6.6),handxr=(.117,.534,-.837),elbr=(1,.55,.1),mainl='genou',handdl=(.9,-5.6,-6.2),handxl=(-.117,.534,-.837),elbl=(-1,.55,.1),vers=dict(r=(('k',1),GR),l=(('k',-1),GL)))
+    enseigne(0); F_=fins('banc',decor_banc); x,y=XB-2.40,YB_-.25
+    pr=doux((T_-.22)/.30)*(1-doux((T_-1.12)/.42)); tr_=pr*math.sin(2*math.pi*6*T_); so_=doux((T_-1.15)/.35)*(1-doux((T_-1.50)/.30))          # il appuie sur la glace, ça pince (visage crispé, il tremble un peu), puis il relève la tête et souffle ; à la fin, exactement la pose de l'image validée
+    K=dict(yaw=.22,hip=(0,-.10,HB),hipr=(-.16,0,0),chest=(.16+.10*pr,.0,-.02-.03*pr),head=(-.12+.24*pr-.10*so_,.05-.07*pr,-.10+.05*pr+.03*tr_),epaules=.10*pr,footl=(-.95,-2.75,0,0,-.30),footr=(1.05,-4.15,0,.0,.22),kneel=(-.30,-.5,1.),kneer=(.20,-.35,1.),mainr='genou',handdr=(-.9,-5.2,-6.6),handxr=(.117,.534,-.837),elbr=(1,.55,.1),mainl='genou',handdl=(.9,-5.6,-6.2),handxl=(-.117,.534,-.837),elbl=(-1,.55,.1),vers=dict(r=(('k',1),(GR[0]-.02*pr,GR[1],GR[2]-.15*pr)),l=(('k',-1),GL)))
     def prep(p,P):
-        q=dict(P); V=q.pop('vers'); p.pose(dict(q,face={}),False); n=A(*p.world['k',1]); h=A(*p.world['h',1]); a=A(*p.world['a',1]); u=(n-h)/np.linalg.norm(n-h); w=(n-a)/np.linalg.norm(n-a); up=u*.30+w*.55+A(UPX,-TIL,.9); up/=np.linalg.norm(up); X=np.cross(up,A(0,1,0)); X/=np.linalg.norm(X); Y=np.cross(up,X); M=np.eye(4); M[:3,0],M[:3,1],M[:3,2]=X,Y,up; M[:3,:3]*=KG; M[:3,3]=n+up*DG+A(.16,0,0); 
+        q=dict(P); V=q.pop('vers'); p.pose(dict(q,face={}),False); n=A(*p.world['k',1]); h=A(*p.world['h',1]); a=A(*p.world['a',1]); u=(n-h)/np.linalg.norm(n-h); w=(n-a)/np.linalg.norm(n-a); up=u*.30+w*.55+A(UPX,-TIL,.9); up/=np.linalg.norm(up); X=np.cross(up,A(0,1,0)); X/=np.linalg.norm(X); Y=np.cross(up,X); M=np.eye(4); M[:3,0],M[:3,1],M[:3,2]=X,Y,up; M[:3,:3]*=KG; M[:3,0]*=1+.07*pr; M[:3,1]*=1+.07*pr; M[:3,2]*=1-.15*pr; M[:3,3]=n+up*DG*(1-.10*pr)+A(.16,0,0); 
         for o in F_['glace']: o.matrix_world=Matrix(M.tolist())
         return P
-    met2('daron',K,['AIE',(3.1,3.5,'AIE')],x,y,prep=prep,clins=(.9,2.6)); G['banc']=VC.objets([o for o in bpy.data.objects if o.name.split('.')[0] in('banc',)])
+    met2('daron',K,['AIE',(.22,.45,PINCE),(1.15,1.45,'AIE')],x,y,prep=prep); G['banc']=VC.objets([o for o in bpy.data.objects if o.name.split('.')[0] in('banc',)])
     # Karim, assis à côté, se moque de lui
-    so=.03*bat(.2,1.4,3.6)+.03*bat(2.2,3.6,3.6); met2('karim',dict(yaw=-.30,hip=(0,-.05,HB-.12),hipr=(-.20,0,0),chest=(.02+so,.02,.10),head=(-.04+so,.10,-.34),epaules=abs(so)*1.6,footl=(-.40,-2.75,0,0,-.05),footr=(1.15,-2.55,0,0,.30),kneel=(-.30,-.5,1.),kneer=(.35,-.5,1.),mainl='genou',handdl=(.9,-5.6,-6.2),handxl=(-.117,.534,-.837),elbl=(-1.2,.30,.2),mainr='genou',handdr=(-.9,-5.2,-6.6),handxr=(.117,.534,-.837),elbr=(1,.55,.1),vers=dict(l=(('k',-1),GL),r=(('k',1),(.0,-.30,.75)))),R1.RI,XB+2.15,YB_-.15,prep=lambda p,P:(MP.ajoute(p,'genou',(-1,1)),P)[1],clins=(1.2,2.9),ph=.6)
+    so=.022*math.sin(2*math.pi*4.2*T_)*(.35+.65*doux((T_-.45)/.3)); met2('karim',dict(yaw=-.30,hip=(0,-.05,HB-.12),hipr=(-.20,0,0),chest=(.02+so,.02,.10),head=(-.04+.05*pr+.6*so,.10-.03*pr,-.34-.10*pr),epaules=.05+abs(so)*3.2,regard=(-.8,-.10),footl=(-.40,-2.75,0,0,-.05),footr=(1.15,-2.55,0,0,.30),kneel=(-.30,-.5,1.),kneer=(.35,-.5,1.),mainl='genou',handdl=(.9,-5.6,-6.2),handxl=(-.117,.534,-.837),elbl=(-1.2,.30,.2),mainr='genou',handdr=(-.9,-5.2,-6.6),handxr=(.117,.534,-.837),elbr=(1,.55,.1),vers=dict(l=(('k',-1),GL),r=(('k',1),(.0,-.30,.75)))),[RETIENT,(1.42,1.62,R1.RI)],XB+2.15,YB_-.15,prep=lambda p,P:(MP.ajoute(p,'genou',(-1,1)),P)[1],clins=(.12,),ph=.6)
     # le petit frère jongle du pied droit
-    u=(T_/JONG+.5)%1.; H_=u*JONG; vz=83*JONG/2; z=vz*H_-41.5*H_*H_; f_=lambda u:max(0.,1-min(u,1-u)/.55); yq=-.98; X0,Y0=XB+5.75,YB_-3.2
+    u=(T_/JONG+.083)%1.; H_=u*JONG; vz=83*JONG/2; z=vz*H_-41.5*H_*H_; f_=lambda u:max(0.,1-min(u,1-u)/.55); yq=-.98; X0,Y0=XB+5.75,YB_-3.2
     def pf(u): fr=doux(f_(u)); return dict(yaw=yq,hip=(-.20,.16,-.10-.05*fr),hipr=(.0,-.04,-.05),chest=(.10,.05,.10),head=(.16+.05*fr,.0,.18),footl=(-.42,.18,0,0,-.10),footr=(.45,-1.05-1.35*fr,.15+1.15*fr,-.05,.06),handl=(-1.35,-.55,-1.75),elbl=(-.6,.9,-.3),mainl='ouverte',handdl=(-.55,-.45,-.45),handxl=(0,-.1,-1),handr=(1.20,.30,-1.95),elbr=(.6,.8,-.3),mainr='ouverte',handdr=(.55,-.25,-.55),handxr=(0,-.1,-1))
     p=P_('petit_frere')
     if 'jong' not in CONT and hasattr(p,'world'):          # le ballon part juste au-dessus du bout du pied levé
         V=points_pied(p,1,dict(pf(0.),loc=(X0,Y0,0.))); f0=tourne_(yq,0,-1,0); a_=V@f0; bo=V[a_>a_.max()-.40]; c0=bo.mean(0); d2=((V[:,:2]-c0[:2])**2).sum(1); CONT['jong']=(c0[0],c0[1],float((V[:,2]+np.sqrt(np.maximum(0,.66**2-d2)))[d2<.66**2].max()))
     met2('petit_frere',pf(u),R1.RI,X0,Y0,clins=(1.6,3.4),ph=.4); bouche_trous('petit_frere',{25:None,48:.3}); c0=CONT.get('jong',(0,-900,0)); ballon(c0[0],c0[1],c0[2]+z,rot=(-T_*5.,.2,.6))
-    lum(XB+1,YB_-4,6); cx=XB+1.80; return dict(cam=(cx,YB_-32.5,7.8),to=(cx,YB_,7.3),lens=33,trait=.34,bouge=['daron','petit_frere','ballon','karim'])
+    lum(XB+1,YB_-4,6); cx=XB+1.80; return dict(ombres_sol=ombres(sum([ombres_debout(c,1.4) for c in('daron','karim','petit_frere')],[])),cam=(cx,YB_-32.5,7.8),to=(cx,YB_,7.3),lens=33,trait=.34,bouge=['daron','petit_frere','ballon','karim'])
+PINCE=dict(bi=-.13,bo=.04,ba=-.45,lu=.62,ls=.35,ll=.46,fur=1,nas=1,mw=.27,mo=.15,ol=1.2,cl=.0,cr=.0,teeth=2,grin=.8,jaw=.35)          # yeux serrés, dents serrées
+RETIENT=dict(bi=.06,bo=.02,ba=.35,lu=.24,ll=.36,mw=.242,cl=.104,cr=.110,grin=.55,nas=.35)          # bouche fermée, coins qui montent, yeux plissés : il se retient de rire
 HB=-2.6; KG=.94; DG=.62; GR=(.50,-1.20,1.20); GL=(.0,-.30,.75); TIL=1.05; UPX=-.42
 # ------------------------------------------------------------------ « Le tribunal du city » : l'arbitre s'en va, Enzo réclame toujours ; derrière, les gars tiennent une banderole
 from mouvements import marche_ballon as MBA
@@ -86,14 +90,20 @@ def decor_part():
     for o in bpy.data.objects:
         if o not in av: o.matrix_world=M
     return dict(coins=q)
+def chemin_arbitre(t,v,x1=2.6,y1=.4,t1=1.917,c1=.62,c0=-.15):
+    """il arrive de derrière, contourne Enzo par la droite (jamais au-dessus de ses jambes) et finit exactement à la place de l'image validée"""
+    h=lambda u:c0+(c1-c0)*doux((u-1.25)/.66); x,y=x1,y1; n=60; d=(t1-t)/n
+    for i in range(n): c=h(t1-(i+.5)*d); x-=math.sin(c)*v*d; y+=math.cos(c)*v*d
+    return x,y,h(t)
 def t_part():
     """fin du tribunal : l'arbitre en a marre, il s'en va avec un geste de la main ; Enzo, toujours par terre, réclame son penalty"""
     enseigne(0); fins('part',decor_part); TR[:]=VUE_A
-    q,d,z=marcheur('arbitre',T_); cap=.62; xf,yf=2.52,-2.6; D=FIN_A-T_; v=.6167*12*K_(P_('arbitre'))[0]; x,y=xf-math.sin(cap)*v*D,yf+math.cos(cap)*v*D; q['yaw']=q.get('yaw',0.)+cap; h=q.get('head',(0,0,0)); q['head']=(h[0]+.06,h[1]-.10,h[2]+.42)          # il regarde ailleurs, devant lui
-    b_=doux(min(1.,max(0.,(T_-(FIN_A-1.15))/.42))); r_=.10*math.sin(max(0.,T_-FIN_A+.73)*7.5)*math.exp(-max(0.,T_-FIN_A+.73)*3.)          # la main part de l'épaule et balaie vers Enzo, paume vers le bas : « laisse tomber »
+    q,d,z=marcheur('arbitre',T_); v=.6167*12*K_(P_('arbitre'))[0]; x,y,cap=chemin_arbitre(T_,v); q['yaw']=q.get('yaw',0.)+cap; h=q.get('head',(0,0,0)); q['head']=(h[0]+.06,h[1]-.10,h[2]+.42)          # il regarde ailleurs, devant lui
+    w_=max(0.,T_-.92); b_=doux((T_-.52)/.40); r_=.24*math.sin(2*math.pi*1.55*w_)*math.exp(-1.5*w_)*(1-doux((T_-1.60)/.28))          # la main part de l'épaule et balaie vers Enzo, paume vers le bas : « laisse tomber »
     mel=lambda u_,w_:tuple(float(i+(j-i)*b_) for i,j in zip(u_,w_)); bal=dict(h=mel((.55,-.75,.35),(2.70,.22,-.80+r_)),e=mel((1.,.3,-.6),(.10,.80,-.55)),d=mel((-.10,-.35,1.),(.78,.05,-.62+.9*r_)),x=mel((-.6,-.7,.0),(-.62,-.12,-.78)),m='ouverte')
-    met3('arbitre',q,['blase'],x,y,z=z,L=(bal,),R=(dict(h=(.62,-1.35,-1.55),e=(.9,.7,-.2),d=(-.12,-.85,-.15),x=(-.95,.05,-.1),m='poing'),),clins=(FIN_A-.55,))
-    a=.14*bat(.0,FIN_A+1,2.6); P=dict(ENZ,hip=(0,.35,EH),yaw=.62,chest=(.16,.0,-.06),head=(-.10,.05,.10+.3*a)); met3('enzo',P,[R1.CRI],-2.36,.8,L=(dict(h=EM,e=(1,.6,.1),d=(.80,-.55,-.04),x=(-.05,-.10,-1),m='ouverte'),),R=(dict(h=(.60,-1.35,1.10+a),e=(.8,.1,-.5),d=(.15,-.55,.85),x=(-.3,-.8,-.5),m='ouverte'),)); lum(0,0,7); e=P_('enzo'); OS_=[]
+    met3('arbitre',q,['blase'],x,y,z=z,L=(bal,),R=(dict(h=(.40,-1.38,-1.62),e=(.9,.7,-.2),d=(-.12,-.85,-.15),x=(-.95,.05,-.1),m='poing'),),clins=(FIN_A-.55,))
+    lv=doux((T_-.12)/.42); a=.15*lv*math.sin(2*math.pi*1.55*(T_-1.92)); me=lambda u_,w_:tuple(float(i+(j-i)*lv) for i,j in zip(u_,w_)); P=dict(ENZ,hip=(0,.35,EH),yaw=.62,chest=(.16-.05*(1-lv),.0,-.06+.05*a),head=(-.10+.10*(1-lv),.05,.10+.3*a));          # il lève le bras, puis le secoue : « et mon penalty ? » ; à 1,92 s, la pose de l'image validée
+    met3('enzo',P,[R1.CRI],-2.36,.8,L=(dict(h=EM,e=(1,.6,.1),d=(.80,-.55,-.04),x=(-.05,-.10,-1),m='ouverte'),),R=(dict(h=me((.85,-1.75,-.95),(.48,-1.35,1.14+a)),e=me((1.,.5,-.4),(.8,.1,-.5)),d=me((-.10,-.90,-.15),(.15+.5*a,-.55,.85)),x=me((-.5,-.2,-.8),(-.3,-.8,-.5)),m='ouverte'),)); lum(0,0,7); e=P_('enzo'); OS_=[]
     if not isinstance(e,Faux): h_=(A(*e.world['h',-1])+A(*e.world['h',1]))/2; t_=.62+VUE_A[2]; r_=np.array([[math.cos(t_),-math.sin(t_)],[math.sin(t_),math.cos(t_)]]); m_=h_[:2]+r_@A(-3.05,.25); OS_=ombres([(h_[0]-.2,h_[1]-.35,3.9,3.0,t_),(h_[0],h_[1]-.2,3.0,2.2,t_),(m_[0],m_[1]-.1,1.35,1.15,t_)]+ombres_debout('enzo',1.45)+ombres_debout('arbitre',1.55))
     return dict(ombres_sol=OS_,cam=(-.1,-27.2,8.4),to=(-.1,0.,6.55),lens=33,trait=.34,bouge=['arbitre','enzo'])
 FIN_A=2.2; EH=-5.08; EM=(1.02,.42,-2.12)
@@ -105,7 +115,7 @@ def decor_cintre():
     g.update(mt=B.mat,FT=FA,extrude=outils.extrude); exec(T_[a:b],g); L=g['MAI']          # le même maillot que dans la vidéo (motif inventé, aucun logo)
     M0=Matrix.Translation((VUE_G[0],VUE_G[1],0))@Matrix.Rotation(VUE_G[2],4,'Z'); M_=M0@Matrix.Translation((CI['x'],5.55,CI['z']))@Matrix.Rotation(.05,4,'Y')@Matrix.Scale(CI['k'],4)@Matrix.Translation((-.12,0,-.50))
     for o in L: o.matrix_world=M_
-    im=Image.new('RGB',(900,900),'#fde047'); d=ImageDraw.Draw(im); d.text((450,280),'MAILLOT',font=FA(222),fill='#7f1d1d',anchor='mm'); d.text((450,560),'À 0 €',font=FA(330),fill='#dc2626',anchor='mm'); im=np.array(im); yy,xx=np.mgrid[-1:1:900j,-1:1:900j]; rond=np.uint8(255*(np.hypot(xx,yy)<1.04)); qe=.90
+    im=Image.new('RGB',(900,900),'#fde047'); d=ImageDraw.Draw(im); d.text((450,232),'MAILLOT',font=FA(208),fill='#dc2626',anchor='mm'); d.text((450,592),'À 0 €',font=FA(312),fill='#dc2626',anchor='mm'); im=np.array(im); yy,xx=np.mgrid[-1:1:900j,-1:1:900j]; rond=np.uint8(255*(np.hypot(xx,yy)<1.04)); qe=.90
     E_=[outils.extrude('etoile',[((1.18 if i%2 else .98)*math.cos(i*math.pi/18),(1.18 if i%2 else .98)*math.sin(i*math.pi/18)) for i in range(36)],0,.14,B.mat('eto','#fde047',emit=.25),173),quad('etoilef',[(-qe,-.012,-qe),(qe,-.012,-qe),(qe,-.012,qe),(-qe,-.012,qe)],texmat('eto1',np.dstack([im,rond]),em=np.uint8(im*.45),strength=.6,rough=.6,alpha=True),173)]
     for o in E_: o.matrix_world=M0@Matrix.Translation(ETO_)@Matrix.Rotation(-.10,4,'Y')@Matrix.Scale(CI['k']*.62,4)
     # le panneau de bois peint, pendu au grillage par deux ficelles, un peu de travers
@@ -126,7 +136,7 @@ def c_cintre():
     for o in bpy.data.objects:          # ses bras pendent : la ficelle du tablier traversait la manche (trait rouge, Kilyan 30/12)
         if o.name.startswith('gerant_cordt'): o.hide_render=True
     reg('nassim',3.95,4.3,-1.30,'surprise',.85,he=(-.14,.0,-.30),regard=(-1.1,.2)); reg('ibrahim',4.92,.0,-1.25,'content',.55,he=(-.04,.0,-.46),regard=(-1.1,.0))
-    a=.16*bat(.1,3.8,2.2); reg('petit_frere',-2.0,-3.2,math.pi-.12,'content',.7,R=(dict(h=(.16,-1.0,2.15+a),e=(1.,-.2,.1),d=(.05,-.25,1),x=(0,-1,0),m='ouverte'),),L=('bas',),he=(-.42,.0,.0),hip=(0,-.05,.10+.3*a))
+    a=.14*bat(.1,3.8,2.2); reg('petit_frere',-2.0,-3.2,math.pi-.12,'content',.7,L=(dict(h=(.22,-2.45,1.30+a),e=(.9,.3,-.8),d=(.02,-.90,.42),x=(.35,.38,.85),m='index'),),R=('bas',),he=(-.42,.0,-.06),hip=(0,-.05,.10+.3*a))          # il montre le maillot du doigt, bras tendu du côté libre : sa main reste loin de Mehdi
     lum(0,-3,8,.55); OS_=ombres(sum([ombres_debout(c,1.4) for c in('mehdi','gerant','nassim','ibrahim','petit_frere')],[])); return dict(ombres_sol=OS_,cam=tr_l(0.,-29.5,8.9),to=tr_l(0.,0.,7.9),lens=33,trait=.34,bouge=['mehdi','gerant','nassim','ibrahim','petit_frere'])
 def tr_l(x,y,z): return (x,y,z)
 def bouche_trous(c,tailles):

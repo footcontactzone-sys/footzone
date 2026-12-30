@@ -72,8 +72,17 @@ def ombres_sol(s,p,c,idx,W,H):
     if z is not None: sol&=np.abs(z-k)<.03*k+.3          # seulement la pelouse, pas ce qui est devant
     o=(1-(1-o)*cv2.GaussianBlur(sol.astype(np.float32),(0,0),.7))[...,None]; return s*(o+(1-o)*m_ombre)
 m_ombre=np.float32([.05,.13,.22])          # l'ombre tire vers le bleu nuit
+def miettes(s,idx,W,H,u):
+    """une boucle de cheveux toute seule à côté de la tête devenait un point noir (contour des deux côtés ; Kilyan, 30/12) : les bouts de perso minuscules et détachés sont remplacés par le décor de derrière"""
+    P=(idx>=10)&(idx<90); R=np.zeros((H,W),bool)
+    for i in np.unique(idx[P]//10):
+        q=idx//10==i; M=(cv2.GaussianBlur((q&P).astype(np.float32),(0,0),1.4*u)>.5).astype(np.uint8); n,lb,st,_=cv2.connectedComponentsWithStats(M,connectivity=8); pt=(st[:,4]<150*u*u)&(st[:,4]<.02*max(1,M.sum())); pt[0]=False
+        if pt.any(): R|=(cv2.dilate(pt[lb].astype(np.uint8),np.ones((7,7),np.uint8))>0)&q&(M==pt[lb])
+    if not R.any(): return s,idx
+    v=((~P)&(cv2.dilate(P.astype(np.uint8),np.ones((3,3),np.uint8))==0)).astype(np.float32); f=cv2.GaussianBlur(s.astype(np.float32)*v[...,None],(0,0),5*u)/(cv2.GaussianBlur(v,(0,0),5*u)[...,None]+1e-3); g=np.maximum(R.astype(np.float32),cv2.GaussianBlur(cv2.dilate(R.astype(np.uint8),np.ones((3,3),np.uint8)).astype(np.float32),(0,0),.8*u)*(~(P&~R)))[...,None]; idx=idx.copy(); idx[R]=90
+    return s*(1-g)+f*g,idx
 def poser(m,s,E,N,p,c,idx,hero,char,TT,MI):
-    W,H=m.W,m.H; s=ombres_sol(s,p,c,idx,W,H); s=meches(s,c,idx,W,H,W/1080); f0=float(c['trait']); tenu=(idx>=96)&(idx<=99); per=(((idx>=10)&(idx<90))|tenu).astype(np.uint8);          # ballon et téléphone : même trait que le perso
+    W,H=m.W,m.H; s,idx=miettes(s,idx,W,H,W/1080); s=ombres_sol(s,p,c,idx,W,H); s=meches(s,c,idx,W,H,W/1080); f0=float(c['trait']); tenu=(idx>=96)&(idx<=99); per=(((idx>=10)&(idx<90))|tenu).astype(np.uint8);          # ballon et téléphone : même trait que le perso
     u=W/1080
     # côté lumière / côté ombre du contour : direction du bord comparée à la lumière vue à l'écran
     R=c['cam'][:3,:3]; L=c.get('_lumiere'); L=np.array(L if L is not None else -.7*R[:,0]+.5*R[:,2]+np.array([0,0,.78])); l2=np.array([L@R[:,0],-(L@R[:,1])]); l2=l2/(np.linalg.norm(l2)+1e-6)

@@ -24,7 +24,7 @@ def bras_(P,m,p0,*M):
     d,x=sens((mi(B_['d']),mi(B_['x'])),*[(a,b,[(mi(q['d']),mi(q['x']))]) for a,b,q,v in L]); P['handd'+m]=tuple(A(*d)*Q); P['handx'+m]=tuple(x); P.pop('paume'+m,None); f=B_['m']
     for a,b,q,v in L: f=q['m'] if T_>=a+(b-a)*(.62 if q['m'] in('porte','sachet','ecrit') else .42) else f
     P['main'+m]=f
-    if f in('tendue','ecartee','posee','sachet'): MP.ajoute(PC_[0],f,(int(sd),))
+    if f in('tendue','ecartee','posee','sachet','index'): MP.ajoute(PC_[0],f,(int(sd),))
     return P
 def solve(p,P,m,cle,fait):
     """position calculée une fois au bon endroit (cravate, carnet…), gardée dans le repère du torse. fait(p,P) -> P avec la main m placée"""

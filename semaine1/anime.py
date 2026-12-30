@@ -43,5 +43,7 @@ class Seq:
             if u>.04 and s.entre: f=s.milieu(i,float(min(1.,u)))
         return f
     def __call__(s,t,taille=(1080,1920)):
-        f=s.fluide(t); r=cv2.resize(f,taille,interpolation=cv2.INTER_CUBIC); b=cv2.GaussianBlur(r,(0,0),1.3); return cv2.addWeighted(r,1.45,b,-.45,0)          # un peu de netteté après l'agrandissement
+        f=s.fluide(t)
+        if f.shape[1]>=taille[0]: return f.copy()          # déjà calculé en 1080 : rien à agrandir
+        r=cv2.resize(f,taille,interpolation=cv2.INTER_CUBIC); b=cv2.GaussianBlur(r,(0,0),1.3); return cv2.addWeighted(r,1.45,b,-.45,0)          # un peu de netteté après l'agrandissement
 if __name__=='__main__' and sys.argv[1]=='range': [ranger(sys.argv[2],p) for p in sys.argv[3:]]

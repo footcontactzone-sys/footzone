@@ -85,6 +85,9 @@ def monte_ecran(f,u,d=.18):
     if u>=d: return f
     v=ez(u/d); return cv2.warpAffine(f,np.float32([[1,0,0],[0,1,(1-v)*900]]),(W,H),borderMode=cv2.BORDER_REPLICATE)
 EX_=Calque([([('Exemple',BL)],46)],1560,ombre=.8); EXB_=Calque([([('Exemple',BL)],46)],1826,ombre=.8); BD_=bande([(-5,-5),(W+5,-5),(W+5,386),(-5,440)],[(-5,-5),(W+5,-5),(W+5,374),(-5,428)]); MENTION=Calque([([('appli gratuite',JA)],50)],216,cx=520,ombre=.75); LOGO3=image(G3_+'logo_word.png',540,1476,430); APP3=Calque([([('FOOTZONE.APP',JA)],112)],1626)
+def fin_scene(n,t,TZ,TIT,V,apres=None,z=.08):
+    """fin dans la scène (30/12) : le logo est déjà sur l'objet du décor (fins_fait.py), pas de petite ligne du haut ; il reste le titre, un voile léger derrière lui et le petit coup de zoom sur le boom"""
+    u=t-TZ; f=pv(tf(an(n,u),1.+z*(1-min(1,u/.14))**2,540,900,*sec(t,TZ,16,.26)),V); f=blanc(f,.45*(1-u/.10)) if u<.10 else f; f=apres(f,u) if apres else f; pop(TIT,f,u+.02,1.35); return f
 def couverture(f0,t,TZ,TIT,z=.08):
     u=t-TZ; f=pv(tf(f0,1.+z*(1-min(1,u/.14))**2,540,900,*sec(t,TZ,22,.28)),VZ); f=blanc(f,.6*(1-u/.10)) if u<.10 else f; pop(TIT,f,u+.02,1.35); pop(LOGO3,f,u-.10,1.18); pop(APP3,f,u-.45,1.22); return f
 from scipy.io import wavfile; from scipy.signal import butter,sosfilt; from scipy.ndimage import uniform_filter1d,minimum_filter1d
