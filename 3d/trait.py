@@ -46,8 +46,34 @@ def moustaches(c,W,H,u):
         if P[:,2].min()<.5 or np.linalg.norm(q['HD'][:3,0])*fo/P[:,2].mean()>120*u: continue
         cv2.fillPoly(r,[np.int32(np.round(P[:,:2]))],1)
     return r>0
+def meches(s,c,idx,W,H,u):
+    """cheveux longs vus de loin : ils devenaient une coulée lisse dans la nuque (Kilyan, 30/12). De loin, on fait ressortir chaque mèche et on fonce celles qui passent derrière la peau, comme sur les planches ; de près, rien ne change"""
+    h=(idx>=10)&(idx<90)&(idx%10==2); C=c['cam']; fo=c['lens']/24*H; g=np.zeros((H,W),np.float32)
+    for q in c.get('persos',()):
+        if not q.get('meches'): continue
+        d=(q['HD'][:3,3]-C[:3,3])@C[:3,:3]
+        if d[2]>-.5: continue
+        t=float(np.linalg.norm(q['HD'][:3,0]))*fo/-d[2]; cu,cv_=c.get('centre',(.5,.5)); x,y=W*cu-d[0]/d[2]*fo,H*cv_+d[1]/d[2]*fo; cv2.circle(g,(int(x),int(y)),int(2.6*t),float(cl((150*u-t)/(60*u))),-1)
+    g=g*h
+    if g.max()<=0: return s
+    # pointes d'un pixel qui dépassent sous le contour, comme de la peinture qui goutte : on remet le décor de derrière
+    M=cv2.GaussianBlur((((idx>=10)&(idx<90))).astype(np.float32),(0,0),1.4*u)>.5; pr=cv2.dilate((g>0).astype(np.uint8),np.ones((2*int(16*u)+1,)*2,np.uint8))>0; go=((idx>=10)&(idx<90)&(idx%10==2)&~M).astype(np.uint8); go=(cv2.dilate(go,np.ones((5,5),np.uint8))>0)&pr&~M
+    v=((idx>=90)&~(cv2.dilate(go.astype(np.uint8),np.ones((3,3),np.uint8))>0)&~M&~(cv2.dilate(((idx>=10)&(idx<90)).astype(np.uint8),np.ones((5,5),np.uint8))>0)).astype(np.float32); f_=cv2.GaussianBlur(s.astype(np.float32)*v[...,None],(0,0),4*u)/(cv2.GaussianBlur(v,(0,0),4*u)[...,None]+1e-3); go=cv2.GaussianBlur(go.astype(np.float32),(0,0),.7*u)*(~M); go=cl(go*1.6)[...,None]; s=s*(1-go)+f_*go
+    w=h.astype(np.float32); Y=s.astype(np.float32)@np.float32([.3,.6,.1]); B=lambda k:cv2.GaussianBlur(Y*w,(0,0),k*u)/(cv2.GaussianBlur(w,(0,0),k*u)+1e-3)
+    pe=cv2.GaussianBlur(((idx>=10)&(idx<90)&(idx%10<=1)).astype(np.float32),(0,0),6*u); a,b=B(1.2),B(4.); f=s*(cl(1+(.9*(Y-a)+.8*(a-b))/(Y+.05),.45,1.4)*(1-.42*cl(pe*1.6)))[...,None]
+    return s*(1-g[...,None])+f*g[...,None]
+def ombres_sol(s,p,c,idx,W,H):
+    """ombres de contact au sol (z=0), sous un perso assis ou sous ses pieds : c['ombres_sol']=[(x, y, demi-largeur, demi-profondeur, angle)] dans le monde. Rien si la liste est vide"""
+    L=c.get('ombres_sol')
+    if not L: return s
+    C=c['cam']; R=C[:3,:3]; fo=c['lens']/24*H; cu,cv_=c.get('centre',(.5,.5)); y,x=np.mgrid[0:H,0:W].astype(np.float32); d=np.stack([(x-W*cu)/fo,-(y-H*cv_)/fo,-np.ones_like(x)],-1)@R.T.astype(np.float32); k=np.where(d[...,2]<-1e-4,-C[2,3]/np.minimum(d[...,2],-1e-4),1e6); X,Y=C[0,3]+d[...,0]*k,C[1,3]+d[...,1]*k; o=np.ones((H,W),np.float32)
+    for X0,Y0,a,b,t in L: u,v=(X-X0)*np.cos(t)+(Y-Y0)*np.sin(t),(Y-Y0)*np.cos(t)-(X-X0)*np.sin(t); q=ss(0,1,cl(1.5*(1-np.hypot(u/a,v/b)))); o*=1-.58*q
+    z=p.get('Z',p.get('Depth.Z',p.get('Depth'))); sol=(idx>=90)&(idx!=98)
+    if z is not None: sol&=np.abs(z-k)<.03*k+.3          # seulement la pelouse, pas ce qui est devant
+    o=(1-(1-o)*cv2.GaussianBlur(sol.astype(np.float32),(0,0),.7))[...,None]; return s*(o+(1-o)*m_ombre)
+m_ombre=np.float32([.05,.13,.22])          # l'ombre tire vers le bleu nuit
 def poser(m,s,E,N,p,c,idx,hero,char,TT,MI):
-    W,H=m.W,m.H; f0=float(c['trait']); tenu=(idx>=96)&(idx<=99); per=(((idx>=10)&(idx<90))|tenu).astype(np.uint8);          # ballon et téléphone : même trait que le perso
+    W,H=m.W,m.H; s=ombres_sol(s,p,c,idx,W,H); s=meches(s,c,idx,W,H,W/1080); f0=float(c['trait']); tenu=(idx>=96)&(idx<=99); per=(((idx>=10)&(idx<90))|tenu).astype(np.uint8);          # ballon et téléphone : même trait que le perso
     u=W/1080
     # côté lumière / côté ombre du contour : direction du bord comparée à la lumière vue à l'écran
     R=c['cam'][:3,:3]; L=c.get('_lumiere'); L=np.array(L if L is not None else -.7*R[:,0]+.5*R[:,2]+np.array([0,0,.78])); l2=np.array([L@R[:,0],-(L@R[:,1])]); l2=l2/(np.linalg.norm(l2)+1e-6)

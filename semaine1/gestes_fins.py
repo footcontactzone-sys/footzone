@@ -72,6 +72,15 @@ def banderole(nom,x0,x1,z0,z1,y,col):
     m_=B.mat(nom,'#160a33',rough=.95,spec=.05); b_=m_.node_tree.nodes['Principled BSDF']; b_.inputs['Emission Color'].default_value=(*B.lin(col),1); b_.inputs['Emission Strength'].default_value=.85; B.obj(nom,V,[(j*nx+i,j*nx+i+1,(j+1)*nx+i+1,(j+1)*nx+i) for j in range(nz-1) for i in range(nx-1)],m_,126)
     tube([([(x,y+.05,3.),(x,y+.05,z1+.9)],.17) for x in(x0,x1)],1,B.mat(nom+'hampe','#e9d9b0',rough=.7),nom+'hampe',127,2); return [(x0,y,z1),(x1,y,z1),(x1,y,z0),(x0,y,z0)]
 TIFO=dict(x0=-11.2,x1=4.6,z0=9.7,z1=15.6,y=29.)
+def ombres(L):
+    """ombres de contact, douces, posées au sol : (x, y, demi-largeur, demi-profondeur, angle) dans le monde. Un perso assis ou debout ne flotte plus. Dessinées au moment du style (trait.py), donc sans grain"""
+    return [tuple(float(v) for v in o) for o in L]
+def ombres_debout(c,k=1.):
+    """sous chaque pied : plus petite quand le pied est levé"""
+    p=P_(c); L=[]
+    if isinstance(p,Faux): return L
+    for sd in(-1,1): f=np.array(p.world['f',sd])[:3,:3]@A(0,-1,0) if ('f',sd) in p.world else A(0,-1,0); a=A(*p.world['a',sd]); g=max(.35,1-.55*max(0.,a[2]-.75)); L.append((a[0]+f[0]*.35,a[1]+f[1]*.35,.95*k*g,.60*k*g,math.atan2(f[1],f[0])))
+    return L
 def decor_part():
     av=set(bpy.data.objects); q=banderole('banderole',col='#6a24d6',**TIFO); M=Matrix.Rotation(VUE_A[2],4,'Z'); M.translation=(VUE_A[0],VUE_A[1],0)
     for o in bpy.data.objects:
@@ -80,11 +89,14 @@ def decor_part():
 def t_part():
     """fin du tribunal : l'arbitre en a marre, il s'en va avec un geste de la main ; Enzo, toujours par terre, réclame son penalty"""
     enseigne(0); fins('part',decor_part); TR[:]=VUE_A
-    q,d,z=marcheur('arbitre',T_); cap=.36; xf,yf=2.85,-2.8; D=FIN_A-T_; v=.6167*12*K_(P_('arbitre'))[0]; x,y=xf-math.sin(cap)*v*D,yf+math.cos(cap)*v*D; q['yaw']=q.get('yaw',0.)+cap; h=q.get('head',(0,0,0)); q['head']=(h[0]+.10,h[1]+.05,h[2]-.30); w=.10*bat(FIN_A-1.1,FIN_A+.2,2.2)
-    met3('arbitre',q,['SERIEUX' if 0 else 'blase'],x,y,z=z,L=(dict(h=(1.05,-.30+w,.70+w),e=(1.,.35,-.7),d=(.25,.10+w,1),x=(-.55,.80,0),m='ouverte'),),R=None,clins=())
-    a=.14*bat(.0,FIN_A+1,2.6); P=dict(ENZ,yaw=.62,chest=(.16,.0,-.06),head=(-.10,.05,.10+.3*a)); met3('enzo',P,[R1.CRI],-2.95,.8,L=(POS,),R=(dict(h=(.60,-1.35,1.10+a),e=(.8,.1,-.5),d=(.15,-.55,.85),x=(-.3,-.8,-.5),m='ouverte'),)); lum(0,0,7)
-    return dict(cam=(-.1,-27.2,8.4),to=(-.1,0.,6.55),lens=33,trait=.34,bouge=['arbitre','enzo'])
-FIN_A=2.2
+    q,d,z=marcheur('arbitre',T_); cap=.62; xf,yf=2.52,-2.6; D=FIN_A-T_; v=.6167*12*K_(P_('arbitre'))[0]; x,y=xf-math.sin(cap)*v*D,yf+math.cos(cap)*v*D; q['yaw']=q.get('yaw',0.)+cap; h=q.get('head',(0,0,0)); q['head']=(h[0]+.06,h[1]-.10,h[2]+.42)          # il regarde ailleurs, devant lui
+    b_=doux(min(1.,max(0.,(T_-(FIN_A-1.15))/.42))); r_=.10*math.sin(max(0.,T_-FIN_A+.73)*7.5)*math.exp(-max(0.,T_-FIN_A+.73)*3.)          # la main part de l'épaule et balaie vers Enzo, paume vers le bas : « laisse tomber »
+    mel=lambda u_,w_:tuple(float(i+(j-i)*b_) for i,j in zip(u_,w_)); bal=dict(h=mel((.55,-.75,.35),(2.70,.22,-.80+r_)),e=mel((1.,.3,-.6),(.10,.80,-.55)),d=mel((-.10,-.35,1.),(.78,.05,-.62+.9*r_)),x=mel((-.6,-.7,.0),(-.62,-.12,-.78)),m='ouverte')
+    met3('arbitre',q,['blase'],x,y,z=z,L=(bal,),R=(dict(h=(.62,-1.35,-1.55),e=(.9,.7,-.2),d=(-.12,-.85,-.15),x=(-.95,.05,-.1),m='poing'),),clins=(FIN_A-.55,))
+    a=.14*bat(.0,FIN_A+1,2.6); P=dict(ENZ,hip=(0,.35,EH),yaw=.62,chest=(.16,.0,-.06),head=(-.10,.05,.10+.3*a)); met3('enzo',P,[R1.CRI],-2.36,.8,L=(dict(h=EM,e=(1,.6,.1),d=(.80,-.55,-.04),x=(-.05,-.10,-1),m='ouverte'),),R=(dict(h=(.60,-1.35,1.10+a),e=(.8,.1,-.5),d=(.15,-.55,.85),x=(-.3,-.8,-.5),m='ouverte'),)); lum(0,0,7); e=P_('enzo'); OS_=[]
+    if not isinstance(e,Faux): h_=(A(*e.world['h',-1])+A(*e.world['h',1]))/2; t_=.62+VUE_A[2]; r_=np.array([[math.cos(t_),-math.sin(t_)],[math.sin(t_),math.cos(t_)]]); m_=h_[:2]+r_@A(-3.05,.25); OS_=ombres([(h_[0]-.2,h_[1]-.35,3.9,3.0,t_),(h_[0],h_[1]-.2,3.0,2.2,t_),(m_[0],m_[1]-.1,1.35,1.15,t_)]+ombres_debout('enzo',1.45)+ombres_debout('arbitre',1.55))
+    return dict(ombres_sol=OS_,cam=(-.1,-27.2,8.4),to=(-.1,0.,6.55),lens=33,trait=.34,bouge=['arbitre','enzo'])
+FIN_A=2.2; EH=-5.08; EM=(1.02,.42,-2.12)
 # ------------------------------------------------------------------ Concours : le maillot sur un cintre, accroché au grillage ; tout le monde le regarde
 Vide_=type('Vide__',(dict,),{}) if not type(PP).__name__=='Vide' else type(PP)
 VUE_G=[-36.,8.,math.pi/2]          # le grillage du côté gauche, vu de l'intérieur : dans ce repère il est en y = 6
