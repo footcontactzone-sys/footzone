@@ -70,5 +70,5 @@ X :
 
 ### 31/12 au soir : les persos parlent (demande de Kilyan, sauf pour le concours)
 - Le daron, version où ils parlent (35 s) : `semaine1/v_daron2.py`, envoyée à Kilyan le 31/12 au soir. Attend son « go ». L'ancienne version (Mehdi seul, 28 s) reste en secours.
-- Le tribunal, version où ils parlent (33 s) : `semaine1/v_tribunal2.py`, en calcul.
+- Le tribunal, version où ils parlent (33 s) : `semaine1/v_tribunal2.py`, envoyée à Kilyan dans la nuit du 31/12. Attend son « go ». Dans cette version, les plans où Mehdi raconte ont été refaits bouches fermées (`u_card`, `u_dispute`, `u_enzo`, `u_fin`).
 - Voix d'Enzo, Karim et Moussa : choisies par Claude, à valider par Kilyan.

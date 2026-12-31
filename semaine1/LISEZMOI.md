@@ -37,3 +37,6 @@
 - `v_daron2.py`, `v_tribunal2.py` : montages. `couleurs_persos.py` : une couleur de sous-titre fixe par perso.
 - Étapes : dessins (810, 4 passes), style, `anime.py range`, `masque`, `foule.py fait` (décors vides déjà dans `fonds/`), montage.
 - Un perso qui parle : la main ne passe jamais devant la bouche.
+- `"vide":1` : toujours dans un atelier tout neuf. Sinon le dernier perso affiché reste dans le décor et coupe les gens derrière.
+- Mémoire : pas plus de 3 ou 4 persos chargés à la fois (`"oublie":["moussa","arbitre"]` en tête de travail), et pas de montage complet pendant un calcul.
+- `_ferme(plan)` (`gestes_parle.py`) : le même plan, bouches fermées, pour les moments où Mehdi raconte.
