@@ -39,3 +39,4 @@ TEMPS={'b_bus':lambda t:.42+t*.65 if t<1.2 else t}
 # --- Gros plans où ils parlent (31/12, gestes_parle.py) : les mêmes gens, aux mêmes endroits
 PLACES.update(d_vante=vue(.40,-10.6,R1_),d_98=vue(.3,-10.2,R1_),d_genou=vue(.45,-11.2,R1_),p_jambes=vue(.18,-11.8,R1_),d_non=vue(.0,-12.2,R1_))
 PLACES.update(a_vu=tour(R1_,12.6),k_score=tour(R1_,11.),m_score=tour(R1_,11.8),z_enzo=tour(R1_,11.6),f_faute=tour(R1_,11.6),a_leve=tour(R1_,12.4),f_pen=tour(R1_,11.6))
+PLACES.update({'u_'+q:PLACES['t_'+q] for q in('card','dispute','enzo','fin')})          # mêmes plans, bouches fermées

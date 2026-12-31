@@ -88,3 +88,11 @@ def a_leve():
 def f_pen():
     """30,35 à 31,78 s : Enzo, toujours par terre : « Et mon penalty ? »"""
     V=VO('tribunal',11,30.35); enseigne(0); fins(''); TR[:]=VUE_A; P=dict(ENZ,yaw=.30,chest=tj((.12,.0,.0),(.0,.40,(.04,.0,.0)),(.70,1.0,(.12,.0,-.05))),head=tj((.05,.05,.05),(.0,.40,(-.06,.08,.10)),(.70,1.0,(-.02,-.10,-.05)))); dit3('enzo',P,['surprise',(.6,.9,'AIE' if 0 else EX.get('aie',R1.EFF))],-.2,0.,V,27,L=(POS,),R=(_b('paume',h=(.80,-1.05,-1.35)),(.0,.42,_b('paume',h=(.88,-1.25,-.75))))); lum(0,0,4,.9); return dict(cam=(.25,-11.6,5.2),to=(.25,0.,4.80),lens=34,trait=.42,petit=.2,bouge=['enzo'])
+# ---------------------------------------------------------------- mêmes plans qu'avant, bouches fermées : c'est Mehdi qui parle (règle du 30/12)
+def _ferme(nom):
+    def g():
+        e0=globals()['expr']; globals()['expr']=lambda c,p,e:dict(e0(c,p,e),mo=0.,teeth=0.,jaw=0.,ovale=0.,fv=0.,lie=.7)
+        try: fins(''); return globals()[nom]()
+        finally: globals()['expr']=e0
+    return g
+u_card,u_dispute,u_enzo,u_fin=[_ferme('t_'+q) for q in('card','dispute','enzo','fin')]
