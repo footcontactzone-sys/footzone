@@ -23,7 +23,7 @@ REV=Calque([([('RALENTI',BL)],62)],736,cx=290,ombre=.6)
 TIT=haut(('LA LIGUE 1','',170),('ELLE REPREND ',"AUJOURD'HUI,",150),y=392,e=1.06); TIL=V('il')-.06
 ST=[(0.,TM,TIT),(TM,TIL,haut(('MAIS LE VRAI SCANDALE','',116),('',"D'ARBITRAGE,",170),y=356,e=1.06)),(TIL,TW,haut(('IL EST DANS ','TON CITY,',150))),(TW,TS,haut(('','WALLAH.',200),y=430)),(TS,V('chaque')-.05,haut(('SANS ','FOOTZONE,',160))),(V('chaque')-.05,TY,haut(('CHAQUE MATCH, ÇA FINIT','',104),('','AU TRIBUNAL.',170),y=350,e=1.06)),(TY,TE,haut(("Y'A PAS ","D'ARBITRE.",160))),(TE,TPE,haut(('ENZO, IL TOMBE ','TOUT SEUL,',130))),(TPE,TVI,haut(('IL DEMANDE ','UN PENALTY,',140))),(TVI,TAV-.12,haut(('','LA VIDÉO,',180),y=410)),(TAV-.12,TSC,haut(('ET ','UN AVOCAT.',180),y=410)),(TSC,T54,haut(('LE ','SCORE ?',190),y=420)),(T54,T72,haut(('CINQ-QUATRE ','POUR LES UNS.',130))),(T72,TB,haut(('SEPT-DEUX ','POUR LES AUTRES.',130))),
  (TB,TA,haut(('FOOTZONE, ',"C'EST UNE APPLI GRATUITE.",124),y=366)),(TA,TME,haut(('APRÈS LE MATCH, ','TU METS LE SCORE,',124),y=366) if 0 else haut(('APRÈS LE MATCH, ','TU METS',124),y=366)),(TME,TCO,haut(('','LE SCORE,',130),y=368)),(TCO,TCF,haut(('ET LES ','AUTRES JOUEURS,',124),y=366)),(TCF,TAF,haut(('ILS ','CONFIRMENT.',130),y=368)),(TAF,TX,haut(('AFFAIRE ','CLASSÉE.',170),y=410)),(TX,TF,haut(('ENVOIE ÇA À CELUI','',112),('QUI DIT ','TOUJOURS,',150),y=356,e=1.06)),(TF,TZ,haut(("Y'AVAIT ",'FAUTE.',190),y=420))]
-COUV=haut(("« Y'AVAIT",'',150),('','FAUTE ! »',210),y=370,e=1.06)
+COUV=haut(("« Y'AVAIT ",'FAUTE ! »',122),y=262); VFIN=voile(230,430,.38)          # fin du 31/12 : l'arbitre s'en va, Enzo réclame (t_part)
 def image2(t):
     if t<TC: f=pv(tf(an('t_card',t),1.+.06*ez((t-TD)/.12),560,900,*sec(t,TD,14,.22)),VN); f=flash(f,t,TD,.4,.12)
     elif t<TY: f=pv(tf(an('t_dispute',t-TC),1.+.04*ez((t-TW)/.12),540,1000,*(sec(t,TW,20,.28) if t<TT else sec(t,TT,22,.28))),VN); (TR_.pose(f,1.,1.+.5*(1-min(1,(t-TT)/.09))**2) if t>=TT else None)
@@ -38,7 +38,7 @@ def image2(t):
     elif t<TAF: f=appli(t)
     elif t<TX: f=pv(tf(an('t_paix',t-TAF),1.,540,1100,*sec(t,TAC,20,.28)),VN); (CL.pose(f,1.,1.+.5*(1-min(1,(t-TAC)/.09))**2) if t>=TAC else None)
     elif t<TZ: f=pv(tf(an('t_fin',t-TX),1.+.05*ez((t-TF2)/.10),400,1100,*sec(t,TF2,14,.25)),VN)
-    else: return finit(couverture(an('t_fin',t-TX),t,TZ,COUV),t,[])
+    else: return fin_scene('t_part',t,TZ,COUV,VFIN)
     return finit(f,t,ST)
 def son(sortie):
     B=Bande(FIN); p=B.pose; bo=B.boom; p(sifflet(),.0,-18); p(toc(),TD,-13); p(wh(),TC-.08,-20); p(bo,TW,-10.5); p(wh(),TS-.08,-20); p(marteau(),TT,-9.); p(marteau(),TT+.20,-12); p(B.snipe,TY2-.10,-12); p(wh(),TE-.08,-19); p(toc(1.),TE2,-11); p(sifflet(.35),TPE2,-20); p(tinte(1500,.4),TVI,-18); p(B.court(bo,1.1),TAV,-9.5); p(wh(),TSC-.08,-20); p(toc(),T54,-12); p(toc(),T72,-11); p(B.court(B.buzz,.45,.2),T72+.45,-20)

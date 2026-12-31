@@ -6,7 +6,9 @@ def tourne(V): c_,s_=math.cos(V[2]),math.sin(V[2]); return lambda x,y,z:(V[0]+c_
 if NOM=='e_banc':
     XB,YB=17.2,56.6; cx=XB+1.80; q=anime.Seq('e_banc',brut=True); q.entre=True; b=FI.Bache([(XB-4.0,59.70,13.0),(XB+7.5,59.70,13.0),(XB+7.5,59.70,8.3),(XB-4.0,59.70,8.3)],((cx,YB-32.5,7.8),(cx,YB,7.3),33)); image=lambda t:b.pose(q.fluide(t))
 else:
-    import foule as F; from placement import PLACES; P=F.Plan(NOM,PLACES[NOM]); s0=P.silhouette; sil=lambda t:cv2.resize(s0(t),(W,H),interpolation=cv2.INTER_CUBIC).clip(0,1); F.W,F.H=W,H; P.E=cv2.resize(P.E,(W,H)); P.Z=cv2.resize(P.Z,(W,H),interpolation=cv2.INTER_NEAREST); P.silhouette=sil
+    import foule as F; from placement import PLACES; P=F.Plan(NOM,PLACES[NOM]); s0=P.silhouette; F.W,F.H=W,H
+    def sil(t): F.W,F.H=810,1440; q=s0(t); F.W,F.H=W,H; return cv2.resize(q,(W,H),interpolation=cv2.INTER_CUBIC).clip(0,1)          # les masques sont en 810 x 1440
+    P.E=cv2.resize(P.E,(W,H)); P.Z=cv2.resize(P.Z,(W,H),interpolation=cv2.INTER_NEAREST); P.silhouette=sil
     if NOM=='t_part': tr=tourne((8.,-2.,-.85)); TX=dict(x0=-11.2,x1=2.0,z0=9.7,z1=15.6,y=29.); co=[tr(TX[a],TX['y'],TX[c]) for a,c in(('x0','z1'),('x1','z1'),('x1','z0'),('x0','z0'))]; kw=dict(marge=.10,haut=.10)
     else:
         tr=tourne((-36.,8.,math.pi/2)); PAN=(-3.75,3.75,12.35,14.95); r=.03; cx,cz=(PAN[0]+PAN[1])/2,(PAN[2]+PAN[3])/2; w,h=(PAN[1]-PAN[0])/2,(PAN[3]-PAN[2])/2; co=[tr(cx+a*w*math.cos(r)+b_*h*math.sin(r),5.5,cz-a*w*math.sin(r)+b_*h*math.cos(r)) for a,b_ in((-1,1),(1,1),(1,-1),(-1,-1))]; kw=dict(marge=.075)

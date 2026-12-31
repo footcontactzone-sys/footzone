@@ -55,7 +55,7 @@ def e_banc():
     if 'jong' not in CONT and hasattr(p,'world'):          # le ballon part juste au-dessus du bout du pied levé
         V=points_pied(p,1,dict(pf(0.),loc=(X0,Y0,0.))); f0=tourne_(yq,0,-1,0); a_=V@f0; bo=V[a_>a_.max()-.40]; c0=bo.mean(0); d2=((V[:,:2]-c0[:2])**2).sum(1); CONT['jong']=(c0[0],c0[1],float((V[:,2]+np.sqrt(np.maximum(0,.66**2-d2)))[d2<.66**2].max()))
     met2('petit_frere',pf(u),R1.RI,X0,Y0,clins=(1.6,3.4),ph=.4); bouche_trous('petit_frere',{25:None,48:.3}); c0=CONT.get('jong',(0,-900,0)); ballon(c0[0],c0[1],c0[2]+z,rot=(-T_*5.,.2,.6))
-    lum(XB+1,YB_-4,6); cx=XB+1.80; return dict(ombres_sol=ombres(sum([ombres_debout(c,1.4) for c in('daron','karim','petit_frere')],[])),cam=(cx,YB_-32.5,7.8),to=(cx,YB_,7.3),lens=33,trait=.34,bouge=['daron','petit_frere','ballon','karim'])
+    lum(XB+1,YB_-4,6); cx=XB+1.80; return dict(ombres_sol=ombres(ombres_debout('daron',1.4)+ombres_debout('karim',1.4)+ombres_debout('petit_frere',1.4)[:1]),cam=(cx,YB_-32.5,7.8),to=(cx,YB_,7.3),lens=33,trait=.34,bouge=['daron','petit_frere','ballon','karim'])
 PINCE=dict(bi=-.13,bo=.04,ba=-.45,lu=.62,ls=.35,ll=.46,fur=1,nas=1,mw=.27,mo=.15,ol=1.2,cl=.0,cr=.0,teeth=2,grin=.8,jaw=.35)          # yeux serrés, dents serrées
 RETIENT=dict(bi=.06,bo=.02,ba=.35,lu=.24,ll=.36,mw=.242,cl=.104,cr=.110,grin=.55,nas=.35)          # bouche fermée, coins qui montent, yeux plissés : il se retient de rire
 HB=-2.6; KG=.94; DG=.62; GR=(.50,-1.20,1.20); GL=(.0,-.30,.75); TIL=1.05; UPX=-.42
@@ -132,11 +132,11 @@ def c_cintre():
     """fin du concours : le maillot accroché au grillage ; tout le monde lève la tête vers lui, le petit frère essaie de l'attraper"""
     enseigne(0); F_=fins('cintre',decor_cintre); TR[:]=VUE_G; G['maillot']=VC.objets(F_['maillot'][:2]) if F_ and not isinstance(PP,Vide_) else None; (G.pop('maillot') if G.get('maillot') is None else 0); so=.02*math.sin(2*math.pi*T_/2.4)
     def reg(c,x,y,yaw,ex,ph,L=('bas',),R=('bas',),he=(-.30,.0,.0),**k): met3(c,dict(DEB,yaw=yaw,chest=(-.08+so,.0,.0),head=he,**k),[ex],x,y,L=L,R=R,clins=((ph*3)%2+.4,(ph*7)%2+2.0),ph=ph)
-    reg('mehdi',-3.5,4.2,1.30,'content',.2,he=(-.05,.0,.30),regard=(1.1,.05)); reg('gerant',-4.82,-.55,1.10,'surprise',.45,he=(-.06,.0,.56),regard=(1.1,.05))
+    hoche=lambda f,k,p0:k*math.sin(2*math.pi*(f*T_+p0)); reg('mehdi',-3.5,4.2,1.30,'content',.2,he=(-.05+hoche(.9,.035,.1),.0,.30+hoche(.5,.03,.3)),regard=(1.1,.05)); reg('gerant',-4.82,-.55,1.10,'surprise',.45,he=(-.06+hoche(1.2,.045,.5),.0,.56),regard=(1.1,.05))
     for o in bpy.data.objects:          # ses bras pendent : la ficelle du tablier traversait la manche (trait rouge, Kilyan 30/12)
         if o.name.startswith('gerant_cordt'): o.hide_render=True
-    reg('nassim',3.95,4.3,-1.30,'surprise',.85,he=(-.14,.0,-.30),regard=(-1.1,.2)); reg('ibrahim',4.92,.0,-1.25,'content',.55,he=(-.04,.0,-.46),regard=(-1.1,.0))
-    a=.14*bat(.1,3.8,2.2); reg('petit_frere',-2.0,-3.2,math.pi-.12,'content',.7,L=(dict(h=(.22,-2.45,1.30+a),e=(.9,.3,-.8),d=(.02,-.90,.42),x=(.35,.38,.85),m='index'),),R=('bas',),he=(-.42,.0,-.06),hip=(0,-.05,.10+.3*a))          # il montre le maillot du doigt, bras tendu du côté libre : sa main reste loin de Mehdi
+    reg('nassim',3.95,4.3,-1.30,'surprise',.85,he=(-.14+hoche(.7,.04,.7),.0,-.30+hoche(.5,.03,.0)),regard=(-1.1,.2)); reg('ibrahim',4.92,.0,-1.25,'content',.55,he=(-.04+hoche(1.3,.05,.25),.0,-.46),regard=(-1.1,.0))
+    a=.14*bat(.1,3.8,2.2); reg('petit_frere',-2.0,-3.2,math.pi-.12,'content',.7,L=(dict(h=(.05,-2.25,.98+a),e=(.9,.3,-.8),d=(.30,-.45,.90),x=(.10,-.90,-.45),m='index'),),R=('bas',),he=(-.42,.0,-.06),hip=(0,-.05,.10+.3*a))          # il montre le maillot du doigt, bras tendu du côté libre : sa main reste loin de Mehdi
     lum(0,-3,8,.55); OS_=ombres(sum([ombres_debout(c,1.4) for c in('mehdi','gerant','nassim','ibrahim','petit_frere')],[])); return dict(ombres_sol=OS_,cam=tr_l(0.,-29.5,8.9),to=tr_l(0.,0.,7.9),lens=33,trait=.34,bouge=['mehdi','gerant','nassim','ibrahim','petit_frere'])
 def tr_l(x,y,z): return (x,y,z)
 def bouche_trous(c,tailles):
