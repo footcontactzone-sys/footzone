@@ -131,7 +131,7 @@ CI=dict(x=.0,z=12.05,k=2.45); ETO_=(1.95,5.0,6.55); PAN=(-3.75,3.75,12.35,14.95)
 def c_cintre():
     """fin du concours : le maillot accroché au grillage ; tout le monde lève la tête vers lui, le petit frère essaie de l'attraper"""
     enseigne(0); F_=fins('cintre',decor_cintre); TR[:]=VUE_G; G['maillot']=VC.objets(F_['maillot'][:2]) if F_ and not isinstance(PP,Vide_) else None; (G.pop('maillot') if G.get('maillot') is None else 0); so=.02*math.sin(2*math.pi*T_/2.4)
-    def reg(c,x,y,yaw,ex,ph,L=('bas',),R=('bas',),he=(-.30,.0,.0),**k): met3(c,dict(DEB,yaw=yaw,chest=(-.08+so,.0,.0),head=he,**k),[ex],x,y,L=L,R=R,clins=((ph*3)%2+.4,(ph*7)%2+2.0),ph=ph)
+    def reg(c,x,y,yaw,ex,ph,L=('bas',),R=('bas',),he=(-.30,.0,.0),**k): met3(c,dict(DEB,yaw=yaw,chest=(-.08+so,.0,.0),head=he,**k),[ex],x,y,L=L,R=R,clins=() if 1.55<(ph*3)%2+.4<2.1 else ((ph*3)%2+.4,),ph=ph)          # jamais les yeux fermés sur la dernière image (couverture)
     hoche=lambda f,k,p0:k*math.sin(2*math.pi*(f*T_+p0)); reg('mehdi',-3.5,4.2,1.30,'content',.2,he=(-.05+hoche(.9,.035,.1),.0,.30+hoche(.5,.03,.3)),regard=(1.1,.05)); reg('gerant',-4.82,-.55,1.10,'surprise',.45,he=(-.06+hoche(1.2,.045,.5),.0,.56),regard=(1.1,.05))
     for o in bpy.data.objects:          # ses bras pendent : la ficelle du tablier traversait la manche (trait rouge, Kilyan 30/12)
         if o.name.startswith('gerant_cordt'): o.hide_render=True

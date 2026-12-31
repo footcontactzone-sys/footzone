@@ -46,7 +46,11 @@ Demande de Kilyan du 28/12, 13 h 40 : « prépare les autres vidéos de la semai
 - Daron (vendredi 1/01, 18 h ; à lui envoyer jeudi soir) : sur le banc, poche de glace sur le genou, le petit frère jongle ; logo sur une bâche bleue. Plan `e_banc`.
 - Tribunal (samedi 2/01, 13 h ; à lui envoyer vendredi soir) : l'arbitre s'en va, Enzo par terre réclame ; logo sur une banderole violette. Plan `t_part`.
 - Concours (dimanche 3/01, 13 h ; à lui envoyer samedi soir) : le maillot sur un cintre accroché au grillage, tout le monde le regarde ; logo sur un panneau rose. Plan `c_cintre`.
-**30/12 au soir : les trois images corrigées selon sa liste de 20 h 36 sont envoyées (`../semaine1/fins_images/`). On attend son « go » : le daron d'abord, puis le tribunal, puis le concours. Rien n'est animé.**
+**Nuit du 30 au 31/12 (go de Kilyan à 23 h 33) : les trois fins sont animées et montées, sans toucher à la voix, au son ni au reste.**
+- Daron : `4-vendredi-daron.mp4`, le petit frère jongle, le daron appuie sur sa glace et grimace, Karim se retient de rire. Envoyée. **Attend son « go » pour vendredi 1/01, 18 h.**
+- Tribunal : `5-samedi-tribunal.mp4`, l'arbitre contourne Enzo en balayant de la main, Enzo lève le bras. Pieds mesurés : jamais moins de 1,5 unité entre les deux, et toujours séparés à l'image. **Attend son « go » pour samedi 2/01, 13 h (avant 17 h).**
+- Concours : `6-dimanche-concours.mp4`, étiquette sur deux lignes bien espacées et d'un seul rouge, le petit frère montre le maillot du doigt loin de Mehdi, tache noire partie. **Attend son « go » pour dimanche 3/01, 13 h.**
+Rien n'est publié sans son « go », vidéo par vidéo.
 
 Outils : `../semaine1/gestes_fins.py` (plans 3D), `fins.py` (pose du vrai logo en perspective), `fins_essai.py`, `fins_trib.py`, `fins_conc.py` (images de contrôle).
 

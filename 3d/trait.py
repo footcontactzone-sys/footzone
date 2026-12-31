@@ -72,17 +72,50 @@ def ombres_sol(s,p,c,idx,W,H):
     if z is not None: sol&=np.abs(z-k)<.03*k+.3          # seulement la pelouse, pas ce qui est devant
     o=(1-(1-o)*cv2.GaussianBlur(sol.astype(np.float32),(0,0),.7))[...,None]; return s*(o+(1-o)*m_ombre)
 m_ombre=np.float32([.05,.13,.22])          # l'ombre tire vers le bleu nuit
-def miettes(s,idx,W,H,u):
+def miettes(s,idx,W,H,u,E=None,N=None,frise=None):
     """une boucle de cheveux toute seule à côté de la tête devenait un point noir (contour des deux côtés ; Kilyan, 30/12) : les bouts de perso minuscules et détachés sont remplacés par le décor de derrière"""
-    P=(idx>=10)&(idx<90); R=np.zeros((H,W),bool)
+    E=None if E is None else E.copy(); N=None if N is None else N.copy(); (idx,s),E,N=trous(s,idx,W,H,u,E,N); P=(idx>=10)&(idx<90); R=np.zeros((H,W),bool)          # d'abord les trous : un bout du perso de derrière vu dans un trou n'est pas une miette
     for i in np.unique(idx[P]//10):
         q=idx//10==i; M=(cv2.GaussianBlur((q&P).astype(np.float32),(0,0),1.4*u)>.5).astype(np.uint8); n,lb,st,_=cv2.connectedComponentsWithStats(M,connectivity=8); pt=(st[:,4]<150*u*u)&(st[:,4]<.02*max(1,M.sum())); pt[0]=False
+        if frise and i==frise: R|=(q&P)&(cv2.dilate(M,np.ones((5,5),np.uint8))==0)          # boucles plus fines qu'un trait, loin de la tête
         if pt.any(): R|=(cv2.dilate(pt[lb].astype(np.uint8),np.ones((7,7),np.uint8))>0)&q&(M==pt[lb])
-    if not R.any(): return s,idx
-    v=((~P)&(cv2.dilate(P.astype(np.uint8),np.ones((3,3),np.uint8))==0)).astype(np.float32); f=cv2.GaussianBlur(s.astype(np.float32)*v[...,None],(0,0),5*u)/(cv2.GaussianBlur(v,(0,0),5*u)[...,None]+1e-3); g=np.maximum(R.astype(np.float32),cv2.GaussianBlur(cv2.dilate(R.astype(np.uint8),np.ones((3,3),np.uint8)).astype(np.float32),(0,0),.8*u)*(~(P&~R)))[...,None]; idx=idx.copy(); idx[R]=90
-    return s*(1-g)+f*g,idx
+    if frise:          # cheveux frisés du petit frère vus de dos : une boucle qui dépasse toute seule fait une petite tache noire à côté de la tête
+        M=(cv2.GaussianBlur(((idx//10==frise)&P).astype(np.float32),(0,0),1.4*u)>.5).astype(np.uint8); k=2*int(round(7*u))+1; O=cv2.morphologyEx(M,cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(k,k))); K=cv2.dilate((idx==frise*10+2).astype(np.uint8),np.ones((5,5),np.uint8))>0; b=((M>0)&(O==0)&K).astype(np.uint8); d=cv2.distanceTransform(1-O,cv2.DIST_L2,5); n,lb,st,_=cv2.connectedComponentsWithStats(b,connectivity=8)
+        for j in range(1,n):
+            x,y,w,h=st[j,:4]; t=lb[y:y+h,x:x+w]==j
+            if d[y:y+h,x:x+w][t].max()>4.5*u: R[y:y+h,x:x+w]|=t&(d[y:y+h,x:x+w]>1.2*u)
+        R|=(cv2.dilate(R.astype(np.uint8),np.ones((5,5),np.uint8))>0)&(idx==frise*10+2)&(O==0)
+    if not R.any(): return s,idx,E,N
+    s=s.astype(np.float32); idx=idx.copy(); I0=idx//10; Rd=cv2.dilate(R.astype(np.uint8),np.ones((3,3),np.uint8))>0; n,lb,st,_=cv2.connectedComponentsWithStats(R.astype(np.uint8),connectivity=8)
+    for j in range(1,n):          # chaque miette prend la couleur (et le numéro) de ce qu'il y a derrière : le décor, ou le perso d'à côté
+        x,y,w,h=st[j,:4]; m=int(16*u)+3; y0,y1,x0,x1=max(0,y-m),min(H,y+h+m),max(0,x-m),min(W,x+w+m); t=lb[y0:y1,x0:x1]==j; i_=int(np.bincount(I0[y0:y1,x0:x1][t].astype(int)).argmax()); d=cv2.dilate(t.astype(np.uint8),np.ones((3,3),np.uint8))>0; z=s[y0:y1,x0:x1]; v=((I0[y0:y1,x0:x1]!=i_)&~Rd[y0:y1,x0:x1])
+        v=(cv2.erode(v.astype(np.uint8),np.ones((3,3),np.uint8))>0)
+        if v.sum()<25: continue
+        d&=(I0[y0:y1,x0:x1]!=i_)|t
+        vf=v.astype(np.float32); q=cv2.GaussianBlur(z*vf[...,None],(0,0),3*u)/(cv2.GaussianBlur(vf,(0,0),3*u)[...,None]+1e-6); _,la=cv2.distanceTransformWithLabels(1-v.astype(np.uint8),cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL); tab=np.zeros(la.max()+1,idx.dtype); tab[la[v]]=idx[y0:y1,x0:x1][v]; pr=tab[la]
+        a=np.maximum(d.astype(np.float32),cv2.GaussianBlur(d.astype(np.float32),(0,0),.8*u)*((I0[y0:y1,x0:x1]!=i_)|d))[...,None]; s[y0:y1,x0:x1]=z*(1-a)+q*a; idx[y0:y1,x0:x1][d&(I0[y0:y1,x0:x1]==i_)]=pr[d&(I0[y0:y1,x0:x1]==i_)]
+        for L in(E,N):
+            if L is not None: L[y0:y1,x0:x1][(cv2.dilate(d.astype(np.uint8),np.ones((2*int(3*u)+1,)*2,np.uint8))>0)&((I0[y0:y1,x0:x1]!=i_)|d)]=0
+    return s,idx,E,N
+def trous(s,idx,W,H,u,E,N):
+    """un trou minuscule entre le bras et le corps se remplissait d'encre (contour des deux côtés) : une petite ombre de la couleur d'à côté, sans contour"""
+    P=(idx>=10)&(idx<90); T=[]
+    for i in np.unique(idx[P]//10):
+        M=(cv2.GaussianBlur(((idx//10==i)&P).astype(np.float32),(0,0),1.4*u)>.5).astype(np.uint8); n,lb,st,_=cv2.connectedComponentsWithStats(1-M,connectivity=4)
+        for k in np.where(st[:,4]<330*u*u)[0]:
+            x,y,w,h=st[k,:4]
+            if x>1 and y>1 and x+w<W-1 and y+h<H-1: T.append((i,k,lb if len(T)==0 or T[-1][0]!=i else T[-1][2]))
+    if not T: return (idx,s),E,N
+    idx=idx.copy(); s=s.astype(np.float32).copy(); E=None if E is None else E.copy(); N=None if N is None else N.copy()
+    for i,k,lb in T:
+        ys,xs=np.where(lb==k); m=int(14*u)+4; y0,y1,x0,x1=max(0,ys.min()-m),min(H,ys.max()+m),max(0,xs.min()-m),min(W,xs.max()+m); t=(lb[y0:y1,x0:x1]==k); d=cv2.dilate(t.astype(np.uint8),np.ones((2*int(2*u)+1,)*2,np.uint8))>0; z=s[y0:y1,x0:x1]; v=((idx[y0:y1,x0:x1]//10==i)&~d).astype(np.float32)
+        if v.sum()<20: continue
+        q=cv2.GaussianBlur(z*v[...,None],(0,0),4*u)/(cv2.GaussianBlur(v,(0,0),4*u)[...,None]+1e-3); a=cv2.GaussianBlur(d.astype(np.float32),(0,0),.9*u)[...,None]; s[y0:y1,x0:x1]=z*(1-a)+q*.84*a; idx[y0:y1,x0:x1][d]=i*10+1
+        for L in(E,N):
+            if L is not None: L[y0:y1,x0:x1][cv2.dilate(d.astype(np.uint8),np.ones((3,3),np.uint8))>0]=0
+    return (idx,s),E,N
 def poser(m,s,E,N,p,c,idx,hero,char,TT,MI):
-    W,H=m.W,m.H; s,idx=miettes(s,idx,W,H,W/1080); s=ombres_sol(s,p,c,idx,W,H); s=meches(s,c,idx,W,H,W/1080); f0=float(c['trait']); tenu=(idx>=96)&(idx<=99); per=(((idx>=10)&(idx<90))|tenu).astype(np.uint8);          # ballon et téléphone : même trait que le perso
+    W,H=m.W,m.H; s,idx,E,N=miettes(s,idx,W,H,W/1080,E,N,c.get('ids',{}).get('petit_frere') if c.get('ombres_sol') else None); s=ombres_sol(s,p,c,idx,W,H); s=meches(s,c,idx,W,H,W/1080); f0=float(c['trait']); tenu=(idx>=96)&(idx<=99); per=(((idx>=10)&(idx<90))|tenu).astype(np.uint8);          # ballon et téléphone : même trait que le perso
     u=W/1080
     # côté lumière / côté ombre du contour : direction du bord comparée à la lumière vue à l'écran
     R=c['cam'][:3,:3]; L=c.get('_lumiere'); L=np.array(L if L is not None else -.7*R[:,0]+.5*R[:,2]+np.array([0,0,.78])); l2=np.array([L@R[:,0],-(L@R[:,1])]); l2=l2/(np.linalg.norm(l2)+1e-6)
@@ -102,6 +135,8 @@ def poser(m,s,E,N,p,c,idx,hero,char,TT,MI):
     ki=k&(np.abs(sd)>W0*.9+1.2*u)&(sd>0); ob=((k10>=5)&(per>0)).astype(np.uint8); r_=2*int(round(3.5*u))+1; fil=(ob>0)&(cv2.morphologyEx(ob,cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(r_,r_)))==0); ki=ki&~fil          # cordon trop fin pour deux bords : jamais de trait au milieu
     ki=ki&~moustaches(c,W,H,u)
     n_,lb_,st_,_=cv2.connectedComponentsWithStats(ki.astype(np.uint8),connectivity=8); ki=ki&(st_[:,4]>=10*u)[lb_]          # pas de miettes de trait isolées
+    if c.get('ombres_sol'):          # petite étoile d'encre entre deux cordons de capuche : ni un trait ni un détail du visage
+        ps=np.bincount(lb_.ravel(),weights=peau.ravel(),minlength=n_)/np.maximum(1,st_[:,4]); ki=ki&~((np.maximum(st_[:,2],st_[:,3])<15*u)&(ps<.15))[lb_]
     D=cv2.distanceTransform((~ki).astype(np.uint8),cv2.DIST_L2,5); D=cv2.GaussianBlur(np.minimum(D,40),(0,0),.8*u); li=np.minimum(hw,W0*1.1)*f0*(c.get('dedans',DEDANS)+(c.get('visage',VISAGE)-c.get('dedans',DEDANS))*cl(peau*1.6))*(.88+.34*omb)*vit; li=np.maximum(li,.50*u*mn); inn=cl(li-D+.75)*(sd>-1)
     bord=ss(-.02,.02,ex-inn).astype(np.float32); bord=np.maximum(bord,ss(.02,.2,ex)); zone=cv2.GaussianBlur(cv2.dilate(per,np.ones((27,27),np.uint8)).astype(np.float32),(0,0),1.5); A=np.maximum(ex,inn)*zone+I*(1-zone)*(1-ss(.2,.6,zone)); c.setdefault('mesure_trait',{})['t']=dict(ancien=2*W0,contour=2*float(np.mean(la[(np.abs(sd)<1)&(lieu>.9)])),dedans=2*float(np.mean(li[ki])) if ki.any() else 0)
     fin=cl(f0/.5*.5+.62,.80,1.)                                                   # un trait très fin reste lisible

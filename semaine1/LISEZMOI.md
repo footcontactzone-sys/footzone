@@ -23,3 +23,10 @@
 - `gestes_int.py` : `k_etiq` / `k_etiq0` (étiquette de près, avec et sans), `k_seul` / `k_seul0` (Kévin au bout du canapé, fenêtre avec et sans feux d'artifice). `etiquette.py DOSSIER` garde l'étiquette nette et floute le reste. Dans `v_annee2027.py`, les feux éclatent l'un après l'autre (`seul`).
 - `mixe(…, silence=(t0,t1))` coupe la musique et les bruitages ; le blanc de la voix se règle avec `Voix(nom,[(t,durée ajoutée)])`.
 
+
+## Fins dans la scène (31/12)
+- `gestes_fins.py` : plans `e_banc`, `t_part`, `c_cintre`, calculés en 1080 x 1920, 24 dessins par seconde (`{"plans":[{"plan":"t_part","d":2.0,"tout24":1,"milieu":0}],"w":1080,"ech":10}`, environ 50 s par dessin). En 1080, un seul programme à la fois : arrêter l'atelier avant `style`.
+- Ordre : dessins, style, `anime.py range`, `masque`, décor `vide`, puis `fins_fait.py PLAN DURÉE` (logo et public, image par image) -> `anim_f/`. Dans le montage : `fin_scene(plan, t, TZ, titre, voile)`.
+- `chemin_arbitre` : il contourne Enzo. `trait.py` : `miettes` et `trous` (petites taches noires autour des cheveux et entre le bras et le corps), `ombres_sol` (ombres sous les pieds).
+- Main `index` (`mains_poses.py`) : il montre du doigt.
+- Jamais de clignement d'yeux sur la dernière image : c'est la couverture.
