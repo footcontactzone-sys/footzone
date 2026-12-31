@@ -30,3 +30,10 @@
 - `chemin_arbitre` : il contourne Enzo. `trait.py` : `miettes` et `trous` (petites taches noires autour des cheveux et entre le bras et le corps), `ombres_sol` (ombres sous les pieds).
 - Main `index` (`mains_poses.py`) : il montre du doigt.
 - Jamais de clignement d'yeux sur la dernière image : c'est la couverture.
+
+## Les persos parlent (31/12, demande de Kilyan : « Je veux que tu fasses parler tout le monde mtn, à part pour le concours »)
+- `gestes_parle.py` : un gros plan par réplique (`d_` et `p_` : le daron ; `a_`, `z_`, `k_`, `m_`, `f_` : le tribunal). À charger en plus : `"plus":["/tmp/studio/semaine1/gestes_parle.py"],"tout24":1`. La bouche vient de `../3d/parle.py`, calée sur `../voix/persos-parlent.mp3` (daron de 0 à 34,41 s, tribunal à partir de 35,91 s ; découpe et temps des mots dans `../voix/mots/`).
+- Pendant la voix de Mehdi, on garde les plans d'avant : bouches fermées. On coupe sur le gros plan quand le perso parle.
+- `v_daron2.py`, `v_tribunal2.py` : montages. `couleurs_persos.py` : une couleur de sous-titre fixe par perso.
+- Étapes : dessins (810, 4 passes), style, `anime.py range`, `masque`, `foule.py fait` (décors vides déjà dans `fonds/`), montage.
+- Un perso qui parle : la main ne passe jamais devant la bouche.

@@ -28,3 +28,10 @@ Pas retenus : Gaspard B, Ruben, Daron 2, Daronne 1. Casting complet : flow Eleve
 
 ## À surveiller
 - Max Doré (gardien) est presque aussi grave que Mehdi (hauteur médiane mesurée : 105 et 109 Hz ; Zak : 171 Hz). Ne pas enchaîner Mehdi et le gardien sans montrer qui parle : visage du gardien à l'image, bouche qui bouge, couleur de sous-titre différente.
+
+## Voix proposées le 31/12, À VALIDER par Kilyan
+- Enzo : Corentin `IHngRooVccHyPqB4uQkG`. Karim : `ma0VAF0g0SUBIfA6Hu3t`. Moussa : Barbu `z7CsRcSt1mjWPk2rlNTR`.
+- Une réplique trop courte sort souvent trop aiguë : générer toutes les répliques d'un perso en une seule prise, avec « [calm, deep voice, deadpan] ».
+
+## Couleurs des sous-titres (31/12)
+Mehdi : blanc et jaune. Daron : vert menthe. Petit frère : orange. Arbitre : lilas. Enzo : bleu ciel. Karim : corail. Moussa : rose. Le code : `semaine1/couleurs_persos.py`.

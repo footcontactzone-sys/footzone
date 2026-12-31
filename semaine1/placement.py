@@ -36,3 +36,6 @@ def bus(L,sol): return [dict(c=c,u=u,d=d,t=t,z=sol) for c,u,d,t in L]
 PLACES['b_bus']=bus([('f_mehdi',-2.5,33.,.3),('f_theo',2.15,34.,.0)],2.7); PLACES['b_cherche']=bus([('f_mehdi',-2.7,33.,1.2),('f_theo',2.5,34.5,.9)],2.7)
 # Temps du plan repris autrement : au tout début du bus, son pied passait à travers la marche ; on part du pied déjà au-dessus, au ralenti, et on retrouve le temps normal à 1,2 s
 TEMPS={'b_bus':lambda t:.42+t*.65 if t<1.2 else t}
+# --- Gros plans où ils parlent (31/12, gestes_parle.py) : les mêmes gens, aux mêmes endroits
+PLACES.update(d_vante=vue(.40,-10.6,R1_),d_98=vue(.3,-10.2,R1_),d_genou=vue(.45,-11.2,R1_),p_jambes=vue(.18,-11.8,R1_),d_non=vue(.0,-12.2,R1_))
+PLACES.update(a_vu=tour(R1_,12.6),k_score=tour(R1_,11.),m_score=tour(R1_,11.8),z_enzo=tour(R1_,11.6),f_faute=tour(R1_,11.6),a_leve=tour(R1_,12.4),f_pen=tour(R1_,11.6))
