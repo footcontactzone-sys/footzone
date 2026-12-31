@@ -8,17 +8,17 @@ def appli(t):
     T1=T1 or Tel('d_vante'); f=T1.frame('d_nouveau' if t<TD-.02 else 'd_niveau'); T1.doigt(f,I['niveau'],(t-TD+.28)/.32); T1.ligne(f,I['niveau'],ez((t-TN)/.12)); T1.habille(f); return monte_ecran(f,t-TB)
 def chrono(f,t):
     """les quatre minutes, sur une vraie horloge"""
-    return horloge(f,17.+4/60*ez(lim(t,T4,TW))+.0,820,850,190,1.+.10*max(0,1-abs(t-TW)/.12))
+    return horloge(f,17.+4/60*ez(lim(t,T4,TW))+.0,846,752,182,1.+.10*max(0,1-abs(t-TW)/.12))
 def trait(f,t):
     """la balle file entre les jambes : deux traits de vitesse"""
     u=lim(t,TPP,TPP+.25)
     for x,y,l in((470,1580,150),(500,1625,110)): cv2.line(f,(int(x-l*u),int(y+l*.55*u)),(x,y),(255,255,255),9,cv2.LINE_AA) if u>0 else None
     return f
 TIT=haut(('TON DARON','',170),('','IL A DIT :',190),y=390,e=1.06); D_=lambda *a,**k:dit('daron',*a,**k); w=lambda m,k=0:V(m,k)-.05
-ST=[(0.,C1,TIT),(C1,w("j'ai"),D_(('À MON ÉPOQUE,',170))),(w("j'ai"),C2,D_(("J'AI FAILLI",150),('SIGNER PRO.',190),y=384,e=1.08)),(C2,T4,haut(("ALORS TU L'AS MIS",'',110),('SUR ','FOOTZONE.',160),y=356,e=1.04)),(T4,TW,haut(('IL A TENU','',110),('','QUATRE MINUTES,',170),y=356,e=1.06)),(TW,TS,haut(('','WALLAH.',200),y=430)),(TS,C3,haut(('IL A SORTI ','LE SURVÊT',150))),(C3,w('monsieur'),D_(('DE QUATRE-VINGT-DIX-HUIT,',130))),(w('monsieur'),C4,D_(('MONSIEUR.',200),y=428)),(C4,TSP,haut(('IL A FAIT TRENTE MINUTES','',100),('',"D'ÉCHAUFFEMENT.",150),y=346,e=1.08)),(TSP,C5,haut(('PREMIER ','SPRINT.',180),y=420)),
- (C5,w('aïe',1),D_(('AÏE,',230),y=436)),(w('aïe',1),w('aïe',2),D_(('AÏE, AÏE,',210),y=430)),(w('aïe',2),w('genou')-.18,D_(('AÏE, AÏE, AÏE.',180),y=420)),(w('genou')-.18,C6,D_(('LE GENOU.',210),y=436)),(C6,TPP,haut(('ET LE PETIT FRÈRE,','',130),y=390)),(TPP,TPA,haut(('IL LUI MET ','UN PETIT PONT,',140))),(TPA,C7,haut(('IL DIT MÊME PAS ','PARDON.',140))),(C7,w('papa'),dit('petit_frere',('FALLAIT FERMER',130),('LES JAMBES,',180),y=366,e=1.06)),(w('papa'),C8,dit('petit_frere',('PAPA.',230),y=436)),(C8,TV,haut(('MAIS SAH, ','RESPECT,',160))),(TV,TB,haut(('LUI AU MOINS, ','IL EST VENU.',140))),
+ST=[(0.,C1,TIT),(C1,w("j'ai"),D_(('À MON ÉPOQUE,',170),y=440)),(w("j'ai"),C2,D_(("J'AI FAILLI",150),('SIGNER PRO.',190),y=384,e=1.08)),(C2,T4,haut(("ALORS TU L'AS MIS",'',110),('SUR ','FOOTZONE.',160),y=356,e=1.04)),(T4,TW,haut(('IL A TENU','',110),('','QUATRE MINUTES,',170),y=356,e=1.06)),(TW,TS,haut(('','WALLAH.',200),y=430)),(TS,C3,haut(('IL A SORTI ','LE SURVÊT',150))),(C3,w('monsieur'),D_(('DE QUATRE-VINGT-DIX-HUIT,',130))),(w('monsieur'),C4,D_(('MONSIEUR.',200),y=428)),(C4,TSP,haut(('IL A FAIT TRENTE MINUTES','',100),('',"D'ÉCHAUFFEMENT.",150),y=346,e=1.08)),(TSP,C5,haut(('PREMIER ','SPRINT.',180),y=420)),
+ (C5,w('aïe',1),D_(('AÏE,',230),y=480)),(w('aïe',1),w('aïe',2),D_(('AÏE, AÏE,',210),y=476)),(w('aïe',2),w('genou')-.18,D_(('AÏE, AÏE, AÏE.',180),y=466)),(w('genou')-.18,C6,D_(('LE GENOU.',210),y=436)),(C6,TPP,haut(('ET LE PETIT FRÈRE,','',130),y=390)),(TPP,TPA,haut(('IL LUI MET ','UN PETIT PONT,',140))),(TPA,C7,haut(('IL DIT MÊME PAS ','PARDON.',140))),(C7,w('papa'),dit('petit_frere',('FALLAIT FERMER',130),('LES JAMBES,',180),y=366,e=1.06)),(w('papa'),C8,dit('petit_frere',('PAPA.',230),y=456)),(C8,TV,haut(('MAIS SAH, ','RESPECT,',160))),(TV,TB,haut(('LUI AU MOINS, ','IL EST VENU.',140))),
  (TB,TC,haut(('FOOTZONE, ',"C'EST UNE APPLI GRATUITE.",124),y=366)),(TC,TN,haut(('TU CRÉES ','LE MATCH,',124),y=366)),(TN,TD,haut(('ET TU CHOISIS ','LE NIVEAU.',124),y=366)),(TD,TH,haut(('','DÉBUTANT,',130),y=368)),(TH,TX,haut(("Y'A PAS DE HONTE, ",'FRÈRE.',124),y=366)),(TX,C9,haut(('ENVOIE ÇA ','À TON DARON.',140))),(C9,w("l'envoie"),D_(('NON, NON, NON.',190),y=420)),(w("l'envoie"),TZ,D_(("L'ENVOIE PAS.",190),y=428))]
-FINALE=[(C10,V('moi')-.05,D_(("J'AI FAILLI",150),('SIGNER PRO,',190),y=384,e=1.08)),(V('moi')-.05,C11,D_(('MOI.',230),y=436))]
+FINALE=[(C10,V('moi')-.05,D_(("J'AI FAILLI",150),('SIGNER PRO,',190),y=384,e=1.08)),(V('moi')-.05,C11,D_(('MOI.',230),y=456))]
 COUV=haut(("« J'AI FAILLI",'',104),('','SIGNER PRO »',140),y=272,e=1.12); VFIN=voile(330,540,.36)
 gp=lambda n,t,t0,t1,z=.045:tf(an(n,t-t0),1.+z*ez((t-t0)/(t1-t0)),540,900)          # gros plan : très léger rapprochement
 def image2(t):

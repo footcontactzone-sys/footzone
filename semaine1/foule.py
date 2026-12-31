@@ -42,7 +42,8 @@ def gens(n):
     return Gens.M[n]
 class Plan:
     def __init__(s,n,L):
-        z=np.load(ICF+'fonds/%s.npz'%n); s.E=cv2.imread(ICF+'fonds/%s.jpg'%n); s.Z=np.float32(z['z']); s.cam,s.to,s.lens=tuple(z['cam']),tuple(z['to']),float(z['lens']); s.L=L; C,F,R,U=cam_(s.cam,s.to); G=A(F[0],F[1],0); G/=np.linalg.norm(G); s.G,s.R,s.C=G,R,C; s.q=Seq(n,brut=True); s.m=None
+        z=np.load(ICF+'fonds/%s.npz'%n); s.E=cv2.imread(ICF+'fonds/%s.jpg'%n); s.Z=np.float32(z['z']); s.cam,s.to,s.lens=tuple(z['cam']),tuple(z['to']),float(z['lens']); s.L=L; C,F,R,U=cam_(s.cam,s.to); G=A(F[0],F[1],0); G/=np.linalg.norm(G); s.G,s.R,s.C=G,R,C; s.q=Seq(n,brut=True); s.m=None; global W,H; H,W=s.q.brut(0).shape[:2]          # 810 x 1440 ou 1080 x 1920
+        if s.Z.shape!=(H,W): s.Z=cv2.resize(s.Z,(W,H),interpolation=cv2.INTER_NEAREST); s.E=cv2.resize(s.E,(W,H),interpolation=cv2.INTER_CUBIC)
         if os.path.exists(ICF+'masques/%s.npz'%n): z=np.load(ICF+'masques/%s.npz'%n); s.m=z['m']; s.K=cv2.getStructuringElement(2,(7,7)); s.mc={}
     def ou(s,g,t):
         """place au sol au temps t"""
@@ -51,7 +52,7 @@ class Plan:
         return u,d
     def silhouette(s,t):
         """silhouette exacte (calculée en 3D), trait compris ; entre deux dessins elle suit le même mouvement que l'image"""
-        q=s.q; i=int(np.searchsorted(q.t,t+1e-4)-1); i=max(0,min(i,len(q.t)-1)); g=lambda j:cv2.dilate(np.unpackbits(s.m[j])[:W*H].reshape(H,W),s.K).astype(np.float32); a=g(i); u=0.
+        q=s.q; i=int(np.searchsorted(q.t,t+1e-4)-1); i=max(0,min(i,len(q.t)-1)); g=lambda j:cv2.resize(cv2.dilate(np.unpackbits(s.m[j])[:810*1440].reshape(1440,810),s.K).astype(np.float32),(W,H),interpolation=cv2.INTER_LINEAR); a=g(i); u=0.
         if i<len(q.t)-1: u=float((t-q.t[i])/(q.t[i+1]-q.t[i]))
         if u>.04:
             f=q.flux(i) if (cv2.absdiff(q.brut(i),q.brut(i+1)).max(2)>12).mean()>=2e-5 else None

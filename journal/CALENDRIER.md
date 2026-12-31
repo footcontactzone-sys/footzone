@@ -67,3 +67,8 @@ X :
 > Je cherche des gars pour jouer au city sur Lyon en janvier ⚽ J'ai créé une appli gratuite pour ça, FootZone : une carte des city, tu lances un match ou tu rejoins celui d'un autre. Le niveau on s'en fout, faut juste venir. Qui est chaud ? https://footzone.app/?src=x
 
 ## 5/01 : gagnants du concours
+
+### 31/12 au soir : les persos parlent (demande de Kilyan, sauf pour le concours)
+- Le daron, version où ils parlent (35 s) : `semaine1/v_daron2.py`, envoyée à Kilyan le 31/12 au soir. Attend son « go ». L'ancienne version (Mehdi seul, 28 s) reste en secours.
+- Le tribunal, version où ils parlent (33 s) : `semaine1/v_tribunal2.py`, en calcul.
+- Voix d'Enzo, Karim et Moussa : choisies par Claude, à valider par Kilyan.

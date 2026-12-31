@@ -77,14 +77,14 @@ def k_score():
 def m_score():
     """17,55 à 19,32 s : Moussa : « Non. Sept-deux pour nous, frère. »"""
     V=VO('tribunal',6,17.55); enseigne(0); fins(''); TR[:]=VUE_A; w=bat(.02,.62,3.4); M=dict(DEB,yaw=-.42,chest=tj((.0,.0,.04),(.0,.25,(-.05,.0,.05)),(.62,.90,(.05,.0,.0))),head=tj((.0,.04,.10),(.0,.25,(-.05,.04,.12)),(.62,.90,(-.02,-.04,.06)),(1.25,1.5,(-.06,.07,.10)))); M['head']=(M['head'][0],M['head'][1],M['head'][2]+.14*w)
-    dit3('moussa',M,['blase',(.55,.85,EX['content'])],.0,0.,V,24,L=(_b('coucou',h=(.15,-1.40,-.55)),(.0,.20,dict(h=(.12+.22*w,-1.55,.10),e=(.9,.4,-.7),d=(.25*w,-.20,1),x=(0,-1,0),m='index')),(.62,.95,_b('paume',h=(-.10,-1.95,-.90)))),R=('hanche',)); lum(0,0,7); return dict(cam=(-.15,-11.8,8.9),to=(-.15,0.,8.75),lens=34,trait=.42,petit=.2,bouge=['moussa'])
+    dit3('moussa',M,['blase',(.55,.85,EX['content'])],.0,0.,V,24,L=(_b('coucou',h=(.15,-1.40,-.55)),(.0,.20,dict(h=(.12+.22*w,-1.55,.10),e=(.9,.4,-.7),d=(.25*w,-.20,1),x=(0,-1,0),m='index')),(.62,.95,'bas')),R=('hanche',(.62,.95,_b('paume',h=(.50,-1.90,-.85))))); lum(0,0,7); return dict(cam=(-.15,-11.8,8.9),to=(-.15,0.,8.75),lens=34,trait=.42,petit=.2,bouge=['moussa'])
 def f_faute():
     """26,05 à 27,20 s : Enzo : « Y'avait faute. »"""
     V=VO('tribunal',8,26.05); enseigne(0); fins(''); TR[:]=VUE_A; a=.12*bat(.25,1.15,2.8); P=dict(ENZ,yaw=.20,chest=(.10,.0,-.08),head=tj((-.02,.05,.0),(.0,.28,(-.12,.05,-.05)))); dit3('enzo',P,R1.CRI,-.2,0.,V,25,L=(POS,),R=(dict(h=(.62,-.95,.95),e=(.8,.1,-.6),d=(.05,-.35,1),x=(-.1,-1,-.2),m='ouverte'),(.0,.28,dict(h=(.62,-.85,1.55+a),e=(.8,.1,-.5),d=(.05,-.3,1),x=(-.1,-1,-.2),m='ouverte')))); lum(0,0,4,.9); return dict(cam=(.25,-11.6,5.2),to=(.25,0.,4.80),lens=34,trait=.42,petit=.2,bouge=['enzo'])
 def a_leve():
     """27,20 à 28,97 s : l'arbitre, penché vers lui : « Allez, relève-toi. »"""
     V=VO('tribunal',9,27.20); enseigne(0); fins(''); TR[:]=VUE_A; g=.30*max(0.,math.sin(2*math.pi*(T_-.62)/.55))*doux((T_-.62)/.1)*(1-doux((T_-1.62)/.1)); P=dict(Mar.CORPS,yaw=-.35,chest=tj((.04,.0,.0),(.0,.35,(.10,.0,.02))),head=tj((.08,.0,.0),(.0,.35,(.12,.04,-.06)),(.75,1.0,(.04,-.05,.04))))
-    dit3('arbitre',P,'SERIEUX',.0,0.,V,26,L=('bas',(.0,.45,_b('paume',h=(-.25,-2.10,-.85+g)))),R=('hanche',)); lum(0,0,8); return dict(cam=(-.1,-12.4,8.4),to=(-.1,0.,8.25),lens=34,trait=.42,petit=.2,bouge=['arbitre'])
+    dit3('arbitre',P,'SERIEUX',.0,0.,V,26,L=('bas',(.0,.45,_b('paume',h=(-.80,-2.05,-.85+g)))),R=('hanche',)); lum(0,0,8); return dict(cam=(-.1,-12.4,8.4),to=(-.1,0.,8.25),lens=34,trait=.42,petit=.2,bouge=['arbitre'])
 def f_pen():
     """30,35 à 31,78 s : Enzo, toujours par terre : « Et mon penalty ? »"""
     V=VO('tribunal',11,30.35); enseigne(0); fins(''); TR[:]=VUE_A; P=dict(ENZ,yaw=.30,chest=tj((.12,.0,.0),(.0,.40,(.04,.0,.0)),(.70,1.0,(.12,.0,-.05))),head=tj((.05,.05,.05),(.0,.40,(-.06,.08,.10)),(.70,1.0,(-.02,-.10,-.05)))); dit3('enzo',P,['surprise',(.6,.9,'AIE' if 0 else EX.get('aie',R1.EFF))],-.2,0.,V,27,L=(POS,),R=(_b('paume',h=(.80,-1.05,-1.35)),(.0,.42,_b('paume',h=(.88,-1.25,-.75))))); lum(0,0,4,.9); return dict(cam=(.25,-11.6,5.2),to=(.25,0.,4.80),lens=34,trait=.42,petit=.2,bouge=['enzo'])
