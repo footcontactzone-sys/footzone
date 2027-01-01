@@ -1,21 +1,87 @@
-# Conversation « Animations 3D style Canva » : résumé pour reprendre (23/12/2026, 20 h)
+# Conversation d'avis et de prompts : résumé pour reprendre (mis à jour le 1/01/2027, 21 h 55)
 **Pour reprendre dans une nouvelle conversation :** « Lis journal/A-LIRE-EN-PREMIER.md puis journal/CONVERSATION-AVIS-3D.md, branche studio du dépôt footcontactzone-sys/footzone, et reprends le rôle décrit. »
 
-C'est un résumé, pas la copie mot à mot. Le dépôt est public : les échanges avec des médias ou partenaires n'y sont pas.
+C'est un résumé, pas la copie mot à mot. Le dépôt est public : ni chiffres privés, ni échanges avec des médias ou partenaires.
 
 ## Rôle de cette conversation
-- Regarder les captures, vidéos et enregistrements d'écran de Kilyan, et donner un avis honnête et court, en français, lisible sur téléphone.
-- Lui écrire des prompts prêts à copier, avec entre parenthèses la conversation où les envoyer : **(À envoyer dans : Persos 3D FootZone)** ou **(À envoyer dans : Footzone)**.
-- Vérifier sur GitHub (branches `studio` et `media`) ce qui est vraiment fait avant de répondre.
-- Ne rien publier, ne lancer aucun gros rendu.
+- Regarder les captures, vidéos et enregistrements d'écran de Kilyan, image par image, et donner un avis honnête et court, en français simple, lisible sur téléphone.
+- Écrire des prompts prêts à copier, avec la conversation où les envoyer entre parenthèses : **(À envoyer dans : Footzone)**, **(… Footzone 2)**, **(… Persos 3D FootZone)**.
+- Vérifier GitHub (`studio`, `media`) avant de répondre : ce qui est fait, ce qui attend.
+- Ne lancer aucun gros rendu. Ne rien publier, sauf demande directe de Kilyan pour une vidéo précise (fait une fois : le daron, 1/01). Regarder l'historique Windsor juste avant.
+- Finir chaque message par le lien de l'appli.
 
 ## Qui fait quoi
 | Conversation | Travail |
 |---|---|
-| Footzone | scripts, voix, montage, légendes, publication Instagram et Facebook sur « go » |
-| Persos 3D FootZone | persos, mouvements, décors, objets |
+| Footzone | vidéos de la semaine (daron, tribunal, concours), publication Instagram et Facebook sur « go » |
+| Footzone 2 (ouverte le 1/01) | « 1 degré », puis les prochaines vidéos. Ne publie jamais. Une vidéo = une seule conversation |
+| Persos 3D FootZone | persos, bouches, gros plans, décors, essais |
 | Celle-ci | avis et prompts |
+| Kilyan | TikTok et YouTube à la main, commentaires épinglés |
 
+## État au 1/01, 21 h 55
+- **Daron** (encre et points) : publié sur Instagram et Facebook à 17 h 51. **Ne pas republier.** Textes TikTok et YouTube donnés à Kilyan. Titre YouTube : « Ton daron a failli signer pro 😭 ». À épingler : « Ton daron il tient combien de minutes ? Sois honnête 😭 ».
+- **Tribunal** (encre et points) : fini à 21 h 50, à faire regarder à Kilyan. **Attend son « go »** pour samedi 2/01, 13 h (avant 17 h). Vérifier surtout les nez.
+- **Concours** : fini, **attend son « go »** pour dimanche 3/01, 13 h. Fin du concours 4/01, gagnants 5/01.
+- **« 1 degré »** : couverture 1 (gardien gelé) validée, titre YouTube « 1 degré et le gardien joue en doudoune ». Tous les plans animés et montés à 18 h 15 : **montage à regarder**. Sortie samedi 9/01, 18 h, si la météo de Lyon colle.
+- **Gros plans de Yanis et Sofiane** : style validé. Ne pas recalculer les deux essais vidéo, on juge le mouvement dans « 1 degré ».
+- **Chaîne YouTube FootZone** : créée par Kilyan (bannière et photo faites ici). Pour chaque vidéo : « Non, pas conçue pour les enfants » et « Non, ne pas limiter aux plus de 18 ans ».
+
+## Décisions du 1/01
+- **Encre et points** : MOYEN, ombre nette d'un côté couleur peau, points au bord de l'ombre, pas de traits sur les joues (ils font cicatrice).
+- **Nez visibles sur tous les persos** (17 h 49 : « on voit pas trop le nez de l'arbitre et pareil pour les autres ») : arête, bout, narines, ombre d'un côté (`nez_relief`), de face, de trois quarts et en plan large. Joueurs derrière : plus simple. Ni nez énorme, ni gros trait noir.
+- **Jamais de terrain vide** sur un plan du city, gros plans compris ; les joueurs derrière réagissent à l'action.
+- Glaçons sous le nez : deux, on dirait des dents. Une seule goutte gelée.
+- La buée est un petit nuage court : trop longue, elle fait fumée de cigarette.
+- Deux vidéos en cours au maximum.
+
+## Idée 1 : format long « Il manque un joueur » (5 min, horizontal, YouTube)
+Rien n'est lancé. Kilyan n'a pas encore dit si la daronne comme joueur mystère lui plaît. Texte seulement, **après « 1 degré »** ; la 3D après les chiffres de « 1 degré ». Rappel programmé le 2/01 à 14 h 30.
+Prompt (à envoyer dans : Footzone 2) :
+> Format long, étapes 1 et 2 seulement : aucune voix, image ni 3D. Titre de travail : « Il manque un joueur », 5 minutes, horizontal 1920×1080, pour YouTube.
+>
+> Histoire : 17h, match à 18h, Mehdi a 9 joueurs. Un inconnu rejoint sur FootZone. On passe par le snack (faux recruteur), le tram (Théo) et le city (dispute, arbitre). À 18h, l'inconnu arrive : c'est la daronne, en claquettes. Petit pont au daron, et but.
+>
+> - Le mystère est posé dans les 10 premières secondes, la réponse arrive seulement à la fin.
+> - Une blague ou une surprise toutes les 20 à 30 secondes, un petit indice sur l'inconnu dans chaque partie.
+> - Les persos parlent, Mehdi raconte entre les scènes.
+> - Chaque partie doit pouvoir sortir seule en vidéo courte.
+> - Indique les plans à animer (un tiers maximum) et ceux en image fixe.
+> - Relis METHODE-EGO.md et ACCROCHES.md.
+>
+> Envoie-moi le texte complet avec 3 titres, et attends mon go.
+
+Pourquoi un tiers animé : les 35 s du daron ont pris environ 5 h de calcul.
+
+## Idée 2 : essai d'une action très fluide (Claude + IA vidéo)
+Kilyan aime une animation de fan vue sur TikTok : duel de foot au coucher du soleil, public en ombres, ballon en très gros plan, flashs d'encre noir et blanc à l'impact, traînée de couleur, un plan par seconde environ. On s'inspire de la mise en scène, sans copier de perso d'anime ni de joueur réel.
+- Le dernier modèle de ChatGPT (GPT-6.3 Astra) fait ses vidéos en écrivant du code, comme Claude avec Blender : il n'invente pas le mouvement entre deux images. Ne pas le payer pour ça avant d'avoir vu l'essai.
+- Pour le mouvement entre deux images : Kling 4 dans ElevenLabs (image de début + image de fin), environ 7 100 crédits pour 5 s en 1080p (prix relevé le 1/01). À garder pour 2 ou 3 grandes actions par vidéo.
+Prompt (à envoyer dans : Persos 3D FootZone), envoi non confirmé :
+> Essai d'une action fluide, 5 secondes, avec nos persos (aucun joueur réel, aucun perso d'anime).
+>
+> 1. Fais deux images fixes verticales 1080×1920, même décor et même lumière : Yanis lève le ballon du pied, puis Yanis en pleine reprise de volée. City au coucher du soleil, public en ombres derrière, notre style encre et points. Montre-les-moi et attends mon go.
+> 2. Après mon go, anime entre les deux avec Kling 4 sur ElevenLabs (`kling-4`, image de début et image de fin, 5 s, 1080p, 9:16). Demande d'abord le prix. Un seul essai, 7 500 crédits maximum.
+> 3. Ajoute au montage un flash d'encre noir et blanc de 3 ou 4 images à l'impact et une traînée de couleur derrière le ballon.
+> 4. Vérifie image par image le visage, les mains, les pieds, le numéro et le ballon. Dis-moi ce qui change.
+>
+> Ne publie rien. C'est un essai, « 1 degré » et le tribunal ne changent pas.
+
+## À faire, dans l'ordre
+1. Regarder le tribunal avec le son, puis « go » pour samedi 13 h.
+2. Regarder le montage de « 1 degré ».
+3. « Go » pour le concours de dimanche.
+4. Envoyer le prompt de l'essai fluide, puis celui du format long quand « 1 degré » est finie.
+5. 48 h après « 1 degré » : comparer les chiffres, surtout les 3 premières secondes, et décider des autres remakes (idées : faux chaud, 10 h le dimanche, 25 min de tram).
+6. Série « Le débrief », « Légendes du city », « Qui a tué ton ballon ? » (pas validé) : en attente.
+
+## Leçons à garder
+- Montrer un petit essai sur un seul perso avant de l'appliquer à tous. D'abord les visages, la planche après.
+- Une consigne simple marche mieux qu'une consigne anatomique.
+- Zoomer sur les mains, les bras, le cou, les habits et le nez avant de dire oui. Ne pas valider trop vite.
+- Une image « avant/après » sans public derrière est une image de travail : la foule est ajoutée après (`semaine1/foule.py`).
+
+# Archive du 23/12 (groupes 2 à 4 terminés depuis)
 ## Décisions prises le 23/12 (persos et décors 3D)
 - **Groupe 2 validé** : Enzo, Kévin, Lucas, Moussa, Jordan, avec leurs numéros et accessoires.
 - **Coudes** : trois essais. Trop plats, puis « tuyau plié », puis bloc carré trop gros. Bonne version = bras simple : une ligne lisse qui s'affine, un angle doux, jamais plus large que le haut du bras, sans os ni muscle en relief. Manche courte : ouverture de 1,2 à 1,35 fois le bras.
@@ -24,45 +90,3 @@ C'est un résumé, pas la copie mot à mot. Le dépôt est public : les échange
 - **City blindé** : un vrai match, deux équipes de 6 (chasubles orange contre sans chasuble), tous tournés vers le ballon, une dizaine de gars qui attendent. Personne ne court au hasard. Mehdi ne joue pas : il arrive, de dos, ballon sous le bras.
 - **City vide** : exactement le même cadrage, pour passer de l'un à l'autre au montage.
 - `3d/decors/images/city_blinde.jpg` et `city_vide.jpg` : images finales faites à 19 h 43. Avis favorable ici, Kilyan doit encore envoyer sa validation.
-
-## Leçons à garder
-- Montrer un petit essai sur un seul perso avant de l'appliquer aux 12.
-- Pour un nouveau perso : d'abord les visages (face et profil), la planche complète seulement après accord. Le visage d'Inès a dû être refait de zéro.
-- Une consigne simple marche mieux qu'une consigne anatomique.
-- Ne pas valider trop vite : demander à Kilyan ce qui le gêne.
-
-## À faire, dans l'ordre
-1. **24/12, 13 h : Réveillon en 3D** (en cours dans Footzone). Si la 3D n'est pas prête à 10 h : version 2D de secours.
-2. 25/12, 13 h : la bûche. 26/12 : concours (voir CALENDRIER.md).
-3. **Dimanche 27/12, match test : filmer les vrais plans de « Blindé »** : pieds qui marchent avec le ballon, main avec l'appli ouverte, ballon sur un vrai city, city de nuit.
-4. **« Blindé », idée 29/12, 18 h** : valider `../blinde3d/SCRIPT.md`. Changer « Vingt-deux gars dessus » en « Vingt-deux gars pour un seul terrain » (12 jouent, une dizaine attendent). Les 12 persos actuels suffisent.
-5. Groupe 3 après le Réveillon et la bûche. Puis groupe 4 : Fatou, Linh, Wei, Chloé, Mathis.
-6. Décors et objets, lot 2 (anciens éléments de `../anim2/` à passer en 3D : salon, chambre, vestiaire, snack, arrêt de bus, bureau du JT, canapé, manette, horloges, cartes). Pas sans l'accord de Kilyan.
-7. Question ouverte : désactiver la tâche « Rendus 3D FootZone » (3 h 41 et 14 h 41) ? Sa session n'arrivait pas à écrire sur GitHub le 22/12.
-
-## Prompts prêts, envoi non confirmé
-### 1. (À envoyer dans : Persos 3D FootZone, maintenant)
-> Je valide city_blinde.jpg et city_vide.jpg, ne les change plus. Note-le dans BASE-OFFICIELLE.md et arrête-toi là pour ce soir. Je te dirai quand commencer le groupe 3.
-
-### 2. (À envoyer dans : Footzone, maintenant)
-> Priorité ce soir : la vidéo du Réveillon pour demain 13h. Où en es-tu, et combien de temps de calcul reste-t-il ?
-> - Fais d'abord les plans indispensables, et réutilise les poses, mouvements et décors déjà faits.
-> - Sauvegarde sur GitHub après chaque plan, pour pouvoir reprendre si ma limite est atteinte.
-> - Si la 3D n'est pas prête demain à 10h, on sort la version 2D de secours.
-> - Montre-moi la vidéo finie avant de publier, avec les légendes et le commentaire à épingler.
-
-### 3. (À envoyer dans : Persos 3D FootZone, après le Réveillon et la bûche)
-> Go pour le groupe 3 : Sofiane, Samira, Aminata, Ibrahim et Nassim. Pars de leurs fiches et de leurs silhouettes, avec la base la plus récente : yeux en amande, bras simples, mains et pouce corrigés, trot.
->
-> **À respecter dès le premier essai**
-> - **Visages :** tous différents (nez, mâchoire, sourcils, bouche), naturels de face et de profil. Pas de tête d'alien.
-> - **Samira et Aminata :** des visages de femmes, doux, y compris de profil. Pas le visage d'Inès recopié, pas de mâchoire carrée ni d'yeux trop écartés.
-> - **Coiffures :** actuelles et réalistes, avec des mèches fines. Pas d'effet casque, paille ou pâte.
-> - **Tenues :** détaillées, avec des couleurs différentes des 12 autres. Gants et tenue de gardien pour Sofiane, brassard pour Samira, tenue de travail et sac de sport pour Ibrahim. Aucun logo.
-> - Personnages inventés, aucune vraie personne.
->
-> **En deux étapes**
-> 1. Montre-moi d'abord les 5 visages seulement, de face et de profil, sur une seule image. Attends mon accord.
-> 2. Ensuite, fais les planches complètes, puis une image des 17 persos ensemble.
->
-> Sauvegarde sur GitHub après chaque perso. Pas de groupe 4 sans mon accord.
