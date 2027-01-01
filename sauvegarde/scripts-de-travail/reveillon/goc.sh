@@ -1,0 +1,1 @@
+D=$DD; rm -f $D/fait; echo "$1" > $D/job.tmp; mv $D/job.tmp $D/job.json; while [ ! -f $D/fait ]; do sleep 1; pgrep -f "atelier.py $D " >/dev/null || { echo MORT; tail -20 $D/log; exit; }; done; cat $D/fait; echo; grep -B3 -A3 "Error" $D/log | tail -12

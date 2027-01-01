@@ -1,0 +1,3 @@
+cd /tmp/dr
+./job2.sh '{"plan":"m_score","d":1.85,"vt":[1.5]}' 810 3 ',"vue":1,"taille":810,"cadre":{"to":[-1.55,0,7.1],"lens":80}' | grep -v VOIX; cp h/vue_m_score.jpg z1.jpg; ./job2.sh '{"plan":"a_vu","d":1.15,"vt":[0.67]}' 810 3 ',"vue":1,"taille":810,"cadre":{"to":[-1.0,0,6.85],"lens":130}' | grep -v VOIX; cp h/vue_a_vu.jpg z2.jpg;  ./job2.sh '{"plan":"z_enzo","d":4.1,"vt":[1.42]}' 810 3 ',"vue":1,"taille":810,"cadre":{"to":[1.5,0,3.9],"lens":80}' | grep -v VOIX; cp h/vue_z_enzo.jpg z3.jpg; python3 -c "
+import cv2,numpy as np; cv2.imwrite('/tmp/dr/v.jpg',np.hstack([cv2.resize(cv2.imread(f),(600,1067)) for f in('/tmp/dr/z1.jpg','/tmp/dr/z2.jpg','/tmp/dr/z3.jpg')]))"; date

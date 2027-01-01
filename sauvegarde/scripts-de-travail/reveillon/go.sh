@@ -1,0 +1,1 @@
+D=/tmp/rv/hd; rm -f $D/fait; echo "$1" > $D/job.tmp; mv $D/job.tmp $D/job.json; while [ ! -f $D/fait ]; do sleep .5; pgrep -f "salon.py $D --atelier" >/dev/null || { echo MORT; tail -20 $D/log; exit; }; done; cat $D/fait; echo; grep -A3 "Error\|error" $D/log | tail -6; python3 /tmp/studio/reveillon3d/salon.py $D style | tail -2; date

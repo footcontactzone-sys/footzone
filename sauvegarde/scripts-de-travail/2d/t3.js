@@ -1,0 +1,1 @@
+function frame(t){ CAM = {x: 19.6, y: 1.8, z: 24.8, pit: .03, f: 1300, cy: 1180}; drawScene(t, []); toon(560, 560, 108, who('yanis', {mood: 'colere', arms: {l: 'down', r: 'phone'}}), t); soccer(200, 1500, 110, .3); }

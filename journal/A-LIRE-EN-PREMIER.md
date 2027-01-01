@@ -15,6 +15,8 @@ Ce dossier sert à reprendre le projet dans n'importe quelle nouvelle conversati
 | `CONVERSATION-AVIS-3D.md` | résumé de la conversation d'avis et de prompts 3D : décisions, leçons, prompts prêts |
 | `CONVERSATION-PERSO-3D.md` | résumé de la conversation « Persos 3D » : persos, bouches, gros plans, essai de la reprise de volée |
 | `CONVERSATION-FOOTZONE-2.md` | résumé de « Footzone 2 » : « 1 degré », ses règles, ses commandes, la prochaine étape |
+| `CONVERSATION-FOOTZONE.md` | **résumé complet de la conversation « Footzone »** (vidéos de la semaine, publication, appli) : rôle, état, toutes les règles, commandes, prochaine étape |
+| `../images-validees/`, `../voix/anciennes/`, `../sauvegarde/scripts-de-travail/` | images, voix et scripts rangés le 1/01 au soir |
 | `CONVERSATION-*.md` | pour les autres conversations FootZone, quand elles auront écrit leur résumé (voir en bas) |
 | `../voix/TEXTES.md` | toutes les voix de Mehdi et leur texte exact |
 | `../references/METHODE-EGO.md` | méthode du youtubeur EGO (structure, voix, zooms, silences) et comment l'appliquer ; script « Qui a tué ton ballon ? » en attente de validation |

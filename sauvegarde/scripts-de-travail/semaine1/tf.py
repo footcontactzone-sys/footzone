@@ -1,0 +1,2 @@
+import sys; sys.path.insert(0,'/tmp/studio/semaine1'); import foule as F,placement as P,os,cv2,numpy as np,time
+n=sys.argv[1]; T=[float(v) for v in sys.argv[2].split(',')]; L=[g for g in P.PLACES[n] if os.path.exists(F.ICF+'gens/%s.npz'%g['c'])]; print(len(L),'/',len(P.PLACES[n])); p=F.Plan(n,L); t0=time.time(); o=[p.image(t) for t in T]; print('s/image',(time.time()-t0)/len(T)); m=p.devant(p.q.fluide(T[-1])); cv2.imwrite(sys.argv[3],np.hstack(o+([np.uint8(np.dstack([m*255]*3))] if len(sys.argv)>4 else [])))

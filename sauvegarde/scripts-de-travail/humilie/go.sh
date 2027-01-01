@@ -1,0 +1,1 @@
+cd /tmp/studio/3d; rm -f /tmp/hum/couv/fait; echo "$1" > /tmp/hum/couv/job.tmp; mv /tmp/hum/couv/job.tmp /tmp/hum/couv/job.json; while [ ! -f /tmp/hum/couv/fait ]; do sleep .5; done; cat /tmp/hum/couv/fait; python3 couv6.py /tmp/hum/couv style | tail -1; date

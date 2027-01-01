@@ -96,4 +96,5 @@ X :
 ### 1/01 : le daron en encre et points
 - Version finale envoyée à Kilyan le 1/01 à 15 h 40 (`4-vendredi-daron-encre-et-points.mp4`, 35 s). La version du 31/12 reste en secours. Publication à 18 h sur Instagram et Facebook **seulement avec son « go »** ; il poste lui-même sur TikTok.
 - **Le daron est publié** (1/01, 17 h 51, Instagram et Facebook, version encre et points).
-- **Le tribunal est refait en encre et points** (`5-samedi-tribunal-encre-et-points.mp4`, envoyé le 1/01 à 21 h 50) : mêmes voix, texte, montage et sons, public qui réagit sur tous les plans. Attend son « go » pour samedi 2/01, 13 h. L'ancienne version reste en secours.
+- **Le tribunal est refait en encre et points** (`5-samedi-tribunal-encre-et-points.mp4`, envoyé le 1/01 à 21 h 50) : mêmes voix, texte, montage et sons, public qui réagit sur tous les plans. Attend son « go » pour samedi 2/01, 13 h. L'ancienne version reste en secours. **Point ouvert : les nez** (remarque de Kilyan du 1/01, 17 h 49) ne sont pas encore plus marqués dans cette version, le calcul était déjà lancé. Voir `CONVERSATION-FOOTZONE.md`.
+- Vidéos prêtes sur la branche `media` (commit `fd9e9fbd9d4053bff4884e98ef5db681c57110b5`) : `tribunal-encre.mp4`, `concours-dernier-jour.mp4`, avec leurs couvertures. Anciennes versions : `media/secours/`.
