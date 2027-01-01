@@ -41,6 +41,12 @@ Calcul : Karim 3 + 3 + 2 = 8. Yanis 3 + 3 + 1 = 7.
 Entre deux épisodes, plusieurs matchs ont passé : un seul match ne fait pas monter de 150 places.
 Fin de l'épisode 6 : le gérant a tout vu depuis son comptoir, comme Karim depuis son banc. Un gamin est assis sur le banc, 412 au-dessus de la tête. Karim : « Lève-toi. Il manque un joueur. »
 
+## Saison 2, seulement si le pilote marche (idée de Kilyan, 1/01, 23 h 15)
+Le classement de la France entière, contre des centaines de milliers de joueurs (inventés, mention « exemple »). L'appli a déjà les échelles ville, département, région et pays : la saison 1 = la ville, la saison 2 = la France.
+- Proposé, à valider : dire « le dernier de la ville » dans la première phrase du pilote, pour garder la France en réserve.
+- Proposé, à valider : à la fin de la saison 1, Karim ouvre le classement France et se retrouve tout en bas.
+- Ne jamais laisser croire que ce nombre est le vrai nombre d'inscrits.
+
 ## Pour coller les épisodes (vidéo longue, environ 4 min)
 - La dernière image d'un épisode est la première du suivant : même lieu, même tenue, même lumière.
 - Chaque épisode finit en montrant le prochain rang à battre.
