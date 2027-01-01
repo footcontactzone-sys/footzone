@@ -64,18 +64,30 @@ class Image_:
             if he: pose_buee(f,x,y,t,se,sg,de,.95); continue
             av=f.copy(); pose_buee(f,x,y,t,se,sg,de); m=s.M[...,None]; f=f*(1-m)+av*m          # la buée des gens du fond reste derrière les persos de devant
         return f
+    def ombres_quai(s,f):
+        """ombres sous les pieds sur un sol en hauteur (le quai) : celles de trait.py ne marchent qu'à la hauteur de la pelouse"""
+        o=np.ones((s.H,s.W),np.float32); X,Y=s.P[...,0],s.P[...,1]
+        for x,y,a,b,t in s.c.get('ombres_sol') or (): u,v=(X-x)*np.cos(t)+(Y-y)*np.sin(t),(Y-y)*np.cos(t)-(X-x)*np.sin(t); o*=1-.62*ss(0,1,cl(1.5*(1-np.hypot(u/a,v/b))))
+        m=cv2.GaussianBlur(((np.abs(s.P[...,2]-QUAI[s.plan])<.15)&(s.heros==0)).astype(np.float32),(0,0),.8); o=(1-(1-o)*m)[...,None]; return np.uint8(f*(o+(1-o)*np.float32((.30,.14,.12))))
     def __call__(s):
-        f=s.froid_decor(s.f); f=np.uint8(cl(s.brume(f.astype(np.float32)),0,255)); f=s.foule(f); b=FLOU.get(s.plan,0.)
+        f=s.froid_decor(s.f); f=s.ombres_quai(f) if s.plan in QUAI else f; f=np.uint8(cl(s.brume(f.astype(np.float32)),0,255)); f=s.foule(f); b=FLOU.get(s.plan,0.)
         if b: m=s.M[...,None]; ho=cv2.GaussianBlur(1-s.M,(0,0),b)[...,None]; f=f*m+cv2.GaussianBlur(f*(1-m),(0,0),b)/np.maximum(ho,.02)*(1-m)          # le fond un peu flou, sans bavure du perso de devant
+        import glace2d as GL; f=GL.pose(f.astype(np.float32),s.c,s.cam,s.to,s.lens,s.W,s.H)          # goutte et mini glaçons
         f=s.buees(f); f=f*np.float32((1.03,1.0,.965)); return np.uint8(cl(f,0,255)+.5)
 BLEU=dict(k_gele=.40)          # part de bleu nuit sur les violets et les roses : moins fort quand on veut garder les couleurs décalées du décor
 FLOU=dict(b_gardien=2.4,b_fin=.75,b_debut=.6)          # léger flou de profondeur : les bords des gens du fond sont doux
+QUAI=dict(b_tram=.90)
 SENS=dict(hugo=-1,ravi=1,moussa=1,nassim=1,kevin=-1,ines=-1,rayan=-1,lucas=1)
 def pres(L): return [dict(c=c,u=u,d=d,t=q[0] if q else 0.) for c,u,d,*q in L]
 PLANS=dict(
  b_debut=(pres([('f_ibrahim',-8.0,47.,.5),('f_mehdi',-10.6,58.,.3),('f_kevin',-5.4,66.,.0),('f_hugo',-14.4,72.,.2),('f_moussa',-9.0,78.,.0),('f_ancien',-17.6,90.,.0),('f_yanis',-14.6,92.,.0),('f_mathis',-11.6,91.,.1),('f_bilal',-6.4,93.,.2),('f_theo',-3.4,92.,.3),('f_ravi',6.9,70.,.4),('f_jordan',9.4,58.,.0),('f_wei',7.0,86.,.0),('f_ines',10.,92.,.4),('f_aminata',13.2,92.,.1),('g_rayan',12.6,64.,.0),('h_lucas',16.,76.,.2)]),dict(karim=((0.,-1.20,-.62),2.5,-1,.80),sofiane=((0.,-1.2,-.62),2.6,1,.9))),
  b_gardien=(pres([('f_karim',-3.05,23.1,.0),('f_hugo',3.0,23.4,.2),('f_ibrahim',4.95,28.4,.5),('f_mehdi',-5.3,28.2,.2),('f_yanis',2.0,29.,.0),('f_ancien',-2.0,29.2,.0)]),dict(sofiane=((.10,-1.25,-.72),3.3,1,1.75))),
- b_fin=(pres([('f_karim',-5.1,33.0,.1),('f_hugo',-2.55,33.3,.2),('f_mehdi',.0,33.0,.4),('f_nassim',2.55,33.3,.2),('f_ibrahim',5.2,33.0,.5),('f_yanis',-4.0,37.4,.0),('f_ancien',-1.35,37.8,.0),('f_mathis',1.3,37.4,.1),('f_moussa',4.0,37.7,.0),('f_theo',6.9,37.4,.2),('f_jordan',-6.9,37.6,.0)]),dict(sofiane=((.10,-1.25,-.72),3.3,1,1.6))))
+ b_fin=(pres([('f_karim',-5.1,33.0,.1),('f_hugo',-2.55,33.3,.2),('f_mehdi',.0,33.0,.4),('f_ravi',2.55,33.3,.4),('f_ibrahim',5.2,33.0,.5),('f_yanis',-4.0,37.4,.0),('f_ancien',-1.35,37.8,.0),('f_mathis',1.3,37.4,.1),('f_moussa',4.0,37.7,.0),('f_theo',6.9,37.4,.2),('f_jordan',-6.9,37.6,.0)]),dict(sofiane=((.10,-1.25,-.72),3.3,1,1.6))))
+PLANS.update(          # 1/01, Footzone 2 : Yanis et le bonnet
+ b_yanis=(pres([('f_karim',-7.2,31.,.0),('f_ibrahim',8.2,31.5,.5),('f_mehdi',-11.6,38.,.2),('f_hugo',11.6,37.,.2),('f_moussa',-5.2,46.,.0),('f_kevin',5.4,45.,.0),('f_ravi',-15.,51.,.4),('f_jordan',15.5,49.,.0),('f_ancien',-9.6,57.,.0),('f_mathis',9.4,57.,.1),('f_theo',-3.0,61.,.3),('f_bilal',18.6,61.,.2),('f_ines',3.2,62.,.4),('f_nassim',-19.5,62.,.2),('g_rayan',-16.5,70.,.0),('h_lucas',16.,72.,.2)]),dict(yanis=((.30,-1.25,-.72),1.7,1,.75))),
+ b_bonnet=(pres([('f_karim',-11.0,47.,.0),('f_ibrahim',3.0,45.,.5),('f_mehdi',11.6,49.,.2),('f_hugo',15.0,56.,.2),('f_kevin',-7.6,57.,.0),('f_ancien',-13.8,61.,.0),('f_mathis',6.6,61.,.1),('f_theo',-.6,62.,.3),('f_ravi',-10.4,70.,.4),('f_bilal',10.8,68.,.2),('f_yanis',-4.4,72.,.0),('f_ines',16.6,71.,.4),('f_nassim',3.4,74.,.2),('g_rayan',-17.5,74.,.0),('h_lucas',18.,79.,.2)]),dict(moussa=((.1,-1.25,-.66),2.5,1,.9),jordan=((.0,-1.25,-.66),2.5,-1,.9))),
+ b_tram=([],dict(theo=((.42,-1.25,-.80),1.7,1,.85))))
+FLOU.update(b_yanis=1.0,b_bonnet=.9,b_tram=.7)
 if __name__=='__main__':
     D,S=sys.argv[1:3]; os.makedirs(S,exist_ok=True)
     for n in sys.argv[3:] or PLANS: cv2.imwrite('%s/%s.png'%(S,n),Image_(D,n,*PLANS[n])()); print(n,flush=True)

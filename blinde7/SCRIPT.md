@@ -26,6 +26,15 @@ Titre dès la 1re image : « 1 DEGRÉ, CITY BLINDÉ »
 
 - **1/01, 10 h : Kilyan garde les voix et les images déjà faites, rien n'est recommencé.** Après son choix du titre et de la couverture : une image fixe des plans qui manquent (Yanis en claquettes-chaussettes, les passes avec le bonnet, le tram, le téléphone), son « go », puis la 3D animée.
 
+- **1/01, conversation « Footzone 2 » : couverture 1 finie et 7 images fixes faites (`images_fixes/`, une par plan), EN ATTENTE du « go » de Kilyan.** Aucune 3D animée avant. Le tram : Théo sur le quai, tram inventé « LE CITY 30 MIN ». Les passes : Moussa et Jordan. L'appli : vraie capture de la carte de Lyon (480 pixels de large : une capture plus nette serait mieux ; citer Esri et OpenStreetMap dans la légende, la mention est hors de l'image).
+
+## Refaire les images (1/01)
+- `ln -sfn DEPOT /tmp/studio`, créer `/tmp/b7/at`, `/tmp/b7/st`, `/tmp/b7/cv2`, lier `plans_b7.py` en `/tmp/b7/plans.py`, copier les `.sh` dans `/tmp/b7/`.
+- City : `at.sh city`, puis `calc.sh b_debut b_gardien b_yanis b_bonnet b_fin` (environ 3 min par plan). Couverture : `calc.sh k_gele`, puis `mont_couv1.py`.
+- Tram : atelier à part, `at.sh bus`, `apercu_t.sh 1080`, arrêter l'atelier, `style_b7.sh b_tram`.
+- Textes, givre, foule, téléphone : `images_b7.py /tmp/b7/st SORTIE`.
+- `plans_b7b.py` (Yanis, bonnet), `plans_b7t.py` et `tram.py` (tram), `sourcils_b7.py` (sourcils fins, copie pour cette vidéo seulement).
+
 ## Outils
 - `../3d/persos/froid.py` : doudoune et capuche serrée, posées par-dessus Sofiane. Le perso validé ne change pas.
 - `plans_b7.py` : plans 3D (filet, glaçons, panneau). `froid2d.py` : givre au sol, brume, buée, foule. `images.py DOSSIER SORTIE 3` : titres et vrai logo ; le dernier nombre est la température.
