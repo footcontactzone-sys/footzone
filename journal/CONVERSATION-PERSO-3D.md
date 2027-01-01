@@ -17,7 +17,7 @@ Demande complète de Kilyan :
 4. Vérifier image par image le visage, les mains, les pieds, le numéro et le ballon, et dire ce qui change.
 5. Ne rien publier. « 1 degré » et le tribunal ne changent pas. Aucun joueur réel, aucun perso d'anime.
 
-**Où on en est :** étape 1 faite, images dans `essais/volee/image-1-debut.png` et `image-2-volee.png`. **Elles attendent le go de Kilyan.** Aucun crédit dépensé, Kling pas encore interrogé.
+**Où on en est (1/01, 22 h 35) :** les deux images ont eu son go, l'essai Kling 4 est fait (un seul, 7 120 crédits) : `essais/volee/volee-kling-brute.mp4`. Son avis : **« Elle est lente, faudra faire plus rapide, et de vrai scénario, et le décor habituel de FootZone. »** Montage accéléré (5 s -> 2,2 s, flash d'encre, traînée, ballon vers la caméra) : `volee-rapide.mp4`, fait avec `montage_rapide.py` et `son.sh`. Scénario proposé, pas encore validé : `SCENARIO.md`.
 - Corrigé le 1/01 à 22 h 30, à la demande de Kilyan : ombre nette, points au bord et raies sur les deux visages ; quatre mains avec 5 doigts bien séparés ; pied visible sous le ballon (image 2) ; taches sur l'oreille et le menton et crochets noirs du maillot enlevés. Réglages dans `CAM_` (`plans_volee.py`) : `perso=dict(gros_force=.9, visage_seul=1, …)` garde l'encre du gros plan sur un visage plus petit.
 - Vidéo de référence envoyée par Kilyan (TikTok d'un fan, duel au coucher du soleil) : on prend seulement l'ambiance (soleil bas, public en ombres, ballon en gros plan, flash d'encre, traînée de couleur). Elle n'est **pas** sur GitHub : elle n'est pas à nous, et elle montre des persos qui ressemblent à un vrai joueur et à un anime.
 
@@ -106,10 +106,10 @@ bash /tmp/monte.sh /tmp/essai_s p_parle VOIX.wav 3 SORTIE.mp4   # ajoute la voix
 - Ne pas dire « validé » tant que Kilyan ne l'a pas dit.
 
 ## 7. Prochaine étape exacte
-1. Kilyan regarde `essais/volee/image-1-debut.png` et `image-2-volee.png`. S'il demande une retouche : `plans_volee.py` ou `decor_volee.py`, puis `vf.sh`.
-2. À son go : demander à ElevenLabs le **prix** pour `kling-4` (image de début + image de fin, 5 s, 1080p, 9:16). Si c'est 7 500 crédits ou moins : un seul essai. Au-dessus : lui demander.
-3. Montage : flash d'encre de 3 ou 4 images à l'impact, traînée de couleur derrière le ballon.
-4. Contrôle image par image, puis lui dire ce qui change. Ne rien publier.
+1. Kilyan regarde `essais/volee/volee-rapide.mp4` et le texte de `essais/volee/SCENARIO.md`.
+2. À son go : images fixes de chaque plan, dans le **city habituel** (`3d/decors/city.py`, de nuit, plein de persos), pas le décor peint au coucher du soleil.
+3. À son go sur les images : Kling pour le plan d'action seulement (demander le prix avant), le reste en 3D. Dans la consigne Kling : action rapide, 3 s, un seul enchaînement. Accélérer encore au montage si besoin.
+4. Ne rien publier sans son go.
 
 ## 8. Ce qui n'est pas sur GitHub
 - Les données brutes de calcul (environ 5 Go : couches 3D, profondeur) : trop lourdes, on les refait avec les commandes ci-dessus.

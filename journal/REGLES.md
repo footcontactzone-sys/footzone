@@ -109,3 +109,4 @@ Il n'aime pas se répéter : relire avant chaque vidéo. Détails dans `../refer
 - **Sourcils fins, à vrais poils, pour Moussa, Karim et Enzo** (`SOURCILS` dans `habits.py`) : le sourcil levé fait un seul arc, pas une chenille.
 - **Une publication = une seule conversation.** Le 1/01, le daron est parti à 17 h 51 d'une autre conversation alors qu'il était prévu ici à 18 h. Toujours regarder l'historique de Windsor juste avant de publier.
 - **Nez visible sur tous les persos** (1/01, 17 h 49) : arête, bout, narines et ombre d'un côté (`nez_relief`), de face, de trois quarts et en plan large ; plus simple pour les joueurs derrière. Ni nez énorme, ni gros trait noir.
+- **Actions animées avec Kling** (1/01, 22 h 25 : « Elle est lente, faudra faire plus rapide, et de vrai scénario, et le décor habituel de FootZone ») : action rapide (2 à 3 s, pas 5), toujours dans un vrai scénario, et dans le city habituel plein de persos, pas un décor à part.
