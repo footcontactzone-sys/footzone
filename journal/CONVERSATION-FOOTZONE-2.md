@@ -1,4 +1,4 @@
-# Conversation « Footzone 2 » : résumé pour reprendre (1/01/2027, 22 h 15)
+# Conversation « Footzone 2 » : résumé pour reprendre (1/01/2027, 22 h 45)
 **Pour reprendre dans une nouvelle conversation :** « Lis journal/A-LIRE-EN-PREMIER.md, journal/REGLES.md, puis journal/CONVERSATION-FOOTZONE-2.md, branche studio du dépôt footcontactzone-sys/footzone. Tu es « Footzone 2 » : reprends à « La prochaine étape exacte ». »
 
 C'est un résumé, pas la copie mot à mot. Dépôt public : ni clé, ni email, ni chiffre privé, ni nom de proche.
@@ -19,10 +19,10 @@ C'est un résumé, pas la copie mot à mot. Dépôt public : ni clé, ni email, 
 | Titre YouTube | **validé** : « 1 degré et le gardien joue en doudoune » |
 | Images fixes 2, 5, 7 | validées (12 h 55) |
 | Images fixes 1, 3a, 3b, 4 | refaites ; « Azy fait tout » à 17 h 45 = « go » pour les animer et finir la vidéo |
-| Plans animés finis | `a_debut`, `a_gard0`, `a_gardien`, `a_claq`, `a_yanis`, `a_bonnet`, `a_tram`, `a_bonnet2`, `a_fin` |
-| En calcul | `a_yanis2` (dernier plan, 23,45 à 25,62 s) |
+| Plans animés finis | `a_debut`, `a_gard0`, `a_gardien`, `a_claq`, `a_yanis`, `a_bonnet`, `a_tram`, `a_bonnet2`, `a_yanis2`, `a_fin` |
+| En calcul | rien |
 | Téléphone, textes, musique, bruitages | faits, dans `montage7.py` |
-| Vidéo complète | pas encore montée : il manque `a_yanis2` |
+| Vidéo complète | **finie et contrôlée** (29,6 s) : branche `media`, `media/footzone-1-degre-09-01.mp4` et `media/footzone-1-degre-couverture.jpg`, commit `5238dbba54fdd25442fef33f53ace721ae29ec83`. Envoyée à Kilyan le 1/01 au soir. **Pas publiée** |
 | **Attend son avis** | les plans animés, la musique, les bruitages, la vidéo complète. Puis son « go » pour que « Footzone » publie |
 | Attend quelque chose de lui | une capture plus nette de la carte (« Image 6 : je t'envoie une capture plus nette », pas reçue). En attendant : `reveillon3d/cap/carte-lyon.png` |
 
@@ -46,7 +46,9 @@ C'est un résumé, pas la copie mot à mot. Dépôt public : ni clé, ni email, 
 Texte exact des voix : `voix/TEXTES.md` et `blinde7/voix/mots.json`. Après 30,8 s, le MP3 contient les premières phrases pour 0, 2, 3, 4 et 5 degrés (30,8 ; 36,9 ; 42,9 ; 48,8 ; 55,0 s).
 
 ## La prochaine étape exacte
-1. Finir `a_yanis2` (durée 2,17 s), le ranger avec `clips7.sh`, lancer `montage7.py`, contrôler la vidéo image par image, l'envoyer à Kilyan et la mettre sur la branche `media`.
+1. Attendre l'avis de Kilyan sur la vidéo complète. Défaut connu, dit à Kilyan : **le nez de Yanis se voit à peine de face** (plans à 11,0 s et 23,45 s), alors que sa règle du 1/01 à 17 h 49 demande un nez visible. S'il veut la correction : appliquer `nez_relief` à Yanis, recalculer seulement `a_yanis 1.62` et `a_yanis2 2.17` (environ 1 h), puis relancer `montage7.py`.
+2. Corriger ses remarques plan par plan, sans refaire le reste. Remettre la vidéo sur `media`.
+3. Préparer les légendes TikTok, Instagram, Facebook, YouTube et le commentaire à épingler, pour « Footzone ».
 - **Samedi 9/01, 8 h 30** : vérifier la météo de Lyon à 18 h. Si ce n'est pas 1 degré : changer le premier mot (voix et gros titre, voir `SCRIPT.md`). S'il fait plus de 5 degrés, on décale.
 - Ensuite seulement : « go » de Kilyan, puis « Footzone » publie.
 - Pour une nouvelle vidéo : les 6 étapes de `references/METHODE-EGO.md`, avec son « go » à chaque étape. **Aucune 3D animée avant une image fixe validée de chaque plan.** Proposer 2 premières images.
