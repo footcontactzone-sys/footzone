@@ -164,7 +164,7 @@ def trop_grand(s,manche=.50,bas=.62,larg=1.):
                 for _ in range(26): d,N=grad(fd,x); x=x-N*(np.clip(d,-.1,.1)/np.maximum((N*N).sum(1),.25))[:,None]
                 B.setv(q_['o'],x)
         if 'net' not in M:                                                         # doublure retirée : elle perçait le tissu à l'ourlet et aux manches
-            import bmesh; M['net']=1; bm=bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table(); D=M['int']*(M['w'][:,0]>.5); F=[f_ for f_ in bm.faces if np.mean([D[k.index] for k in f_.verts])>.2]; bmesh.ops.delete(bm,geom=F,context='FACES_ONLY'); bm.to_mesh(o.data); bm.free()
+            import bmesh; M['net']=1; bm=bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table(); D=M['int']*(M['w'][:,0]>.5); F=[f_ for f_ in bm.faces if np.mean([D[k.index] for k in f_.verts])>.2]; bmesh.ops.delete(bm,geom=F,context='FACES_ONLY'); bo=[e for e in bm.edges if len(e.link_faces)==1]; n0=len(bm.faces); r_=bmesh.ops.holes_fill(bm,edges=bo,sides=70); nf=r_['faces']; [setattr(f_,'smooth',True) for f_ in nf]; print('TROUS bouchés',s.n,len(nf),flush=True); bmesh.ops.triangulate(bm,faces=nf) if nf else None; bmesh.ops.recalc_face_normals(bm,faces=bm.faces) if 0 else None; bm.to_mesh(o.data); bm.free()          # petits trous sous la manche rebouchés : on voyait l'intérieur du maillot en rouge foncé (1/01/2027)
         o.data.update()
     s.pose=poser
 @AC.acc

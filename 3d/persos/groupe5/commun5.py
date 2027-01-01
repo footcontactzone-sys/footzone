@@ -102,6 +102,10 @@ def peau_propre(p,qui=None):
         m=(i//10==n)&(i%10==1)&~em
         if m.sum()<50: continue
         l=(np.maximum(C[m][:,:3],0)@lu)/np.maximum(al[m]@lu,.004); k=np.percentile(l,60); l=np.clip(k*(l/k)**.50,k*.62,k*1.18); C[m,:3]=al[m]*l[:,None]*np.float32([1.06,.985,.91])
+        t=i==n*10+4          # l'intérieur du maillot, vu au col ou sous la manche : même tissu, à l'ombre (avant : petites taches rouge foncé)
+        if t.sum()>200:
+            r=(np.maximum(C[t][:,:3],0)@lu)/np.maximum(al[t]@lu,.004); md=np.percentile(r,60); k_=r<.30*md
+            if k_.any(): y_,x_=np.where(t); C[y_[k_],x_[k_],:3]=al[y_[k_],x_[k_]]*md*.55
     p['Combined']=C; return p
 def style_propre(st,qui=None):
     """style des seconds rôles (et des prochains persos) : peau_propre, à utiliser avec encrage=dict(scene=…,peau='simple')"""

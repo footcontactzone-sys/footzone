@@ -41,7 +41,7 @@ def d_genou():
 def p_jambes():
     """18,55 à 20,22 s : le petit frère, le ballon sous le bras : « Fallait fermer les jambes, papa. »"""
     V=VO('daron',7,18.55); enseigne(0); fins(''); Q=dict(DEB,yaw=.30,chest=tj((-.02,.02,.02),(.10,.45,(.05,.0,-.05)),(1.05,1.35,(-.03,.0,.03))),head=tj((-.10,.06,.0),(.10,.45,(-.06,.08,-.08)),(1.05,1.35,(-.12,-.06,.04)))); p=P_('petit_frere'); from persos import melange
-    d=V.parle(T_,{} if isinstance(p,Faux) else dict(expr('petit_frere',p,'DEFI')),14); P=parle.pose(Q,d); f=P.pop('face'); met_b('petit_frere',P,f,0.,0.,L=('bas',(.05,.42,_b('paume',h=(.98,-1.30,-1.05))),(1.10,1.45,_b('montre',h=(.60,-2.05,-.75))))); lum(0,0,7); return dict(cam=(.18,-11.8,7.65),to=(.18,0.,7.45),lens=34,trait=.42,petit=.2,bouge=['petit_frere','ballon'])
+    d=V.parle(T_,{} if isinstance(p,Faux) else dict(expr('petit_frere',p,'DEFI')),14); P=parle.pose(Q,d); f=P.pop('face'); met_b('petit_frere',P,f,0.,0.,L=('bas',(.05,.45,_b('paume',h=(1.10,-.86,-.84),e=(.30,.60,-1.),d=(.78,-.22,.55),x=(.22,-1.,.30))),(1.08,1.45,_b('paume',h=(1.16,-.95,-.58),e=(.30,.60,-1.),d=(.70,-.22,.70),x=(.22,-1.,.25))))); lum(0,0,7); return dict(cam=(.18,-11.8,7.65),to=(.18,0.,7.45),lens=34,trait=.42,petit=.2,bouge=['petit_frere','ballon'])
 def d_non():
     """29,60 à 31,07 s : « Non, non, non. L'envoie pas. » : les deux mains disent non"""
     V=VO('daron',9,29.60); enseigne(0); fins(''); w=bat(.05,1.25,2.6); P=dict(yaw=.10,hip=(0,.05,-.08),chest=tj((.0,.0,.0),(.0,.35,(-.07,.0,-.02))),head=tj((.0,.02,.0),(.0,.35,(-.05,.03,-.02)),(.85,1.1,(.02,.0,.0))),**DPI); P['head']=(P['head'][0],P['head'][1],P['head'][2]+.13*w)
