@@ -37,6 +37,7 @@ Règle 8 des « Conseils aux créateurs » (`../references/METHODE-EGO.md`) : **
 | Persos, décors, objets, affiches | fabriqués par nous en 3D (`../3d/`) | rien |
 | Logo FootZone | fichier de Kilyan (`../marque/`), jamais redessiné | rien |
 | Écrans dans le téléphone | vraies captures et vrais enregistrements de l'appli, noms et visages cachés | rien |
+| Fond de carte visible dans les captures de l'appli | Esri (mention déjà affichée dans l'appli) | que la mention « © Esri » reste lisible ou soit citée quand la carte passe dans une vidéo |
 | Mèmes (`../memes/`) | images fournies par Kilyan | **droits inconnus** |
 | Police des titres | Anton, licence libre OFL (`../3d/polices/OFL.txt`) | rien |
 
