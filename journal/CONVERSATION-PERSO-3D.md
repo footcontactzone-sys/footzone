@@ -106,6 +106,7 @@ bash /tmp/monte.sh /tmp/essai_s p_parle VOIX.wav 3 SORTIE.mp4   # ajoute la voix
 - Ne pas dire « validé » tant que Kilyan ne l'a pas dit.
 
 ## 7. Prochaine étape exacte
+0. **Réserve de 7 actions** (`essais/actions/`, 14 images, planches `planche-1.jpg` et `planche-2.jpg`) : envoyée à Kilyan, attend son avis. Scénario de la frappe sur la voiture : accroche sans prix (il a cru que « 340 € » était un vrai coût, 1/01, 22 h 32) : « IL A VISÉ LA VOITURE », pas encore validée.
 1. Kilyan regarde `essais/volee/volee-rapide.mp4` et le texte de `essais/volee/SCENARIO.md`.
 2. À son go : images fixes de chaque plan, dans le **city habituel** (`3d/decors/city.py`, de nuit, plein de persos), pas le décor peint au coucher du soleil.
 3. À son go sur les images : Kling pour le plan d'action seulement (demander le prix avant), le reste en 3D. Dans la consigne Kling : action rapide, 3 s, un seul enchaînement. Accélérer encore au montage si besoin.

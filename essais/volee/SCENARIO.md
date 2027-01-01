@@ -11,3 +11,5 @@ Gros titre de la 1re image : **340 € LA FRAPPE**
 6. (14-18 s) MEHDI : « Et toi, c'est qui dans ton groupe qui vise les voitures ? Tague-le. Footzone point app. »
 
 Kling seulement pour le plan 2 (3 s). Le reste avec nos outils 3D.
+
+**1/01, 22 h 32 : Kilyan a cru que les 340 € étaient un vrai coût. Ne jamais mettre un prix dans une accroche FootZone.** Nouvelle accroche proposée, à valider : gros titre « IL A VISÉ LA VOITURE », MEHDI : « Wesh, ce gars-là, il a fait la plus belle frappe de sa vie. Et la plus grosse bêtise aussi, wallah. Match trouvé sur Footzone, l'appli gratuite. »
