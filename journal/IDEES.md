@@ -34,3 +34,6 @@ On rejoue une situation célèbre du foot pro avec nos persos, sur un vrai city.
 
 ## Série « Le débrief du city » (en attente, sans date)
 Épisode 1 : texte de Kilyan et voix validées (`../voix/debrief1/`, `CALENDRIER.md`). Les essais de gros plan de Yanis et du gardien sont prêts (`../3d/scenes/images/bouche_essai_*.mp4`) : on les garde, on n'ajoute rien. Pas d'autres images avant son « go ».
+
+## Série « Le dernier du classement » (idée de Kilyan, 1/01 à 23 h 12)
+Pilote de 40 s, conversation « Footzone 2 » : texte écrit, **attend son « go »** (`../dernier3d/SCRIPT.md`). Aucune voix ni image avant.

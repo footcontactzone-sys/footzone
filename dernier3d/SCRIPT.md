@@ -1,0 +1,52 @@
+# « Le dernier du classement » (Footzone 2)
+Idée de Kilyan, 1/01/2027, 23 h 12. **Étapes 1 et 2 seulement : texte envoyé, EN ATTENTE de son « go ».** Aucune voix, image ni 3D avant. Un seul épisode pilote, 40 s.
+
+## Règles de la série
+- Chaque joueur a son rang au-dessus de la tête (effet de la vidéo : l'appli ne fait pas ça). Persos et rangs inventés : mention « exemple » visible pendant toute la vidéo.
+- Aucun nom, perso ni scène de Blue Lock ou d'un autre dessin animé.
+- Mehdi en voix off : bouches fermées. Un seul silence de 0,7 s, juste avant le but.
+- Le gérant du snack est dans le fond de chaque épisode, derrière son comptoir, sans rang visible. Personne ne le dit.
+
+## Vrai barème (vérifié dans `index.html`, `BAREME_DEF`, 1/01/2027)
+Match joué 3, rencontre gagnée 3, nul 1, but 2, passe décisive 1, bravo reçu 1, homme du match 3 (3 bravos minimum), organiser un match de 6 joueurs ou plus 2. Deux matchs par jour maximum. Il faut 2 confirmations du score. Un tacle ou un arrêt ne rapporte rien. On monte avec ses points, pas en « prenant la place » de quelqu'un.
+
+## Pilote, 40 s
+Gros titre : DERNIER SUR 412
+
+- MEHDI : Wesh, ce gars-là, sur Footzone, c'est le dernier. Quatre cent douzième sur quatre cent douze, frère.
+- YANIS : Reste sur le banc, Karim, tu chauffes la place. Même le banc, il est devant toi.
+  (Le banc a un rang : 411.)
+- MEHDI : Sauf que trois ans sur un banc, c'est trois ans à regarder tout le monde. Il connaît vos tics mieux que vos daronnes. Yanis, avant de centrer, il lève toujours la tête.
+- MEHDI : Et ce soir, il manque un joueur.
+- KARIM : Le ballon, il va tomber là.
+  (Il court là où il n'y a personne. Yanis lève la tête. Silence. Le ballon arrive. But.)
+- YANIS : T'as eu de la chance.
+- KARIM : Non. T'as levé la tête.
+- MEHDI : Match joué, victoire, but. Huit points. Yanis, avec sa passe, il en a sept, miskine.
+- MEHDI : Trois cent quatre-vingt-dixième. Il en reste trois cent quatre-vingt-neuf. Et le premier, personne l'a jamais vu.
+  (Dans le fond, flou, le gérant du snack essuie son comptoir et éteint sa lumière.)
+- MEHDI : Footzone point app, c'est gratuit.
+
+Calcul : Karim 3 + 3 + 2 = 8. Yanis 3 + 3 + 1 = 7.
+
+## Épisodes suivants (idées)
+| Ép. | Adversaire | Habitude | Comment Karim le bat | Points | Rang |
+|---|---|---|---|---|---|
+| 2 | Nassim, le dribbleur | il remonte sa chaussette juste avant de partir à droite | chaussette remontée, Karim est déjà à droite ; il vole le ballon et fait la passe | 3 + 3 + 1 = 7 (le ballon volé : zéro) | 390 → 241 |
+| 3 | Sofiane, le gardien | il commente tout le match ; quand il se tait, il va sortir | silence dans la cage, Karim lobe, deux fois | 3 + 3 + 2 + 2 = 10 | 241 → 118 |
+| 4 | Moussa, le mur | il s'appuie toujours sur son attaquant | Karim s'enlève, Moussa tombe tout seul | 3 + 3 + 2 + 2 bravos = 10 | 118 → 37 |
+| 5 | Yanis, la revanche | il ne lève plus la tête : il a trouvé le tic de Karim (il regarde où il va courir) | Karim perd le premier match ; au deuxième, il regarde à gauche et part à droite | 3 + 2 = 5, puis 3 + 3 + 2 + 3 bravos + 3 homme du match = 14 | 37 → 2 |
+| 6 | le n° 1 : le gérant du snack | il ne tire jamais, il fait toujours la passe | Karim organise le match, laisse le gérant tout seul et marque celui qui va recevoir | 3 + 3 + 2 + 2 (organisation) = 10 | 2e, et le gérant reste 1er |
+
+Entre deux épisodes, plusieurs matchs ont passé : un seul match ne fait pas monter de 150 places.
+Fin de l'épisode 6 : le gérant a tout vu depuis son comptoir, comme Karim depuis son banc. Un gamin est assis sur le banc, 412 au-dessus de la tête. Karim : « Lève-toi. Il manque un joueur. »
+
+## Pour coller les épisodes (vidéo longue, environ 4 min)
+- La dernière image d'un épisode est la première du suivant : même lieu, même tenue, même lumière.
+- Chaque épisode finit en montrant le prochain rang à battre.
+- « Wesh » du début et « Footzone point app » de la fin restent seuls, entre deux blancs : on les coupe au collage.
+- Action au milieu de l'image, pour pouvoir recadrer en horizontal.
+
+## Recherches
+- Lever la tête avant la passe, vrai geste observé en Premier League : https://www.frontiersin.org/articles/10.3389/fpsyg.2020.553813
+- On soutient celui qui part perdant, et on lui prête plus d'efforts : https://doi.org/10.1177/0146167207307488
