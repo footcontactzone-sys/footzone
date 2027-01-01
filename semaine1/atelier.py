@@ -13,7 +13,7 @@ if MODE_S=='style':
         n=f[:-4]
         if not f.endswith('.pkl') or (ARG_S[2:] and n not in ARG_S[2:]): continue
         if not ARG_S[2:] and os.path.exists(FIC_S(n,'jpg')) and os.path.getmtime(FIC_S(n,'jpg'))>os.path.getmtime(FIC_S(n,'pkl')): continue
-        cc=pickle.load(open(FIC_S(n,'pkl'),'rb')); ids=cc['ids']; fem=tuple(i for c,i in ids.items() if c in FILLES); st=propre(style(LS,HS,seuils={i:encre(c) for c,i in ids.items()},doux=fem)); w=V3.StyleG(st); w=commun5.style_propre(w,[i for c,i in ids.items() if c in encrage.SECONDS])
+        cc=pickle.load(open(FIC_S(n,'pkl'),'rb')); ids=cc['ids']; fem=tuple(i for c,i in ids.items() if c in FILLES); st=propre(style(LS,HS,seuils={i:encre(c) for c,i in ids.items()},doux=fem)); w=V3.StyleG(st); w=commun5.style_propre(w,[i for c,i in ids.items() if c in encrage.SECONDS]+[q['id'] for q in cc.get('persos',()) if q.get('gros_plan')])
         T=FIC_S(n,'exr'); p=w.load(T)
         if cc.get('clarte'):
             R=cc['cam'][:3,:3]; cc.setdefault('lumiere',-.45*R[:,0]+.95*R[:,2]+np.array([0,0,.55])); i=np.round(p['Object Index']); m=((i>=10)&(i<90)&(i%10<=1))[...,None]; c=p['Combined'].copy(); c[...,:3]=np.where(m,c[...,:3]*cc['clarte'],c[...,:3]); p['Combined']=c

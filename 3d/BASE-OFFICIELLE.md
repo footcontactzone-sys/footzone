@@ -307,3 +307,4 @@ Essais : `scenes/images/bouche_essai_attaquant.mp4` (Yanis, réplique 4) et `sce
 - **Retouches du 01/01** (images : `scenes/images/gros_plan_yanis.jpg`, `gros_plan_sofiane.jpg` ; les 2 mp4 datent d'avant) : sourcil levé en courbe douce, mâchoire sans creux sous l'oreille, pli de la joue pleine adouci, cheveux mats pour tous, barbe faite de petits poils avec un bord progressif (rien sur les oreilles ni le cou). Tout est dans `gros_plan.visage`.
 - **Mâcher** : `gros_plan.mache(t, ouverture)` fait gonfler et dégonfler la joue au rythme de la mâchoire.
 - **Le gardien est Sofiane**, confirmé le 01/01.
+- **Encre et points en gros plan** (règle du 01/01, 10 h 18) : sur les joueurs, peau propre, petits points seulement au bord de l'ombre du côté et quelques raies dans l'ombre, jamais sur le nez ni la bouche. C'est réglé tout seul quand `gros_plan.visage` est appelé ; ne pas mettre `scene='jour'` ni `'calme'` sur un joueur. Les seconds rôles gardent la peau simple.

@@ -42,7 +42,7 @@ if MODE_S=='style':
                 if '%d|%s'%(j,k) in z: v=v.copy(); v[y0:y1,x0:x1]=z['%d|%s'%(j,k)].astype(v.dtype)          # la zone qui bouge, remise dans le fond calculé une fois
                 r[k]=_C(v)
             L_.append(_P(r))
-        COUR[0]=_F(L_); w=V3.StyleG(st); w=commun5.style_propre(w,[i for c,i in ids.items() if c in encrage.SECONDS]); T='x'; p=w.load(T)
+        COUR[0]=_F(L_); w=V3.StyleG(st); w=commun5.style_propre(w,[i for c,i in ids.items() if c in encrage.SECONDS]+[q['id'] for q in cc.get('persos',()) if q.get('gros_plan')]); T='x'; p=w.load(T)
         if cc.get('clarte'):
             R=cc['cam'][:3,:3]; cc.setdefault('lumiere',-.45*R[:,0]+.95*R[:,2]+np.array([0,0,.55])); i=np.round(p['Object Index']); m=((i>=10)&(i<90)&(i%10<=1))[...,None]; c=p['Combined'].copy(); c[...,:3]=np.where(m,c[...,:3]*cc['clarte'],c[...,:3]); p['Combined']=c
         if fem: import finition; im=finition.styler(st,T,cc,fem,n=3)

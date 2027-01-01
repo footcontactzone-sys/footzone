@@ -135,7 +135,9 @@ def poser(m,s0,s,p,c,idx,hero,oeil):
                 bas=ss(1.15,.35,np.abs(an_+.80)); cr_=np.exp(-((rr-1.06)/.27)**2)*bas*aj*ft; omb=np.maximum(omb,.46*cr_); rf=np.exp(-(((lX-.66)/.17)**2+((lZ+.47)/.13)**2))*aj*ft; zo=zo*(1+.15*rf[...,None])
                 li=np.exp(-((rr-1.10)/(.050+.020*np.cos(an_+.35)))**2)*ss(.62,.30,np.abs(an_+.35))*aj*ft; zo=zo*(1-li[...,None]*np.float32([.10,.15,.15]))
             out[sy,sx]=zo
+        if q.get('gros_plan') and not simple: co_=cote/.95; g_=np.where(ft,se+(.52-co_)*.34,g_).astype(np.float32); n_=np.where(ft,g_,n_); port=np.where(ft,0,port); forme=np.where(ft,0,forme)          # joueur en gros plan (01/01) : peau propre, les points seulement au bord de l'ombre du côté, quelques raies dans l'ombre
         prof=np.maximum(ss(se-.16,se-.52,g_),port*ss(se+.35,se-.05,g_))*mm
+        if q.get('gros_plan') and not simple: prof=np.where(ft,.50*ss(.80,1.,co_)*ss(.97,.88,carte(np.abs(loc[:,0]),1.)),prof)
         # repère accroché au perso, pixel par pixel (seulement où il y a un motif)
         zone=mm&((prof>.02)|((g_<se+D['bande']+.02)&(g_>se-.05)))&(moy>0)&~ch
         ra,po=np.zeros_like(g_),np.zeros_like(g_)
@@ -149,7 +151,7 @@ def poser(m,s0,s,p,c,idx,hero,oeil):
             pr=pas(11.); n=tour(pr*1.35); ph=U/(2*np.pi)*n+V/pr*.74; tri=np.abs((ph%1)-.5)*2; aa=1.6/(pr*px); ep=.24+.34*prof[zone]; ra[zone]=ss(1-ep-aa,1-ep+aa,tri)*ss(.10,.30,prof[zone])*(np.where(th,1.,ss(.05,.40,sec_-best)) if q.get('plis') else 1.)          # doudoune : les raies s'effacent là où la manche rejoint le buste, pas de coupure nette
             pp=pas(13.*c.get('grain',1.)); n=tour(pp); a_=U/(2*np.pi)*n; b_=V/pp; s3=math.sqrt(3); hx=np.full(len(l),9.)
             for ox,oy in((0,0),(.5,s3/2)): e1=(a_-ox)-np.round(a_-ox); e2=((b_-oy)/s3-np.round((b_-oy)/s3))*s3; hx=np.minimum(hx,np.hypot(e1,e2))
-            t=(g_[zone]-se)/D['bande']; ry=.45*np.clip(1-t,0,1)**.8*(t>-.6)*(1-forme[zone])*ss(D['bande']*2.2,D['bande']*1.5,n_[zone]-se)*np.where(th,ss(-1.02,-.72,l[:,2]),1); a2=.9/(pp*px); po[zone]=ss(ry+a2,ry-a2,hx)*(ry>.06)*(1-port[zone])
+            t=(g_[zone]-se)/D['bande']; ry=.45*np.clip(1-t,0,1)**.8*(t>-.6)*(1-forme[zone])*ss(D['bande']*2.2,D['bande']*1.5,n_[zone]-se)*np.where(th,ss(-1.02,-.72,l[:,2]),1); ry=np.minimum(ry,.30)*ss(-.62,-.25,t) if q.get('gros_plan') and not simple else ry; a2=.9/(pp*px); po[zone]=ss(ry+a2,ry-a2,hx)*(ry>.06)*(1-port[zone])
         tr=np.zeros_like(g_)
         if gros>0:
             lf=[] if q.get('gros_plan') else traits(dict(q['face'],_capuche=q.get('capuche')))          # gros plan : pas de rides en pointillés

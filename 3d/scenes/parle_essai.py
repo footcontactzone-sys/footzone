@@ -20,7 +20,7 @@ def p_parle():
     d=VX.parle(T_,b,14,fort=((.50,1.0,1.30),(1.16,1.64,1.36),(1.84,2.28,1.32)),tient=1)
     H_=tj((.01,-.16,.05),(.34,.66,(-.15,-.14,.02)),(.94,1.12,(-.05,-.15,.03)),(1.10,1.34,(-.12,-.10,.0)),(1.66,2.02,(-.09,-.15,.13)),(2.25,2.7,(-.12,-.13,.11))); C_=tj((.02,0,0),(.34,.66,(-.02,0,0)),(1.06,1.34,(.13,.02,0)),(1.66,2.05,(.03,-.03,.03)))
     P=parle.pose(dict(yaw=.24,chest=C_,head=H_,footl=(-.55,.05,0,0,-.2),footr=(.55,-.1,0,0,.2)),d); f=P.pop('face'); f['gx']+=-.06
-    met3(QUI_,P,f,0.,0.,L=None,R=None,ph=.1); h=9.25*k; lum(0,0,h-1.); return dict(cam=(.25,-15.5,h+.10),to=(.02,0.,h-.14),lens=100,trait=.42,scene='jour',focus=15.5,petit=.4,bouge=[QUI_])
+    met3(QUI_,P,f,0.,0.,L=None,R=None,ph=.1); h=9.25*k; lum(0,0,h-1.); return dict(cam=(.25,-15.5,h+.10),to=(.02,0.,h-.14),lens=100,trait=.42,focus=15.5,petit=.4,bouge=[QUI_])
 GX=(-25.6,62.6); GD=A(.10,-.995,0)          # le gardien, devant la vitrine du snack ; sens de la caméra
 DEV=[]
 def devanture():
@@ -53,4 +53,4 @@ def p_gardien():
     def tient(p,P):
         P['mainr']='tacos'; W=A(*GX,0)+tourne_(y,.80+dx,-2.02+dy,0.)*k+A(0,0,h-1.98+dz+vb); return bras(p,P,'r',W,MP.oriente(tourne_(y,-1.,-.06,-.22),tourne_(y,-.12,1.,.06)),tourne_(y,.75,.25,-.9))
     met2('sofiane',P,f,*GX,prep=lambda p,P:tient(p,P),ph=.4)
-    c=A(*GX,0)+GD*13.+A(0,0,h+.05); lum(GX[0],GX[1],h-1.); return dict(cam=tuple(c),to=(GX[0]+.20,GX[1],h-.46),lens=76,trait=.42,scene='jour',focus=13.,petit=.4,bouge=['sofiane'],halos=[])
+    c=A(*GX,0)+GD*13.+A(0,0,h+.05); lum(GX[0],GX[1],h-1.); return dict(cam=tuple(c),to=(GX[0]+.20,GX[1],h-.46),lens=76,trait=.42,focus=13.,petit=.4,bouge=['sofiane'],halos=[])
