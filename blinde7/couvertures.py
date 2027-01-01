@@ -3,7 +3,7 @@ import sys,os; D,S=sys.argv[1:3]; DEG=sys.argv[3] if len(sys.argv)>3 else '1'; I
 import glace2d as GL, froid2d as FR; from froid2d import *; from moteur import *
 G=[dict(g,z=-.42) for g in pres([('f_karim',-2.64,18.3,.0),('f_hugo',2.92,18.3,.2)])]
 Y=pres([('f_ibrahim',-9.,46.,.5),('f_karim',-5.4,50.,.0),('f_mehdi',-12.5,52.,.2),('f_hugo',6.,48.,.2),('f_jordan',9.6,52.,.0),('f_ravi',-1.8,56.,.4),('f_kevin',2.6,58.,.0)])
-PL=dict(k_gele=(G,dict(sofiane=((.10,-1.25,-.80),2.3,1,1.10)),2.6,.78),k_claquettes=(Y,dict(yanis=((.15,-1.15,-.66),1.7,1,.80)),9.,.66))
+PL=dict(k_gele=(G,dict(sofiane=((.16,-1.34,-.74),1.15,1,1.)),2.6,.78),k_claquettes=(Y,dict(yanis=((.15,-1.15,-.66),1.7,1,.80)),9.,.66))
 def givre(s,f,y0=None):
     """givre sur ce qui regarde vers le haut (capuche, épaules, manches) : des petits cristaux, pas une couche de peinture"""
     P=cv2.GaussianBlur(s.P,(0,0),2.); dx=np.gradient(P,axis=1); dy=np.gradient(P,axis=0); N=np.cross(dy,dx); N/=np.linalg.norm(N,axis=2)[...,None]+1e-6; N*=np.sign((N@np.float32(F.cam_(s.cam,s.to)[1]))*-1)[...,None]; up=ss(.30,.80,N[...,2]); k=s.I%10; tis=((s.I>=10)&(s.I<90)&(k>=4)).astype(np.float32); n=bruit((s.H,s.W),70,3,6); n=(n-n.min())/np.ptp(n); g=np.random.default_rng(2).random((s.H,s.W)).astype(np.float32); g=cv2.GaussianBlur(g,(0,0),1.1); g=(g-g.min())/np.ptp(g); m=up*tis*ss(.40,.62,n)*ss(.40,.62,g)*.72; m=cv2.GaussianBlur(np.float32(m),(0,0),.7)[...,None]; return f*(1-m)+np.float32((255,250,240))*m
@@ -16,7 +16,7 @@ def image(n):
     ld=cv2.GaussianBlur(s.M,(0,0),38)[...,None]*np.float32((90,62,30))*.55; f=givre(s,f); f=f*m+(fond+ld)*(1-m); f=GL.pose(f,s.c,s.cam,s.to,s.lens,s.W,s.H); f=s.buees(f); return np.uint8(cl(f*np.float32((1.02,1.,.985)),0,255))
 def buees(s,f):
     f=f.astype(np.float32)
-    for c,(o,t,sg,de) in s.bouches.items(): HD=s.c['HD'][c]; w=HD@A(*o,1.); x,y,p,e=F.proj(w[:3],s.cam,s.to,s.lens,s.W,s.H); pose_buee(f,x,y,t*e,90+len(c),sg,de,.95)
+    for c,(o,t,sg,de) in s.bouches.items(): HD=s.c['HD'][c]; w=HD@A(*o,1.); x,y,p,e=F.proj(w[:3],s.cam,s.to,s.lens,s.W,s.H); pose_buee(f,x,y,t*e,90+len(c),sg,de,.60)
     return f
 Image_.buees=buees
 MOT={'0':'ZÉRO DEGRÉ,','1':'1 DEGRÉ,'}.get(DEG,DEG+' DEGRÉS,')

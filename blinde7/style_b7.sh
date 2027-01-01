@@ -12,4 +12,4 @@ done
 GARDE=1 python3 anim.py /tmp/b7/st style 2>&1 | grep "STYLE\|Error"; GARDE=1 python3 anim.py /tmp/b7/sb style 2>&1 | grep "STYLE\|Error"
 for q in "$@"; do python3 -c "
 import cv2,numpy as np,sys
-a,b=[cv2.imread('/tmp/b7/%s/%s_000.jpg'%(d,sys.argv[1])).astype(np.float32) for d in('st','sb')]; cv2.imwrite('/tmp/b7/st/%s_000.jpg'%sys.argv[1],np.uint8(np.clip(b*(1-np.clip((b-a).mean(2,keepdims=True)/95.,0,1)*np.float32([.50,.40,.27])),0,255)+.5),[1,97])" $q; done
+a,b=[cv2.imread('/tmp/b7/%s/%s_000.jpg'%(d,sys.argv[1])).astype(np.float32) for d in('st','sb')]; cv2.imwrite('/tmp/b7/st/%s_000.jpg'%sys.argv[1],np.uint8(np.clip(b*(1-np.clip((b-a).mean(2,keepdims=True)/95.,0,1)*np.float32([.24,.18,.12])),0,255)+.5),[1,97])" $q; done

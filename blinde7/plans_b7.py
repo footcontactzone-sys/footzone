@@ -1,5 +1,5 @@
 # « Blindé 7 » : plans 3D (1/01/2027). À charger dans anim.py : {"plus":["…/blinde7/plans_b7.py"]}. Faits : b_debut, b_gardien, b_fin (images à valider). À faire après le « go » de Kilyan : Yanis en claquettes-chaussettes, passes avec un bonnet, tram, téléphone.
-import sys; sys.path.insert(0,ICI_S+'/../3d/persos'); import froid; importlib.reload(froid) if 'FROID_' in globals() else None; FROID_=1
+import sys; sys.path.insert(0,ICI_S+'/../3d/persos'); sys.path.insert(0,ICI_S+'/../blinde7'); import froid_b7 as froid; importlib.reload(froid) if 'FROID_' in globals() else None; FROID_=1
 froid.tenue_froid()
 def menage(c):
     if c not in PP: IDS.pop(c,None); [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name.startswith(c+'_')]; [bpy.data.materials.remove(m) for m in list(bpy.data.materials) if m.name.startswith(c+'_')]
@@ -9,6 +9,14 @@ GIVRE=dict(sofiane=.30)          # poils des sourcils blanchis par le froid
 def soigne(*L,**k):
     """détails validés le 1/01 : sourcils fins à vrais poils, plis du sourire fins et couleur de peau. À appeler juste après met(), pour les persos vus de près"""
     for c in L: sourcils.plis(PP[c]); sourcils.poser(PP[c],B,**dict(dict(givre=GIVRE.get(c,0.)),**k))
+def lumiere_froide(k=.30):
+    """contre-jours bleu nuit, faibles : plus de vert ni de rose sur les persos (Kilyan, 1/01, 12 h 55). À appeler après lum()"""
+    for l,c,e in((s.r1,(.50,.66,1.),4200),(s.r2,(.72,.80,1.),3400)): l.data.color=c; l.data.energy=e*k
+def lisse_flancs(p,n=90):
+    """le maillot sur les côtés du torse : plus de bosse ni de creux sous le bras"""
+    import scipy.sparse as sp; q=next(q for q in p.skinned if q['kind']=='top'); me=q['o'].data; V=np.empty(3*len(q['v']),np.float32); me.vertices.foreach_get('co',V); V=V.reshape(-1,3).astype(float); ix=np.empty(len(me.edges)*2,np.int32); me.edges.foreach_get('vertices',ix); e=ix.reshape(-1,2); e=np.vstack([e,e[:,::-1]]); M=sp.csr_matrix((np.ones(len(e)),(e[:,0],e[:,1])),(len(V),len(V))); M=sp.diags(1/np.maximum(np.asarray(M.sum(1)).ravel(),1))@M; r=q['v']; ss_=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1)); w=(.6*ss_(.55,.80,np.abs(r[:,0]))*ss_(1.45,1.20,np.abs(r[:,0]))*ss_(5.35,5.7,r[:,2])*ss_(7.45,7.05,r[:,2]))[:,None]
+    for _ in range(n): V=V+w*(M@V-V)
+    me.vertices.foreach_set('co',np.float32(V).ravel()); me.update()
 def glace_sofiane(p):
     """une seule petite goutte gelée qui sort d'une narine, trois mini glaçons au bord de la capuche, en haut (peints après le style : glace2d.py)"""
     o=next(o for o in p.face.parts if o.name.split('.')[0].endswith('bordc')); v=np.empty(len(o.data.vertices)*3,np.float32); o.data.vertices.foreach_get('co',v); R=v.reshape(-1,12,3).astype(float); C=R.mean(1); h=C[:,2]>C[:,2].mean(); L=[('sofiane',NARINE,.135,.036,'goutte',.003)]
@@ -56,17 +64,27 @@ def visage(x,y,z,k=1.):
     import mathutils; a=A(x-.8,y-7.5,z+.6); b=A(x,y,z); LVI.location=a; LVI.rotation_euler=mathutils.Vector(b-a).to_track_quat('-Z','Y').to_euler(); LVI.data.energy=900*k
 def b_gardien():
     """gros plan : il se serre dans ses bras, il grelotte : « Je plonge pas, moi. »"""
-    enseigne(0); cage(0); P_('sofiane',**froid.SOFIANE); X0,Y0=.0,49.; P=dict(DEB,yaw=.10,chest=(.14,.0,-.03),head=(.0,.02,.06),epaules=.34,regard=(0,-.02),**SERRE); p=met('sofiane',P,PARLE,X0,Y0); soigne('sofiane'); lum(X0,Y0-1,9,.9); visage(X0,Y0-1.2,9.2,KV_); return dict(cam=(X0+.1,Y0-13.,9.3),to=(X0+.1,Y0,8.75),lens=29,trait=.5,trames=1.,grain=.8,petit=.2,bouge=['sofiane'],lumiere=LUD,glace=glace_sofiane(p))
+    enseigne(0); cage(0); P_('sofiane',**froid.SOFIANE); X0,Y0=.0,49.; P=dict(DEB,yaw=.10,chest=(.14,.0,-.03),head=(.0,.02,.06),epaules=.34,regard=(0,-.02),**SERRE); p=met('sofiane',P,PARLE,X0,Y0); soigne('sofiane'); lum(X0,Y0-1,9,.9); lumiere_froide(); visage(X0,Y0-1.2,9.2,KV_); return dict(cam=(X0+.1,Y0-13.,9.3),to=(X0+.1,Y0,8.75),lens=29,trait=.5,trames=1.,grain=.8,petit=.2,bouge=['sofiane'],lumiere=LUD,glace=glace_sofiane(p))
 SERRE=dict(handr=(-.30,-1.34,-.98),handl=(.42,-1.52,-1.62),elbr=(1,.05,-.65),elbl=(-1,-.30,-.50),handdr=(-.92,-.12,.40),handdl=(.95,-.10,.30),mainl='relax',mainr='relax')          # les deux gants l'un sur l'autre, contre la poitrine
 BOULE=dict(yaw=.14,hip=(0,.55,-4.95),hipr=(.02,0,0),chest=(.78,.0,.0),head=(-.64,.04,.05),epaules=.30,footl=(-.36,-1.40,0,0,-.10),footr=(.38,-1.52,0,0,.12),kneel=(-.12,-.6,1.),kneer=(.12,-.6,1.),handr=(-.25,-2.45,.75),handl=(.55,-1.85,.10),elbr=(1,.1,-.35),elbl=(-1,.1,-.35),handdr=(-1,-.10,.15),handdl=(1,-.10,.15),mainl='relax',mainr='relax')          # ses bras font le tour de ses genoux, les deux gants devant les tibias (rien ne se traverse)
 VB_=[]
 def b_fin():
     """la fin : en boule dans sa cage, panneau FootZone pendu au filet : « Fermez la cage, y'a un courant d'air. »"""
-    enseigne(0); cage(1); X0,Y0=CX_-.1,51.6; p=P_('sofiane',**froid.SOFIANE); met('sofiane',dict(BOULE,**(VB_[int(T_+.5)%len(VB_)] if VB_ else {})),PARLE,X0,Y0); soigne('sofiane'); lum(X0,Y0-4,8,.9); visage(X0,Y0-1.4,4.3,KV_)
+    enseigne(0); cage(1); X0,Y0=CX_-.1,51.6; p=P_('sofiane',**froid.SOFIANE); met('sofiane',dict(BOULE,**(VB_[int(T_+.5)%len(VB_)] if VB_ else {})),PARLE,X0,Y0); soigne('sofiane'); lum(X0,Y0-4,8,.9); lumiere_froide(); visage(X0,Y0-1.4,4.3,KV_)
     OS_=ombres([(X0,Y0+.3,2.7,2.0,0.),(X0,Y0-1.3,1.9,1.3,0.)]+ombres_debout('sofiane',1.45)); return dict(ombres_sol=OS_,cam=(CX_,Y0-26.,9.8),to=(CX_,Y0,6.3),lens=33,trait=.36,trames=.8,bouge=['sofiane'],lumiere=LUD,glace=glace_sofiane(p))
 
 DEBUT_=dict(T0=26.6,n=18,fps=24)
+BRASK_=dict(handl=(-.25,-.5,.4),handr=(.12,-.62,.34));          # ses mains devant lui, pas de trou entre le bras et la veste
+DROIT_=.62; GX_=1.9          # part du torse redressée ; place du gardien au fond
+def pose_droit(c,z,t,cl,ex=None,k=None):
+    """pose_joueur, torse plus droit (Kilyan, 1/01 : « Karim est trop penché »)"""
+    k=DROIT_ if k is None else k; P0=z.P
+    def P(u): q=dict(P0(u)); h,c_,t_=q.get('hipr',(0,0,0)),q.get('chest',(0,0,0)),q.get('head',(0,0,0)); dh,dc=h[0]*k*.75,c_[0]*k; q['hipr']=(h[0]-dh,h[1]*(1-.5*k),h[2]); q['chest']=(c_[0]-dc,c_[1]*(1-.5*k),c_[2]); q['head']=(t_[0]+(dh+dc)*.80,t_[1],t_[2]); [q.__setitem__(a_,tuple(np.array(q[a_],float)+A(*d_))) for a_,d_ in BRASK_.items() if a_ in q and k]; return q
+    print('TORSE',c,{a_:tuple(round(float(v),2) for v in P0(t)[a_]) for a_ in('handl','handr','elbl','elbr') if a_ in P0(t)},[round(float(v),2) for v in(*P0(t).get('hipr',(0,0,0)),*P0(t).get('chest',(0,0,0)),*P0(t).get('head',(0,0,0)))],flush=True) if k else 0
+    z.P=P
+    try: pose_joueur(c,z,t,cl,ex)
+    finally: del z.P
 def b_debut():
     """première image : ça joue vraiment, il fait un degré ; tout au fond, le gardien en doudoune"""
-    [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name.split('.')[0]=='bonnet']; enseigne(0); cage(0); a,b,ba,cl=dribble('karim','nassim',**DEBUT_); t=DEBUT_['T0']+T_*12; pose_joueur('karim',a,t,cl,R1.RI if t>25.5 else None); pose_joueur('nassim',b,t,cl); s.E.ball.matrix_world=ba.mat(float(min(cl,key=lambda v:abs(v-t)))); G['ballon']=VC.boule(np.array(s.E.ball.matrix_world)[:3,3],.64)
-    P_('sofiane',**froid.SOFIANE); met('sofiane',dict(DEB,yaw=.05,chest=(.12,.0,-.03),epaules=.34,**SERRE),GEL,2.6,49.); lum(0,-6,7); visage(0,-900,0,0.); return dict(cam=(1.1,-37.,8.2),to=(1.1,-9.,7.0),lens=30,trait=.36,bouge=['karim','nassim','ballon'],lumiere=LUD)
+    [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name.split('.')[0]=='bonnet']; enseigne(0); cage(0); a,b,ba,cl=dribble('karim','nassim',**DEBUT_); t=DEBUT_['T0']+T_*12; pose_droit('karim',a,t,cl,R1.RI if t>25.5 else None); pose_droit('nassim',b,t,cl,None,0.); s.E.ball.matrix_world=ba.mat(float(min(cl,key=lambda v:abs(v-t)))); G['ballon']=VC.boule(np.array(s.E.ball.matrix_world)[:3,3],.64)
+    P_('sofiane',**froid.SOFIANE); met('sofiane',dict(DEB,yaw=.05,chest=(.12,.0,-.03),epaules=.34,**SERRE),GEL,GX_,39.); lum(0,-6,7); lumiere_froide(); visage(0,-900,0,0.); return dict(cam=(1.70,-41.,8.4),to=(1.70,-9.,7.35),lens=37.5,trait=.36,bouge=['karim','nassim','ballon'],lumiere=LUD)

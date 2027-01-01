@@ -13,7 +13,8 @@ def tel():
 if __name__=='__main__':
     simple('b_debut','1-debut',VN,TITRE)
     simple('b_gardien','2-gardien',voile(250,560,.72),dit('gardien',('JE PLONGE PAS, MOI.',165),y=392))
-    simple('b_yanis','3-yanis',voile(300,640,.72),dit('yanis',("C'EST DES CRAMPONS",140),("D'HIVER.",170),y=372,e=1.12))
+    simple('b_claq','3a-claquettes',voile(300,640,.72),B2(('IL EST VENU EN','',140),('','CLAQUETTES-CHAUSSETTES.',112),y=372))
+    simple('b_yanis','3b-yanis',voile(300,640,.72),dit('yanis',("C'EST DES CRAMPONS",140),("D'HIVER.",170),y=372,e=1.12))
     simple('b_bonnet','4-bonnet',voile(300,640,.70),B2(('ILS FONT DES PASSES','',132),('','AVEC UN BONNET.',158),y=372))
     simple('b_tram','5-tram',voile(300,640,.72),B2(("TOI, T'AS FAIT",'',132),('','TRENTE MINUTES DE TRAM',118),y=372))
     if fait('tel'): w('6-appli',finit(pv(tel(),voile(260,400,.60)),0.,[(0.,9.,B2(('TU VOIS LES ','CITY AUTOUR DE TOI.',112),y=338))]))
