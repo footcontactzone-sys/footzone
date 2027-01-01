@@ -29,6 +29,7 @@ def poses():
         sachet=dict(d=[plie(0,(.128,-.225,-.800))[0],plie(1,(.038,-.225,-.850))[0],plie(2,(-.052,-.225,-.825))[0],plie(3,(-.140,-.205,-.745))[0]],p=(A(.120,-.040,-.150),A(.262,-.150,-.330),A(.255,-.285,-.545),A(.120,-.352,-.755))),          # pince le haut d'un sachet : quatre doigts devant, pouce derrière (le bord du sachet passe en y = -.29)
         tendue=dict(d=[(.030,rad(4,10,14)),(.0,rad(3,10,14)),(-.030,rad(4,11,16)),(-.075,rad(6,13,18))],p=(A(.120,-.040,-.150),A(.285,-.050,-.290),A(.385,-.055,-.420),A(.440,-.062,-.548))),          # main tendue pour serrer la main : doigts joints, pouce ouvert
         index=dict(d=[(.02,rad(4,9,13)),(.0,rad(76,158,205)),(-.03,rad(78,160,207)),(-.06,rad(80,160,205))],p=(A(.120,-.040,-.150),A(.262,-.150,-.300),A(.225,-.275,-.430),A(.085,-.318,-.500))),          # il montre du doigt : index tendu, les autres repliés, pouce posé dessus (31/12)
+        tacos=dict(d=[(.050,rad(3,24,62)),(.010,rad(2,24,64)),(-.035,rad(3,25,64)),(-.090,rad(5,26,60))],p=(A(.120,-.040,-.140),A(.262,-.150,-.115),A(.335,-.310,-.085),A(.350,-.465,-.110))),          # tient un tacos (3d/objets/tacos.py) : les doigts passent devant, le pouce derrière (01/01)
         porte=dict(d=[(.10,rad(5,9,13)),(.02,rad(4,9,13)),(-.06,rad(5,10,14)),(-.16,rad(7,12,16))],p=(A(.120,-.040,-.150),A(.312,-.110,-.310),A(.285,-.228,-.460),A(.165,-.243,-.590))),          # carnet ouvert posé sur la paume, pouce sur la page
         tel=dict(d=[(.055,rad(0,22,50)),(.010,rad(2,26,56)),(-.035,rad(3,27,58)),(-.085,rad(4,26,54))],p=(A(.120,-.040,-.150),A(.275,-.075,-.285),A(.360,-.130,-.420),A(.395,-.175,-.545))))
 def oriente(doigts,paume):
@@ -40,6 +41,7 @@ def aligne(v,vm,w,wm):
 CACHE={}
 def main(nom,sd,peau,h=.009,moins=None):
     """moins : fonction p -> distance d'un objet tenu ; la peau épouse l'objet sans le traverser"""
+    if nom=='tacos' and moins is None: import tacos; moins=tacos.dist
     if (nom,h) not in CACHE: CACHE[nom,h]=gauche(poses()[nom],h,moins)
     v,f,k,a=CACHE[nom,h]; v=v.copy(); v[:,0]*=sd; return v,([q[::-1] for q in f] if sd<0 else f),np.c_[np.asarray(peau,float)[:3]*k[0]+k[1],a]
 def gauche(G,h,moins=None,fin=1.):

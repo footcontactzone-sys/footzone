@@ -135,11 +135,13 @@ class Voix:
         R=np.array([FORMES['repos'][c] for c in CLES]); g=(W+.05*R)/(w+.05)
         for q,h,n in sorted(D,key=lambda z:z[0]): g=g*(1-q)+np.array([h[c] for c in CLES])*q
         g=dict(zip(CLES,map(float,g))); g['mo']=max(0.,g['mo']); return g
-    def parle(s,t,base=None,graine=1,tete=1.):
-        """t : seconde de la VIDÉO"""
-        u=t-s.debut; g=s.bouche(u) if -.4<u<s.duree+.4 else dict(FORMES['repos']); f=dict(base or {}); m0=f.get('mw',.19); b0={k:f.get(k,0.) for k in('cl','cr','grin','jaw')}
-        o=float(ss(.0,.07,g['mo'])); f.update(g); f['mw']=g['mw']+.35*(m0-.19); f['cl'],f['cr']=b0['cl']*(1-.45*o),b0['cr']*(1-.45*o); f['grin']=b0['grin']*.8
-        L_=[q for q in s.cles_ if q[4]!='repos'] or [[0,0]]; f['lie']=.7+.3*float(ss(L_[0][0]-.34,L_[0][0]-.10,u)*(1-ss(L_[-1][1]+.05,L_[-1][1]+.40,u))); f['mo']=0. if f['mo']<.0125 else f['mo']
+    def parle(s,t,base=None,graine=1,tete=1.,fort=(),tient=0.,plein=0.):
+        """t : seconde de la VIDÉO. fort=((t0,t1,1.3),…) : mots forts, bouche plus ouverte (secondes de la vidéo ; les fermetures M, B, P, F, V ne changent pas). tient=1 : une fois la phrase finie, il garde le sourire de « base » au lieu de redevenir neutre. plein : la bouche pleine (0 à 1), il articule moins et mâche dans les silences"""
+        u=t-s.debut; g=s.bouche(u) if -.4<u<s.duree+.4 else dict(FORMES['repos']); am=1+sum((k-1)*float(ss(a-.10,a+.04,t)*(1-ss(b-.04,b+.12,t))) for a,b,k in fort); g['mo']*=1+(am-1)*(1-g['fv']); g['jaw']*=am
+        if plein: g['mo']*=1-.22*plein*(1-g['fv']); g['jaw']+=.10*plein
+        f=dict(base or {}); m0=f.get('mw',.19); b0={k:f.get(k,0.) for k in('cl','cr','grin','jaw')}
+        o=float(ss(.0,.07,g['mo'])); f.update(g); L_=[q for q in s.cles_ if q[4]!='repos'] or [[0,0]]; fi=tient*float(ss(L_[-1][1]-.06,L_[-1][1]+.22,u)); f['mw']=g['mw']+(.35+.65*fi)*(m0-.19); f['lie_']=fi; f['cl'],f['cr']=b0['cl']*(1-.45*o),b0['cr']*(1-.45*o); f['grin']=b0['grin']*.8; f.pop('lie_')
+        f['lie']=.7+.3*float(ss(L_[0][0]-.34,L_[0][0]-.10,u)*(1-ss(L_[-1][1]+.05,L_[-1][1]+.40,u))); f['mo']=0. if f['mo']<.0125 else f['mo']
         ac=sum(a*math.exp(-((u-c+.05)/(.11 if u<c else .20))**2) for c,a in s.accents); ac=min(1.2,ac); v=vie(t,graine,[z for z in s.pauses()]); f['bl']=f.get('bl',0.)+.050*ac; f['br']=f.get('br',0.)+.062*ac; f['clin']=max(f.get('clin',0.),v['clin']); f['gx']=f.get('gx',0.)+v['gx']; f['gz']=f.get('gz',0.)+v['gz']
         return dict(face=f,head=tuple(tete*q for q in(.030*ac+v['h'][0],v['h'][1],v['h'][2])),chest=tuple(tete*q for q in(.010*ac,v['h'][1]*.25,v['h'][2]*.3)))
     def pauses(s): return [(q[0]+q[1])/2+s.debut for q in s.cles_ if q[4]=='repos']

@@ -288,10 +288,19 @@ Rien à changer dans les plans ni les montages : **il suffit de relancer le prog
 - **Pointes noires** (`trait.py`) : chaque perso a son propre contour, plus de pointes là où deux persos se touchent.
 - **Ombres des vestes et sweats** (`encrage.py`, `souple`) : ombre fondue sous le bras, plus de bloc foncé. Les maillots ne changent pas.
 
-## 30/12 : la bouche qui parle, commune à tous les persos (ESSAI, EN ATTENTE DU « GO » DE KILYAN : ne pas l'utiliser dans une vidéo avant)
+## 30/12 : la bouche qui parle, commune à tous les persos (TECHNIQUE VALIDÉE le 31/12 : on garde les 9 formes et le calage)
+L'attaquant est Yanis, confirmé le 31/12. Son nouveau visage de gros plan attend le « go » de Kilyan : ne pas l'utiliser dans une vidéo avant.
 Essai : `scenes/images/bouche_essai_attaquant.mp4` (Yanis le Solo, voix de Zak, réplique 4 du débrief). Plan : `scenes/parle_essai.py`.
 - **Outil** : `parle.py`, mode d'emploi en haut du fichier. `Voix(son, mots=…)` lit le fichier son et le temps des mots, `parle(t)` donne le visage de celui qui parle, `ecoute(t)` celui qui écoute, bouche fermée.
 - **9 formes** : repos, M/B/P (lèvres fermées), F/V (dents sur la lèvre), S, I, È, A, O, OU. Réglages existants, plus `fv` (dents posées sur la lèvre) et `lie` (lèvres qui s'ouvrent sans saut) dans `persos.py`. Sans `lie`, rien ne change pour les autres scènes.
 - **Calage** : phonèmes du texte recalés sur la vraie voix (espeakng-loader et librosa, à installer avec pip) ; Rhubarb en mode phonetic sert de secours sans texte (chemin dans `RHUBARB`). `controle()` vérifie les fermetures et l'avance des lèvres sur le son.
 - **Calcul** : dans `semaine1/anim.py`, mettre `"tout24":1` (24 dessins par seconde, obligatoire quand un perso parle). Environ 45 s par dessin en gros plan 1080 px.
 - **Montage** : poser le son à `Voix.debut` et ne le décaler qu'une fois.
+
+## 01/01 : gros plan et jeu d'acteur (2 ESSAIS, EN ATTENTE DU « GO » DE KILYAN : ne pas les utiliser dans une vidéo avant)
+Essais : `scenes/images/bouche_essai_attaquant.mp4` (Yanis, réplique 4) et `scenes/images/bouche_essai_gardien.mp4` (Sofiane, réplique 2). Plans `p_parle` et `p_gardien` dans `scenes/parle_essai.py`.
+- **`gros_plan.py`** : `p=P_(c,**gros_plan.reglages(c)); p.gros_plan=1; gros_plan.mat_(p)`. Nez dessiné, intérieur des oreilles, cheveux mats à mèches fines (Yanis : `espagnol_fin`, frange courte, sourcils toujours visibles). Une seule ombre douce sur le côté du visage, jamais sur le nez ni la bouche (`encrage.py`). Sans ces réglages, rien ne change pour les autres scènes.
+- **`parle(…)`** : `fort=((t0,t1,1.3),…)` ouvre plus la bouche sur les mots forts ; `tient=1` garde le sourire à la fin ; `plein=1` articule la bouche pleine.
+- **Visage** : réglage `joue` (de -1 à 1), une joue gonflée.
+- **Tacos** : `objets/tacos.py`, main `tacos` dans `mains_poses.py`. `tacos.dans_la_main(p,1)`, puis `mainr='tacos'`. Aucune marque.
+- **Mémoire** : activer 8 Go de swap avant un calcul long, sinon l'atelier est coupé ; `"suite":1` reprend où il s'est arrêté.

@@ -101,7 +101,7 @@ def cou_sdf(q,rc,prof):
     return np.maximum(np.maximum(d,7.95-z),z-9.35)
 class Face:
     """tout ce qui bouge sur le visage ; reçoit un dict d'expression"""
-    ZERO=dict(bi=0,bo=0,ba=0,bl=0,br=0,lu=.10,ls=0,ll=.02,es=1,gx=0,gz=0,mw=.19,mo=0,ol=1,cl=0,cr=0,mx=0,teeth=0,jaw=0,grin=0,fur=0,nas=0,fro=0,moue=0,clin=0,clinl=0,clinr=0,plisse=0,ovale=0,fv=0,lie=0)
+    ZERO=dict(bi=0,bo=0,ba=0,bl=0,br=0,lu=.10,ls=0,ll=.02,es=1,gx=0,gz=0,mw=.19,mo=0,ol=1,cl=0,cr=0,mx=0,teeth=0,jaw=0,grin=0,fur=0,nas=0,fro=0,moue=0,clin=0,clinl=0,clinr=0,plisse=0,ovale=0,fv=0,lie=0,joue=0)
     def __init__(s,ch,n,I,sk,hc,rng):
         s.ch=ch; c=ch.c; s.sk=sk; HM=dict(MACH,**c.get('machoire',{})); hs=lambda p:head_sdf(p,HM)
         gx=np.arange(-1,1.0001,.02); gz=np.arange(-1.4,1.0001,.02); y=np.linspace(-1.6,.2,260,dtype=np.float32); G=np.stack(np.meshgrid(gx,y,gz,indexing='ij'),-1).astype(np.float32); d=hs(G); i=np.argmax(d<0,1); s.Y=y[i]; s.Y[~(d<0).any(1)]=0
@@ -196,6 +196,8 @@ class Face:
         for sd,cc in((-1,e['cl']),(1,e['cr'])):
             g=np.exp(-(((X-sd*.45)/.17)**2+((Z+.40)/.15)**2))*front*(e['grin']+max(0,cc)*1.6); Y2=Y2-.075*g; Z2=Z2+.055*g; X2=X2+sd*.025*g
         a=np.exp(-((X/.16)**2+((Z-.24)/.12)**2))*front*e['fur']; Y2=Y2-.03*a
+        if e['joue']:          # la bouche pleine : une joue gonflée (de -1 à 1, le signe donne le côté) (31/12)
+            q_=math.copysign(1.,e['joue']); g=np.exp(-(((X-q_*.62)/.30)**2+((Z+.58)/.27)**2)**1.3)*ss1(.40,-.05,Yv)*abs(e['joue']); X2=X2+q_*.250*g; Y2=Y2-.200*g; Z2=Z2-.03*g
         if op: zu_,zl_=cur(X2); ins=ss1(.035,-.02,np.maximum(np.abs(X2-e['mx'])-w*.97,np.maximum(Z2-zu_,zl_-Z2)))*(Yv<-.45); Y2=Y2+.24*ins
         pf=e['moue']; g=np.exp(-((X/.2)**2+((Z+.75)/.12)**2))*(Yv<-.4)*pf; Y2=Y2-.05*g; s.local=s.local0=np.c_[X2,Y2,Z2]; s.E=E
         if hasattr(s,'paup'): s.local=s.local0+s.paup.deplace(E)
