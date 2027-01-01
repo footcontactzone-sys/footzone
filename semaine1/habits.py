@@ -5,9 +5,14 @@ import numpy as np, bpy, bmesh
 import bras, commun
 import persos as B
 from scipy.spatial import cKDTree
+SOURCILS=dict(moussa=dict(larg=.044),karim=dict(larg=.040),enzo=dict(larg=.034))
 def propre(s):
     if getattr(s,'habit_propre',0): return
     s.habit_propre=1
+    if s.c.get('cle') in SOURCILS:          # sourcils fins, à vrais poils, bout arrondi ; levés, ils font un seul arc (demandé le 1/01 à 10 h 37, validé sur Yanis à 17 h 48)
+        import sourcils; s.face.sourcil_doux=1; b0=s.pose
+        def poils(P_,peau=True): b0(P_,peau); sourcils.poser(s,B,**SOURCILS[s.c['cle']])
+        s.pose=poils
     try: q=commun.objet(s,'top')
     except StopIteration: return
     if s.c.get('type')!='maillot': return
