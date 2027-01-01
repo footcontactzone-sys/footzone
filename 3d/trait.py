@@ -69,6 +69,7 @@ def ombres_sol(s,p,c,idx,W,H):
     C=c['cam']; R=C[:3,:3]; fo=c['lens']/24*H; cu,cv_=c.get('centre',(.5,.5)); y,x=np.mgrid[0:H,0:W].astype(np.float32); d=np.stack([(x-W*cu)/fo,-(y-H*cv_)/fo,-np.ones_like(x)],-1)@R.T.astype(np.float32); k=np.where(d[...,2]<-1e-4,-C[2,3]/np.minimum(d[...,2],-1e-4),1e6); X,Y=C[0,3]+d[...,0]*k,C[1,3]+d[...,1]*k; o=np.ones((H,W),np.float32)
     for X0,Y0,a,b,t in L: u,v=(X-X0)*np.cos(t)+(Y-Y0)*np.sin(t),(Y-Y0)*np.cos(t)-(X-X0)*np.sin(t); q=ss(0,1,cl(1.5*(1-np.hypot(u/a,v/b)))); o*=1-.58*q
     z=p.get('Z',p.get('Depth.Z',p.get('Depth'))); sol=(idx>=90)&(idx!=98)
+    if z is not None and z.shape!=(H,W): z=cv2.resize(np.float32(z),(W,H),interpolation=cv2.INTER_NEAREST)          # calcul en 810, style en 1080
     if z is not None: sol&=np.abs(z-k)<.03*k+.3          # seulement la pelouse, pas ce qui est devant
     o=(1-(1-o)*cv2.GaussianBlur(sol.astype(np.float32),(0,0),.7))[...,None]; return s*(o+(1-o)*m_ombre)
 m_ombre=np.float32([.05,.13,.22])          # l'ombre tire vers le bleu nuit

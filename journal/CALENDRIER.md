@@ -92,3 +92,7 @@ X :
 - Le daron, version où ils parlent (35 s) : `semaine1/v_daron2.py`, envoyée à Kilyan le 31/12 au soir. Attend son « go ». L'ancienne version (Mehdi seul, 28 s) reste en secours.
 - Le tribunal, version où ils parlent (33 s) : `semaine1/v_tribunal2.py`, envoyée à Kilyan dans la nuit du 31/12. Attend son « go ». Dans cette version, les plans où Mehdi raconte ont été refaits bouches fermées (`u_card`, `u_dispute`, `u_enzo`, `u_fin`).
 - Voix d'Enzo, Karim et Moussa : choisies par Claude, à valider par Kilyan.
+
+### 1/01 : le daron en encre et points
+- Version finale envoyée à Kilyan le 1/01 à 15 h 40 (`4-vendredi-daron-encre-et-points.mp4`, 35 s). La version du 31/12 reste en secours. Publication à 18 h sur Instagram et Facebook **seulement avec son « go »** ; il poste lui-même sur TikTok.
+- Le tribunal (samedi 2/01, 13 h) est encore dans l'ancien style : à voir avec lui.

@@ -40,3 +40,12 @@ TEMPS={'b_bus':lambda t:.42+t*.65 if t<1.2 else t}
 PLACES.update(d_vante=vue(.40,-10.6,R1_),d_98=vue(.3,-10.2,R1_),d_genou=vue(.45,-11.2,R1_),p_jambes=vue(.18,-11.8,R1_),d_non=vue(.0,-12.2,R1_))
 PLACES.update(a_vu=tour(R1_,12.6),k_score=tour(R1_,11.),m_score=tour(R1_,11.8),z_enzo=tour(R1_,11.6),f_faute=tour(R1_,11.6),a_leve=tour(R1_,12.4),f_pen=tour(R1_,11.6))
 PLACES.update({'u_'+q:PLACES['t_'+q] for q in('card','dispute','enzo','fin')})          # mêmes plans, bouches fermées
+
+# --- 1/01 : le public réagit au petit pont (demande de Kilyan, 15 h 18). Le ballon passe entre les jambes à 1,14 s du plan e_pont : chacun part au bon moment (mains sur la tête, bras levés, poing, il montre du doigt, il crie)
+PONT=dict(f_theo=.72,f_yanis=.86,f_hugo=.58,f_ravi=-.45,f_jordan=.55,f_ibrahim=.45,f_mathis=-.72,f_wei=.18,f_sofiane=-.45,f_nassim=.72,f_ancien=.62,f_ines=.50,f_aminata=.74,f_mehdi=.78,f_kevin=.60,f_moussa=.62,f_karim=.84)
+def reagit(L,avance=0.): return [dict({k:v for k,v in g.items() if k!='t'},des=PONT[g['c']]-avance) for g in L]
+RP_=R1_+[('f_theo',2.3,25.,.0),('f_moussa',-2.2,27.5,.0)]          # deux de plus, pour remplir le milieu
+PLACES['e_pont']=reagit(vue(1.2,-25.,RP_)); PJ_=dict(f_theo=-1.0,f_yanis=-.80,f_hugo=-1.05,f_ibrahim=-.80,f_moussa=-.75,f_nassim=-.85,f_mehdi=-.75,f_aminata=-.70); PLACES['p_jambes']=[dict(g,des=PJ_.get(g['c'],-1.0)) for g in reagit(vue(.18,-11.8,RP_))]; PLACES['e_respect']=reagit(vue(-.2,-22.5,RP_),-.04)          # juste après, ils en rigolent encore ; puis ils réagissent au check du poing
+# --- le banc, gros plan : des joueurs arrêtés derrière le grillage (entre le grillage et le mur) regardent le daron. Jamais Karim ni le petit frère, déjà dans la scène. Le plan large du banc (e_banc) reste sans public : la bâche FootZone cacherait leurs têtes
+PLACES['d_banc']=vue(16.6,39.6,[('f_jordan',12.75,62.1,.2),('f_ancien',15.75,62.3,.3),('f_ibrahim',18.05,62.1,.6),('f_mathis',21.2,62.4,2.6),('f_theo',9.9,62.3,.0)])
+[g.update(z=-1.55) for g in PLACES['d_banc']]          # le trottoir est plus bas : leurs visages restent sous le titre

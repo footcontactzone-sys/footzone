@@ -40,3 +40,11 @@
 - `"vide":1` : toujours dans un atelier tout neuf. Sinon le dernier perso affiché reste dans le décor et coupe les gens derrière.
 - Mémoire : pas plus de 3 ou 4 persos chargés à la fois (`"oublie":["moussa","arbitre"]` en tête de travail), et pas de montage complet pendant un calcul.
 - `_ferme(plan)` (`gestes_parle.py`) : le même plan, bouches fermées, pour les moments où Mehdi raconte.
+
+## Le daron en encre et points (1/01, demande de Kilyan à 10 h 55)
+- Vidéo finale : `4-vendredi-daron-encre-et-points.mp4`. Mêmes voix, textes, montage et sons que `v_daron2.py`. Les plans sont dans `encre/anim_f/` : pour la remonter, `cp encre/anim_f/* anim_f/` puis `python3 v_daron2.py SORTIE.mp4` (ensuite `git checkout anim_f` pour revenir aux anciens plans).
+- `encre/file.py` écrit le travail (seulement les dessins utiles au montage : 592), `encre/veille.sh` calcule et relance tout seul si un programme tombe, `encre/apres.py` range, `encre/scint.py PLAN PERSO` vérifie que les points ne clignotent pas, `encre/comp.py` fait les avant/après. Calcul en 810 et 3 passes, style en 1080 : environ 20 s par dessin.
+- Options du travail : `"lumiere":[-.85,.60,.40]` (ombre nette d'un côté), `"gros":1` (points visibles dès un plan moyen), `"grain":.85`.
+- Ne jamais mettre `e_banc` ou `d_banc` avant un plan large dans le même travail : le banc reste visible au fond (corrigé par `encre/banc.py`).
+- Les .npz sont effacés après le style : pour changer de style plus tard, il faut recalculer. Avec `GARDE=1`, ils restent (25 Mo par dessin).
+- Public : `placement.py`, `PONT` et `reagit` : chaque spectateur attend, puis son geste part au moment du petit pont (`des` : seconde du plan). À réutiliser pour tout but, tacle ou chute.

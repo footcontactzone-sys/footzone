@@ -78,7 +78,8 @@ class Plan:
             if x1-x0<4 or y1-y0<4: continue
             X,Y=np.meshgrid(np.arange(x0,x1),np.arange(y0,y1)); o=np.exp(-(((X-x)/a)**2+((Y-y)/b)**2)*1.3)*.62*(s.Z[y0:y1,x0:x1]>p-2.5); B[y0:y1,x0:x1]*=(1-o)[...,None]
         for p,x,y,e,g in sorted(P,key=lambda v:-v[0]):
-            G_=gens(g['c']); im=G_(t+g.get('t',0.)); k=e/G_.o[3]; X0=x+(G_.b[2]-G_.o[0])*k; Y0=y+(G_.b[0]-G_.o[1])*k; w,h=im.shape[1]*k,im.shape[0]*k; x0,y0,x1,y1=int(math.floor(X0)),int(math.floor(Y0)),int(math.ceil(X0+w)),int(math.ceil(Y0+h))
+            G_=gens(g['c']); im=G_(max(0.,t-g['des']) if 'des' in g else t+g.get('t',0.));          # « des » : il attend sans bouger, puis son geste part à cette seconde du plan (réaction au petit pont)
+            k=e/G_.o[3]; X0=x+(G_.b[2]-G_.o[0])*k; Y0=y+(G_.b[0]-G_.o[1])*k; w,h=im.shape[1]*k,im.shape[0]*k; x0,y0,x1,y1=int(math.floor(X0)),int(math.floor(Y0)),int(math.ceil(X0+w)),int(math.ceil(Y0+h))
             if x1<=0 or x0>=W or y1<=0 or y0>=H: continue
             pm=np.dstack([im[...,:3].astype(np.float32)*(im[...,3:]/255.),im[...,3]/255.]); 
             if k<.75: pm=cv2.GaussianBlur(pm,(0,0),.42/k)
