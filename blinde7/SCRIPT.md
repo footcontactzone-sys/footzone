@@ -19,6 +19,7 @@ Titre dès la 1re image : « 1 DEGRÉ, CITY BLINDÉ »
 - **Le matin même, vérifier la météo de Lyon : la température dite et affichée doit être vraie.** Première phrase prête pour 0, 1, 2, 3, 4 et 5 degrés. S'il fait plus doux, on décale. Rien n'est enregistré pour moins de 0.
 
 ## Où on en est
+- **Ordre de travail (1/01) : les 6 étapes de `../references/METHODE-EGO.md`.** Texte : donné par Kilyan. **Étape 3 en cours** : titre et 2 couvertures. Aucune 3D animée avant une image fixe de chaque plan validée. « 1 degré » passe après le daron, le tribunal et le concours.
 - Voix : faites et reçues (`voix/blinde-7-toutes.mp3`, temps des mots dans `voix/mots.json`). Dialogue de 0 à 29,3 s, puis les débuts 0°, 2°, 3°, 4°, 5° à partir de 30,8 ; 36,9 ; 42,9 ; 48,8 ; 55,0 s. Silence mesuré : 0,69 s.
 - Trois images montrées (`images/`) : le début, le gardien, la fin. **Rien d'autre avant le « go » de Kilyan.**
 - Après le « go » : animer ces trois plans, puis Yanis en claquettes-chaussettes (`tenues5.claquettes`), les passes avec un bonnet (objet à créer), le tram, le téléphone.

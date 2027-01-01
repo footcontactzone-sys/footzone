@@ -8,6 +8,7 @@ Ce dossier sert à reprendre le projet dans n'importe quelle nouvelle conversati
 | `APPLI.md` | ce que fait l'appli, son histoire (PR 1 à 65), les SQL, ce qui reste |
 | `VIDEOS.md` | toutes les vidéos, publiées ou prévues, avec leurs fichiers |
 | `CALENDRIER.md` | ce qui sort et quand, avec les textes prêts à copier |
+| `IDEES.md` | projets en attente et leur ordre de passage (musique épique, « Les légendes du city », format long) |
 | `3D.md` | persos, décors, objets, outils 3D et temps de calcul |
 | `TACHES-PROGRAMMEES.md` | ce qui tourne tout seul |
 | `CONVERSATION-AVIS-3D.md` | résumé de la conversation d'avis et de prompts 3D : décisions, leçons, prompts prêts |

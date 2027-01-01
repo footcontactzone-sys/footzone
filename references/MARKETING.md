@@ -65,6 +65,12 @@
 - Tester 2 accroches sur le même sujet quand c'est possible (la méthode « 3-3-3 »).
 - Pendant les vacances, tester 3 créneaux : 13 h, 18 h et 22 h.
 
+## 8. Première image et titres : pistes à tester (Kilyan, 1/01/2027)
+Ce sont des pistes, pas des preuves : on compare les chiffres avant d'en faire des règles.
+- **Première image** : un seul sujet en gros, une émotion forte, un fond simple, un fort contraste, 5 mots maximum.
+- **Titre YouTube** : environ 40 caractères, les mots forts au début.
+- **Proposer à Kilyan 2 premières images par vidéo.** Pour que le test dise quelque chose : même titre sur les deux, seule l'image change.
+
 ## Checklist avant export
 - [ ] L'accroche passe les 5 questions de `ACCROCHES.md` (compréhensible par quelqu'un qui ne connaît pas FootZone).
 - [ ] La phrase d'accroche en « tu » parle de l'intérêt du joueur.

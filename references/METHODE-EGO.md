@@ -9,6 +9,24 @@ Version à jour et modifiable : https://claude.ai/artifact/GhR1daANziaJnxmKymGUi
 - Un ou deux effets par vidéo, et pas les mêmes à chaque fois.
 - Le script « Qui a tué ton ballon ? » est une proposition : **pas encore validé par Kilyan**.
 
+## Notre façon de travailler (règle de Kilyan, 1/01/2027, à partir de « 1 degré »)
+EGO suit toujours le même ordre (vidéo « Enquête sur la face cachée d'EGO. », 14:48 à 15:25) : idée, recherches, écriture, titre et miniature, images et musiques, 3D, 2D, montage, avec ses retours à chaque étape. Nous, on fait :
+
+| Étape | Ce qu'on fait | Avant de passer à la suite |
+| --- | --- | --- |
+| 1 | Idée et recherches | |
+| 2 | Texte | **« go » de Kilyan** |
+| 3 | Titre, couverture et image de fin | **« go » de Kilyan** |
+| 4 | Voix, musique et sons | **« go » de Kilyan** |
+| 5 | Une image fixe de chaque plan | **« go » de Kilyan** |
+| 6 | 3D, puis montage | |
+
+- **Aucune 3D animée avant que l'étape 5 soit validée.**
+- Un seul message court par étape.
+- Si le titre et la couverture ne donnent pas envie de cliquer, **on change l'idée, pas la 3D**.
+- Même ordre pour un format long (voir `../journal/IDEES.md`).
+- Rien n'est publié sans son « go », vidéo par vidéo. Les vidéos déjà prêtes ne changent pas.
+
 EGO accroche parce qu’il part d’un objet ridicule, promet un truc énorme, puis fait chercher la réponse au spectateur. Tout le reste (voix, zooms, écrans noirs) sert à protéger cette question.
 
 ## Pourquoi ça marche
