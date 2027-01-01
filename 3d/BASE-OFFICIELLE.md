@@ -289,7 +289,7 @@ Rien à changer dans les plans ni les montages : **il suffit de relancer le prog
 - **Ombres des vestes et sweats** (`encrage.py`, `souple`) : ombre fondue sous le bras, plus de bloc foncé. Les maillots ne changent pas.
 
 ## 30/12 : la bouche qui parle, commune à tous les persos (TECHNIQUE VALIDÉE le 31/12 : on garde les 9 formes et le calage)
-L'attaquant est Yanis, confirmé le 31/12. Son nouveau visage de gros plan attend le « go » de Kilyan : ne pas l'utiliser dans une vidéo avant.
+L'attaquant est Yanis, confirmé le 31/12. Son visage de gros plan est validé (01/01, 17 h 48).
 Essai : `scenes/images/bouche_essai_attaquant.mp4` (Yanis le Solo, voix de Zak, réplique 4 du débrief). Plan : `scenes/parle_essai.py`.
 - **Outil** : `parle.py`, mode d'emploi en haut du fichier. `Voix(son, mots=…)` lit le fichier son et le temps des mots, `parle(t)` donne le visage de celui qui parle, `ecoute(t)` celui qui écoute, bouche fermée.
 - **9 formes** : repos, M/B/P (lèvres fermées), F/V (dents sur la lèvre), S, I, È, A, O, OU. Réglages existants, plus `fv` (dents posées sur la lèvre) et `lie` (lèvres qui s'ouvrent sans saut) dans `persos.py`. Sans `lie`, rien ne change pour les autres scènes.
@@ -297,7 +297,7 @@ Essai : `scenes/images/bouche_essai_attaquant.mp4` (Yanis le Solo, voix de Zak, 
 - **Calcul** : dans `semaine1/anim.py`, mettre `"tout24":1` (24 dessins par seconde, obligatoire quand un perso parle). Environ 45 s par dessin en gros plan 1080 px.
 - **Montage** : poser le son à `Voix.debut` et ne le décaler qu'une fois.
 
-## 01/01 : gros plan et jeu d'acteur (« GO » DE KILYAN le 01/01 pour Yanis et Sofiane, avec des retouches ; il doit encore valider les 2 images retouchées avant toute vidéo)
+## 01/01 : gros plan et jeu d'acteur (STYLE VALIDÉ par Kilyan le 01/01 à 17 h 48, pour les gros plans de TOUS les joueurs)
 Essais : `scenes/images/bouche_essai_attaquant.mp4` (Yanis, réplique 4) et `scenes/images/bouche_essai_gardien.mp4` (Sofiane, réplique 2). Plans `p_parle` et `p_gardien` dans `scenes/parle_essai.py`.
 - **`gros_plan.py`** : `p=gros_plan.visage(P_(c,**gros_plan.reglages(c)))`, la même ligne pour TOUS les persos en gros plan. Nez dessiné, intérieur des oreilles, cheveux mats à mèches fines (Yanis : `espagnol_fin`, frange courte, sourcils toujours visibles). Une seule ombre douce sur le côté du visage, jamais sur le nez ni la bouche (`encrage.py`). Sans ces réglages, rien ne change pour les autres scènes.
 - **`parle(…)`** : `fort=((t0,t1,1.3),…)` ouvre plus la bouche sur les mots forts ; `tient=1` garde le sourire à la fin ; `plein=1` articule la bouche pleine.
@@ -309,3 +309,11 @@ Essais : `scenes/images/bouche_essai_attaquant.mp4` (Yanis, réplique 4) et `sce
 - **Le gardien est Sofiane**, confirmé le 01/01.
 - **Encre en gros plan : dosage MOYEN, demandé par Kilyan le 01/01 à 11 h 07** (Yanis compris ; les filles restent en léger). Ombre nette d'un côté, d'un ton plus foncé que la peau ; petits points au bord de l'ombre, quelques raies dedans ; traits fins selon l'expression (front, coin de l'oeil), jamais sur les joues (« on dirait des cicatrices »). Réglé tout seul par `gros_plan.visage`. La peau lisse est réservée aux seconds rôles.
 - **Stabilité** : points et raies sont accrochés à la tête, pas à l'écran, et s'effacent là où ils se tassent (`serre` dans `encrage.py`). Contrôle du 01/01 sur 20 images pendant qu'ils parlent : décalage nul, 97 à 99 % identiques d'une image à la suivante.
+
+### Pour Footzone et Footzone 2 : mode d'emploi du gros plan (01/01, 17 h 48)
+1. `import gros_plan` puis `p=gros_plan.visage(P_(c,**gros_plan.reglages(c)))`. Tout le reste (encre MOYEN, ombre, points, traits, sourcils, cou, barbe) se règle tout seul.
+2. Ne pas mettre `scene='jour'` ni `'calme'` sur un joueur. Les filles restent en léger ; la peau lisse est réservée aux seconds rôles.
+3. Seuls Yanis et Sofiane ont été contrôlés : regarder une image fixe de chaque autre joueur avant de l'animer.
+4. Corrigé à 17 h 48 : sourcil levé en un seul arc arrondi (`persos.py`) ; plus de ligne entre le cou et la peau du col (`cous` dans `trait.py`) ; ombre du cou fondue, sans raies (`encrage.py`). Un plan déjà commencé avec `gros_plan` doit être fini avec la même version, sinon le cou change en cours de plan.
+5. **Les deux mp4 `bouche_essai_*` gardent l'ancien style : Kilyan ne veut pas les recalculer.** Le mouvement (points stables, sourcil, joue) se vérifie dans « 1 degré ».
+Images : `scenes/images/gros_plan_yanis.jpg`, `gros_plan_yanis_details.jpg` (avant / après), `gros_plan_sofiane.jpg`.

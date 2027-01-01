@@ -46,6 +46,13 @@ def moustaches(c,W,H,u):
         if P[:,2].min()<.5 or np.linalg.norm(q['HD'][:3,0])*fo/P[:,2].mean()>120*u: continue
         cv2.fillPoly(r,[np.int32(np.round(P[:,:2]))],1)
     return r>0
+def cous(c,p,idx,W,H,u):
+    """gros plan : aucun trait entre le cou et la peau visible dans le col, on aurait dit une tête posée sur le corps (Kilyan, 1/01/2027). La ligne du menton et le bord du col restent"""
+    r=np.zeros((H,W),bool); L=[q for q in c.get('persos',()) if q.get('gros_plan')]; z=p.get('Depth')
+    if not L or z is None: return r
+    z=np.minimum(np.float32(z),900); z=cv2.resize(z,(W,H),interpolation=cv2.INTER_NEAREST) if z.shape!=(H,W) else z; C=c['cam']; fo=c['lens']/24*H; cu,cv_=c.get('centre',(.5,.5)); y,x=np.mgrid[0:H,0:W].astype(np.float32); d=np.stack([(x+.5-W*cu)/fo,-(y+.5-H*cv_)/fo,-np.ones_like(x)],-1); P=C[:3,3]+z[...,None]*(d@C[:3,:3].T)
+    for q in L: Hi=np.linalg.inv(q['HD']); l=P@Hi[:3,:3].T+Hi[:3,3]; pe=cv2.erode((idx==q['id']*10+1).astype(np.uint8),np.ones((2*int(round(2*u))+1,)*2,np.uint8))>0; r|=pe&(l[...,2]<-1.52)&(l[...,2]>-3.2)&(np.abs(l[...,1])<1.15)&(np.abs(l[...,0])<1.2)
+    return r
 def meches(s,c,idx,W,H,u):
     """cheveux longs vus de loin : ils devenaient une coulée lisse dans la nuque (Kilyan, 30/12). De loin, on fait ressortir chaque mèche et on fonce celles qui passent derrière la peau, comme sur les planches ; de près, rien ne change"""
     h=(idx>=10)&(idx<90)&(idx%10==2); C=c['cam']; fo=c['lens']/24*H; g=np.zeros((H,W),np.float32)
@@ -134,7 +141,7 @@ def poser(m,s,E,N,p,c,idx,hero,char,TT,MI):
     ex=ex*lieu
     # traits intérieurs : même axe que l'ancien, toujours plus fins que le contour
     ki=k&(np.abs(sd)>W0*.9+1.2*u)&(sd>0); ob=((k10>=5)&(per>0)).astype(np.uint8); r_=2*int(round(3.5*u))+1; fil=(ob>0)&(cv2.morphologyEx(ob,cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(r_,r_)))==0); ki=ki&~fil          # cordon trop fin pour deux bords : jamais de trait au milieu
-    ki=ki&~moustaches(c,W,H,u)
+    ki=ki&~moustaches(c,W,H,u)&~cous(c,p,idx,W,H,u)
     n_,lb_,st_,_=cv2.connectedComponentsWithStats(ki.astype(np.uint8),connectivity=8); ki=ki&(st_[:,4]>=10*u)[lb_]          # pas de miettes de trait isolées
     ha=cv2.erode(((k10==4)&(per>0)).astype(np.uint8),np.ones((2*int(3*u)+1,)*2,np.uint8)); fr=np.bincount(lb_.ravel(),weights=ha.ravel().astype(float),minlength=n_)/np.maximum(1,st_[:,4]); ki=ki&~((fr>.80)&(st_[:,4]<150*u))[lb_]          # petits traits noirs perdus dans un maillot ou une veste, sous les bras : enlevés (Kilyan, 1/01/2027). Le bord d'un bras qui passe devant le corps est plus long : il reste
     if c.get('ombres_sol'):          # petite étoile d'encre entre deux cordons de capuche : ni un trait ni un détail du visage
