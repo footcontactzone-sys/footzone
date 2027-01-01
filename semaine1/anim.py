@@ -166,6 +166,7 @@ while True:
                     cv2.imwrite(DOS_S+'/vue_%s.jpg'%q,np.vstack([np.hstack(L_[a:a+n6]) for a in range(0,len(L_),n6)])[...,::-1]); s.S.cycles.samples=av; print('VUE',q,flush=True)
                 if J.get('verif') or J.get('vue'): continue
                 def donnees(c,cc):
+                    if 'lumiere' in c: R_=cc['cam'][:3,:3]; l_=c['lumiere']; cc['lumiere']=tuple(l_[0]*R_[:,0]+l_[1]*R_[:,2]+np.array([0,0,l_[2]]))          # lumière dessinée : droite, vers la caméra, vers le haut (un visage sous une capuche reste clair)
                     d=float(np.linalg.norm(A(*c['cam'])-A(*c['to']))); cc.update(focus=c.get('focus',d),petit=c.get('petit',.4),recul=d,trait=c.get('trait',.42),finesse=.5,trames=.35,bras_clairs=.75,encrage=dict(scene=c.get('scene','jour' if MODE_S=='int' else 'nuit'),peau='simple'),persos=[dict(R1.infos(n_,p,fa),moustache=n_=='daron',meches=n_=='enzo') for n_,_,p,fa in O],ids={n_:i for n_,i,_,_ in O},ombres_sol=c.get('ombres_sol'),halos=c.get('halos',city.HALOS if MODE_S=='city' else []),clarte=c.get('clarte',1.18 if MODE_S=='int' else 0),alpha=c.get('alpha'),vue=dict(cam=tuple(map(float,c['cam'])),to=tuple(map(float,c['to'])),lens=c['lens']),HD={n_:np.array(p.HD) for n_,_,p,_ in O}); return cc
                 c=pose(I[0]); s.camera(c['cam'],c['to'],c['lens'],c.get('roulis',0)); base=DOS_S+'/%s_base.exr'%q; t=_t.time()
                 if not os.path.exists(base) or not J.get('suite'): s.render(DOS_S+'/_b.exr',w,h); os.rename(DOS_S+'/_b.exr',base)

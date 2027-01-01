@@ -1,0 +1,29 @@
+# « Blindé 7 » : samedi 9/01 à 18 h, 30 s maximum (demande du 1/01, 0 h 08)
+Refaire en 3D la vidéo la plus vue, « 1 degré, city blindé » (`blinde-6.mp4`). **Tout est neuf : aucun morceau de l'ancienne.** Le « Blindé » filmé (`../blinde3d/`) reste à part.
+
+Titre dès la 1re image : « 1 DEGRÉ, CITY BLINDÉ »
+- MEHDI : Wesh, il fait un degré, et le city il est blindé, frère. Le gardien, il joue en doudoune.
+- GARDIEN (capuche serrée, il grelotte) : Je plonge pas, moi. Si je tombe, je casse.
+- MEHDI : Lui, il est venu en claquettes-chaussettes.
+- YANIS (très fier) : C'est des crampons d'hiver.
+- MEHDI : Et eux, ils font des passes avec un bonnet. Toi, t'as fait trente minutes de tram, sauf que t'as touché zéro ballon.
+- (Un seul silence, 0,7 s.)
+- MEHDI : Même le bonnet, il a plus joué que toi, miskine.
+- MEHDI : Sur Footzone, c'est gratuit, tu vois les city autour de toi. Envoie ça au pote qui joue même quand il gèle. Footzone point app.
+- GARDIEN : Fermez la cage, y'a un courant d'air.
+
+## Consignes
+- Visage du gardien à l'écran dès qu'il parle. City plein avec les persos, buée, givre, lumières de nuit. Tram inventé, sans logo. Vraie capture de l'appli dans le téléphone.
+- footzone.app visible dès la 1re seconde. Mehdi en parle plus tard que d'habitude : c'est un test, comme dans l'originale.
+- Fin dans la scène : le gardien en boule dans sa cage, panneau FootZone bien lisible accroché au filet.
+- **Le matin même, vérifier la météo de Lyon : la température dite et affichée doit être vraie.** Première phrase prête pour 0, 1, 2, 3, 4 et 5 degrés. S'il fait plus doux, on décale. Rien n'est enregistré pour moins de 0.
+
+## Où on en est
+- Voix : faites et reçues (`voix/blinde-7-toutes.mp3`, temps des mots dans `voix/mots.json`). Dialogue de 0 à 29,3 s, puis les débuts 0°, 2°, 3°, 4°, 5° à partir de 30,8 ; 36,9 ; 42,9 ; 48,8 ; 55,0 s. Silence mesuré : 0,69 s.
+- Trois images montrées (`images/`) : le début, le gardien, la fin. **Rien d'autre avant le « go » de Kilyan.**
+- Après le « go » : animer ces trois plans, puis Yanis en claquettes-chaussettes (`tenues5.claquettes`), les passes avec un bonnet (objet à créer), le tram, le téléphone.
+
+## Outils
+- `../3d/persos/froid.py` : doudoune et capuche serrée, posées par-dessus Sofiane. Le perso validé ne change pas.
+- `plans_b7.py` : plans 3D (filet, glaçons, panneau). `froid2d.py` : givre au sol, brume, buée, foule. `images.py DOSSIER SORTIE 3` : titres et vrai logo ; le dernier nombre est la température.
+- Sous la capuche, la lumière dessinée vient de face (`lumiere=LUD` dans le plan), sinon le bord met une tache sur le visage.

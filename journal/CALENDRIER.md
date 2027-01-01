@@ -54,6 +54,8 @@ Rien n'est publié sans son « go », vidéo par vidéo.
 
 Outils : `../semaine1/gestes_fins.py` (plans 3D), `fins.py` (pose du vrai logo en perspective), `fins_essai.py`, `fins_trib.py`, `fins_conc.py` (images de contrôle).
 
+**Samedi 9/01, 18 h : « Blindé 7 », « 1 degré » refait en 3D** (`../blinde7/SCRIPT.md`). Voix faites, trois images montrées le 1/01 ; rien d'autre avant le « go ». Le matin du 9 : vérifier la température de Lyon à 18 h avant de sortir la vidéo.
+
 « Blindé » (`../blinde3d/SCRIPT.md`) attend toujours les plans filmés par Kilyan : semaine du 5/01.
 
 ## 4/01, 18 h : messages pour trouver des joueurs à Lyon (compte perso)

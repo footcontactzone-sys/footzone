@@ -27,6 +27,7 @@ Lancement 1 à 3, tuto 3 étapes, Les galères du city ép. 1 à 14, Blindé 1 �
 | 26/12 14 h 33 | Carrousel du concours | `concours-v5/` | avec les persos 3D, publié sur Instagram et Facebook |
 | 28/12 13 h 42 | Le STMG a réveillé le groupe | `footzone-stmg-27-12.mp4` + `-couverture.jpg` | publiée sur Instagram (18659341609014359) et Facebook (1238594862450598) |
 | 29/12 au 3/01 | Faux recruteur, daronne, « 2027 », daron, tribunal, concours | `../semaine1/` | scripts validés le 29/12 ; persos animés (28/12 : « fais-les bouger un peu plus ») ; city plein (29/12) ; les 6 finies avec la voix ; recruteur publié le 29/12 à 21 h 54 daronne le 30/12 à 15 h, « 2027 » le 31/12 à 13 h (Instagram, Facebook) ; daron, tribunal et concours : nouvelles fins animées et envoyées le 31/12, « go » attendu |
+| 9/01 | Blindé 7 « 1 degré » en 3D | `../blinde7/` | voix faites, trois images à valider |
 
 ## Où sont les outils de chaque style
 - 3D actuel : `../3d/` (persos, décors), `../humilie/` (montage complet d'une vidéo : image, son, sous-titres).

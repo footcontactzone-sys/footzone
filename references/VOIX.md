@@ -34,4 +34,4 @@ Pas retenus : Gaspard B, Ruben, Daron 2, Daronne 1. Casting complet : flow Eleve
 - Une réplique trop courte sort souvent trop aiguë : générer toutes les répliques d'un perso en une seule prise, avec « [calm, deep voice, deadpan] ».
 
 ## Couleurs des sous-titres (31/12)
-Mehdi : blanc et jaune. Daron : vert menthe. Petit frère : orange. Arbitre : lilas. Enzo : bleu ciel. Karim : corail. Moussa : rose. Le code : `semaine1/couleurs_persos.py`.
+Mehdi : blanc et jaune. Daron : vert menthe. Petit frère : orange. Arbitre : lilas. Enzo : bleu ciel. Karim : corail. Moussa : rose. Gardien : vert citron. Yanis : bleu pervenche (les deux ajoutées le 1/01 pour « Blindé 7 », à valider). Le code : `semaine1/couleurs_persos.py`.
