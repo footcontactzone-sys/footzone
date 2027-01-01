@@ -21,7 +21,7 @@ def infos(p,face=None,doux=None):
     v=lambda *a:np.array(a,float); os('cou','neck',v(0,.08,8.0),v(0,.02,8.75),.33); os('buste','chest',v(0,.03,6.3),v(0,.03,7.9),.85); os('bassin','pelvis',v(0,.03,5.0),v(0,.03,6.0),.80)
     for sd in(-1,1): os('bras%d'%sd,('up',sd),('s',sd),('e',sd),.34); os('avant%d'%sd,('fore',sd),('e',sd),('w',sd),.28); os('cuisse%d'%sd,('th',sd),('h',sd),('k',sd),.48); os('tibia%d'%sd,('sh',sd),('k',sd),('a',sd),.36)
     haut_=p.c.get('type')=='sweat' or any(a[0] in VESTES for a in p.c.get('accessoires',()))
-    return dict(id=p.c['id'],capuche=p.c.get('hair')=='capuche_serree',plis=any(a[0]=='doudoune' for a in p.c.get('accessoires',())),gros_plan=getattr(p,'gros_plan',0),hc=p.c.get('hc','#21150f'),souple=1. if haut_ else 0.,HD=np.array(p.HD,float),os=O,face=dict(face or {}),axe=getattr(getattr(p,'face',None),'axe_moustache',None),doux=bool(doux),k=float(getattr(p,'k',1.)),clair=p.c.get('type')!='sweat' and _lum(p.c.get('pants','#000000'))>.55)          # clair : short clair, ombre plus douce entre les jambes
+    return dict(id=p.c['id'],capuche=p.c.get('hair')=='capuche_serree',plis=any(a[0]=='doudoune' for a in p.c.get('accessoires',())),gros_plan=getattr(p,'gros_plan',0),poils=p.poils_visage() if hasattr(p,'poils_visage') else None,hc=p.c.get('hc','#21150f'),souple=1. if haut_ else 0.,HD=np.array(p.HD,float),os=O,face=dict(face or {}),axe=getattr(getattr(p,'face',None),'axe_moustache',None),doux=bool(doux),k=float(getattr(p,'k',1.)),clair=p.c.get('type')!='sweat' and _lum(p.c.get('pants','#000000'))>.55)          # clair : short clair, ombre plus douce entre les jambes
 def traits(f):
     """petits traits selon l'expression, dans le repère de la tête (azimut, hauteur) : front, entre les sourcils, coin de l'oeil. Visage calme : aucun. Jamais sur les joues : « on dirait des cicatrices » (Kilyan, 1/01/2027)."""
     if 'bz0' in f: d=float(f['bfin']-f['bz0']); f=dict(fur=max(float(f['ride']),.6 if d>.07 else 0.),bi=-.1 if d>.07 else 0.,grin=float(f['plis']))          # visages des filles : autres noms de réglages
@@ -124,10 +124,16 @@ def poser(m,s0,s,p,c,idx,hero,oeil):
             Ll=Hi[:3,:3]@Lu; c_=-1. if Ll[0]>0 else 1.; ft=pe&(carte(tete.astype(float),1.)>.5); lx=carte(loc[:,0]*c_-.10*(loc[:,2]+.4),fl*2); lz=carte(loc[:,2],1.); bx=.49-.07*ss(-.55,-1.05,lz)          # le bord rentre un peu sous la pommette
             cote=ss(bx-.21,bx+.23,lx)*.95; co=pe&~ft; sf_=max(2.,.022*tp); fo=lambda v,m_:cv2.GaussianBlur((v*m_).astype(np.float32),(0,0),sf_)/np.maximum(cv2.GaussianBlur(m_.astype(np.float32),(0,0),sf_),.25); omb=np.where(ft,cote,np.where(co,.80*fo(omb,co),omb)); omb=np.where(ch,.55*fo(omb,ch),omb)
             jo=float((q['face'] or {}).get('joue',0.) or 0.); zo=out[sy,sx]; hb=m.hexc(q['hc']); hb=hb/max(float(hb@A(.3,.59,.11)),.02); lu_=(zo@A(.3,.59,.11))[...,None]; hf=cv2.GaussianBlur(ch.astype(np.float32),(0,0),.8)[...,None]*.80; zo=zo*(1-hf)+lu_*hb*hf          # cheveux et sourcils : leur vraie couleur, sans reflet violet ni vert
+            if q.get('poils') is not None:          # petits poils de barbe, un par un : serrés au milieu, de plus en plus rares au bord (01/01)
+                Pa,Pb,Pn,Pf=q['poils']; pj=lambda V_:(lambda Q_:(lambda z_:np.c_[((Q_@R[:,0])/z_*f+w*cu)*W/w-sx.start,(-(Q_@R[:,1])/z_*f+h*cv_)*H/h-sy.start])(-(Q_@R[:,2])))(V_-T); ua,ub=pj(Pa),pj(Pb); fa_=ss(.12,.42,Pn@R[:,2]); vu=fa_>.05; Pf=Pf*fa_; cp=np.zeros(zo.shape[:2],np.uint8); ep=W/1080
+                for a_,b_,f_ in zip(ua[vu],ub[vu],Pf[vu]):
+                    if not(0<a_[0]<cp.shape[1] and 0<a_[1]<cp.shape[0]): continue
+                    mi=a_*.45+b_*.55; t_=lambda v:tuple(int(round(float(i)*16)) for i in v); cv2.line(cp,t_(a_),t_(mi),int(255*f_),max(1,round(2*ep*min(1.,eh*(c['lens']/24*H)/zt/420))),cv2.LINE_AA,4); cv2.line(cp,t_(mi),t_(b_),int(200*f_),1,cv2.LINE_AA,4)
+                zo=zo*(1-(cp/255.*cv2.GaussianBlur(ft.astype(np.float32),(0,0),1.))[...,None]*np.float32([.58,.65,.69]))
             if jo:          # la bouche pleine : la joue gonflée est ronde (reflet doux en haut, ombre en croissant dessous et vers la bouche, petit pli)
                 sj=1. if jo>0 else -1.; aj=min(1.,abs(jo)); lX=carte(loc[:,0]*sj,fl*1.5); lZ=carte(loc[:,2],fl*1.5); dx_,dz_=(lX-.60)/.36,(lZ+.60)/.33; rr=np.hypot(dx_,dz_); an_=np.arctan2(dz_,-dx_)          # an_ : 0 vers la bouche, négatif vers le bas
-                bas=ss(1.15,.35,np.abs(an_+.80)); cr_=np.exp(-((rr-1.02)/.17)**2)*bas*aj*ft; omb=np.maximum(omb,.62*cr_); rf=np.exp(-(((lX-.66)/.17)**2+((lZ+.47)/.13)**2))*aj*ft; zo=zo*(1+.15*rf[...,None])
-                li=np.exp(-((rr-1.10)/(.018+.010*np.cos(an_+.35)))**2)*ss(.62,.30,np.abs(an_+.35))*aj*ft; zo=zo*(1-li[...,None]*np.float32([.32,.44,.44]))
+                bas=ss(1.15,.35,np.abs(an_+.80)); cr_=np.exp(-((rr-1.06)/.27)**2)*bas*aj*ft; omb=np.maximum(omb,.46*cr_); rf=np.exp(-(((lX-.66)/.17)**2+((lZ+.47)/.13)**2))*aj*ft; zo=zo*(1+.15*rf[...,None])
+                li=np.exp(-((rr-1.10)/(.050+.020*np.cos(an_+.35)))**2)*ss(.62,.30,np.abs(an_+.35))*aj*ft; zo=zo*(1-li[...,None]*np.float32([.10,.15,.15]))
             out[sy,sx]=zo
         prof=np.maximum(ss(se-.16,se-.52,g_),port*ss(se+.35,se-.05,g_))*mm
         # repère accroché au perso, pixel par pixel (seulement où il y a un motif)

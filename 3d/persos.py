@@ -197,7 +197,7 @@ class Face:
             g=np.exp(-(((X-sd*.45)/.17)**2+((Z+.40)/.15)**2))*front*(e['grin']+max(0,cc)*1.6); Y2=Y2-.075*g; Z2=Z2+.055*g; X2=X2+sd*.025*g
         a=np.exp(-((X/.16)**2+((Z-.24)/.12)**2))*front*e['fur']; Y2=Y2-.03*a
         if e['joue']:          # la bouche pleine : une joue gonflée (de -1 à 1, le signe donne le côté) (31/12)
-            q_=math.copysign(1.,e['joue']); g=np.exp(-(((X-q_*.62)/.30)**2+((Z+.58)/.27)**2)**1.3)*ss1(.40,-.05,Yv)*abs(e['joue']); X2=X2+q_*.250*g; Y2=Y2-.200*g; Z2=Z2-.03*g
+            q_=math.copysign(1.,e['joue']); g=np.exp(-(((X-q_*.64)/.35)**2+((Z+.57)/.31)**2)**1.05)*ss1(.45,-.10,Yv)*abs(e['joue']); X2=X2+q_*.370*g; Y2=Y2-.290*g; Z2=Z2-.03*g
         if op: zu_,zl_=cur(X2); ins=ss1(.035,-.02,np.maximum(np.abs(X2-e['mx'])-w*.97,np.maximum(Z2-zu_,zl_-Z2)))*(Yv<-.45); Y2=Y2+.24*ins
         pf=e['moue']; g=np.exp(-((X/.2)**2+((Z+.75)/.12)**2))*(Yv<-.4)*pf; Y2=Y2-.05*g; s.local=s.local0=np.c_[X2,Y2,Z2]; s.E=E
         if hasattr(s,'paup'): s.local=s.local0+s.paup.deplace(E)
@@ -230,7 +230,8 @@ class Face:
                 edge=(rz*(1-2*k)*sg if sg>0 else -rz*(1-2*k))+(e['ls']*xx*sd*(1 if sg>0 else -.35))-.10*(xx/rx)**2*.2*sg; edge=np.clip(edge,-zt,zt); R=[]
                 for r in np.linspace(0,1,s.NV): zz=(zt*sg)*(1-r)+edge*r; yy=-.098*np.sqrt(np.clip(1-(xx/(rx*1.0))**2-(zz/(rz*1.0))**2,0,1))-.012; R.append(np.c_[xx+ex,yy+ey,zz-.02])
                 R.append(R[-1]+A(0,.05,.0)); setv(D[sd],np.vstack(R))
-            t_=np.linspace(0,1,11); rb=e['bl'] if sd<0 else e['br']; xb=sd*(.145-.035*max(0,-e['bi'])*6*.5+.49*t_); zb=.245+.05*np.sin(t_*np.pi)*(1+e['ba'])-.02*t_+e['bi']*(1-t_)**1.4+e['bo']*t_**1.2+rb*(.55+.45*np.sin(t_*np.pi)); rs=np.interp(t_,np.linspace(0,1,9),[.05,.062,.066,.066,.063,.058,.05,.04,.022])*(1-nt)+nt*np.interp(t_,np.linspace(0,1,9),[.020,.047,.058,.060,.057,.051,.042,.030,.010]); setv(s.brow[sd],sweep(np.c_[xb,s.S(xb,zb,(.004+.02*max(0,-e['bi'])*4*(1-t_))*(1-nt)-.012*nt),zb],rs*(.62-.12*nt),rs))
+            t_=np.linspace(0,1,11); rb=e['bl'] if sd<0 else e['br']; sdx=getattr(s,'sourcil_doux',0); rb=.11*math.tanh(rb/.11) if sdx and rb>0 else rb          # gros plan (01/01) : le sourcil monte en entier, en courbe douce, sans se plier
+            xb=sd*(.145-.035*max(0,-e['bi'])*6*.5+.49*t_); zb=.245+.05*np.sin(t_*np.pi)*(1+e['ba'])-.02*t_+e['bi']*(1-t_)**1.4+e['bo']*t_**1.2+rb*(.55+.45*np.sin(t_*np.pi) if not sdx else (.88-.12*t_+.06*np.sin(t_*np.pi))); rs=np.interp(t_,np.linspace(0,1,9),[.05,.062,.066,.066,.063,.058,.05,.04,.022])*(1-nt)+nt*np.interp(t_,np.linspace(0,1,9),[.020,.047,.058,.060,.057,.051,.042,.030,.010]); setv(s.brow[sd],sweep(np.c_[xb,s.S(xb,zb,(.004+.02*max(0,-e['bi'])*4*(1-t_))*(1-nt)-.012*nt),zb],rs*(.62-.12*nt),rs))
             q=np.linspace(0,1,7); r=e['fur']*.017*np.sin(q*np.pi)**.7+.0002; xf=sd*(.052-.014*q); zf=.13+.17*q; setv(s.fur[i],sweep(np.c_[xf,s.S(xf,zf,.040*e['fur']),zf],r,None,6))
             q=np.linspace(0,1,9); r=e['nas']*.015*np.sin(q*np.pi)**.6+.0002; xn=sd*(.19+(w-.02)*.85*q**.8+.03*np.sin(q*np.pi)); zn=-.40-.36*q; setv(s.nas[i],sweep(np.c_[xn,s.S(xn,zn,.035*e['nas']),zn],r,None,6))
             q=np.linspace(-1,1,15); r=e['fro']*.013*(1-np.abs(q)**2)**.6+.0002; zf=.40+.085*i+.02*np.cos(q*3); setv(s.fro[i],sweep(np.c_[q*(.42-.08*i),s.S(q*.4,zf,.004),zf],r,None,6))
