@@ -32,6 +32,8 @@ Titre dès la 1re image : « 1 DEGRÉ, CITY BLINDÉ »
 - **Règles de cette vidéo (1/01, 12 h 55) :** buée = petit nuage court et léger devant la bouche, qui disparaît vite, jamais un filet de fumée (`nuage` dans `froid2d.py`) ; gants du gardien bleus (en rose, on dirait de la peau) ; aucune lumière verte sur les visages (`lumiere_froide`, `style7.py`) ; ombre douce sur les maillots, pas de carré noir ; pas de traits noirs entre les mèches du front ; torse des joueurs droit (`pose_droit`).
 - Image 6 : Kilyan envoie une capture plus nette de la carte.
 
+- **1/01, 17 h 45 : « Azy fait tout »** = « go » pour animer 1, 3a, 3b et 4 et finir la vidéo. Plans : `plans_b7a.py` (`a_debut`, `a_gard0`, `a_claq`, `a_yanis`, `a_bonnet`, `a_bonnet2`, `a_yanis2`). Montage : `montage7.py SORTIE.mp4` (29,6 s). Musique `musique-glacons.mp3` (`musique7.py`). `cheville7.py` : tache rouge à la cheville. L'appli : ancienne capture, la plus nette n'est pas arrivée.
+
 ## Refaire les images (1/01)
 - `ln -sfn DEPOT /tmp/studio`, créer `/tmp/b7/at`, `/tmp/b7/st`, `/tmp/b7/cv2`, lier `plans_b7.py` en `/tmp/b7/plans.py`, copier les `.sh` dans `/tmp/b7/`.
 - City : `at.sh city`, puis `calc.sh b_debut b_gardien b_yanis b_bonnet b_fin` (environ 3 min par plan). Couverture : `calc.sh k_gele`, puis `mont_couv1.py`.

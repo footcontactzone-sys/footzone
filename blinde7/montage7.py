@@ -18,7 +18,7 @@ def image(n,t):
 VI=[(166,793),(209,668),(225,757),(255,698),(281,604),(324,837),(369,740),(409,685),(459,771)]; TE={}
 def appli7(t):
     if not TE:
-        fl=cv2.imread('/tmp/b7/froid/b_debut.png'); fl=np.uint8(cv2.resize(cv2.GaussianBlur(cv2.resize(fl,(W//6,H//6),interpolation=cv2.INTER_AREA),(0,0),5),(W,H))*.66); MT.Y0=404; f,g_=telephone(fl); c=cv2.imread(ICI7+'/../reveillon3d/cap/carte-lyon.png'); h=int(round(c.shape[0]*LE/c.shape[1])); q=cv2.resize(c,(LE,h),interpolation=cv2.INTER_LANCZOS4).astype(np.float32); q=np.uint8(np.clip(q*1.55-cv2.GaussianBlur(q,(0,0),1.5)*.55,0,255)); n=min(H-404,h); m=g_[404:404+n,X0:X0+LE]; R=f[404:404+n,X0:X0+LE]; R[:]=np.uint8(q[:n]*m+R*(1-m)); TE['f']=f
+        fl=cv2.imread(ICI7+'/images/fond-telephone.jpg'); fl=np.uint8(cv2.resize(cv2.GaussianBlur(cv2.resize(fl,(W//6,H//6),interpolation=cv2.INTER_AREA),(0,0),5),(W,H))*.66); MT.Y0=404; f,g_=telephone(fl); c=cv2.imread(ICI7+'/../reveillon3d/cap/carte-lyon.png'); h=int(round(c.shape[0]*LE/c.shape[1])); q=cv2.resize(c,(LE,h),interpolation=cv2.INTER_LANCZOS4).astype(np.float32); q=np.uint8(np.clip(q*1.55-cv2.GaussianBlur(q,(0,0),1.5)*.55,0,255)); n=min(H-404,h); m=g_[404:404+n,X0:X0+LE]; R=f[404:404+n,X0:X0+LE]; R[:]=np.uint8(q[:n]*m+R*(1-m)); TE['f']=f
     f=TE['f'].copy(); k=LE/480/1.6
     for j,(x,y) in enumerate(VI):          # « tu vois les city autour de toi » : les ronds verts s'allument l'un après l'autre
         u=(t-22.10-.085*j)/.55
@@ -59,7 +59,7 @@ def son(sortie):
     p(wh(),9.17,-20); p(claque(),10.23,-12); p(claque(),10.59,-12); p(wh(.18),10.94,-22); p(tinte(2500,.5),12.02,-20)
     p(wh(),12.54,-20); p(pof(),13.12,-13); p(wh(.45,300,2600),13.2,-22); p(pof(),14.12,-14)
     p(rails(2.9),14.85,-25); p(cling(),14.86,-19); p(cling(),15.06,-21); p(toc(1.),17.0,-16)
-    p(bo,18.46,-8.); p(pof(),18.87,-15); p(B.court(B.rires,.9,.4),19.55,-21)
+    p(bo,18.46,-10.5); p(pof(),18.87,-15); p(B.court(B.rires,.9,.4),19.55,-21)
     p(wh(.26,400,4600),20.33,-19); p(B.succes,21.28,-19); [p(B.poc,22.10+.085*j,-22+.3*j) for j in range(9)]
     p(wh(),23.37,-20); p(tinte(2350,.45),24.3,-22); p(wh(),25.54,-19); p(B.court(bo,1.),25.66,-15); p(vent(2.7,380),26.95,-20); p(dents(.5),29.0,-21); p(B.court(bo,.8),28.84,-12)
     import shutil; MO.SFX='/tmp/b7/sfx7/'; os.makedirs(MO.SFX,exist_ok=True); shutil.copy(ICI7+'/musique-glacons.mp3',MO.SFX)

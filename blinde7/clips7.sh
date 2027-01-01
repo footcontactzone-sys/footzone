@@ -1,0 +1,3 @@
+#!/bin/bash
+# range les plans finis (images sans texte) en petites vidéos dans anim/ : clips7.sh a_debut a_claq …
+cd "$(dirname "$0")"; for n in "$@"; do ffmpeg -y -v error -framerate 24 -i /tmp/b7/film/${n}_net/%03d.png -vf scale=out_color_matrix=bt709:out_range=tv,format=yuv420p -c:v libx264 -crf 12 -preset medium -colorspace bt709 -color_primaries bt709 -color_trc bt709 anim/$n.mp4; done; ls -la anim

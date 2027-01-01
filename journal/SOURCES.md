@@ -47,4 +47,4 @@ Règle 8 des « Conseils aux créateurs » (`../references/METHODE-EGO.md`) : **
 | Le daron (1/01) | `musique-synth-afrotrap` | vine boom, snipe, buzzer, rires, ui | 3D maison, captures de l'appli |
 | Le tribunal (2/01) | `musique-synth-drill` | vine boom, snipe, ui | 3D maison, captures de l'appli |
 | Le concours (3/01) | `musique-synth-rap-melo` | vine boom, snipe, ui | 3D maison, captures de l'appli |
-| « 1 degré » (9/01) | pas encore choisie | pas encore choisis | 3D maison ; images et couvertures du 1/01 dans `../blinde7/` |
+| « 1 degré » (9/01) | `../blinde7/musique-glacons.mp3`, fabriquée par nous (`musique7.py`) | vine boom, rires, ui ; vent, dents qui claquent, claquettes, tram : fabriqués par nous (`montage7.py`) ; pas de snipe ni de « ahhh » | 3D maison, capture de la carte de l'appli (citer « © Esri, OpenStreetMap » dans la légende) |
