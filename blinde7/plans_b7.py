@@ -4,7 +4,7 @@ froid.tenue_froid()
 def menage(c):
     if c not in PP: IDS.pop(c,None); [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name.startswith(c+'_')]; [bpy.data.materials.remove(m) for m in list(bpy.data.materials) if m.name.startswith(c+'_')]
 menage('sofiane')
-import sourcils; importlib.reload(sourcils)
+sys.path.insert(0,ICI_S+'/../blinde7'); import sourcils_b7 as sourcils; importlib.reload(sourcils)
 GIVRE=dict(sofiane=.30)          # poils des sourcils blanchis par le froid
 def soigne(*L,**k):
     """détails validés le 1/01 : sourcils fins à vrais poils, plis du sourire fins et couleur de peau. À appeler juste après met(), pour les persos vus de près"""
