@@ -6,14 +6,14 @@ import sys,os,json,time as _t,pickle; ICI_S=os.path.dirname(os.path.abspath(__fi
 sys.path[:0]=[D3_S+'/scenes',D3_S+'/persos/groupe5',D3_S+'/persos/groupe4',D3_S+'/persos/groupe3',D3_S+'/persos/groupe2',D3_S+'/decors',D3_S+'/objets',D3_S]
 FIC_S=lambda p,e:DOS_S+'/%s.%s'%(p,e)
 if MODE_S=='style':
-    import voir3 as V3; from voir3 import *; import commun5,style_peau
+    import voir3 as V3; from voir3 import *; import commun5,encrage,style_peau
     from outils import halo; import city
     LS=int(os.environ.get('PETIT',1080)); HS=LS*16//9
     for f in sorted(os.listdir(DOS_S)):
         n=f[:-4]
         if not f.endswith('.pkl') or (ARG_S[2:] and n not in ARG_S[2:]): continue
         if not ARG_S[2:] and os.path.exists(FIC_S(n,'jpg')) and os.path.getmtime(FIC_S(n,'jpg'))>os.path.getmtime(FIC_S(n,'pkl')): continue
-        cc=pickle.load(open(FIC_S(n,'pkl'),'rb')); ids=cc['ids']; fem=tuple(i for c,i in ids.items() if c in FILLES); st=propre(style(LS,HS,seuils={i:encre(c) for c,i in ids.items()},doux=fem)); w=V3.StyleG(st); w=commun5.style_propre(w)
+        cc=pickle.load(open(FIC_S(n,'pkl'),'rb')); ids=cc['ids']; fem=tuple(i for c,i in ids.items() if c in FILLES); st=propre(style(LS,HS,seuils={i:encre(c) for c,i in ids.items()},doux=fem)); w=V3.StyleG(st); w=commun5.style_propre(w,[i for c,i in ids.items() if c in encrage.SECONDS])
         T=FIC_S(n,'exr'); p=w.load(T)
         if cc.get('clarte'):
             R=cc['cam'][:3,:3]; cc.setdefault('lumiere',-.45*R[:,0]+.95*R[:,2]+np.array([0,0,.55])); i=np.round(p['Object Index']); m=((i>=10)&(i<90)&(i%10<=1))[...,None]; c=p['Combined'].copy(); c[...,:3]=np.where(m,c[...,:3]*cc['clarte'],c[...,:3]); p['Combined']=c
@@ -90,7 +90,7 @@ while True:
                 t=_t.time(); O=[]; G={}; [montre_(p,False) for p in PP.values()]; s.ball((0,-900,0)); TR[:]=[0.,0.,0.]; c=globals()[q]() ; bpy.context.view_layer.update(); R_=VC.verifie(dict(G,**{n:VC.objets(L) for n,L in c.get('objets',{}).items()}),dit=False); print('VERIF',q,[(a[0],a[2],a[1],a[3],round(a[5],1)) for a in R_] or 'ok',flush=True)
                 if J.get('verif'): continue
                 c['cam'],c['to']=tr(*c['cam']),tr(*c['to']); s.camera(c['cam'],c['to'],c['lens'],c.get('roulis',0)); cc=s.render(FIC_S(q,'exr'),w,w*16//9); d=float(np.linalg.norm(A(*c['cam'])-A(*c['to'])))
-                cc.update(focus=c.get('focus',d),petit=c.get('petit',.4),recul=d,trait=c.get('trait',.42),finesse=.5,trames=.35,bras_clairs=.75,encrage=dict(scene=c.get('scene','nuit' if CITY else 'jour'),peau='simple'),persos=[R1.infos(n,p,f) for n,_,p,f in O],ids={n:i for n,i,_,_ in O},halos=c.get('halos',city.HALOS if CITY else []),clarte=c.get('clarte',0 if CITY else 1.18),HD={n:np.array(p.HD) for n,_,p,_ in O}); pickle.dump(cc,open(FIC_S(q,'pkl'),'wb')); print('DESSIN',q,round(_t.time()-t,1),flush=True)
+                cc.update(focus=c.get('focus',d),petit=c.get('petit',.4),recul=d,trait=c.get('trait',.42),finesse=.5,trames=.35,bras_clairs=.75,encrage=dict(scene=c.get('scene','nuit' if CITY else 'jour')),persos=[dict(R1.infos(n,p,f),peau='simple' if n in encrage.SECONDS else '') for n,_,p,f in O],ids={n:i for n,i,_,_ in O},halos=c.get('halos',city.HALOS if CITY else []),clarte=c.get('clarte',0 if CITY else 1.18),HD={n:np.array(p.HD) for n,_,p,_ in O}); pickle.dump(cc,open(FIC_S(q,'pkl'),'wb')); print('DESSIN',q,round(_t.time()-t,1),flush=True)
             open(DOS_S+'/fait','w').write('ok')
         except Exception as e: import traceback; traceback.print_exc(); open(DOS_S+'/fait','w').write('ERREUR '+repr(e))
     _t.sleep(.2)

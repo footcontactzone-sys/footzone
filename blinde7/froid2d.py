@@ -39,7 +39,7 @@ class Image_:
         """nuit plus bleue et givre au sol (le décor seulement)"""
         g=f.astype(np.float32); L=g@np.float32([.11,.59,.30]); z=s.Z; hors=(1-s.M)
         mag=cl((np.minimum(g[...,0],g[...,2])-g[...,1])/70.)*hors          # violets et roses : on les ramène vers le bleu nuit
-        nav=L[...,None]*np.float32((1.62,.98,.52))+np.float32((14,4,0)); g=g*(1-.72*mag[...,None])+nav*(.72*mag)[...,None]
+        nav=L[...,None]*np.float32((1.62,.98,.52))+np.float32((14,4,0)); bl=BLEU.get(s.plan,.72); g=g*(1-bl*mag[...,None])+nav*(bl*mag)[...,None]
         x,y=s.P[...,0],s.P[...,1]; pe=cl(26./np.maximum(z,1)); n=monde(TEX,x,y,9.)*.62+monde(TEX,x+31,y+17,34.)*.38; grain=monde(FIN_,x,y,46.)*pe+.5*(1-pe); ve=cl((g[...,1]-np.maximum(g[...,0],g[...,2]))/60.)          # l'herbe, pas les lignes
         k=ss(.30,.60,n)*(.55+.45*grain)*.74+.20; k=k*s.sol*ve; k=cv2.GaussianBlur(np.float32(k),(0,0),.8); g=g*(1-k[...,None])+np.float32((246,238,222))*(.55+.45*cl(L/130.))[...,None]*k[...,None]
         br=(monde(FIN_,x*1.0+3,y,61.)>.985)&s.sol&(n>.45); br=cv2.GaussianBlur(np.float32(br),(0,0),1.0)*1.7*pe; g+=br[...,None]*np.float32((120,110,95)); return np.uint8(cl(g,0,255))
@@ -68,6 +68,7 @@ class Image_:
         f=s.froid_decor(s.f); f=np.uint8(cl(s.brume(f.astype(np.float32)),0,255)); f=s.foule(f); b=FLOU.get(s.plan,0.)
         if b: m=s.M[...,None]; ho=cv2.GaussianBlur(1-s.M,(0,0),b)[...,None]; f=f*m+cv2.GaussianBlur(f*(1-m),(0,0),b)/np.maximum(ho,.02)*(1-m)          # le fond un peu flou, sans bavure du perso de devant
         f=s.buees(f); f=f*np.float32((1.03,1.0,.965)); return np.uint8(cl(f,0,255)+.5)
+BLEU=dict(k_gele=.40)          # part de bleu nuit sur les violets et les roses : moins fort quand on veut garder les couleurs décalées du décor
 FLOU=dict(b_gardien=2.4,b_fin=.75,b_debut=.6)          # léger flou de profondeur : les bords des gens du fond sont doux
 SENS=dict(hugo=-1,ravi=1,moussa=1,nassim=1,kevin=-1,ines=-1,rayan=-1,lucas=1)
 def pres(L): return [dict(c=c,u=u,d=d,t=q[0] if q else 0.) for c,u,d,*q in L]

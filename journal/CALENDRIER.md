@@ -6,7 +6,7 @@ Deux séries actives : « Les galères du city » et les remakes 3D. Une vidéo 
 | Semaine | Vidéos | État |
 |---|---|---|
 | du 28/12 au 3/01 (fin de semaine) | Ven 1/01, 18 h : le daron. Sam 2/01, 13 h : le tribunal. Dim 3/01, 13 h : le concours | prêtes, on attend son « go » pour chacune |
-| du 4 au 10/01 | Sam 9/01, 18 h : « 1 degré » (remake 3D), si elle est prête et s'il fait vraiment 0 à 5 degrés | étape 3 : choix du titre et de la couverture |
+| du 4 au 10/01 | Sam 9/01, 18 h : « 1 degré » (remake 3D), si elle est prête et s'il fait vraiment 0 à 5 degrés | couverture 1 et titre validés ; style encre et points corrigé, on attend son « go » |
 | ensuite | à remplir avec lui : un épisode des « Galères », un remake | |
 
 Chaque lundi : une vidéo qui répond aux commentaires envoyés par Kilyan, et une idée qui ne vient pas du foot. « Le débrief », « Les légendes » (13/01 annulé) et le format long : dans `IDEES.md`, sans date.

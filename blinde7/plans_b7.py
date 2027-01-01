@@ -37,7 +37,7 @@ def cage(pan):
     v=hashlib.md5(open(ICI_S+'/../blinde7/plans_b7.py').read().split('# ------------------------------------------------------------------ LA CAGE')[1].split('def cage')[0].encode()).hexdigest()[:6]; k='cage%d'%pan
     if FINS.get(k,(0,0,0))[2]!=VERS or CONT.get(k)!=v: [[bpy.data.objects.remove(o) for o in FINS.pop(k)[1]] if k in FINS else 0]; CONT[k]=v
     fins(k,lambda:decor_cage(pan))
-KV_=.42; LUD=(-.45,1.,.25)
+KV_=.42; LUD=(-.85,.60,.40)
 PARLE=dict(GEL,mo=.14,jaw=.30,teeth=2,grin=.30,ol=1.25,mw=.20)
 def visage(x,y,z,k=1.):
     """petite lumière douce devant lui, à hauteur du visage : le bord de la capuche ne fait plus d'ombre sur ses yeux et sa bouche"""
@@ -45,17 +45,17 @@ def visage(x,y,z,k=1.):
     import mathutils; a=A(x-.8,y-7.5,z+.6); b=A(x,y,z); LVI.location=a; LVI.rotation_euler=mathutils.Vector(b-a).to_track_quat('-Z','Y').to_euler(); LVI.data.energy=900*k
 def b_gardien():
     """gros plan : il se serre dans ses bras, il grelotte : « Je plonge pas, moi. »"""
-    enseigne(0); cage(0); P_('sofiane',**froid.SOFIANE); X0,Y0=.0,49.; P=dict(DEB,yaw=.10,chest=(.14,.0,-.03),head=(.0,.02,.06),epaules=.34,regard=(0,-.02),**SERRE); met('sofiane',P,PARLE,X0,Y0); lum(X0,Y0-1,9,.9); visage(X0,Y0-1.2,9.2,KV_); return dict(cam=(X0+.1,Y0-13.,9.3),to=(X0+.1,Y0,8.95),lens=34,trait=.42,petit=.2,bouge=['sofiane'],lumiere=LUD,scene='calme')
+    enseigne(0); cage(0); P_('sofiane',**froid.SOFIANE); X0,Y0=.0,49.; P=dict(DEB,yaw=.10,chest=(.14,.0,-.03),head=(.0,.02,.06),epaules=.34,regard=(0,-.02),**SERRE); met('sofiane',P,PARLE,X0,Y0); lum(X0,Y0-1,9,.9); visage(X0,Y0-1.2,9.2,KV_); return dict(cam=(X0+.1,Y0-13.,9.3),to=(X0+.1,Y0,8.95),lens=34,trait=.42,petit=.2,bouge=['sofiane'],lumiere=LUD)
 SERRE=dict(handr=(-.30,-1.34,-.98),handl=(.42,-1.52,-1.62),elbr=(1,.05,-.65),elbl=(-1,.05,-.65),handdr=(-.92,-.12,.40),handdl=(.95,-.10,.30),mainl='relax',mainr='relax')          # les deux gants l'un sur l'autre, contre la poitrine
 BOULE=dict(yaw=.14,hip=(0,.55,-4.95),hipr=(.02,0,0),chest=(.78,.0,.0),head=(-.64,.04,.05),epaules=.30,footl=(-.36,-1.40,0,0,-.10),footr=(.38,-1.52,0,0,.12),kneel=(-.12,-.6,1.),kneer=(.12,-.6,1.),handr=(-.70,-2.05,.62),handl=(1.35,-1.75,.62),elbr=(1,.1,-.35),elbl=(-1,.1,-.35),handdr=(-1,-.10,.15),handdl=(1,-.10,.15),mainl='relax',mainr='relax')          # il serre ses genoux dans ses bras
 VB_=[]
 def b_fin():
     """la fin : en boule dans sa cage, panneau FootZone pendu au filet : « Fermez la cage, y'a un courant d'air. »"""
     enseigne(0); cage(1); X0,Y0=CX_-.1,51.6; p=P_('sofiane',**froid.SOFIANE); met('sofiane',dict(BOULE,**(VB_[int(T_+.5)%len(VB_)] if VB_ else {})),PARLE,X0,Y0); lum(X0,Y0-4,8,.9); visage(X0,Y0-1.4,4.3,KV_)
-    OS_=ombres([(X0,Y0+.3,2.7,2.0,0.),(X0,Y0-1.3,1.9,1.3,0.)]+ombres_debout('sofiane',1.45)); return dict(ombres_sol=OS_,cam=(CX_,Y0-26.,9.8),to=(CX_,Y0,6.3),lens=33,trait=.36,bouge=['sofiane'],lumiere=LUD,scene='calme')
+    OS_=ombres([(X0,Y0+.3,2.7,2.0,0.),(X0,Y0-1.3,1.9,1.3,0.)]+ombres_debout('sofiane',1.45)); return dict(ombres_sol=OS_,cam=(CX_,Y0-26.,9.8),to=(CX_,Y0,6.3),lens=33,trait=.36,bouge=['sofiane'],lumiere=LUD)
 
 DEBUT_=dict(T0=26.2,n=18,fps=24)
 def b_debut():
     """première image : ça joue vraiment, il fait un degré ; tout au fond, le gardien en doudoune"""
     enseigne(0); cage(0); a,b,ba,cl=dribble('karim','nassim',**DEBUT_); t=DEBUT_['T0']+T_*12; pose_joueur('karim',a,t,cl,R1.RI if t>25.5 else None); pose_joueur('nassim',b,t,cl); s.E.ball.matrix_world=ba.mat(float(min(cl,key=lambda v:abs(v-t)))); G['ballon']=VC.boule(np.array(s.E.ball.matrix_world)[:3,3],.64)
-    P_('sofiane',**froid.SOFIANE); met('sofiane',dict(DEB,yaw=.05,chest=(.12,.0,-.03),epaules=.34,**SERRE),GEL,2.6,49.); lum(0,-6,7); visage(0,-900,0,0.); return dict(cam=(.75,-35.,8.2),to=(.75,-9.,7.0),lens=31,trait=.36,bouge=['karim','nassim','ballon'],lumiere=(-.55,.85,.35))
+    P_('sofiane',**froid.SOFIANE); met('sofiane',dict(DEB,yaw=.05,chest=(.12,.0,-.03),epaules=.34,**SERRE),GEL,2.6,49.); lum(0,-6,7); visage(0,-900,0,0.); return dict(cam=(.75,-35.,8.2),to=(.75,-9.,7.0),lens=31,trait=.36,bouge=['karim','nassim','ballon'],lumiere=LUD)

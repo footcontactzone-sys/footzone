@@ -1,14 +1,19 @@
 # Couvertures de « 1 degré » (1/01/2027, étape 3) : un seul sujet en gros, émotion forte, fond simple. À charger après plans_b7.py
 GELE=dict(bi=.20,bo=.02,ba=-.42,lu=-.10,ll=.02,es=1.10,mw=.265,mo=.13,ol=1.35,teeth=2,grin=.75,cl=-.05,cr=-.05,jaw=.34,nas=.5,fro=.5)          # il gèle sur place : yeux ronds, sourcils remontés, toutes les dents dehors
 def nez_glacon(p):
-    """une goutte gelée au bout du nez"""
-    [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name.startswith('goutte')]; HD=np.array(p.HD); t=np.linspace(0,1,10); V=np.c_[.012*np.sin(4*t),np.full(10,NZ[1]),NZ[2]-.25*t]; W=(HD[:3,:3]@V.T).T+HD[:3,3]; B.tubes([(W,.050*(1-t)**.7+.006)],B.mat('goutte','#a9dcff',rough=.1,spec=.9,emit=.45),'goutte',97,10)
-NZ=(.02,-1.33,-.36)
+    """deux petites gouttes gelées sous le nez, côte à côte, de tailles différentes"""
+    [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name.startswith('goutte')]; HD=np.array(p.HD); t=np.linspace(0,1,10); L=[]
+    for x,y,z,h,r in GOUTTES: V=np.c_[x+.008*np.sin(4*t+x*40),np.full(10,y),z-h*t]; L.append(((HD[:3,:3]@V.T).T+HD[:3,3],r*(1-t)**.7+.005))
+    B.tubes(L,B.mat('goutte','#a9dcff',rough=.25,spec=.5,emit=.40),'goutte',97,10)
+def sourcils_mats(p):
+    """sourcils mats : plus de reflet brillant en gros plan"""
+    for o in p.face.brow.values(): o.data.materials.clear(); o.data.materials.append(B.mat('sourcil_mat_'+p.c['cle'] if 'cle' in p.c else 'sourcil_mat',p.c.get('hc','#21150f'),rough=1.,spec=0.))
+GOUTTES=((-.055,-1.31,-.378,.135,.027),(.040,-1.33,-.385,.080,.020))
 _jo=lambda x,y,z:dict(handr=(-x,y,z),handl=(x,y,z),elbr=(.9,.1,-.9),elbl=(-.9,.1,-.9),handdr=(.05,-.10,1),handdl=(-.05,-.10,1),handxr=(.0,-1,-.1),handxl=(.0,-1,-.1),mainl='relax',mainr='relax')
 MAINS_G=[_jo(.18,-.92,.62),_jo(.05,-1.02,.85),dict(handr=(.1,-.3,-2.9),handl=(-.1,-.3,-2.9),mainl='relax',mainr='relax'),dict(handr=(-.96,-1.18,-.15),handl=(.96,-1.18,-.15),elbr=(.9,.1,-.9),elbl=(-.9,.1,-.9),handdr=(-.15,-.25,1),handdl=(.15,-.25,1),handxr=(-.2,.95,.2),handxl=(.2,.95,.2),mainl='relax',mainr='relax')]
 def k_gele():
     """couverture 1 : le gardien en très gros plan, gelé, les gants sous le menton"""
-    enseigne(0); cage(0); p=P_('sofiane',**froid.SOFIANE); X0,Y0=.0,49.; P=dict(DEB,yaw=.06,chest=(.16,.0,-.02),head=(-.02,.02,.05),epaules=.40,regard=(0,.02),**MAINS_G[2]); met('sofiane',P,GELE,X0,Y0); nez_glacon(p); lum(X0,Y0-1,9,.9); visage(X0,Y0-1.2,9.2,.42); return dict(cam=(X0+.05,Y0-7.1,9.6),to=(X0+.05,Y0,10.34),lens=34,trait=.42,petit=.2,bouge=['sofiane'],lumiere=LUD,scene='calme')
+    enseigne(0); cage(0); p=P_('sofiane',**froid.SOFIANE); X0,Y0=.0,49.; P=dict(DEB,yaw=.06,chest=(.16,.0,-.02),head=(-.02,.02,.05),epaules=.40,regard=(0,.02),**MAINS_G[2]); met('sofiane',P,GELE,X0,Y0); nez_glacon(p); sourcils_mats(p); lum(X0,Y0-1,9,.9); visage(X0,Y0-1.2,9.2,.42); return dict(cam=(X0+.05,Y0-7.1,9.6),to=(X0+.05,Y0,10.34),lens=34,trait=.5,trames=1.,grain=.7,petit=.2,bouge=['sofiane'],lumiere=LUD)
 def glacons_semelle(p,sd):
     """petits glaçons pendus à la semelle de la claquette"""
     [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name.startswith('glsem')]; V=[]

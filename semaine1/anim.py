@@ -22,7 +22,7 @@ def detoure(idx,L,H,ids):
     import cv2,numpy as np; i=np.round(idx); m=(np.isin(i//10,list(ids))&(i>=10)|(i==97)).astype(np.uint8); m=cv2.dilate(m,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(3,3))); a=cv2.GaussianBlur(cv2.resize(m.astype(np.float32),(L,H),interpolation=cv2.INTER_AREA),(0,0),.7); return np.uint8(np.clip((a-.15)/.7,0,1)*255)
 if MODE_S=='style':
     """style des dessins calculés, au fur et à mesure (deux programmes possibles : --part 0/2 et 1/2) ; s'arrête quand FINI existe et que tout est fait"""
-    import voir3 as V3; from voir3 import *; import commun5,style_peau,cv2,numpy as np; cv2.setNumThreads(1)
+    import voir3 as V3; from voir3 import *; import commun5,encrage,style_peau,cv2,numpy as np; cv2.setNumThreads(1)
     from outils import halo; import city
     PART=[int(v) for v in ARG_S[2].split('/')] if len(ARG_S)>2 else [0,1]; LS=int(os.environ.get('PETIT',1080)); HS=LS*16//9; BASES={}; import OpenEXR; VRAI=OpenEXR.File; COUR=[None]; OpenEXR.File=lambda q,*a:COUR[0] if q=='x' else VRAI(q,*a)
     while True:
@@ -42,7 +42,7 @@ if MODE_S=='style':
                 if '%d|%s'%(j,k) in z: v=v.copy(); v[y0:y1,x0:x1]=z['%d|%s'%(j,k)].astype(v.dtype)          # la zone qui bouge, remise dans le fond calculé une fois
                 r[k]=_C(v)
             L_.append(_P(r))
-        COUR[0]=_F(L_); w=V3.StyleG(st); w=commun5.style_propre(w); T='x'; p=w.load(T)
+        COUR[0]=_F(L_); w=V3.StyleG(st); w=commun5.style_propre(w,[i for c,i in ids.items() if c in encrage.SECONDS]); T='x'; p=w.load(T)
         if cc.get('clarte'):
             R=cc['cam'][:3,:3]; cc.setdefault('lumiere',-.45*R[:,0]+.95*R[:,2]+np.array([0,0,.55])); i=np.round(p['Object Index']); m=((i>=10)&(i<90)&(i%10<=1))[...,None]; c=p['Combined'].copy(); c[...,:3]=np.where(m,c[...,:3]*cc['clarte'],c[...,:3]); p['Combined']=c
         if fem: import finition; im=finition.styler(st,T,cc,fem,n=3)
@@ -167,7 +167,7 @@ while True:
                 if J.get('verif') or J.get('vue'): continue
                 def donnees(c,cc):
                     if 'lumiere' in c: R_=cc['cam'][:3,:3]; l_=c['lumiere']; cc['lumiere']=tuple(l_[0]*R_[:,0]+l_[1]*R_[:,2]+np.array([0,0,l_[2]]))          # lumière dessinée : droite, vers la caméra, vers le haut (un visage sous une capuche reste clair)
-                    d=float(np.linalg.norm(A(*c['cam'])-A(*c['to']))); cc.update(focus=c.get('focus',d),petit=c.get('petit',.4),recul=d,trait=c.get('trait',.42),finesse=.5,trames=.35,bras_clairs=.75,encrage=dict(scene=c.get('scene','jour' if MODE_S=='int' else 'nuit'),peau='simple'),persos=[dict(R1.infos(n_,p,fa),moustache=n_=='daron',meches=n_=='enzo') for n_,_,p,fa in O],ids={n_:i for n_,i,_,_ in O},ombres_sol=c.get('ombres_sol'),halos=c.get('halos',city.HALOS if MODE_S=='city' else []),clarte=c.get('clarte',1.18 if MODE_S=='int' else 0),alpha=c.get('alpha'),vue=dict(cam=tuple(map(float,c['cam'])),to=tuple(map(float,c['to'])),lens=c['lens']),HD={n_:np.array(p.HD) for n_,_,p,_ in O}); return cc
+                    d=float(np.linalg.norm(A(*c['cam'])-A(*c['to']))); cc.update(focus=c.get('focus',d),petit=c.get('petit',.4),recul=d,trait=c.get('trait',.42),finesse=.5,trames=c.get('trames',.35),grain=c.get('grain',1.),bras_clairs=.75,encrage=dict(scene=c.get('scene','jour' if MODE_S=='int' else 'nuit')),persos=[dict(R1.infos(n_,p,fa),peau='simple' if n_ in encrage.SECONDS else '',moustache=n_=='daron',meches=n_=='enzo') for n_,_,p,fa in O],ids={n_:i for n_,i,_,_ in O},ombres_sol=c.get('ombres_sol'),halos=c.get('halos',city.HALOS if MODE_S=='city' else []),clarte=c.get('clarte',1.18 if MODE_S=='int' else 0),alpha=c.get('alpha'),vue=dict(cam=tuple(map(float,c['cam'])),to=tuple(map(float,c['to'])),lens=c['lens']),HD={n_:np.array(p.HD) for n_,_,p,_ in O}); return cc
                 c=pose(I[0]); s.camera(c['cam'],c['to'],c['lens'],c.get('roulis',0)); base=DOS_S+'/%s_base.exr'%q; t=_t.time()
                 if not os.path.exists(base) or not J.get('suite'): s.render(DOS_S+'/_b.exr',w,h); os.rename(DOS_S+'/_b.exr',base)
                 print('FOND',q,round(_t.time()-t,1),flush=True)

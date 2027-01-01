@@ -10,6 +10,7 @@ def ss(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
 DOSAGES=dict(leger=dict(seuil=-.02,ombre=.80,raies=.30,points=.45,traits=.50,bande=.09,decor=.35),moyen=dict(seuil=.10,ombre=.92,raies=.60,points=.75,traits=.75,bande=.13,decor=.55),fort=dict(seuil=.20,ombre=1.,raies=.90,points=1.,traits=1.,bande=.16,decor=.80))
 SCENES=dict(calme=dict(raies=.30,points=.40,ombre=.90,couleur=1.),jour=dict(raies=.15,points=.40,ombre=.90,couleur=1.),nuit=dict(raies=1.,points=1.,ombre=1.,couleur=1.),tension=dict(raies=1.05,points=.6,ombre=1.,couleur=1.),punchline=dict(raies=1.,points=1.1,ombre=1.,couleur=1.18))
 def _lum(h): return sum(k*int(h[i:i+2],16)/255 for k,i in((.30,1),(.59,3),(.11,5)))
+SECONDS=('daron','daronne','gerant','arbitre','recruteur','petit_frere')          # seconds rôles : peau simple (une ombre douce, ni points ni raies). Tous les joueurs gardent l'encre et les points (Kilyan, 1/01/2027)
 VESTES=('costume','veste','veste_libre','blouson','gilet','tablier')
 def infos(p,face=None,doux=None):
     """ce que le style a besoin de savoir d'un perso posé : repère de la tête et des os (à mettre dans cc['persos'], après p.pose)"""
@@ -19,7 +20,7 @@ def infos(p,face=None,doux=None):
     v=lambda *a:np.array(a,float); os('cou','neck',v(0,.08,8.0),v(0,.02,8.75),.33); os('buste','chest',v(0,.03,6.3),v(0,.03,7.9),.85); os('bassin','pelvis',v(0,.03,5.0),v(0,.03,6.0),.80)
     for sd in(-1,1): os('bras%d'%sd,('up',sd),('s',sd),('e',sd),.34); os('avant%d'%sd,('fore',sd),('e',sd),('w',sd),.28); os('cuisse%d'%sd,('th',sd),('h',sd),('k',sd),.48); os('tibia%d'%sd,('sh',sd),('k',sd),('a',sd),.36)
     haut_=p.c.get('type')=='sweat' or any(a[0] in VESTES for a in p.c.get('accessoires',()))
-    return dict(id=p.c['id'],gros_plan=getattr(p,'gros_plan',0),hc=p.c.get('hc','#21150f'),souple=1. if haut_ else 0.,HD=np.array(p.HD,float),os=O,face=dict(face or {}),axe=getattr(getattr(p,'face',None),'axe_moustache',None),doux=bool(doux),k=float(getattr(p,'k',1.)),clair=p.c.get('type')!='sweat' and _lum(p.c.get('pants','#000000'))>.55)          # clair : short clair, ombre plus douce entre les jambes
+    return dict(id=p.c['id'],capuche=p.c.get('hair')=='capuche_serree',plis=any(a[0]=='doudoune' for a in p.c.get('accessoires',())),gros_plan=getattr(p,'gros_plan',0),hc=p.c.get('hc','#21150f'),souple=1. if haut_ else 0.,HD=np.array(p.HD,float),os=O,face=dict(face or {}),axe=getattr(getattr(p,'face',None),'axe_moustache',None),doux=bool(doux),k=float(getattr(p,'k',1.)),clair=p.c.get('type')!='sweat' and _lum(p.c.get('pants','#000000'))>.55)          # clair : short clair, ombre plus douce entre les jambes
 def traits(f):
     """2 à 4 petits traits selon l'expression, dans le repère de la tête (azimut, hauteur). Visage calme : aucun."""
     if 'bz0' in f: d=float(f['bfin']-f['bz0']); f=dict(fur=max(float(f['ride']),.6 if d>.07 else 0.),bi=-.1 if d>.07 else 0.,grin=float(f['plis']))          # visages des filles : autres noms de réglages
@@ -83,7 +84,7 @@ def poser(m,s0,s,p,c,idx,hero,oeil):
     for q in c.get('persos',()):
         mk=(I//10==q['id'])&perso_
         if mk.sum()<20: continue
-        D=reglage(E,q); k=q['k']; HD=q['HD']; Hi=np.linalg.inv(HD); eh=np.linalg.norm(HD[:3,0]); zt=max(.5,float(-((HD[:3,3]-T)@R[:,2]))); hp=2.25*eh*(c['lens']/24)/zt; gros=float(ss(.17,.24,hp)); moy=float(ss(.075,.12,hp)); y0,y1,x0,x1=[int(v) for v in(max(0,np.where(mk.any(1))[0][0]-3),min(h,np.where(mk.any(1))[0][-1]+4),max(0,np.where(mk.any(0))[0][0]-3),min(w,np.where(mk.any(0))[0][-1]+4))]
+        D=reglage(E,q); k=q['k']; simple=q.get('peau',E.get('peau'))=='simple'; HD=q['HD']; Hi=np.linalg.inv(HD); eh=np.linalg.norm(HD[:3,0]); zt=max(.5,float(-((HD[:3,3]-T)@R[:,2]))); hp=2.25*eh*(c['lens']/24)/zt; gros=float(ss(.17,.24,hp)); moy=float(ss(.075,.12,hp)); y0,y1,x0,x1=[int(v) for v in(max(0,np.where(mk.any(1))[0][0]-3),min(h,np.where(mk.any(1))[0][-1]+4),max(0,np.where(mk.any(0))[0][0]-3),min(w,np.where(mk.any(0))[0][-1]+4))]
         X,Y=xs[mk],ys[mk]; P=monde(X,Y,z[mk],f,w,h); N=p['Normal'][mk].astype(float); N/=np.linalg.norm(N,axis=1)[:,None]+1e-6; loc=P@Hi[:3,:3].T+Hi[:3,3]; K=(I[mk]%10); nz=p['Normal'].astype(np.float32); tis=(mk&(I%10>=4)).astype(np.float32); sg=(2.2+5.5*gros)*h/675; bt=cv2.GaussianBlur(tis,(0,0),sg)+1e-4; Nt=(cv2.GaussianBlur(nz*tis[...,None],(0,0),sg)/bt[...,None])[mk]; N=np.where((K>=4)[:,None],Nt,N); N/=np.linalg.norm(N,axis=1)[:,None]+1e-6; tete=(K<=3)&(loc[:,2]>-1.30)&(np.linalg.norm(loc[:,:2],axis=1)<1.7)
         # visage : ombre dessinée d'une seule pièce (normales d'un ovale simple, plus un peu du vrai relief)
         el=loc/A(.95,1.02,1.25)**2; el=el@HD[:3,:3].T; el/=np.linalg.norm(el,axis=1)[:,None]+1e-6; t_=(tete&(K<=1))[:,None]; Nd=N*(1-.80*t_)+el*.80*t_; Nd/=np.linalg.norm(Nd,axis=1)[:,None]+1e-6; nl=Nd@Lu; ns=np.where(t_[:,0],el@Lu,nl)                    # ns : sans le nez ni les plis, pour placer les points
@@ -97,7 +98,8 @@ def poser(m,s0,s,p,c,idx,hero,oeil):
         fl=max(.7,h/675*(.8+1.5*gros)); g_=carte(nl,fl); n_=carte(ns,fl*1.5); o_=carte(por,fl*np.where(gros>.5,1.5,1.)); Z_=carte(z[mk],.7); sy,sx=slice(y0*H//h,y0*H//h+g_.shape[0]),slice(x0*W//w,x0*W//w+g_.shape[1]); id_=idx[sy,sx]; mm=(id_//10==q['id'])&(id_<90); kk=id_%10; pe=mm&(kk<=1); ch=mm&(kk==2); ti=mm&(kk>=4)
         se=D['seuil']-(.06 if q['doux'] else 0); d_=.016+.03*(1-gros); sv=np.where(ti,se-.09,se); forme=ss(sv+d_,sv-d_,g_); port=ss(.42,.58,o_); cv=np.zeros_like(g_); hh_=cv2.GaussianBlur(ch.astype(np.float32),(0,0),1.5+3.5*gros); dv=(-A(Lu@R[:,0],-Lu@R[:,1])*A(1,1)); dv=dv/np.linalg.norm(dv)*A(.6,1); dv=dv*.105*eh*(c['lens']/24*H)/zt
         for j in range(1,9): cv=np.maximum(cv,cv2.warpAffine(hh_,np.float32([[1,0,dv[0]*j/8],[0,1,dv[1]*j/8]]),(hh_.shape[1],hh_.shape[0])))
-        if E.get('peau')=='simple': zn=carte(np.where(tete,ss(.46,.36,np.abs(loc[:,0]))*ss(-.80,-.72,loc[:,2])*ss(-.22,-.32,loc[:,2]),0.),1.); port=port*(1-1.*zn*pe)          # le nez ne jette plus de tache sur la bouche : son ombre est dessinée (commun5.nez_relief)
+        if q.get('capuche'): port=port*(1-pe*carte(tete.astype(float),1.))          # capuche serrée : son bord ne jette pas de tache sur les yeux ni la bouche, l'ombre du visage est dessinée d'un côté
+        if simple: zn=carte(np.where(tete,ss(.46,.36,np.abs(loc[:,0]))*ss(-.80,-.72,loc[:,2])*ss(-.22,-.32,loc[:,2]),0.),1.); port=port*(1-1.*zn*pe)          # le nez ne jette plus de tache sur la bouche : son ombre est dessinée (commun5.nez_relief)
         port=np.maximum(port,ss(.40,.60,cv)*pe*ss(.26,.36,carte(np.where(tete,loc[:,2],-9.),1.)))                                      # ombre des cheveux sur la peau, juste dessous
         omb=np.maximum(forme,port)*mm*(1-ch*.35); tp=hp*H/2.25; Bu=np.linalg.inv(q['os'][1][1]); zb=carte(P@Bu[2,:3]+Bu[2,3],1.); da=np.full(len(P),9.)
         for nb,Mo,a,b,r in q['os']:
@@ -132,14 +134,14 @@ def poser(m,s0,s,p,c,idx,hero,oeil):
         zone=mm&((prof>.02)|((g_<se+D['bande']+.02)&(g_>se-.05)))&(moy>0)&~ch
         ra,po=np.zeros_like(g_),np.zeros_like(g_)
         if zone.any():
-            yy,xx=np.where(zone); PP=monde(xx.astype(np.float32)+sx.start,yy.astype(np.float32)+sy.start,Z_[zone],c['lens']/24*H,W,H); l=PP@Hi[:3,:3].T+Hi[:3,3]; kz=kk[zone]; th=(kz<=3)&(l[:,2]>-1.30)&(np.linalg.norm(l[:,:2],axis=1)<1.7); U,V,RR=np.zeros(len(l)),np.zeros(len(l)),np.ones(len(l)); best=np.full(len(l),1e9)
+            yy,xx=np.where(zone); PP=monde(xx.astype(np.float32)+sx.start,yy.astype(np.float32)+sy.start,Z_[zone],c['lens']/24*H,W,H); l=PP@Hi[:3,:3].T+Hi[:3,3]; kz=kk[zone]; th=(kz<=3)&(l[:,2]>-1.30)&(np.linalg.norm(l[:,:2],axis=1)<1.7); U,V,RR=np.zeros(len(l)),np.zeros(len(l)),np.ones(len(l)); best=np.full(len(l),1e9); sec_=best.copy()
             for n,Mo,a,b,r in q['os']:
-                Mi=np.linalg.inv(Mo); e=PP@Mi[:3,:3].T+Mi[:3,3]; ax=unit(b-a); t=(e-a)@ax; Lg=np.linalg.norm(b-a); d=np.linalg.norm(e-a-np.outer(np.clip(t,0,Lg),ax),axis=1)/r; g1=unit(np.cross(ax,A(0,1,.01))); g2=np.cross(ax,g1); az=np.arctan2((e-a)@g1,-((e-a)@g2)*np.sign(g2[1] or 1)*-1); i=d<best; best=np.where(i,d,best); U=np.where(i,az,U); V=np.where(i,t*k,V); RR=np.where(i,r*k,RR)
+                Mi=np.linalg.inv(Mo); e=PP@Mi[:3,:3].T+Mi[:3,3]; ax=unit(b-a); t=(e-a)@ax; Lg=np.linalg.norm(b-a); d=np.linalg.norm(e-a-np.outer(np.clip(t,0,Lg),ax),axis=1)/r; g1=unit(np.cross(ax,A(0,1,.01))); g2=np.cross(ax,g1); az=np.arctan2((e-a)@g1,-((e-a)@g2)*np.sign(g2[1] or 1)*-1); i=d<best; sec_=np.where(i,best,np.minimum(sec_,d)); best=np.where(i,d,best); U=np.where(i,az,U); V=np.where(i,t*k,V); RR=np.where(i,r*k,RR)
             az=np.arctan2(l[:,0],-l[:,1]-.0); U=np.where(th,az,U); V=np.where(th,l[:,2]*eh,V); RR=np.where(th,.95*eh,RR)
             px=(c['lens']/24*H)/c.get('recul',zt); pas=lambda n_:2**(round(math.log2(n_*(H/1350)**.5/px)*2)/2)                  # pas du motif en unités du monde, par paliers : il ne change pas pendant un petit zoom
             def tour(pp): return np.maximum(4,np.round(2*np.pi*RR/pp))                                             # nombre entier de motifs autour du corps : pas de couture
-            pr=pas(11.); n=tour(pr*1.35); ph=U/(2*np.pi)*n+V/pr*.74; tri=np.abs((ph%1)-.5)*2; aa=1.6/(pr*px); ep=.24+.34*prof[zone]; ra[zone]=ss(1-ep-aa,1-ep+aa,tri)*ss(.10,.30,prof[zone])
-            pp=pas(13.); n=tour(pp); a_=U/(2*np.pi)*n; b_=V/pp; s3=math.sqrt(3); hx=np.full(len(l),9.)
+            pr=pas(11.); n=tour(pr*1.35); ph=U/(2*np.pi)*n+V/pr*.74; tri=np.abs((ph%1)-.5)*2; aa=1.6/(pr*px); ep=.24+.34*prof[zone]; ra[zone]=ss(1-ep-aa,1-ep+aa,tri)*ss(.10,.30,prof[zone])*(np.where(th,1.,ss(.05,.40,sec_-best)) if q.get('plis') else 1.)          # doudoune : les raies s'effacent là où la manche rejoint le buste, pas de coupure nette
+            pp=pas(13.*c.get('grain',1.)); n=tour(pp); a_=U/(2*np.pi)*n; b_=V/pp; s3=math.sqrt(3); hx=np.full(len(l),9.)
             for ox,oy in((0,0),(.5,s3/2)): e1=(a_-ox)-np.round(a_-ox); e2=((b_-oy)/s3-np.round((b_-oy)/s3))*s3; hx=np.minimum(hx,np.hypot(e1,e2))
             t=(g_[zone]-se)/D['bande']; ry=.45*np.clip(1-t,0,1)**.8*(t>-.6)*(1-forme[zone])*ss(D['bande']*2.2,D['bande']*1.5,n_[zone]-se)*np.where(th,ss(-1.02,-.72,l[:,2]),1); a2=.9/(pp*px); po[zone]=ss(ry+a2,ry-a2,hx)*(ry>.06)*(1-port[zone])
         tr=np.zeros_like(g_)
@@ -148,12 +150,15 @@ def poser(m,s0,s,p,c,idx,hero,oeil):
             if lf:
                 yy,xx=np.where(pe); PP=monde(xx.astype(np.float32)+sx.start,yy.astype(np.float32)+sy.start,Z_[pe],c['lens']/24*H,W,H); l=PP@Hi[:3,:3].T+Hi[:3,3]; q_=np.stack([np.arctan2(l[:,0],-l[:,1])*.95,l[:,2]],1); val=np.zeros(len(l)); un=1/(eh*(c['lens']/24*H)/zt)
                 for C in lf:
-                    t=np.linspace(0,1,14)[:,None]; B=(1-t)**2*C[0]+2*t*(1-t)*(2*C[1]-.5*C[0]-.5*C[2])+t*t*C[2]; dd=np.linalg.norm(q_[:,None]-B[None],axis=2); j=dd.argmin(1); r=.0150*np.sin(np.pi*(.10+.80*j/13))**.8*(.65 if q['doux'] else 1.); val=np.maximum(val,ss(r+un,r-un,dd[np.arange(len(l)),j]))
+                    t=np.linspace(0,1,56)[:,None]; B=(1-t)**2*C[0]+2*t*(1-t)*(2*C[1]-.5*C[0]-.5*C[2])+t*t*C[2]; dd=np.linalg.norm(q_[:,None]-B[None],axis=2); j=dd.argmin(1); r=.0150*np.sin(np.pi*(.10+.80*j/55))**.8*(.65 if q['doux'] else 1.); val=np.maximum(val,ss(r+un,r-un,dd[np.arange(len(l)),j]))
                 tr[pe]=val*(l[:,1]<-.1)*(l[:,2]>-1.05)
+        if q.get('plis') and gros+moy>0:          # doudoune : les coutures entre les boudins sont encrées (creux du relief), comme au stylo
+            n0=p['Normal'].astype(np.float32); m0=(mk&(I%10==4)).astype(np.float32); sp=max(1.,1.9*w/1080); b0=cv2.GaussianBlur(m0,(0,0),sp)+1e-3; c1,c2=[cv2.GaussianBlur((n0@np.float32(R[:,j_]))*m0,(0,0),sp)/b0 for j_ in(0,1)]; cr=-(cv2.Sobel(c1,cv2.CV_32F,1,0,ksize=3)-cv2.Sobel(c2,cv2.CV_32F,0,1,ksize=3))/8*(w/1080)*cv2.erode(m0,np.ones((5,5),np.uint8)); cr[int(h*.965):]=0; cr=cv2.resize(cr[y0:y1,x0:x1],(g_.shape[1],g_.shape[0]),interpolation=cv2.INTER_LINEAR); ho_=carte((loc[:,2]>-1.45).astype(float),1.); tr=np.maximum(tr,ss(.030,.062,cr)*(kk==4)*.80*ss(.6,.2,ho_))          # pas sur la capuche : ses fronces restent douces
         # dosage selon la distance : gros plan tout ; plan moyen ombre et très peu de points ; de loin aplats et une ombre
         w_r=np.where(pe,gros,gros)*D['raies']; w_p=np.where(pe,gros+(1-gros)*moy*.35,0.)*D['points']
         if E.get('tissu','raies')=='points': w_r=np.where(ti,0,w_r); w_p=np.where(ti,(gros+(1-gros)*moy*.5)*D['points'],w_p)
-        if E.get('peau')=='simple': w_r=np.where(pe,0,w_r); w_p=np.where(pe,0,w_p)          # peau : une ombre simple, ni points ni raies (demandé le 25/12)
+        if simple: w_r=np.where(pe,0,w_r); w_p=np.where(pe,0,w_p)          # peau : une ombre simple, ni points ni raies (demandé le 25/12)
+        if 'Diffuse Color' in p: al_=p['Diffuse Color'][mk][:,:3]; de_=ss(.30,.55,carte(np.where(tete&(K<=1)&(loc[:,2]<-.35),al_.min(1),0.),.8)); w_r=w_r*(1-de_); w_p=w_p*(1-de_); omb=omb*(1-.55*de_)          # dents : ni points ni raies, une ombre légère
         oe=1-cl(cv2.GaussianBlur(oeil[sy,sx].astype(np.float32),(0,0),1.6)*1.7); ma=lambda A_,v:A_.__setitem__((sy,sx),np.maximum(A_[sy,sx],v)); ma(M_o,omb*oe*D['ombre']); ma(M_r,ra*w_r*oe); ma(M_p,po*w_p*oe); ma(M_t,tr*gros*D['traits']*(.38 if q['doux'] else 1.)*oe)
         TR[sy,sx]=np.where(pe[...,None],np.float32([.60,.47,.56]),np.where(ch[...,None],np.float32([.64,.60,.60] if q.get('gros_plan') else [.62,.60,.72]),np.float32([.50,.47,.64])))*mm[...,None]+TR[sy,sx]*(1-mm[...,None])
         if pe.any(): mesure[q['id']]=dict(tete=round(hp,3),libre=round(float(1-((ra*w_r>.08)|(po*w_p>.08))[pe].mean()),3),ombre=round(float((omb>.5)[pe].mean()),3),traits=len(traits(q['face'])) if gros else 0)

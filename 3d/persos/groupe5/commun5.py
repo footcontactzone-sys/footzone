@@ -94,16 +94,17 @@ def deux_mains(p,bal):
     for sd,c in((-1,'l'),(1,'r')):
         a=unit(A(-sd*.93,.16,.30)); d=A(-sd*.34,-.86,.30); d=unit(d-a*(d@a)); Y,Z=-a,-d; X=np.cross(Y,Z); W=C-X*cr[0]*sd-Y*(cr[1]-.012)-Z*cr[2]; T=W-p.J['s',sd]; pol=A(sd*1.,.55,-.45); l1,l2=1.80,1.50; D=np.linalg.norm(T); u=T/D; b=(l1*l1-l2*l2+D*D)/(2*D); h=math.sqrt(max(0,l1*l1-b*b)); E=u*b+unit(pol-u*(pol@u))*h; f=unit(T-E); P.update({'hand'+c:tuple(T),'elb'+c:tuple(pol),'handd'+c:tuple(-f*.55+d),'handx'+c:tuple(a),'main'+c:'relax'})
     return P
-def peau_propre(p):
+def peau_propre(p,qui=None):
     """peau d'une seule couleur : les projecteurs vert et rose de la scène ne la tachent plus, il reste une lumière douce et l'ombre dessinée"""
     i=np.round(p['Object Index']); em=p['Emission'][...,:3].sum(-1)>.0015; C=p['Combined'].copy(); al=np.maximum(p['Diffuse Color'][...,:3],0); lu=np.float32([.2126,.7152,.0722])
     for n in range(1,9):
+        if qui is not None and n not in qui: continue          # seulement les seconds rôles (1/01/2027)
         m=(i//10==n)&(i%10==1)&~em
         if m.sum()<50: continue
         l=(np.maximum(C[m][:,:3],0)@lu)/np.maximum(al[m]@lu,.004); k=np.percentile(l,60); l=np.clip(k*(l/k)**.50,k*.62,k*1.18); C[m,:3]=al[m]*l[:,None]*np.float32([1.06,.985,.91])
     p['Combined']=C; return p
-def style_propre(st):
+def style_propre(st,qui=None):
     """style des seconds rôles (et des prochains persos) : peau_propre, à utiliser avec encrage=dict(scene=…,peau='simple')"""
-    u=st.st; l=u.load; u.load=lambda T:peau_propre(l(T))
+    u=st.st; l=u.load; u.load=lambda T:peau_propre(l(T),qui)
     if 'load' in st.__dict__: st.load=u.load
     return st

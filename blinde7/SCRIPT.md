@@ -19,9 +19,9 @@ Titre dès la 1re image : « 1 DEGRÉ, CITY BLINDÉ »
 - **Le matin même, vérifier la météo de Lyon : la température dite et affichée doit être vraie.** Première phrase prête pour 0, 1, 2, 3, 4 et 5 degrés. S'il fait plus doux, on décale. Rien n'est enregistré pour moins de 0.
 
 ## Où on en est
-- **Ordre de travail (1/01) : les 6 étapes de `../references/METHODE-EGO.md`.** Texte : donné par Kilyan. **Étape 3 en cours** : titre et 2 couvertures envoyés le 1/01 (`couvertures/` : 1, le gardien gelé ; 2, Yanis en claquettes-chaussettes ; même titre sur les deux). Titre YouTube proposé : « 1 degré et le gardien joue en doudoune » (38 caractères). **On attend son choix.** L'image de fin montrée le 1/01 n'est pas encore validée. Aucune 3D animée avant une image fixe de chaque plan validée. « 1 degré » passe après le daron, le tribunal et le concours.
+- **Ordre de travail (1/01) : les 6 étapes de `../references/METHODE-EGO.md`.** Texte : donné par Kilyan. **Étape 3 en cours** : titre et 2 couvertures envoyés le 1/01 (`couvertures/` : 1, le gardien gelé ; 2, Yanis en claquettes-chaussettes ; même titre sur les deux). Titre YouTube proposé : « 1 degré et le gardien joue en doudoune » (38 caractères). **Couverture 1 et titre YouTube validés le 1/01 à 10 h 18.** Style encre et points remis sur les persos (`couvertures/couverture-1-avant-apres.jpg`) : on attend son « go » sur ce rendu avant les images fixes. L'image de fin montrée le 1/01 n'est pas encore validée. Aucune 3D animée avant une image fixe de chaque plan validée. « 1 degré » passe après le daron, le tribunal et le concours.
 - Voix : faites et reçues (`voix/blinde-7-toutes.mp3`, temps des mots dans `voix/mots.json`). Dialogue de 0 à 29,3 s, puis les débuts 0°, 2°, 3°, 4°, 5° à partir de 30,8 ; 36,9 ; 42,9 ; 48,8 ; 55,0 s. Silence mesuré : 0,69 s.
-- Trois images montrées (`images/`) : le début, le gardien, la fin. **Rien d'autre avant le « go » de Kilyan.**
+- Trois images montrées (`images/`) : le début, le gardien, la fin. Elles datent d'avant la correction du style : à remettre en style à l'étape 5. **Rien d'autre avant le « go » de Kilyan.**
 - Après le « go » : animer ces trois plans, puis Yanis en claquettes-chaussettes (`tenues5.claquettes`), les passes avec un bonnet (objet à créer), le tram, le téléphone.
 
 - **1/01, 10 h : Kilyan garde les voix et les images déjà faites, rien n'est recommencé.** Après son choix du titre et de la couverture : une image fixe des plans qui manquent (Yanis en claquettes-chaussettes, les passes avec le bonnet, le tram, le téléphone), son « go », puis la 3D animée.
@@ -30,4 +30,4 @@ Titre dès la 1re image : « 1 DEGRÉ, CITY BLINDÉ »
 - `../3d/persos/froid.py` : doudoune et capuche serrée, posées par-dessus Sofiane. Le perso validé ne change pas.
 - `plans_b7.py` : plans 3D (filet, glaçons, panneau). `froid2d.py` : givre au sol, brume, buée, foule. `images.py DOSSIER SORTIE 3` : titres et vrai logo ; le dernier nombre est la température.
 - `plans_couv.py` et `couvertures.py` : les deux couvertures (le dernier nombre est la température).
-- Sous la capuche, la lumière dessinée vient de face (`lumiere=LUD` dans le plan), sinon le bord met une tache sur le visage.
+- Lumière dessinée de côté (`lumiere=LUD` dans le plan) : une ombre nette d'un côté du visage. La capuche ne jette plus d'ombre sur les yeux ni la bouche (`encrage.py`, `capuche`).
