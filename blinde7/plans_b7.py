@@ -4,6 +4,17 @@ froid.tenue_froid()
 def menage(c):
     if c not in PP: IDS.pop(c,None); [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name.startswith(c+'_')]; [bpy.data.materials.remove(m) for m in list(bpy.data.materials) if m.name.startswith(c+'_')]
 menage('sofiane')
+import sourcils; importlib.reload(sourcils)
+GIVRE=dict(sofiane=.30)          # poils des sourcils blanchis par le froid
+def soigne(*L,**k):
+    """détails validés le 1/01 : sourcils fins à vrais poils, plis du sourire fins et couleur de peau. À appeler juste après met(), pour les persos vus de près"""
+    for c in L: sourcils.plis(PP[c]); sourcils.poser(PP[c],B,**dict(dict(givre=GIVRE.get(c,0.)),**k))
+def glace_sofiane(p):
+    """une seule petite goutte gelée qui sort d'une narine, trois mini glaçons au bord de la capuche, en haut (peints après le style : glace2d.py)"""
+    o=next(o for o in p.face.parts if o.name.split('.')[0].endswith('bordc')); v=np.empty(len(o.data.vertices)*3,np.float32); o.data.vertices.foreach_get('co',v); R=v.reshape(-1,12,3).astype(float); C=R.mean(1); h=C[:,2]>C[:,2].mean(); L=[('sofiane',NARINE,.135,.036,'goutte',.003)]
+    for x,l,r in MINI: i=int(np.argmin(np.abs(C[:,0]-x)+9*(~h))); q=R[i][np.argmin(R[i][:,2]+.35*R[i][:,1])]; L.append(('sofiane',(float(q[0]),float(q[1]),float(q[2])+.022),l,r,'glacon',.006))
+    return L
+NARINE=(-.062,-1.02,-.478); MINI=((-.25,.120,.020),(-.03,.175,.027),(.19,.095,.018))
 def b_essai():
     p=P_('sofiane',**froid.SOFIANE); P=dict(DEB,yaw=(-.3,.0,.75,3.14)[int(T_+.5)%4]); met('sofiane',P,'neutre',0.,0.); lum(0,0,8); return dict(cam=(0.,-22.,8.2),to=(0.,0.,6.2),lens=34,trait=.42,petit=.2,bouge=['sofiane'])
 

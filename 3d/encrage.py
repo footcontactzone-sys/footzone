@@ -11,6 +11,7 @@ DOSAGES=dict(leger=dict(seuil=-.02,ombre=.80,raies=.30,points=.45,traits=.50,ban
 SCENES=dict(calme=dict(raies=.30,points=.40,ombre=.90,couleur=1.),jour=dict(raies=.15,points=.40,ombre=.90,couleur=1.),nuit=dict(raies=1.,points=1.,ombre=1.,couleur=1.),tension=dict(raies=1.05,points=.6,ombre=1.,couleur=1.),punchline=dict(raies=1.,points=1.1,ombre=1.,couleur=1.18))
 def _lum(h): return sum(k*int(h[i:i+2],16)/255 for k,i in((.30,1),(.59,3),(.11,5)))
 SECONDS=('daron','daronne','gerant','arbitre','recruteur','petit_frere')          # seconds rôles : peau simple (une ombre douce, ni points ni raies). Tous les joueurs gardent l'encre et les points (Kilyan, 1/01/2027)
+PEAU_OMBRE=(.755,.645,.585)          # ombre du visage des joueurs : un ton plus foncé de leur propre peau, 30 % plus claire qu'avant (Kilyan, 1/01/2027). Avant : (.60,.47,.56), qui tirait sur le violet
 VESTES=('costume','veste','veste_libre','blouson','gilet','tablier')
 def infos(p,face=None,doux=None):
     """ce que le style a besoin de savoir d'un perso posé : repère de la tête et des os (à mettre dans cc['persos'], après p.pose)"""
@@ -22,14 +23,13 @@ def infos(p,face=None,doux=None):
     haut_=p.c.get('type')=='sweat' or any(a[0] in VESTES for a in p.c.get('accessoires',()))
     return dict(id=p.c['id'],capuche=p.c.get('hair')=='capuche_serree',plis=any(a[0]=='doudoune' for a in p.c.get('accessoires',())),gros_plan=getattr(p,'gros_plan',0),hc=p.c.get('hc','#21150f'),souple=1. if haut_ else 0.,HD=np.array(p.HD,float),os=O,face=dict(face or {}),axe=getattr(getattr(p,'face',None),'axe_moustache',None),doux=bool(doux),k=float(getattr(p,'k',1.)),clair=p.c.get('type')!='sweat' and _lum(p.c.get('pants','#000000'))>.55)          # clair : short clair, ombre plus douce entre les jambes
 def traits(f):
-    """2 à 4 petits traits selon l'expression, dans le repère de la tête (azimut, hauteur). Visage calme : aucun."""
+    """petits traits selon l'expression, dans le repère de la tête (azimut, hauteur) : front, entre les sourcils, coin de l'oeil. Visage calme : aucun. Jamais sur les joues : « on dirait des cicatrices » (Kilyan, 1/01/2027)."""
     if 'bz0' in f: d=float(f['bfin']-f['bz0']); f=dict(fur=max(float(f['ride']),.6 if d>.07 else 0.),bi=-.1 if d>.07 else 0.,grin=float(f['plis']))          # visages des filles : autres noms de réglages
     g=lambda k:float(f.get(k) or 0); L=[]; n=lambda *P:np.array(P,float)
     if g('fur')>=.3 and g('bi')<0: L+=[n((-.055,.21),(-.040,.29),(-.050,.38)),n((.060,.19),(.050,.27),(.065,.34))]             # entre les sourcils
+    if f.get('_capuche') and (g('fro')>.4 or g('bi')>.09): return [n((-.050,.10),(-.036,.165),(-.046,.235)),n((.046,.09),(.034,.155),(.048,.225))]          # front caché par la capuche : deux petits traits entre les sourcils
     if g('fro')>.4 or g('bi')>.09: L+=[n((-.24,.44),(-.05,.47),(.13,.45)),n((-.13,.53),(.02,.55),(.16,.53))]                    # front plissé
-    if g('grin')>=.3 or (g('mw')>.23 and not g('lie')>0): d=g('mw')+.10; L+=[n((-d-.01,-.42),(-d-.075,-.54),(-d-.055,-.68)),n((d+.01,-.42),(d+.075,-.54),(d+.055,-.68))]      # coins de bouche
     if g('ll')>.4: L+=[n((.60,-.02),(.70,.01),(.79,.06))]                                                                        # coin de l'oeil qui rit
-    if g('fur')>=.6 and len(L)<4: L+=[n((.52,-.36),(.60,-.44),(.65,-.54))]                                                       # joue
     return L[:4]
 def bouche(p):
     """petits trous entre les mèches ou les locks : on n'y voit plus le décor clignoter, ils prennent la matière du cheveu voisin"""
@@ -146,7 +146,7 @@ def poser(m,s0,s,p,c,idx,hero,oeil):
             t=(g_[zone]-se)/D['bande']; ry=.45*np.clip(1-t,0,1)**.8*(t>-.6)*(1-forme[zone])*ss(D['bande']*2.2,D['bande']*1.5,n_[zone]-se)*np.where(th,ss(-1.02,-.72,l[:,2]),1); a2=.9/(pp*px); po[zone]=ss(ry+a2,ry-a2,hx)*(ry>.06)*(1-port[zone])
         tr=np.zeros_like(g_)
         if gros>0:
-            lf=[] if q.get('gros_plan') else traits(q['face'])          # gros plan : pas de rides en pointillés
+            lf=[] if q.get('gros_plan') else traits(dict(q['face'],_capuche=q.get('capuche')))          # gros plan : pas de rides en pointillés
             if lf:
                 yy,xx=np.where(pe); PP=monde(xx.astype(np.float32)+sx.start,yy.astype(np.float32)+sy.start,Z_[pe],c['lens']/24*H,W,H); l=PP@Hi[:3,:3].T+Hi[:3,3]; q_=np.stack([np.arctan2(l[:,0],-l[:,1])*.95,l[:,2]],1); val=np.zeros(len(l)); un=1/(eh*(c['lens']/24*H)/zt)
                 for C in lf:
@@ -160,11 +160,11 @@ def poser(m,s0,s,p,c,idx,hero,oeil):
         if simple: w_r=np.where(pe,0,w_r); w_p=np.where(pe,0,w_p)          # peau : une ombre simple, ni points ni raies (demandé le 25/12)
         if 'Diffuse Color' in p: al_=p['Diffuse Color'][mk][:,:3]; de_=ss(.30,.55,carte(np.where(tete&(K<=1)&(loc[:,2]<-.35),al_.min(1),0.),.8)); w_r=w_r*(1-de_); w_p=w_p*(1-de_); omb=omb*(1-.55*de_)          # dents : ni points ni raies, une ombre légère
         oe=1-cl(cv2.GaussianBlur(oeil[sy,sx].astype(np.float32),(0,0),1.6)*1.7); ma=lambda A_,v:A_.__setitem__((sy,sx),np.maximum(A_[sy,sx],v)); ma(M_o,omb*oe*D['ombre']); ma(M_r,ra*w_r*oe); ma(M_p,po*w_p*oe); ma(M_t,tr*gros*D['traits']*(.38 if q['doux'] else 1.)*oe)
-        TR[sy,sx]=np.where(pe[...,None],np.float32([.60,.47,.56]),np.where(ch[...,None],np.float32([.64,.60,.60] if q.get('gros_plan') else [.62,.60,.72]),np.float32([.50,.47,.64])))*mm[...,None]+TR[sy,sx]*(1-mm[...,None])
+        TR[sy,sx]=np.where(pe[...,None],np.float32([.60,.47,.56] if simple or q.get('gros_plan') else PEAU_OMBRE),np.where(ch[...,None],np.float32([.64,.60,.60] if q.get('gros_plan') else [.62,.60,.72]),np.float32([.50,.47,.64])))*mm[...,None]+TR[sy,sx]*(1-mm[...,None])
         if pe.any(): mesure[q['id']]=dict(tete=round(hp,3),libre=round(float(1-((ra*w_r>.08)|(po*w_p>.08))[pe].mean()),3),ombre=round(float((omb>.5)[pe].mean()),3),traits=len(traits(q['face'])) if gros else 0)
         cx=HD[:3,:3]@A(0,0,0)+HD[:3,3]-T; zc=-(cx@R[:,2]); halo=np.maximum(halo,np.exp(-np.maximum(0,np.hypot(xs-(cx@R[:,0]/zc*f+w*cu),ys-(-(cx@R[:,1])/zc*f+h*cv_))/(1.35*eh/zc*f)-1)**2/.55)) if zc>.5 else halo
     bi=cv2.bilateralFilter(out.astype(np.float32),0,.10,max(2.,W/300)); ti_=(((idx>=10)&(idx<90)&(idx%10>=4))*.8).astype(np.float32); ti_=cv2.GaussianBlur(ti_,(0,0),1.)[...,None]; out=out*(1-ti_)+bi*ti_          # la trame du tissu s'efface : un seul motif à la fois, les numéros restent nets
     M_o=np.minimum(M_o,1); c['_ombre']=M_o; c['_lumiere']=Lu; out=out*(1-M_o[...,None])+out*TR*M_o[...,None]; enc=m.hexc('#0a0626')
-    pt=out*TR*.94+np.float32([.02,0,.035]); a=M_p[...,None]*.85; out=out*(1-a)+pt*a; a=(M_r*.62)[...,None]; out=out*(1-a)+(out*.35+enc*.65)*a; a=(M_t*.92)[...,None]; out=out*(1-a)+enc*a
+    vi=(1-cv2.GaussianBlur((((idx>=10)&(idx<90)&(idx%10<=1))*1.).astype(np.float32),(0,0),1.))[...,None]; pt=out*TR*(.94+.03*(1-vi))+np.float32([.02,0,.035])*vi; a=M_p[...,None]*.85; out=out*(1-a)+pt*a; a=(M_r*.62)[...,None]; out=out*(1-a)+(out*.35+enc*.65)*a; a=(M_t*.92)[...,None]; out=out*(1-a)+enc*a
     if S['couleur']!=1: g=m.lum(out)[...,None]; out=cl(g+(out-g)*S['couleur'])
     hl=cv2.resize(halo.astype(np.float32),(W,H))[...,None]; dec=s0+(s-s0)*D['decor']*(1-.85*hl); per=(cv2.GaussianBlur(((idx>=10)&(idx<90)).astype(np.float32),(0,0),.8))[...,None]; bal=(idx==97)[...,None]; return np.where(bal,s,dec*(1-per)+out*per).astype(np.float32)

@@ -1,6 +1,6 @@
 """Les deux couvertures à comparer de « 1 degré » (étape 3) : même titre, seule l'image change.   python3 couvertures.py DOSSIER_STYLE SORTIE [température]"""
 import sys,os; D,S=sys.argv[1:3]; DEG=sys.argv[3] if len(sys.argv)>3 else '1'; ICI7=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[ICI7,ICI7+'/../semaine1']; sys.argv=['x','/tmp/b7/_.mp4']
-import froid2d as FR; from froid2d import *; from moteur import *
+import glace2d as GL, froid2d as FR; from froid2d import *; from moteur import *
 G=[dict(g,z=-.42) for g in pres([('f_karim',-2.64,18.3,.0),('f_hugo',2.92,18.3,.2)])]
 Y=pres([('f_ibrahim',-9.,46.,.5),('f_karim',-5.4,50.,.0),('f_mehdi',-12.5,52.,.2),('f_hugo',6.,48.,.2),('f_jordan',9.6,52.,.0),('f_ravi',-1.8,56.,.4),('f_kevin',2.6,58.,.0)])
 PL=dict(k_gele=(G,dict(sofiane=((.10,-1.25,-.80),2.3,1,1.10)),2.6,.78),k_claquettes=(Y,dict(yanis=((.15,-1.15,-.66),1.7,1,.80)),9.,.66))
@@ -13,7 +13,7 @@ def couture(s):
 def image(n):
     gens,b,fl,so=PL[n]; s=Image_(D,n,gens,b); (couture(s) if n=='k_claquettes' else None); f=s.froid_decor(s.f); f=np.uint8(cl(s.brume(f.astype(np.float32)),0,255)); f=s.foule(f).astype(np.float32); m=s.M[...,None]; ho=cv2.GaussianBlur(1-s.M,(0,0),fl)[...,None]; fond=cv2.GaussianBlur(f*(1-m),(0,0),fl)/np.maximum(ho,.02)
     yy,xx=np.mgrid[0:s.H,0:s.W].astype(np.float32); v=1-.35*ss(.45,1.05,np.hypot((xx-s.W/2)/s.W*1.1,(yy-s.H*.52)/s.H)); L=fond@np.float32([.11,.59,.30]); fond=(fond*.84+L[...,None]*np.float32((1.5,.95,.55))*.16)*so*v[...,None]          # fond simple : flou, plus sombre, bleu nuit ; le sujet ressort
-    ld=cv2.GaussianBlur(s.M,(0,0),38)[...,None]*np.float32((90,62,30))*.55; f=givre(s,f); f=f*m+(fond+ld)*(1-m); f=s.buees(f); return np.uint8(cl(f*np.float32((1.02,1.,.985)),0,255))
+    ld=cv2.GaussianBlur(s.M,(0,0),38)[...,None]*np.float32((90,62,30))*.55; f=givre(s,f); f=f*m+(fond+ld)*(1-m); f=GL.pose(f,s.c,s.cam,s.to,s.lens,s.W,s.H); f=s.buees(f); return np.uint8(cl(f*np.float32((1.02,1.,.985)),0,255))
 def buees(s,f):
     f=f.astype(np.float32)
     for c,(o,t,sg,de) in s.bouches.items(): HD=s.c['HD'][c]; w=HD@A(*o,1.); x,y,p,e=F.proj(w[:3],s.cam,s.to,s.lens,s.W,s.H); pose_buee(f,x,y,t*e,90+len(c),sg,de,.95)
