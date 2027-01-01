@@ -1,5 +1,16 @@
 # Calendrier et textes prêts (rien ne part sans le « go » de Kilyan)
 
+## Janvier 2027 : 2 à 3 vidéos par semaine (règle du 1/01)
+Deux séries actives : « Les galères du city » et les remakes 3D. Une vidéo pas prête est décalée, pas bâclée.
+
+| Semaine | Vidéos | État |
+|---|---|---|
+| du 28/12 au 3/01 (fin de semaine) | Ven 1/01, 18 h : le daron. Sam 2/01, 13 h : le tribunal. Dim 3/01, 13 h : le concours | prêtes, on attend son « go » pour chacune |
+| du 4 au 10/01 | Sam 9/01, 18 h : « 1 degré » (remake 3D), si elle est prête et s'il fait vraiment 0 à 5 degrés | étape 3 : choix du titre et de la couverture |
+| ensuite | à remplir avec lui : un épisode des « Galères », un remake | |
+
+Chaque lundi : une vidéo qui répond aux commentaires envoyés par Kilyan, et une idée qui ne vient pas du foot. « Le débrief », « Les légendes » (13/01 annulé) et le format long : dans `IDEES.md`, sans date.
+
 ## 24/12, 13 h : Réveillon en 3D, VERSION 2 (ni wallah ni zarma)
 PUBLIÉE à 13 h sur Instagram et Facebook (ne pas republier). TikTok : Kilyan. Vidéo et textes : `../reveillon3d/LEGENDES.md`. Commit de `media` : `528f08200e280baa0af3557e811ee831a3403d31`.
 
@@ -32,7 +43,7 @@ Demande de Kilyan du 28/12, 13 h 40 : « prépare les autres vidéos de la semai
 
 **État le 29/12, 16 h 45** : les 6 vidéos sont **finies avec la voix de Mehdi** (`../voix/semaine1-*.mp3`, prise 1, reçues à 16 h 30) et envoyées à Kilyan avec leurs couvertures (dernière image de chaque montage). Le city est plein partout (29/12, 9 h 13 : « Je trouve le City trop vide j'ai pas fait 20 personnages pour rien »). Pour les refaire : `python3 semaine1/v_<nom>.py SORTIE.mp4`. Le recruteur et la daronne sont publiés ; **on attend son « go » pour chacune des 4 autres**, « 2027 » d'abord (31/12, 13 h, avant minuit). Idées de METHODE-EGO proposées pour le recruteur (silence de 0,7 s avant « Le snack », flou dans l'appli) : pas de réponse, donc pas faites.
 
-**« Le débrief du city », épisode 1 (environ 25 s)** : script donné par Kilyan le 30/12 à 15 h 47. Voix choisies à 16 h 16 (`../references/VOIX.md`). **30/12, 17 h 51 : « go » pour les voix seulement, pas d'images avant son « go ».** Voix faites (flow ElevenLabs `EOnEh6RPy6tZe7pUlkHu`). Version A (gardien Max Doré) confirmée le 30/12 à 20 h 36 : rangée dans `../voix/debrief1/`, une réplique par fichier, avec le temps de chaque mot, pour Persos 3D (bouche animée).
+**« Le débrief du city », épisode 1 (environ 25 s), EN ATTENTE SANS DATE depuis le 1/01 (`IDEES.md`)** : script donné par Kilyan le 30/12 à 15 h 47. Voix choisies à 16 h 16 (`../references/VOIX.md`). **30/12, 17 h 51 : « go » pour les voix seulement, pas d'images avant son « go ».** Voix faites (flow ElevenLabs `EOnEh6RPy6tZe7pUlkHu`). Version A (gardien Max Doré) confirmée le 30/12 à 20 h 36 : rangée dans `../voix/debrief1/`, une réplique par fichier, avec le temps de chaque mot, pour Persos 3D (bouche animée).
 > MEHDI : Wesh, arrête tout. Il est où, le gardien ?
 > GARDIEN (au snack, bouche pleine) : J'arrive, frère, y'a plus de sauce.
 > MEHDI : Voilà ce qui arrive quand t'as pas Footzone. Regarde l'attaquant, il est tout seul, but vide.

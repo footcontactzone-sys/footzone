@@ -24,6 +24,8 @@ Titre dès la 1re image : « 1 DEGRÉ, CITY BLINDÉ »
 - Trois images montrées (`images/`) : le début, le gardien, la fin. **Rien d'autre avant le « go » de Kilyan.**
 - Après le « go » : animer ces trois plans, puis Yanis en claquettes-chaussettes (`tenues5.claquettes`), les passes avec un bonnet (objet à créer), le tram, le téléphone.
 
+- **1/01, 10 h : Kilyan garde les voix et les images déjà faites, rien n'est recommencé.** Après son choix du titre et de la couverture : une image fixe des plans qui manquent (Yanis en claquettes-chaussettes, les passes avec le bonnet, le tram, le téléphone), son « go », puis la 3D animée.
+
 ## Outils
 - `../3d/persos/froid.py` : doudoune et capuche serrée, posées par-dessus Sofiane. Le perso validé ne change pas.
 - `plans_b7.py` : plans 3D (filet, glaçons, panneau). `froid2d.py` : givre au sol, brume, buée, foule. `images.py DOSSIER SORTIE 3` : titres et vrai logo ; le dernier nombre est la température.

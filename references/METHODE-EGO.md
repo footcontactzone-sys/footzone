@@ -27,6 +27,20 @@ EGO suit toujours le même ordre (vidéo « Enquête sur la face cachée d'EGO. 
 - Même ordre pour un format long (voir `../journal/IDEES.md`).
 - Rien n'est publié sans son « go », vidéo par vidéo. Les vidéos déjà prêtes ne changent pas.
 
+## Conseils aux créateurs (1/01/2027)
+Conseils relevés par Kilyan dans la même vidéo d'EGO, « Enquête sur la face cachée de l'empire EGO. » (https://www.youtube.com/watch?v=ain476-1H9Q), réécrits ici avec nos mots, et la façon dont on les applique. Claude n'a pas pu lire la vidéo elle-même (page bloquée le 1/01) : ce sont les points de Kilyan, pas des citations, et les minutages restent à ajouter.
+
+| | L'idée | Chez nous |
+| --- | --- | --- |
+| 1 | **Finir avant d'ouvrir.** Un projet terminé vaut mieux que cinq commencés. | Deux séries actives maximum : **« Les galères du city »** et **les remakes 3D**. Tout le reste attend dans `../journal/IDEES.md`, sans date. |
+| 2 | **Un rythme qu'on peut tenir.** | En janvier, **2 à 3 vidéos par semaine**. Pas prête ? On décale, on ne bâcle pas. |
+| 3 | **Tout se joue avant le clic et juste après.** | Le plus gros effort va à **la première image, au titre et à la première phrase**. |
+| 4 | **Couper ce qui ne sert à rien.** | Avant la 3D, Claude relit le texte : **une phrase qui ne fait ni rire ni avancer l'histoire saute**. Il montre les coupes à Kilyan avec le texte (étape 2). |
+| 5 | **Un sujet déjà vu n'est pas interdit.** | On peut reprendre un sujet traité par d'autres **si on le fait mieux et à notre façon**. Jamais leurs images, leurs phrases ni leurs sons. |
+| 6 | **Aller chercher les idées ailleurs.** | **Une idée par semaine ne vient pas du foot** : film, manga, jeu, vie de tous les jours. |
+| 7 | **Le public souffle les sujets.** | **Chaque lundi**, Claude relit les commentaires envoyés par Kilyan et propose une vidéo qui y répond. |
+| 8 | **Ne rien perdre, tout pouvoir justifier.** | Tout est sauvegardé sur la branche `studio`. **La source de chaque son et de chaque image est notée** dans `../journal/SOURCES.md`. |
+
 EGO accroche parce qu’il part d’un objet ridicule, promet un truc énorme, puis fait chercher la réponse au spectateur. Tout le reste (voix, zooms, écrans noirs) sert à protéger cette question.
 
 ## Pourquoi ça marche
