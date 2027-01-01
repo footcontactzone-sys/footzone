@@ -4,7 +4,8 @@ import images as I7; from images import *; import froid2d as FR,copy
 from multiprocessing import Pool
 B2=lambda *L,y=392,e=1.12:Calque([([(a,BL),(b,JA)],s_) for a,b,s_ in L],y,ecart=e,maxi=945); g=lambda *L,**k:dit('gardien',*L,m=945,**k); SON7=ICI7+'/voix/blinde-7-toutes.mp3'
 # début dans la voix, sous-titres (début, fin, texte) en secondes du son
-F7=dict(a_gardien=(6.15,[(6.33,7.60,g(('JE PLONGE PAS, MOI.',165),y=392)),(7.72,9.30,g(('SI JE TOMBE, JE CASSE.',150),y=392))],voile(250,560,.72)),
+F7=dict(a_gard0=(3.75,[],None),a_debut=(0.,[],None),a_claq=(9.25,[],None),a_yanis=(11.,[],None),a_yanis2=(23.45,[],None),a_bonnet=(12.62,[],None),a_bonnet2=(17.9,[],None),          # textes : voir montage7.py
+ a_gardien=(6.15,[(6.33,7.60,g(('JE PLONGE PAS, MOI.',165),y=392)),(7.72,9.30,g(('SI JE TOMBE, JE CASSE.',150),y=392))],voile(250,560,.72)),
  a_tram=(14.85,[(14.85,16.38,B2(("TOI, T'AS FAIT",'',132),('','TRENTE MINUTES DE TRAM,',118),y=372)),(16.40,18.3,B2(("SAUF QUE T'AS TOUCHÉ",'',118),('','ZÉRO BALLON.',170),y=378))],voile(300,640,.72)),
  a_fin=(25.62,[(27.05,30.,g(('FERMEZ LA CAGE,',150),("Y'A UN COURANT D'AIR.",118),y=262,e=1.10))],voile(330,620,.62)))
 def gens_t(L,t): return [dict(q,t=q.get('t',0.)+t) for q in L]
@@ -18,6 +19,7 @@ def fait(a):
     if os.path.exists(net): f=cv2.imread(net)
     else: gens,b=FR.PLANS[n]; s=FR.Image_(D7,n,gens_t(gens,t),b,i); s.t=t; f=s(); cv2.imwrite(net,f,[16,2])
     T0,ST,V=F7[n]
+    if V is None: return i
     if n=='a_fin': f=FI.Bache(coins(),VUE_FIN,marge=.085).pose(f); f=eclat(f,T0+t)
     f=pv(f,V); ts=T0+t
     if n!='a_fin': SIG.pose(f); MENTION.pose(f)
@@ -29,4 +31,5 @@ if __name__=='__main__':
         I=sorted(int(f[-7:-4]) for f in glob.glob('%s/%s_*.jpg'%(D7,n)))
         for q in('net','txt'): os.makedirs('%s/%s_%s'%(S7,n,q),exist_ok=True)
         with Pool(2) as P: [None for _ in P.imap_unordered(fait,[(n,i) for i in I if not os.path.exists('%s/%s_txt/%03d.jpg'%(S7,n,i))])]
+        if F7[n][2] is None: print('NET',n,len(I),flush=True); continue
         d=len(I)/24; subprocess.run(['ffmpeg','-y','-v','error','-framerate','24','-i','%s/%s_txt/%%03d.jpg'%(S7,n),'-ss',str(F7[n][0]),'-t',str(d),'-i',SON7,'-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-crf','16','-preset','medium','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','192k','-movflags','+faststart','-t',str(d),'%s/%s.mp4'%(S7,n)],check=True); print('FILM',n,len(I),flush=True)

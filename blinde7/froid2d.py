@@ -104,7 +104,7 @@ PLANS.update(          # 1/01, Footzone 2 : Yanis et le bonnet
  b_bonnet=(pres([('f_karim',-11.0,47.,.0),('f_ibrahim',3.0,45.,.5),('f_mehdi',11.6,49.,.2),('f_hugo',15.0,56.,.2),('f_kevin',-7.6,57.,.0),('f_ancien',-13.8,61.,.0),('f_mathis',6.6,61.,.1),('f_theo',-.6,62.,.3),('f_ravi',-10.4,70.,.4),('f_bilal',10.8,68.,.2),('f_yanis',-4.4,72.,.0),('f_ines',16.6,71.,.4),('f_nassim',3.4,74.,.2),('g_rayan',-17.5,74.,.0),('h_lucas',18.,79.,.2)]),dict(moussa=((.1,-1.34,-.70),1.25,1,1.),jordan=((.0,-1.34,-.70),1.25,-1,1.))),
  b_tram=([],dict(theo=((.42,-1.34,-.70),1.25,1,1.))))
 FLOU.update(b_claq=2.4,b_yanis=2.2,b_bonnet=.9,b_tram=.7)
-for a_,b_ in(('a_gardien','b_gardien'),('a_fin','b_fin'),('a_tram','b_tram')): PLANS[a_]=PLANS[b_]; (FLOU.update({a_:FLOU[b_]}) if b_ in FLOU else None)
+for a_,b_ in(('a_gardien','b_gardien'),('a_fin','b_fin'),('a_tram','b_tram'),('a_gard0','b_gardien'),('a_debut','b_debut'),('a_claq','b_claq'),('a_yanis','b_yanis'),('a_yanis2','b_yanis'),('a_bonnet','b_bonnet'),('a_bonnet2','b_bonnet')): PLANS[a_]=PLANS[b_]; (FLOU.update({a_:FLOU[b_]}) if b_ in FLOU else None)
 QUAI['a_tram']=QUAI['b_tram']
 if __name__=='__main__':
     D,S=sys.argv[1:3]; os.makedirs(S,exist_ok=True)

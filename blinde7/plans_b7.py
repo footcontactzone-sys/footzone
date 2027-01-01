@@ -74,12 +74,12 @@ def b_fin():
     OS_=ombres([(X0,Y0+.3,2.7,2.0,0.),(X0,Y0-1.3,1.9,1.3,0.)]+ombres_debout('sofiane',1.45)); return dict(ombres_sol=OS_,cam=(CX_,Y0-26.,9.8),to=(CX_,Y0,6.3),lens=33,trait=.36,trames=.8,bouge=['sofiane'],lumiere=LUD,glace=glace_sofiane(p))
 
 DEBUT_=dict(T0=26.6,n=18,fps=24)
-BRASK_=dict(handl=(-.25,-.5,.4),handr=(.12,-.62,.34));          # ses mains devant lui, pas de trou entre le bras et la veste
+TETE_={}; BRASK_=dict(handl=(-.25,-.5,.4),handr=(.12,-.62,.34));          # ses mains devant lui, pas de trou entre le bras et la veste
 DROIT_=.62; GX_=1.9          # part du torse redressée ; place du gardien au fond
 def pose_droit(c,z,t,cl,ex=None,k=None):
     """pose_joueur, torse plus droit (Kilyan, 1/01 : « Karim est trop penché »)"""
     k=DROIT_ if k is None else k; P0=z.P
-    def P(u): q=dict(P0(u)); h,c_,t_=q.get('hipr',(0,0,0)),q.get('chest',(0,0,0)),q.get('head',(0,0,0)); dh,dc=h[0]*k*.75,c_[0]*k; q['hipr']=(h[0]-dh,h[1]*(1-.5*k),h[2]); q['chest']=(c_[0]-dc,c_[1]*(1-.5*k),c_[2]); q['head']=(t_[0]+(dh+dc)*.80,t_[1],t_[2]); [q.__setitem__(a_,tuple(np.array(q[a_],float)+A(*d_))) for a_,d_ in BRASK_.items() if a_ in q and k]; return q
+    def P(u): q=dict(P0(u)); h,c_,t_=q.get('hipr',(0,0,0)),q.get('chest',(0,0,0)),q.get('head',(0,0,0)); dh,dc=h[0]*k*.75,c_[0]*k; q['hipr']=(h[0]-dh,h[1]*(1-.5*k),h[2]); q['chest']=(c_[0]-dc,c_[1]*(1-.5*k),c_[2]); q['head']=(t_[0]+(dh+dc)*.80,t_[1],t_[2]); [q.__setitem__(a_,tuple(np.array(q[a_],float)+A(*d_))) for a_,d_ in BRASK_.items() if a_ in q and k]; q['head']=tuple(float(u)+float(v) for u,v in zip(q['head'],TETE_.get(c,(0,0,0)))); return q
     print('TORSE',c,{a_:tuple(round(float(v),2) for v in P0(t)[a_]) for a_ in('handl','handr','elbl','elbr') if a_ in P0(t)},[round(float(v),2) for v in(*P0(t).get('hipr',(0,0,0)),*P0(t).get('chest',(0,0,0)),*P0(t).get('head',(0,0,0)))],flush=True) if k else 0
     z.P=P
     try: pose_joueur(c,z,t,cl,ex)
