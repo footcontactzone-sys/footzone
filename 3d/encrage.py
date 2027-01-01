@@ -10,9 +10,9 @@ def ss(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
 DOSAGES=dict(leger=dict(seuil=-.02,ombre=.80,raies=.30,points=.45,traits=.50,bande=.09,decor=.35),moyen=dict(seuil=.10,ombre=.92,raies=.60,points=.75,traits=.75,bande=.13,decor=.55),fort=dict(seuil=.20,ombre=1.,raies=.90,points=1.,traits=1.,bande=.16,decor=.80))
 SCENES=dict(calme=dict(raies=.30,points=.40,ombre=.90,couleur=1.),jour=dict(raies=.15,points=.40,ombre=.90,couleur=1.),nuit=dict(raies=1.,points=1.,ombre=1.,couleur=1.),tension=dict(raies=1.05,points=.6,ombre=1.,couleur=1.),punchline=dict(raies=1.,points=1.1,ombre=1.,couleur=1.18))
 def _lum(h): return sum(k*int(h[i:i+2],16)/255 for k,i in((.30,1),(.59,3),(.11,5)))
-SECONDS=('daronne','gerant','arbitre','recruteur')          # seconds rôles : peau simple (une ombre douce, ni points ni raies). PROPRES : lumière de la peau rendue égale avant l'encre (les projecteurs ne la tachent plus), avec les points. Tous les joueurs gardent l'encre et les points (Kilyan, 1/01/2027) ; le daron et le petit frère aussi depuis le 1/01 à 10 h 55
+SECONDS=('daronne','recruteur')          # seconds rôles : peau simple (une ombre douce, ni points ni raies). PROPRES : lumière de la peau rendue égale avant l'encre (les projecteurs ne la tachent plus), avec les points. Tous les joueurs gardent l'encre et les points (Kilyan, 1/01/2027) ; le daron et le petit frère aussi depuis le 1/01 à 10 h 55, l'arbitre et le gérant depuis 16 h 28
 PEAU_OMBRE=(.755,.645,.585)          # ombre du visage des joueurs : un ton plus foncé de leur propre peau, 30 % plus claire qu'avant (Kilyan, 1/01/2027). Avant : (.60,.47,.56), qui tirait sur le violet
-PROPRES=('daron','petit_frere')
+PROPRES=('daron','petit_frere','arbitre','gerant')
 VESTES=('costume','veste','veste_libre','blouson','gilet','tablier')
 def infos(p,face=None,doux=None):
     """ce que le style a besoin de savoir d'un perso posé : repère de la tête et des os (à mettre dans cc['persos'], après p.pose)"""

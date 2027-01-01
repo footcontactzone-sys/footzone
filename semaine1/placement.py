@@ -49,3 +49,9 @@ PLACES['e_pont']=reagit(vue(1.2,-25.,RP_)); PJ_=dict(f_theo=-1.0,f_yanis=-.80,f_
 # --- le banc, gros plan : des joueurs arrêtés derrière le grillage (entre le grillage et le mur) regardent le daron. Jamais Karim ni le petit frère, déjà dans la scène. Le plan large du banc (e_banc) reste sans public : la bâche FootZone cacherait leurs têtes
 PLACES['d_banc']=vue(16.6,39.6,[('f_jordan',12.75,62.1,.2),('f_ancien',15.75,62.3,.3),('f_ibrahim',18.05,62.1,.6),('f_mathis',21.2,62.4,2.6),('f_theo',9.9,62.3,.0)])
 [g.update(z=-1.55) for g in PLACES['d_banc']]          # le trottoir est plus bas : leurs visages restent sous le titre
+
+# --- 1/01 16 h 28 : le tribunal en encre et points. Le public réagit à ce qui se passe, sur tous les plans du terrain (demande de Kilyan). m : moment fort du plan (secondes), m2 : deuxième moment, pour la moitié d'entre eux
+PONT.update(f_bilal=.60); T1_=R1_+[('f_theo',2.7,26.5,.0),('f_bilal',-2.5,28.5,.0)]; DEUX=('f_ravi','f_yanis','f_theo','f_mathis','f_nassim','f_ines','f_kevin','f_wei')
+def moments(L,m,m2=None): return [dict({k:v for k,v in g.items() if k!='t'},des=PONT[g['c']]-1.14+(m2 if m2 is not None and g['c'] in DEUX else m)) for g in L]
+TRIB=dict(a_vu=(12.6,.35),k_score=(11.,.50),m_score=(11.8,.85),z_enzo=(11.6,.40,3.35),f_faute=(11.6,.70),a_leve=(12.4,.60),f_pen=(11.6,.65),u_card=(24.,1.45),u_dispute=(26.5,.45,2.20),u_enzo=(17.5,.85),u_fin=(24.5,.45),t_paix=(26.5,.35))
+PLACES.update({p:moments(tour(T1_,q[0]),*q[1:]) for p,q in TRIB.items()}); PLACES['t_vide']=moments(tour(T1_,24.),.15); PLACES['t_part']=[g if g['c'] in _tp else dict(moments([g],.35)[0]) for g in PLACES['t_part']]

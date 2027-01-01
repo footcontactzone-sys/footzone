@@ -136,6 +136,7 @@ def poser(m,s,E,N,p,c,idx,hero,char,TT,MI):
     ki=k&(np.abs(sd)>W0*.9+1.2*u)&(sd>0); ob=((k10>=5)&(per>0)).astype(np.uint8); r_=2*int(round(3.5*u))+1; fil=(ob>0)&(cv2.morphologyEx(ob,cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(r_,r_)))==0); ki=ki&~fil          # cordon trop fin pour deux bords : jamais de trait au milieu
     ki=ki&~moustaches(c,W,H,u)
     n_,lb_,st_,_=cv2.connectedComponentsWithStats(ki.astype(np.uint8),connectivity=8); ki=ki&(st_[:,4]>=10*u)[lb_]          # pas de miettes de trait isolées
+    ha=cv2.erode(((k10==4)&(per>0)).astype(np.uint8),np.ones((2*int(3*u)+1,)*2,np.uint8)); fr=np.bincount(lb_.ravel(),weights=ha.ravel().astype(float),minlength=n_)/np.maximum(1,st_[:,4]); ki=ki&~((fr>.80)&(st_[:,4]<150*u))[lb_]          # petits traits noirs perdus dans un maillot ou une veste, sous les bras : enlevés (Kilyan, 1/01/2027). Le bord d'un bras qui passe devant le corps est plus long : il reste
     if c.get('ombres_sol'):          # petite étoile d'encre entre deux cordons de capuche : ni un trait ni un détail du visage
         ps=np.bincount(lb_.ravel(),weights=peau.ravel(),minlength=n_)/np.maximum(1,st_[:,4]); ki=ki&~((np.maximum(st_[:,2],st_[:,3])<15*u)&(ps<.15))[lb_]
     D=cv2.distanceTransform((~ki).astype(np.uint8),cv2.DIST_L2,5); D=cv2.GaussianBlur(np.minimum(D,40),(0,0),.8*u); li=np.minimum(hw,W0*1.1)*f0*(c.get('dedans',DEDANS)+(c.get('visage',VISAGE)-c.get('dedans',DEDANS))*cl(peau*1.6))*(.88+.34*omb)*vit; li=np.maximum(li,.50*u*mn); inn=cl(li-D+.75)*(sd>-1)
