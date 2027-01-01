@@ -1,0 +1,1 @@
+cd /home/claude/footzone/3d/persos/groupe3; rm -f /tmp/g17_ok /tmp/g17_*.exr*; for r in 1 2 3; do N=12 python3 groupe17.py calcul$r 2300; done; python3 groupe17.py style groupe17.jpg; touch /tmp/g17_ok

@@ -13,6 +13,7 @@ Ce dossier sert à reprendre le projet dans n'importe quelle nouvelle conversati
 | `3D.md` | persos, décors, objets, outils 3D et temps de calcul |
 | `TACHES-PROGRAMMEES.md` | ce qui tourne tout seul |
 | `CONVERSATION-AVIS-3D.md` | résumé de la conversation d'avis et de prompts 3D : décisions, leçons, prompts prêts |
+| `CONVERSATION-PERSO-3D.md` | résumé de la conversation « Persos 3D » : persos, bouches, gros plans, essai de la reprise de volée |
 | `CONVERSATION-*.md` | pour les autres conversations FootZone, quand elles auront écrit leur résumé (voir en bas) |
 | `../voix/TEXTES.md` | toutes les voix de Mehdi et leur texte exact |
 | `../references/METHODE-EGO.md` | méthode du youtubeur EGO (structure, voix, zooms, silences) et comment l'appliquer ; script « Qui a tué ton ballon ? » en attente de validation |

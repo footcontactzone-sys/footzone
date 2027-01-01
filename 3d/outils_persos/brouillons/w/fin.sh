@@ -1,0 +1,1 @@
+cd /home/claude/footzone; rm -rf 3d/persos/_avant 3d/persos/v2/__pycache__ 3d/persos/__pycache__; git add 3d/persos/v2; git status --short | grep -v 3d/persos/v2; git commit -qm "3d: Inès refaite de profil, base de visage féminin, retouches Yanis et Karim (en attente de validation)"; git pull -q --rebase origin studio; git push origin HEAD:studio 2>&1 | tail -1
