@@ -105,7 +105,7 @@ def peau_propre(p,qui=None):
         t=i==n*10+4          # l'intérieur du maillot, vu au col ou sous la manche : même tissu, à l'ombre (avant : petites taches rouge foncé)
         if t.sum()>200:
             r=(np.maximum(C[t][:,:3],0)@lu)/np.maximum(al[t]@lu,.004); md=np.percentile(r,60); k_=r<.30*md
-            if k_.any(): y_,x_=np.where(t); C[y_[k_],x_[k_],:3]=al[y_[k_],x_[k_]]*md*.55
+            if k_.any(): y_,x_=np.where(t); af_=al[y_[k_],x_[k_]]; C[y_[k_],x_[k_],:3]=af_*md*.55*np.minimum(1,.16/np.maximum(af_@lu,.004))[:,None]          # tissu clair ou fluo : l'intérieur du col reste sombre, pas de tache qui brille
     p['Combined']=C; return p
 def style_propre(st,qui=None):
     """style des seconds rôles (et des prochains persos) : peau_propre, à utiliser avec encrage=dict(scene=…,peau='simple')"""
