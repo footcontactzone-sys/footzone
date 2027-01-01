@@ -18,7 +18,7 @@ Demande complète de Kilyan :
 5. Ne rien publier. « 1 degré » et le tribunal ne changent pas. Aucun joueur réel, aucun perso d'anime.
 
 **Où on en est :** étape 1 faite, images dans `essais/volee/image-1-debut.png` et `image-2-volee.png`. **Elles attendent le go de Kilyan.** Aucun crédit dépensé, Kling pas encore interrogé.
-- Petits défauts connus : visages presque lisses sur les deux images, ombre et points à peine visibles (à cette distance, la règle « encre et points » n'est pas encore bien tenue) ; petite tache brune sous le menton et sur l'oreille (image 1) ; deux mini crochets noirs au bas du maillot, côté gauche ; main du bas peu lisible et ballon qui cache une partie du pied (image 2). L'ancienne version de l'image 2, avec une grosse ombre sur la joue, est dans l'historique Git (commit 33d139b).
+- Corrigé le 1/01 à 22 h 30, à la demande de Kilyan : ombre nette, points au bord et raies sur les deux visages ; quatre mains avec 5 doigts bien séparés ; pied visible sous le ballon (image 2) ; taches sur l'oreille et le menton et crochets noirs du maillot enlevés. Réglages dans `CAM_` (`plans_volee.py`) : `perso=dict(gros_force=.9, visage_seul=1, …)` garde l'encre du gros plan sur un visage plus petit.
 - Vidéo de référence envoyée par Kilyan (TikTok d'un fan, duel au coucher du soleil) : on prend seulement l'ambiance (soleil bas, public en ombres, ballon en gros plan, flash d'encre, traînée de couleur). Elle n'est **pas** sur GitHub : elle n'est pas à nous, et elle montre des persos qui ressemblent à un vrai joueur et à un anime.
 
 ## 3. Fini, en attente

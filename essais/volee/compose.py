@@ -1,8 +1,9 @@
 """python3 compose.py DOSSIER SORTIE : pose les deux Yanis détourés sur le même décor, lumière du soleil couchant, ombres au sol"""
 import cv2,numpy as np,sys; from decor_volee import *
-D,S=sys.argv[1:3]; B=fond()
+D,S=sys.argv[1:3]; CROCHETS=dict(v_lever=[(325,885,366,945)],v_volee=[(232,1028,268,1062)]); B=fond()
 for nom,sortie,pieds,bal in(('v_lever','image-1-debut',[(-.35,-.1),(1.8,-1.9)],(1.9,-2.6)),('v_volee','image-2-volee',[(-.37,.3)],(3.2,-3.6))):
     q=cv2.imread(D+'/%s_000.webp'%nom,-1).astype(np.float32)/255; a=q[...,3]; c=q[...,2::-1]; im=B.copy()
+    for x0,y0,x1,y1 in CROCHETS[nom]: z=a[y0-20:y1+20,x0-20:x1+20]; a[y0:y1,x0:x1]=np.minimum(a[y0:y1,x0:x1],cv2.GaussianBlur(cv2.morphologyEx(z,cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(15,15))),(0,0),.6)[20:-20,20:-20])          # petites pointes noires au bord du maillot
     # ombre au sol : la silhouette couchée vers la caméra, à l'opposé du soleil
     ys,xs=np.where(a>.5); yb=pr(pieds[0][0],pieds[0][1],0)[1]; xb=pr(pieds[0][0],pieds[0][1],0)[0]; k=.40; M=np.float32([[1,.42,-.42*yb],[0,-k,yb*(1+k)]]); sh=cv2.warpAffine(a,M,(W,H)); sh=cv2.GaussianBlur(sh,(0,0),3)*ss(HZ+150,HZ+190,Y)*(.62-.25*ss(yb,H,Y)); 
     for (x,y) in pieds[:1]: u=pr(x,y,0); sh=np.maximum(sh,.75*np.exp(-(((X-u[0])/95)**2+((Y-u[1]+4)/17)**2)**1.3))

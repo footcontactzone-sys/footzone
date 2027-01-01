@@ -85,6 +85,7 @@ def poser(m,s0,s,p,c,idx,hero,oeil):
     """s0 : image peinte sans aucun motif ; s : la même avec l'ancienne trame. Rend l'image avec les ombres nettes, les raies et les points à leur place."""
     E=c['encrage']; S=SCENES[E.get('scene','nuit')]; D=reglage(E)
     W,H=m.W,m.H; z=np.minimum(p['Depth'],900).astype(np.float32); h,w=z.shape; I=np.round(p['Object Index']); R=c['cam'][:3,:3]; T=c['cam'][:3,3]; f=c['lens']/24*h; cu,cv_=c.get('centre',(.5,.5)); Lu=unit(A(*c['lumiere'])) if 'lumiere' in c else unit(-.70*R[:,0]+.50*R[:,2]+A(0,0,.78))
+    if c.get('alpha'): zm=cv2.erode(z,np.ones((5,5),np.uint8)); z=np.where(z-zm>2.,zm,z)          # perso détouré sans décor : au bord, la profondeur est mélangée au vide ; on reprend celle du perso (taches claires sur l'oreille, 1/01/2027)
     out=s0.copy(); halo=np.zeros((h,w),np.float32); mesure=c.get('mesure',{}); M_o=np.zeros((H,W),np.float32); M_r=M_o.copy(); M_p=M_o.copy(); M_t=M_o.copy(); TR=np.ones((H,W,3),np.float32); PEAU=M_o.copy()
     ys,xs=np.mgrid[0:h,0:w].astype(np.float32)
     def monde(x,y,z_,f_,w_,h_): d=np.stack([(x+.5-w_*cu)/f_,-(y+.5-h_*cv_)/f_,-np.ones_like(x)],-1); return T+z_[...,None]*(d@R.T)
@@ -92,7 +93,7 @@ def poser(m,s0,s,p,c,idx,hero,oeil):
     for q in c.get('persos',()):
         mk=(I//10==q['id'])&perso_
         if mk.sum()<20: continue
-        simple=q.get('peau',E.get('peau'))=='simple'; gpj=bool(q.get('gros_plan')) and not simple; q=dict(q,doux=False) if gpj and not q.get('fille') else q; D=reglage(dict(E,dosage=E.get('dosage') or 'moyen') if gpj and not q.get('fille') else E,q); D['points']*=q.get('points_k',1.); D['bande']*=q.get('bande_k',1.); k=q['k']; HD=q['HD']; Hi=np.linalg.inv(HD); eh=np.linalg.norm(HD[:3,0]); zt=max(.5,float(-((HD[:3,3]-T)@R[:,2]))); hp=2.25*eh*(c['lens']/24)/zt; gros=max(float(ss(.17,.24,hp)),float(E.get('gros',0.))*float(ss(.10,.13,hp))); moy=float(ss(.075,.12,hp)); y0,y1,x0,x1=[int(v) for v in(max(0,np.where(mk.any(1))[0][0]-3),min(h,np.where(mk.any(1))[0][-1]+4),max(0,np.where(mk.any(0))[0][0]-3),min(w,np.where(mk.any(0))[0][-1]+4))]
+        simple=q.get('peau',E.get('peau'))=='simple'; gpj=bool(q.get('gros_plan')) and not simple; q=dict(q,doux=False) if gpj and not q.get('fille') else q; D=reglage(dict(E,dosage=E.get('dosage') or 'moyen') if gpj and not q.get('fille') else E,q); D['points']*=q.get('points_k',1.); D['bande']*=q.get('bande_k',1.); k=q['k']; HD=q['HD']; Hi=np.linalg.inv(HD); eh=np.linalg.norm(HD[:3,0]); zt=max(.5,float(-((HD[:3,3]-T)@R[:,2]))); hp=2.25*eh*(c['lens']/24)/zt; gros=max(float(ss(.17,.24,hp)),float(E.get('gros',0.))*float(ss(.10,.13,hp)),float(q.get('gros_force',0.))); moy=float(ss(.075,.12,hp)); y0,y1,x0,x1=[int(v) for v in(max(0,np.where(mk.any(1))[0][0]-3),min(h,np.where(mk.any(1))[0][-1]+4),max(0,np.where(mk.any(0))[0][0]-3),min(w,np.where(mk.any(0))[0][-1]+4))]
         X,Y=xs[mk],ys[mk]; P=monde(X,Y,z[mk],f,w,h); N=p['Normal'][mk].astype(float); N/=np.linalg.norm(N,axis=1)[:,None]+1e-6; loc=P@Hi[:3,:3].T+Hi[:3,3]; K=(I[mk]%10); nz=p['Normal'].astype(np.float32); tis=(mk&(I%10>=4)).astype(np.float32); sg=(2.2+5.5*gros)*h/675; bt=cv2.GaussianBlur(tis,(0,0),sg)+1e-4; Nt=(cv2.GaussianBlur(nz*tis[...,None],(0,0),sg)/bt[...,None])[mk]; N=np.where((K>=4)[:,None],Nt,N); N/=np.linalg.norm(N,axis=1)[:,None]+1e-6; tete=(K<=3)&(loc[:,2]>-1.30)&(np.linalg.norm(loc[:,:2],axis=1)<1.7)
         # visage : ombre dessinée d'une seule pièce (normales d'un ovale simple, plus un peu du vrai relief)
         el=loc/A(.95,1.02,1.25)**2; el=el@HD[:3,:3].T; el/=np.linalg.norm(el,axis=1)[:,None]+1e-6; t_=(tete&(K<=1))[:,None]; Nd=N*(1-.80*t_)+el*.80*t_; Nd/=np.linalg.norm(Nd,axis=1)[:,None]+1e-6; nl=Nd@Lu; ns=np.where(t_[:,0],el@Lu,nl)                    # ns : sans le nez ni les plis, pour placer les points
@@ -165,7 +166,7 @@ def poser(m,s0,s,p,c,idx,hero,oeil):
             pp=pas(13.*c.get('grain',1.)); n=tour(pp); a_=U/(2*np.pi)*n; b_=V/pp; s3=math.sqrt(3); hx=np.full(len(l),9.)
             for ox,oy in((0,0),(.5,s3/2)): e1=(a_-ox)-np.round(a_-ox); e2=((b_-oy)/s3-np.round((b_-oy)/s3))*s3; hx=np.minimum(hx,np.hypot(e1,e2))
             t=(g_[zone]-se)/D['bande']; ry=.45*np.clip(1-t,0,1)**.8*(t>-.6)*(1-forme[zone])*ss(D['bande']*2.2,D['bande']*1.5,n_[zone]-se)*np.where(th,ss(-1.02,-.72,l[:,2]),1); ry=np.minimum(ry,.36)*ss(-.10,.06,t) if gpj else ry; a2=.9/(pp*px); po[zone]=ss(ry+a2,ry-a2,hx)*(ry>.06)*(1-port[zone])*(np.where(ft[zone]|~pe[zone],1,0) if gpj else 1)
-            if gpj: po[zone]*=serre(a_,7.,11.)
+            if gpj: po[zone]*=serre(a_,7.*q.get('serre_k',1.),11.*q.get('serre_k',1.))
         tr=np.zeros_like(g_)
         if gros>0:
             lf=(traits_gp(q['face']) if gpj else []) if q.get('gros_plan') else traits(dict(q['face'],_capuche=q.get('capuche'))); lf=[v if isinstance(v,tuple) else (v,1.) for v in lf]
