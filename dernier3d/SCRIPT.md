@@ -1,5 +1,7 @@
 # « Le dernier du classement » (Footzone 2)
-Idée de Kilyan, 1/01/2027, 23 h 12. **Étapes 1 et 2 seulement : texte envoyé, EN ATTENTE de son « go ».** Aucune voix, image ni 3D avant. Un seul épisode pilote, 40 s.
+Idée de Kilyan, 1/01/2027, 23 h 12. **Texte VALIDÉ le 2/01 à 9 h 30** (avec « de la ville », sans la phrase sur les points de Yanis, 40 s maximum). **Étape 3 envoyée le 2/01 : deux couvertures, titre, image de fin (`couvertures/`), EN ATTENTE de son « go ».** Aucune voix ni 3D animée avant. Un seul épisode pilote.
+
+Titre YouTube proposé : « Même le banc est mieux classé que lui ».
 
 ## Règles de la série
 - Chaque joueur a son rang au-dessus de la tête (effet de la vidéo : l'appli ne fait pas ça). Persos et rangs inventés : mention « exemple » visible pendant toute la vidéo.
@@ -10,10 +12,10 @@ Idée de Kilyan, 1/01/2027, 23 h 12. **Étapes 1 et 2 seulement : texte envoyé,
 ## Vrai barème (vérifié dans `index.html`, `BAREME_DEF`, 1/01/2027)
 Match joué 3, rencontre gagnée 3, nul 1, but 2, passe décisive 1, bravo reçu 1, homme du match 3 (3 bravos minimum), organiser un match de 6 joueurs ou plus 2. Deux matchs par jour maximum. Il faut 2 confirmations du score. Un tacle ou un arrêt ne rapporte rien. On monte avec ses points, pas en « prenant la place » de quelqu'un.
 
-## Pilote, 40 s
-Gros titre : DERNIER SUR 412
+## Pilote, 40 s maximum (texte validé)
+Gros titre : LE DERNIER DE LA VILLE
 
-- MEHDI : Wesh, ce gars-là, sur Footzone, c'est le dernier. Quatre cent douzième sur quatre cent douze, frère.
+- MEHDI : Wesh, ce gars-là, sur Footzone, c'est le dernier de la ville. Quatre cent douzième sur quatre cent douze, frère.
 - YANIS : Reste sur le banc, Karim, tu chauffes la place. Même le banc, il est devant toi.
   (Le banc a un rang : 411.)
 - MEHDI : Sauf que trois ans sur un banc, c'est trois ans à regarder tout le monde. Il connaît vos tics mieux que vos daronnes. Yanis, avant de centrer, il lève toujours la tête.
@@ -22,12 +24,12 @@ Gros titre : DERNIER SUR 412
   (Il court là où il n'y a personne. Yanis lève la tête. Silence. Le ballon arrive. But.)
 - YANIS : T'as eu de la chance.
 - KARIM : Non. T'as levé la tête.
-- MEHDI : Match joué, victoire, but. Huit points. Yanis, avec sa passe, il en a sept, miskine.
+- MEHDI : Match joué, victoire, but. Huit points.
 - MEHDI : Trois cent quatre-vingt-dixième. Il en reste trois cent quatre-vingt-neuf. Et le premier, personne l'a jamais vu.
   (Dans le fond, flou, le gérant du snack essuie son comptoir et éteint sa lumière.)
 - MEHDI : Footzone point app, c'est gratuit.
 
-Calcul : Karim 3 + 3 + 2 = 8. Yanis 3 + 3 + 1 = 7.
+Calcul : Karim 3 + 3 + 2 = 8.
 
 ## Épisodes suivants (idées)
 | Ép. | Adversaire | Habitude | Comment Karim le bat | Points | Rang |
@@ -43,7 +45,7 @@ Fin de l'épisode 6 : le gérant a tout vu depuis son comptoir, comme Karim depu
 
 ## Saison 2, seulement si le pilote marche (idée de Kilyan, 1/01, 23 h 15)
 Le classement de la France entière, contre des centaines de milliers de joueurs (inventés, mention « exemple »). L'appli a déjà les échelles ville, département, région et pays : la saison 1 = la ville, la saison 2 = la France.
-- Proposé, à valider : dire « le dernier de la ville » dans la première phrase du pilote, pour garder la France en réserve.
+- Validé (2/01) : « le dernier de la ville » dans la première phrase du pilote, la France reste en réserve.
 - Proposé, à valider : à la fin de la saison 1, Karim ouvre le classement France et se retrouve tout en bas.
 - Ne jamais laisser croire que ce nombre est le vrai nombre d'inscrits.
 
@@ -56,3 +58,6 @@ Le classement de la France entière, contre des centaines de milliers de joueurs
 ## Recherches
 - Lever la tête avant la passe, vrai geste observé en Premier League : https://www.frontiersin.org/articles/10.3389/fpsyg.2020.553813
 - On soutient celui qui part perdant, et on lui prête plus d'efforts : https://doi.org/10.1177/0146167207307488
+
+## Refaire les couvertures et l'image de fin
+`plans_d.py` (scènes `c_visage`, `c_banc`, `c_fin`), `calc_d.sh 405 0 plan…` (aperçu rapide), `calc_d.sh 1080 6 plan…` (calcul), puis `blinde7/style7.py` sur les fichiers, puis `couv_d.py DOSSIER_STYLE SORTIE [v|b|f]`. Karim : sourcils fins, nez `nez_relief`, lumière froide (pas de violet sur les habits).

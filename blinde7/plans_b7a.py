@@ -56,15 +56,16 @@ def a_claq():
 def yan_(P,face):
     from mouvements import attente_bras_croises as ABC; p=P_('yanis',**CLAQ); P.update({k:v for k,v in ABC.croises(p).items() if k[:3] in('han','elb','mai')}); met('yanis',P,face,0.,0.); soigne('yanis'); lisse_flancs(p); lum(0.,-2,8,.9); lumiere_froide()
     return dict(cam=(.35,-11.5,8.0),to=(.02,0.,9.0),lens=36,trait=.46,trames=.8,petit=.2,bouge=['yanis'],lumiere=(-.70,.80,.40))
+YNEZ=dict(CLAQ,accessoires=CLAQ['accessoires']+[('nez_relief',-.395,.95,.33,float(__import__('os').environ.get('NEZ7','1.15')),1.15,1.,1.15)])          # nez visible de face (règle de Kilyan, 1/01, 17 h 49 ; demandé ici le 2/01)
 def a_yanis():
     """11 à 12,62 s : « C'est des crampons d'hiver. », très fier"""
-    enseigne(0); fins(''); sans_claquettes_glace(); p=P_('yanis',**CLAQ)
+    enseigne(0); fins(''); sans_claquettes_glace(); p=P_('yanis',**YNEZ)
     if isinstance(p,Faux): return dict(cam=(.35,-11.5,8.0),to=(.02,0.,9.0),lens=36,lumiere=LUD)
     V=voix7('yanis',11.06,12.60,11.0); r=.012*math.sin(2*math.pi*.42*T_); P=dict(DEB,yaw=-.02,hip=(-.10,.0,-.10),chest=(-.10-r,.03,-.03),head=tj((-.04,-.03,.02),(.10,.45,(-.15,-.09,-.03)),(.80,1.02,(-.09,-.05,.03)),(1.18,1.48,(-.17,-.10,-.05))),epaules=.10+2*r)
     d=V.parle(T_,dict(expr('yanis',p,FIERT2)),12,.8); P=parle.pose(P,d); q=P.pop('face'); q['gz']=q.get('gz',0.)-.16; return yan_(P,q)
 def a_yanis2():
     """23,45 à 25,62 s : « Envoie ça au pote qui joue même quand il gèle. » : il hoche la tête, lève un sourcil, puis un frisson le trahit ; bouche fermée"""
-    enseigne(0); fins(''); sans_claquettes_glace(); p=P_('yanis',**CLAQ)
+    enseigne(0); fins(''); sans_claquettes_glace(); p=P_('yanis',**YNEZ)
     if isinstance(p,Faux): return dict(cam=(.35,-11.5,8.0),to=(.02,0.,9.0),lens=36,lumiere=LUD)
     k=float(doux((T_-1.38)/.15)*(1-doux((T_-1.95)/.20))); f=frisson(T_,7.3)*k; e=dict(expr('yanis',p,FIERT2)); e['gz']=e.get('gz',0.)-.12; w=float(doux((T_-.80)/.09)*(1-doux((T_-1.12)/.12))); e['br']=e.get('br',0.)+.13*w; e['ll']=e.get('ll',0.)+.10*w; e['bi']=e.get('bi',0.)+.10*k; e['ba']=e.get('ba',0.)-.22*k
     P=dict(DEB,yaw=-.02,hip=(-.10,.0,-.10),chest=(-.10+.012*f,.03,-.03+.014*f),head=plus(tj((-.13,-.09,-.03),(.12,.36,(.02,-.06,.0)),(.36,.62,(-.14,-.09,-.03)),(.76,.98,(-.06,.10,.06)),(1.15,1.38,(-.12,-.06,-.02))),(.010*f,.010*f,.012*f)),epaules=.10+.10*k+.05*f); return yan_(P,e)
