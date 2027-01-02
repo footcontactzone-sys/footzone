@@ -1,5 +1,5 @@
 # Réserve d'actions (1/01/2027, demande de Kilyan)
-**2/01, 9 h 31 : VALIDÉES et gardées en réserve : dribble, frappe, contrôle, passe.** Corrigées le 2/01, attendent son avis : arrêt (le gant touche le ballon, deux gants blancs), but (ballon au fond d'un vrai filet, Sofiane battu au sol), défense (main de Moussa claire, 5 doigts au sol).
+**2/01 : les 7 actions sont VALIDÉES et gardées en réserve** (dribble, frappe, contrôle, passe à 9 h 31 ; arrêt, but, défense à 12 h 01, avec les bras de l'Ancien resserrés pour que sa main ne soit plus coupée).
 **Aucun crédit Kling dépensé sans un scénario validé par Kilyan.**
 
 « Ressers-toi de cette scène et crée de nouvelles scènes potentielles pour l'avenir : dribbles, frappes, buts, contrôles, défense et arrêts, passes. »

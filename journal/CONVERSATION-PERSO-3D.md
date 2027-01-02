@@ -32,7 +32,7 @@ Demande complète de Kilyan :
 ### Publié
 - Rien depuis cette conversation. Les publications sont suivies dans `CALENDRIER.md` et `CONVERSATION-AVIS-3D.md`.
 ### En attente
-- **Son avis sur l'arrêt, le but et la défense corrigés, et sur le scénario « Il a visé la voiture »** (point 7). L'essai de la volée est terminé.
+- **Son go sur la version finale du texte « Il a visé la voiture »** (point 7). Les 7 actions sont validées en réserve.
 - Les deux essais vidéo `bouche_essai_attaquant.mp4` et `bouche_essai_gardien.mp4` gardent l'ancien visage : **il ne veut pas les recalculer**. Le mouvement se juge dans « 1 degré ».
 - Autres joueurs en gros plan : seuls Yanis et Sofiane ont été contrôlés par moi. Une image fixe de chaque autre joueur avant de l'animer.
 - Jamais validés clairement : les planches du groupe 3 et l'image des 17 persos. **Pas de décors « lot 2 » sans son accord.** Fatou, Linh et Chloé : gardées de côté, ne pas les supprimer.
@@ -106,9 +106,9 @@ bash /tmp/monte.sh /tmp/essai_s p_parle VOIX.wav 3 SORTIE.mp4   # ajoute la voix
 - Ne pas dire « validé » tant que Kilyan ne l'a pas dit.
 
 ## 7. Prochaine étape exacte
-0. **Réserve d'actions** (`essais/actions/`, voir `LISEZMOI.md`) : dribble, frappe, contrôle et passe VALIDÉES le 2/01 à 9 h 31, gardées en réserve. Arrêt, but et défense corrigées le 2/01, attendent son avis. **Aucun crédit Kling sans scénario validé.** Scénario « IL A VISÉ LA VOITURE » (`essais/volee/SCENARIO.md`) : pas encore validé.
-1. Kilyan regarde `essais/volee/volee-rapide.mp4` et le texte de `essais/volee/SCENARIO.md`.
-2. À son go : images fixes de chaque plan, dans le **city habituel** (`3d/decors/city.py`, de nuit, plein de persos), pas le décor peint au coucher du soleil.
+0. **Réserve d'actions** (`essais/actions/`, voir `LISEZMOI.md`) : les 7 sont VALIDÉES le 2/01. **Aucun crédit Kling sans scénario validé.** Scénario « IL A VISÉ LA VOITURE » : version finale du texte écrite le 2/01 (`essais/volee/SCENARIO.md`). **On attend le go de Kilyan avant toute image, toute 3D et tout crédit.**
+1. Kilyan lit la version finale du texte, `essais/volee/SCENARIO.md`.
+2. À son go : titre, deux premières images et image de fin ; puis voix ; puis images fixes de chaque plan, dans le **city habituel** (`3d/decors/city.py`, de nuit, plein de persos), pas le décor peint au coucher du soleil.
 3. À son go sur les images : Kling pour le plan d'action seulement (demander le prix avant), le reste en 3D. Dans la consigne Kling : action rapide, 3 s, un seul enchaînement. Accélérer encore au montage si besoin.
 4. Ne rien publier sans son go.
 
