@@ -12,7 +12,7 @@ Le dépôt est public : ni clé, ni mot de passe, ni email, ni chiffre privé, n
 
 Autres conversations (une vidéo = une seule conversation) : **Footzone 2** fait « 1 degré » et ne publie jamais. **Persos 3D FootZone** fait les persos, les bouches, les gros plans, les décors. **Avis et prompts** : voir `CONVERSATION-AVIS-3D.md`.
 
-**Ce que tu fais en ce moment :** le tribunal parlant vient d'être refait en encre et points et envoyé à Kilyan. Plus aucun calcul ne tourne. On attend son « go ».
+**Ce que tu fais en ce moment (2/01, 13 h) :** le tribunal (encre et points) est publié sur Instagram et Facebook. Les nez de l'arbitre, Enzo, Moussa et Karim sont refaits (essai 2, `semaine1/encre/nez-essai-2.jpg`) et attendent son « go ». Plus aucun calcul ne tourne.
 
 ---
 ## 2. Où on en est
@@ -28,7 +28,7 @@ Autres conversations (une vidéo = une seule conversation) : **Footzone 2** fait
 ### Fini, en attente du « go »
 | Vidéo | Sortie prévue | Fichiers (branche `media`) | À savoir |
 |---|---|---|---|
-| **Le tribunal, encre et points** (32,75 s) | **sam 2/01, 13 h, avant 17 h, ce jour-là seulement** | `media/tribunal-encre.mp4`, `media/tribunal-encre-couverture.jpg` | Mehdi dit « la Ligue 1 reprend aujourd'hui » |
+| **Le tribunal, encre et points** (32,75 s) | **PUBLIÉ le 2/01 à 12 h 58** (Instagram, Facebook). Ne pas republier | `media/tribunal-encre.mp4`, `media/tribunal-encre-couverture.jpg` | rien à refaire |
 | **Concours, il finit demain** (25,7 s) | **dim 3/01, 13 h, ce jour-là seulement** | `media/concours-dernier-jour.mp4`, `-couverture.jpg` | Mehdi dit « il finit demain à minuit ». Mehdi seul en voix off : Kilyan n'a pas voulu que les persos parlent dans celle-là. Encore dans l'ancien style : à voir avec lui |
 
 Lien direct pour publier : `https://raw.githubusercontent.com/footcontactzone-sys/footzone/fd9e9fbd9d4053bff4884e98ef5db681c57110b5/media/<fichier>` (vérifiés, réponse 200).
@@ -59,8 +59,8 @@ Musique épique, « Les légendes du city », « Le débrief du city » (voix fa
 
 ---
 ## 3. La prochaine étape exacte
-1. Demander à Kilyan s'il a regardé le tribunal avec le son, et parler des nez (point ouvert plus haut).
-2. S'il dit « go » : samedi 2/01 à 13 h, regarder d'abord l'historique Windsor (`get_action_history`), vérifier que `tribunal-encre.mp4` n'y est pas, puis publier sur Instagram (avec la couverture) et Facebook.
+1. ~~Tribunal~~ : publié le 2/01. Attendre son avis sur les nez (essai 2).
+2. Concours « il finit demain » : dimanche 3/01 à 13 h, seulement sur un nouveau « go ». Regarder d'abord l'historique Windsor.
 3. Lui donner les textes TikTok et le commentaire à épingler.
 4. Noter la publication dans `CALENDRIER.md` et `VIDEOS.md`.
 5. Le concours : pareil, dimanche 3/01 à 13 h, sur un nouveau « go ».
