@@ -1,5 +1,5 @@
 # « Le dernier du classement » (Footzone 2)
-Idée de Kilyan, 1/01/2027, 23 h 12. **Texte VALIDÉ le 2/01 à 9 h 30** (avec « de la ville », sans la phrase sur les points de Yanis, 40 s maximum). **Étape 3 VALIDÉE le 2/01 à 12 h 01** : « Le dernier de la ville » = première image de la vidéo ; « Le banc est devant lui » = couverture Instagram, TikTok et YouTube ; image de fin avec le gérant plus flou (fait). **Étape 4 (voix, musique, sons) envoyée le 2/01, EN ATTENTE de son « go ».** Aucune 3D avant. Un seul épisode pilote.
+Idée de Kilyan, 1/01/2027, 23 h 12. **Texte VALIDÉ le 2/01 à 9 h 30** (avec « de la ville », sans la phrase sur les points de Yanis, 40 s maximum). **Étape 3 VALIDÉE le 2/01 à 12 h 01** : « Le dernier de la ville » = première image de la vidéo ; « Le banc est devant lui » = couverture Instagram, TikTok et YouTube ; image de fin avec le gérant plus flou (fait). **Étape 4 VALIDÉE le 2/01 à 12 h 32.** Étape 5 (une image fixe par plan) : attend le nouveau col de Karim (« Persos 3D »). Aucune 3D animée avant son « go » sur les images. Un seul épisode pilote.
 
 Titre YouTube VALIDÉ : « Même le banc est mieux classé que lui ».
 
@@ -66,7 +66,7 @@ Le classement de la France entière, contre des centaines de milliers de joueurs
 
 ## Étape 4 : le son (39,4 s)
 - Voix : flow ElevenLabs `umhRsZXi5PPNz4dumEQM`, une prise par perso, `eleven_v4`, `fr`. Mehdi ; Yanis = Zak ; Karim = `ma0VAF0g0SUBIfA6Hu3t` (**voix validée par Kilyan le 2/01, 12 h 08**). Temps des mots : `voix/mots.json`.
-- Les trois voix reçues le 2/01 à 12 h 13 (`voix/les-trois-voix.mp3`, coupées en `mehdi.mp3`, `yanis.mp3`, `karim.mp3`). Son complet : `python3 son_d.py SORTIE.wav`. Audio complet envoyé, **EN ATTENTE de son « go »**.
+- Les trois voix reçues le 2/01 à 12 h 13 (`voix/les-trois-voix.mp3`, coupées en `mehdi.mp3`, `yanis.mp3`, `karim.mp3`). Son complet : `python3 son_d.py SORTIE.wav`. Audio complet envoyé, validé.
 - Musique : `musique_d.py` -> `musique-dernier.mp3`, fabriquée par nous. Banc triste (piano), « sauf que » : le rythme arrive, montée, silence 23,35 à 24,05, but à 24,05 : tout explose, puis suspense.
 - Bruitages (`son_d.py`) : le numéro qui tombe, vine boom après « devant toi », notif et appui, course, frappe, filet, foule, compteur de 412 à 390, interrupteur du snack. Pas de snipe ni de « ahhh ».
 
@@ -74,4 +74,21 @@ Le classement de la France entière, contre des centaines de milliers de joueurs
 Le col du survêtement a un bug (peau visible entre les deux moitiés). **« Persos 3D » le corrige.** Ne pas calculer d'images fixes avant son nouveau col. Ensuite : refaire les deux couvertures et l'image de fin avec, puis seulement l'étape 5 sur son « go ».
 
 ## Nouveau début (2/01, 12 h 17)
-Nouvelle prise de Mehdi, session `fhLSi05v3hbuhfjES3Qx` du même flow. MP3 reçu le 2/01 à 12 h 26 (`voix/debut.mp3`). Tout est déjà recalé : 39,4 s, silence 25,35, but 25,95. « Il en reste trois cent quatre-vingt-neuf » enlevé pour rester sous 40 s. Audio complet : `voix/audio-complet.mp3`, envoyé, **attend son « go »**.
+Nouvelle prise de Mehdi, session `fhLSi05v3hbuhfjES3Qx` du même flow. MP3 reçu le 2/01 à 12 h 26 (`voix/debut.mp3`). Tout est déjà recalé : 39,4 s, silence 25,35, but 25,95. « Il en reste trois cent quatre-vingt-neuf » enlevé pour rester sous 40 s. Audio complet : `voix/audio-complet.mp3`, **VALIDÉ le 2/01 à 12 h 32**.
+
+## Étape 5 : les images fixes à faire (après le nouveau col)
+| N° | Temps | Image |
+|---|---|---|
+| 1 | 0 | Karim en gros plan sur le banc, 412, « LE DERNIER DE LA VILLE » (première image) |
+| 2 | 2,6 | le téléphone avec le vrai classement de l'appli, noms cachés, « exemple » |
+| 3 | 8,6 | Yanis debout devant le banc, moqueur ; 411 au-dessus de la place vide |
+| 4 | 13 | Karim sur le banc, yeux qui suivent le match ; les joueurs devant lui |
+| 5 | 18,2 | Yanis lève la tête avant de centrer |
+| 6 | 20,6 | le téléphone : il manque un joueur, Karim rejoint |
+| 7 | 22,4 | Karim montre du doigt l'endroit vide, puis il y court |
+| 8 | 26 | le ballon arrive, but, les autres ont les mains sur la tête |
+| 9 | 27,1 | Yanis vexé et Karim calme, face à face |
+| 10 | 29,7 | le rang de Karim passe de 412 à 390 |
+| 11 | 34,4 | image de fin : le gérant flou derrière, la lumière du snack s'éteint |
+
+À refaire aussi avec le nouveau col : les deux couvertures et l'image de fin.

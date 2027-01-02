@@ -28,7 +28,7 @@ C'est un résumé, pas la copie mot à mot. Dépôt public : ni clé, ni email, 
 
 Légendes des réseaux et commentaires à épingler : écrits dans `blinde7/LEGENDES.md`, à valider.
 
-**Deuxième vidéo : « Le dernier du classement »** (`dernier3d/SCRIPT.md`). Texte du pilote validé le 2/01 à 9 h 30. Étape 3 validée le 2/01 à 12 h 01. Étape 4 : audio complet avec le nouveau début envoyé le 2/01 (39,4 s), **attend son « go »**. Col de Karim : « Persos 3D » le corrige, attendre sa version, puis refaire les deux couvertures et l'image de fin. Aucune image fixe avant.
+**Deuxième vidéo : « Le dernier du classement »** (`dernier3d/SCRIPT.md`). Texte du pilote validé le 2/01 à 9 h 30. Étape 3 validée le 2/01 à 12 h 01. Étape 4 validée le 2/01 à 12 h 32 (audio complet, 39,4 s). Col de Karim : « Persos 3D » le corrige, attendre sa version, puis refaire les deux couvertures et l'image de fin. Aucune image fixe avant.
 
 ### Le film (29,6 s), plan par plan
 | Début | Plan | Ce qu'on voit | Voix |
@@ -51,7 +51,7 @@ Texte exact des voix : `voix/TEXTES.md` et `blinde7/voix/mots.json`. Après 30,8
 1. Attendre l'avis de Kilyan sur la vidéo complète. Nez de Yanis corrigé sur ses deux plans le 2/01 (`YNEZ` dans `plans_b7a.py`), vidéo renvoyée et remise sur `media`.
 2. Corriger ses remarques plan par plan, sans refaire le reste. Remettre la vidéo sur `media`.
 3. Faire valider les légendes (`blinde7/LEGENDES.md`).
-4. « Le dernier du classement » : sur son « go », étape 5 (une image fixe par plan), rien de plus.
+4. « Le dernier du classement » : dès que le nouveau col de Karim est sur `studio` : refaire les deux couvertures et l'image de fin, puis étape 5 (les 11 images fixes listées dans `dernier3d/SCRIPT.md`), rien de plus.
 - **Samedi 9/01, 8 h 30** : vérifier la météo de Lyon à 18 h. Si ce n'est pas 1 degré : changer le premier mot (voix et gros titre, voir `SCRIPT.md`). S'il fait plus de 5 degrés, on décale.
 - Ensuite seulement : « go » de Kilyan, puis « Footzone » publie.
 - Pour une nouvelle vidéo : les 6 étapes de `references/METHODE-EGO.md`, avec son « go » à chaque étape. **Aucune 3D animée avant une image fixe validée de chaque plan.** Proposer 2 premières images.
