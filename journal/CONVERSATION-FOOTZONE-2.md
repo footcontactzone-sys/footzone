@@ -1,4 +1,4 @@
-# Conversation « Footzone 2 » : résumé pour reprendre (1/01/2027, 22 h 45)
+# Conversation « Footzone 2 » : résumé pour reprendre (mis à jour le 2/01/2027, 9 h 30)
 **Pour reprendre dans une nouvelle conversation :** « Lis journal/A-LIRE-EN-PREMIER.md, journal/REGLES.md, puis journal/CONVERSATION-FOOTZONE-2.md, branche studio du dépôt footcontactzone-sys/footzone. Tu es « Footzone 2 » : reprends à « La prochaine étape exacte ». »
 
 C'est un résumé, pas la copie mot à mot. Dépôt public : ni clé, ni email, ni chiffre privé, ni nom de proche.
@@ -26,7 +26,9 @@ C'est un résumé, pas la copie mot à mot. Dépôt public : ni clé, ni email, 
 | **Attend son avis** | les plans animés, la musique, les bruitages, la vidéo complète. Puis son « go » pour que « Footzone » publie |
 | Attend quelque chose de lui | une capture plus nette de la carte (« Image 6 : je t'envoie une capture plus nette », pas reçue). En attendant : `reveillon3d/cap/carte-lyon.png` |
 
-À écrire encore : les légendes des réseaux et le commentaire à épingler (citer « © Esri, OpenStreetMap » dans la légende). Aucune deuxième vidéo n'est commencée.
+Légendes des réseaux et commentaires à épingler : écrits dans `blinde7/LEGENDES.md`, à valider.
+
+**Deuxième vidéo : « Le dernier du classement »** (`dernier3d/SCRIPT.md`). Étapes 1 et 2 seulement : texte du pilote envoyé le 1/01 à 23 h 12, **attend son « go »**. Proposé aussi : dire « le dernier de la ville » pour garder la France entière pour une saison 2. Aucune voix, image ni 3D avant.
 
 ### Le film (29,6 s), plan par plan
 | Début | Plan | Ce qu'on voit | Voix |
@@ -48,7 +50,8 @@ Texte exact des voix : `voix/TEXTES.md` et `blinde7/voix/mots.json`. Après 30,8
 ## La prochaine étape exacte
 1. Attendre l'avis de Kilyan sur la vidéo complète. Défaut connu, dit à Kilyan : **le nez de Yanis se voit à peine de face** (plans à 11,0 s et 23,45 s), alors que sa règle du 1/01 à 17 h 49 demande un nez visible. S'il veut la correction : appliquer `nez_relief` à Yanis, recalculer seulement `a_yanis 1.62` et `a_yanis2 2.17` (environ 1 h), puis relancer `montage7.py`.
 2. Corriger ses remarques plan par plan, sans refaire le reste. Remettre la vidéo sur `media`.
-3. Préparer les légendes TikTok, Instagram, Facebook, YouTube et le commentaire à épingler, pour « Footzone ».
+3. Faire valider les légendes (`blinde7/LEGENDES.md`).
+4. « Le dernier du classement » : sur son « go », étape 3 (titre, couverture, image de fin), rien de plus.
 - **Samedi 9/01, 8 h 30** : vérifier la météo de Lyon à 18 h. Si ce n'est pas 1 degré : changer le premier mot (voix et gros titre, voir `SCRIPT.md`). S'il fait plus de 5 degrés, on décale.
 - Ensuite seulement : « go » de Kilyan, puis « Footzone » publie.
 - Pour une nouvelle vidéo : les 6 étapes de `references/METHODE-EGO.md`, avec son « go » à chaque étape. **Aucune 3D animée avant une image fixe validée de chaque plan.** Proposer 2 premières images.
