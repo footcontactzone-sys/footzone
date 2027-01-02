@@ -6,7 +6,38 @@ import bras, commun
 import persos as B
 from scipy.spatial import cKDTree
 SOURCILS=dict(moussa=dict(larg=.044),karim=dict(larg=.040),enzo=dict(larg=.034))
-NEZ=dict(arbitre=(-.385,1.10,.33,1.15,1.2,1.,1.2),enzo=(-.385,1.02,.33,1.1,1.2,1.,1.2),karim=(-.385,1.10,.33,1.1,1.2,1.,1.2),moussa=(-.385,1.25,.33,1.15,1.3,1.,1.2))          # nez visible (1/01, 17 h 49) : hauteur du bout, largeur, longueur de l'ombre, force, reflet, côté, narines
+# nez dessiné sur la vraie forme de chaque perso (2/01, 12 h 02 : « une ombre un peu plus foncée que la peau de chacun », « chaque perso garde sa propre forme de nez », Moussa plus large)
+# f : force des ombres ; haut : jusqu'où monte l'ombre de l'arête ; pont : largeur de l'arête ; nar : taille des narines (largeur, hauteur, écart) ; rond : taille de la lumière sur le bout
+NEZ=dict(arbitre=dict(f=1.10,haut=.44,pont=.030,nar=(.030,.0150,.076),rond=.030,bosse=1),
+         enzo=dict(f=1.,haut=.25,pont=.024,nar=(.024,.0165,.064),rond=.034),
+         karim=dict(f=1.08,haut=.40,pont=.042,nar=(.034,.0175,.084),rond=.040),
+         moussa=dict(f=1.12,haut=.27,pont=.052,nar=(.048,.0210,.110),rond=.056))
+def sans_rouge(s):
+    """enlève la rougeur peinte sur le bout du nez (persos.py, blush) : la peau y reprend la couleur du reste du visage"""
+    d=s.face.head.data; n=len(d.vertices); R=np.zeros(n*3,np.float32); d.attributes['rest'].data.foreach_get('vector',R); x,y,z=R.reshape(-1,3).T; r=np.array(B.lin('#a8452f'))[:3]; m=np.clip(1.3*s.c.get('blush',.3)*np.exp(-((x/.15)**2+((z+.42)/.12)**2))*(y<-1.0)*np.clip((z+.58)/.10,0,1),0,.95)          # jamais dans la moustache
+    if m.max()<.12: return
+    for a in d.color_attributes:
+        if a.domain!='POINT': continue
+        C=np.zeros(n*4,np.float32); a.data.foreach_get('color',C); C=C.reshape(-1,4); C[:,:3]=np.clip((C[:,:3]-r*m[:,None])/(1-m[:,None]),0,1); a.data.foreach_set('color',C.ravel()); print('rouge du nez enlevé',s.c['cle'],a.name,float(m.max()),flush=True)
+def nez_forme(s,f=1.,haut=.35,pont=.035,nar=(.025,.011,.07),rond=.04,bosse=0,cote=1):
+    """ombres du nez posées sur la forme 3D du perso (machoire['nez']). Chaque ombre multiplie les trois couleurs de la même façon : elle reste de la couleur de la peau, sans rouge."""
+    q=dict(dict(l=0,w=1,p=0,pt=1,b=0,r=1,u=0),**s.c['machoire']['nez']); w=q['w']; zt=-.355-q['l']; zc=zt-.052+q['u']*.4; xc=.114*w; rx=.100*(.55+.45*w); rz=.074*(.6+.4*w); K=lambda a:(max(.06,1-a*f),)*3
+    def fn(nt,x,y,z,v):
+        ax=x.abs(); av=(y*-1).sup(.76,.07); X=x*cote; h=z-zt
+        t=((h*-1+haut)/haut).max(0.).min(1.); larg=t*.060*q['r']+pont*1.15
+        if bosse: larg=larg+(h-haut*.66).abs().inf(.02,.09)*.018          # petite bosse de l'arête
+        om=(X-larg*.55).sup(0.,.020)*(X-larg-.030).inf(0.,.040)*(h-haut).inf(-.06,.10)*h.sup(-.030,.03)*(t*.45+.55)
+        e=(((ax-xc)*(ax-xc)*(1/rx**2)+(z-zc)*(z-zc)*(1/rz**2)).max(0.)).op('POWER',.5)
+        aile=(e-1.03).abs().inf(.05,.13)*(ax-xc-rx*.35).sup(0.,.03)*(z-zc).sup(-rz*.95,.03)*(z-zc).inf(rz*.75,.04)          # creux autour de l'aile
+        cot=(ax-xc-rx*.20).sup(0.,.06)*(e-1.).inf(0.,.05)*X.sup(0.,.05)          # le côté à l'ombre
+        bas=(z-zc+rz*1.10+ax*ax*(-.9/w)).abs().inf(.020,.026)*ax.inf(xc+rx*.35,.06)          # ombre sous le nez
+        lig=(z-zc+rz*.80-ax*ax*(.9/w)+(ax-nar[2]).abs()*.10).abs().inf(.0055,.010)*ax.inf(xc+rx*.25,.04)          # dessous du nez
+        n_=((ax-nar[2])*(ax-nar[2])*(1/nar[0]**2)+(z-zc+rz*.46-(ax-nar[2])*.22)*(z-zc+rz*.46-(ax-nar[2])*.22)*(1/nar[1]**2)).inf(.75,.55)
+        lum=((x+cote*.016)*(x+cote*.016)+(h-.012)*(h-.012)).inf(rond**2*.55,rond**2); dos=(x+cote*.012).abs().inf(.014,.022)*(h-haut*.85).inf(0.,.07)*h.sup(.05,.04)
+        return [(om*av,K(.60)),(cot*av,K(.40)),(bas*av,K(.50)),(aile*av,K(.64)),(lig*av,K(.56)),(n_*av,K(.84)),(dos*av,(1+.10*f,)*3),(lum*av,(1+.17*f,)*3)]
+    sans_rouge(s)
+    from commun import peau_visage
+    peau_visage(s,fn)
 def propre(s):
     if getattr(s,'habit_propre',0): return
     s.habit_propre=1
@@ -15,7 +46,7 @@ def propre(s):
         def poils(P_,peau=True): b0(P_,peau); sourcils.poser(s,B,**SOURCILS[s.c['cle']])
         s.pose=poils
     if s.c.get('cle') in NEZ and not any(x[0]=='nez_relief' for x in s.c.get('accessoires',())):
-        import accessoires; accessoires.TOUS['nez_relief'](s,*NEZ[s.c['cle']]); s.c['accessoires']=list(s.c.get('accessoires',()))+[('nez_relief',)]
+        nez_forme(s,**NEZ[s.c['cle']]); s.c['accessoires']=list(s.c.get('accessoires',()))+[('nez_relief','forme')]
     try: q=commun.objet(s,'top')
     except StopIteration: return
     if s.c.get('type')!='maillot': return

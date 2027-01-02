@@ -1,0 +1,3 @@
+#!/bin/bash
+# essai des nez : quatre gros plans, rangés dans /tmp/dr/nz
+rm -f /tmp/dr/h/*_0??.*; /tmp/dr/at.sh; cd /tmp/dr; ./job2.sh '{"plan":"a_vu","d":1.15,"images24":[16]},{"plan":"z_enzo","d":4.1,"images24":[34]},{"plan":"m_score","d":1.85,"images24":[36]},{"plan":"k_score","d":1.35,"images24":[16]}' 810 3 | grep "ERR\|Error\|File\|DESSIN"; echo '{"fin":1}' > h/job.json; cd /tmp/studio/semaine1; PETIT=1080 GARDE=1 python3 anim.py /tmp/dr/h style > /tmp/dr/hs.log 2>&1 & P=$!; for i in $(seq 80); do sleep 2; [ $(ls /tmp/dr/h/*_0??.jpg 2>/dev/null | wc -l) -ge 4 ] && break; done; sleep 2; kill $P
