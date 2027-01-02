@@ -5,7 +5,7 @@ Deux séries actives : « Les galères du city » et les remakes 3D. Une vidéo 
 
 | Semaine | Vidéos | État |
 |---|---|---|
-| du 28/12 au 3/01 (fin de semaine) | Ven 1/01, 18 h : le daron. Sam 2/01, 13 h : le tribunal. Dim 3/01, 13 h : le concours | prêtes, on attend son « go » pour chacune |
+| du 28/12 au 3/01 (fin de semaine) | Daron publié le 1/01, tribunal publié le 2/01 à 13 h. Reste : dim 3/01, 13 h, le concours | le concours attend son « go » |
 | du 4 au 10/01 | Sam 9/01, 18 h : « 1 degré » (remake 3D), si elle est prête et s'il fait vraiment 0 à 5 degrés | **Footzone 2** : « Azy fait tout » (1/01, 17 h 45) ; vidéo complète finie, sur `media` (`footzone-1-degre-09-01.mp4`), pas publiée, attend son avis (`CONVERSATION-FOOTZONE-2.md`) |
 | ensuite | à remplir avec lui : un épisode des « Galères », un remake | |
 
@@ -46,7 +46,7 @@ Demande de Kilyan du 28/12, 13 h 40 : « prépare les autres vidéos de la semai
 | Mer 30/12 | 15 h (« go » à 14 h 55) | La daronne | ✅ Instagram (18000957410840205) et Facebook (1851728399442554) ; TikTok : par Kilyan |
 | Jeu 31/12 | 13 h | « En 2027 je me remets au foot » | avant minuit ; « go » reçu le 30/12 à 17 h 51 pour 13 h : **publiée le 31/12 à 13 h** sur Instagram (17928478032225835) et Facebook (vidéo 2189548504986058, post 1344265285446576_122125431249541477) ; TikTok : par Kilyan, avant minuit |
 | Ven 1/01 | 18 h | Le daron | |
-| Sam 2/01 | 13 h | Le tribunal du city | **« go » donné le 2/01 à 9 h 29** (version encre et points, avec sa couverture) ; la conversation « Footzone » publie, avant 17 h, ce jour-là seulement (« la Ligue 1 reprend aujourd'hui », Brest - Marseille à 17 h) |
+| Sam 2/01 | 13 h | Le tribunal du city | **PUBLIÉ sur Instagram et Facebook à 12 h 58** (encre et points). **Ne pas republier.** TikTok et YouTube : Kilyan, avant 17 h |
 | Dim 3/01 | 13 h | Concours : il finit demain | ce jour-là seulement |
 
 **État le 29/12, 16 h 45** : les 6 vidéos sont **finies avec la voix de Mehdi** (`../voix/semaine1-*.mp3`, prise 1, reçues à 16 h 30) et envoyées à Kilyan avec leurs couvertures (dernière image de chaque montage). Le city est plein partout (29/12, 9 h 13 : « Je trouve le City trop vide j'ai pas fait 20 personnages pour rien »). Pour les refaire : `python3 semaine1/v_<nom>.py SORTIE.mp4`. Le recruteur et la daronne sont publiés ; **on attend son « go » pour chacune des 4 autres**, « 2027 » d'abord (31/12, 13 h, avant minuit). Idées de METHODE-EGO proposées pour le recruteur (silence de 0,7 s avant « Le snack », flou dans l'appli) : pas de réponse, donc pas faites.

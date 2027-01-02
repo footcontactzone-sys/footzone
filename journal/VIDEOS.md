@@ -28,7 +28,7 @@ Lancement 1 à 3, tuto 3 étapes, Les galères du city ép. 1 à 14, Blindé 1 �
 | 28/12 13 h 42 | Le STMG a réveillé le groupe | `footzone-stmg-27-12.mp4` + `-couverture.jpg` | publiée sur Instagram (18659341609014359) et Facebook (1238594862450598) |
 | 29/12 au 3/01 | Faux recruteur, daronne, « 2027 », daron, tribunal, concours | `../semaine1/` | scripts validés le 29/12 ; persos animés (28/12 : « fais-les bouger un peu plus ») ; city plein (29/12) ; les 6 finies avec la voix ; recruteur publié le 29/12 à 21 h 54 daronne le 30/12 à 15 h, « 2027 » le 31/12 à 13 h (Instagram, Facebook) ; daron, tribunal et concours : nouvelles fins animées et envoyées le 31/12, « go » attendu |
 | 1/01 17 h 51 | Le daron, encre et points (35 s) | `daron-encre.mp4` + `daron-encre-couverture.jpg` | PUBLIÉE sur Instagram et Facebook, ne pas republier |
-| 2/01 13 h | Le tribunal, encre et points (33 s) | `tribunal-encre.mp4` + `-couverture.jpg` | prête, attend le « go » (avant 17 h, ce jour-là seulement) |
+| 2/01 13 h | Le tribunal, encre et points (33 s) | `tribunal-encre.mp4` + `-couverture.jpg` | **publiée** sur Instagram et Facebook le 2/01 à 12 h 58 |
 | 3/01 13 h | Concours, il finit demain (26 s) | `concours-dernier-jour.mp4` + `-couverture.jpg` | prête, attend le « go » (ce jour-là seulement) |
 | secours | Daron et tribunal, anciennes versions | `secours/` | à ne sortir que si la nouvelle est refusée |
 | 9/01 | Blindé 7 « 1 degré » en 3D | `../blinde7/` | voix faites, trois images à valider |
