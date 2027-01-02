@@ -15,7 +15,8 @@ Match joué 3, rencontre gagnée 3, nul 1, but 2, passe décisive 1, bravo reçu
 ## Pilote, 40 s maximum (texte validé)
 Gros titre : LE DERNIER DE LA VILLE
 
-- MEHDI : Wesh, ce gars-là, sur Footzone, c'est le dernier de la ville. Quatre cent douzième sur quatre cent douze, frère.
+- MEHDI : Wesh, ce gars-là, c'est le dernier de la ville. C'est le classement Footzone qui le dit, l'appli qui classe les meilleurs joueurs de city. Quatre cent douzième sur quatre cent douze, frère.
+  (Changé le 2/01, 12 h 17 : Kilyan veut qu'on explique l'appli et le nom « classement FootZone », parce que des gens ne connaissent pas. À VALIDER.)
 - YANIS : Reste sur le banc, Karim, tu chauffes la place. Même le banc, il est devant toi.
   (Le banc a un rang : 411.)
 - MEHDI : Sauf que trois ans sur un banc, c'est trois ans à regarder tout le monde. Il connaît vos tics mieux que vos daronnes. Yanis, avant de centrer, il lève toujours la tête.
@@ -25,7 +26,7 @@ Gros titre : LE DERNIER DE LA VILLE
 - YANIS : T'as eu de la chance.
 - KARIM : Non. T'as levé la tête.
 - MEHDI : Match joué, victoire, but. Huit points.
-- MEHDI : Trois cent quatre-vingt-dixième. Il en reste trois cent quatre-vingt-neuf. Et le premier, personne l'a jamais vu.
+- MEHDI : Trois cent quatre-vingt-dixième.  Et le premier, personne l'a jamais vu.
   (Dans le fond, flou, le gérant du snack essuie son comptoir et éteint sa lumière.)
 - MEHDI : Footzone point app, c'est gratuit.
 
@@ -70,3 +71,6 @@ Le classement de la France entière, contre des centaines de milliers de joueurs
 
 ## Le col de Karim (2/01, 12 h 12)
 Le col du survêtement a un bug (peau visible entre les deux moitiés). **« Persos 3D » le corrige.** Ne pas calculer d'images fixes avant son nouveau col. Ensuite : refaire les deux couvertures et l'image de fin avec, puis seulement l'étape 5 sur son « go ».
+
+## Nouveau début (2/01, 12 h 17)
+Nouvelle prise de Mehdi, session `fhLSi05v3hbuhfjES3Qx` du même flow. Attend le MP3 de Kilyan : le ranger dans `voix/debut.mp3`, puis `python3 son_d.py SORTIE.wav`. Tout est déjà recalé : 39,4 s, silence 25,35, but 25,95. « Il en reste trois cent quatre-vingt-neuf » enlevé pour rester sous 40 s. `voix/audio-complet.mp3` est l'ancienne version.
