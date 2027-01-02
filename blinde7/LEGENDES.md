@@ -1,6 +1,6 @@
 # « 1 degré, city blindé » : samedi 9/01/2027, 18 h
 **À VALIDER PAR KILYAN (vidéo et textes). Publiée par « Footzone », jamais par « Footzone 2 ».**
-- Vidéo : `media/footzone-1-degre-09-01.mp4`, couverture : `media/footzone-1-degre-couverture.jpg`, commit de `media` `5238dbba54fdd25442fef33f53ace721ae29ec83`
+- Vidéo : `media/footzone-1-degre-09-01.mp4`, couverture : `media/footzone-1-degre-couverture.jpg`, commit de `media` `4ef8c09b75a5c490f0daa7dc6c5701912c62b0b1`
 - Le matin même : vérifier la température de Lyon à 18 h. Si ce n'est pas 1 degré, changer le chiffre dans la voix, le gros titre, la couverture ET les textes ci-dessous.
 
 ## TikTok (publié par Kilyan)

@@ -22,7 +22,7 @@ C'est un résumé, pas la copie mot à mot. Dépôt public : ni clé, ni email, 
 | Plans animés finis | `a_debut`, `a_gard0`, `a_gardien`, `a_claq`, `a_yanis`, `a_bonnet`, `a_tram`, `a_bonnet2`, `a_yanis2`, `a_fin` |
 | En calcul | rien |
 | Téléphone, textes, musique, bruitages | faits, dans `montage7.py` |
-| Vidéo complète | **finie et contrôlée** (29,6 s) : branche `media`, `media/footzone-1-degre-09-01.mp4` et `media/footzone-1-degre-couverture.jpg`, commit `5238dbba54fdd25442fef33f53ace721ae29ec83`. Envoyée à Kilyan le 1/01 au soir. **Pas publiée** |
+| Vidéo complète | **finie et contrôlée** (29,6 s) : branche `media`, `media/footzone-1-degre-09-01.mp4` et `media/footzone-1-degre-couverture.jpg`, commit `4ef8c09b75a5c490f0daa7dc6c5701912c62b0b1`. Envoyée à Kilyan le 1/01 au soir. **Pas publiée** |
 | **Attend son avis** | les plans animés, la musique, les bruitages, la vidéo complète. Puis son « go » pour que « Footzone » publie |
 | Attend quelque chose de lui | une capture plus nette de la carte (« Image 6 : je t'envoie une capture plus nette », pas reçue). En attendant : `reveillon3d/cap/carte-lyon.png` |
 
@@ -48,7 +48,7 @@ Légendes des réseaux et commentaires à épingler : écrits dans `blinde7/LEGE
 Texte exact des voix : `voix/TEXTES.md` et `blinde7/voix/mots.json`. Après 30,8 s, le MP3 contient les premières phrases pour 0, 2, 3, 4 et 5 degrés (30,8 ; 36,9 ; 42,9 ; 48,8 ; 55,0 s).
 
 ## La prochaine étape exacte
-1. Attendre l'avis de Kilyan sur la vidéo complète. Défaut connu, dit à Kilyan : **le nez de Yanis se voit à peine de face** (plans à 11,0 s et 23,45 s), alors que sa règle du 1/01 à 17 h 49 demande un nez visible. S'il veut la correction : appliquer `nez_relief` à Yanis, recalculer seulement `a_yanis 1.62` et `a_yanis2 2.17` (environ 1 h), puis relancer `montage7.py`.
+1. Attendre l'avis de Kilyan sur la vidéo complète. Nez de Yanis corrigé sur ses deux plans le 2/01 (`YNEZ` dans `plans_b7a.py`), vidéo renvoyée et remise sur `media`.
 2. Corriger ses remarques plan par plan, sans refaire le reste. Remettre la vidéo sur `media`.
 3. Faire valider les légendes (`blinde7/LEGENDES.md`).
 4. « Le dernier du classement » : sur son « go », étape 4 (voix, musique, sons), rien de plus.
