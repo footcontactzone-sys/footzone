@@ -2,7 +2,7 @@
 Voix attendues dans voix/ : mehdi.mp3, yanis.mp3, karim.mp3 (fichiers d'ElevenLabs, envoyés par Kilyan). Sans elles : maquette avec musique et bruitages seuls."""
 import sys,os,json,shutil; SO=sys.argv[1]; ICD=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[ICD+'/../semaine1',ICD+'/../blinde7']; sys.argv=['x','/tmp/d3/_.mp4']; from moteur import *; import moteur as MO; FIN=39.6; BUT=24.05
 #      qui, début et fin dans le fichier, début dans le film
-REP=[('mehdi',0.,5.62,.10),('yanis',.13,4.23,5.90),('mehdi',5.63,13.40,10.15),('mehdi',13.41,15.26,18.10),('karim',.13,2.0,20.20),('yanis',4.84,5.95,25.35),('karim',2.72,4.28,26.65),('mehdi',15.29,18.10,28.35),('mehdi',18.10,21.38,31.35),('mehdi',21.38,23.47,34.85),('mehdi',23.48,25.34,37.20)]
+REP=[('mehdi',0.,5.25,.06),('yanis',.04,4.26,5.80),('mehdi',5.52,13.12,10.20),('mehdi',13.34,15.0,18.15),('karim',.06,1.98,20.15),('yanis',4.80,5.62,25.30),('karim',2.43,4.0,26.45),('mehdi',15.10,17.86,28.30),('mehdi',17.98,21.06,31.35),('mehdi',21.30,23.16,34.90),('mehdi',23.38,25.16,37.20)]
 MOTS=json.load(open(ICD+'/voix/mots.json')); M=[[w,a-d0+t,b-d0+t,q] for q,d0,d1,t in REP for w,a,b in MOTS[q] if d0<=a<d1]
 def assemble(p):
     x=np.zeros(int(FIN*SR)); V={}

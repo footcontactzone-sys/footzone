@@ -63,7 +63,10 @@ Le classement de la France entière, contre des centaines de milliers de joueurs
 `plans_d.py` (scènes `c_visage`, `c_banc`, `c_fin`), `calc_d.sh 405 0 plan…` (aperçu rapide), `calc_d.sh 1080 6 plan…` (calcul), puis `blinde7/style7.py` sur les fichiers, puis `couv_d.py DOSSIER_STYLE SORTIE [v|b|f]`. Karim : sourcils fins, nez `nez_relief`, lumière froide (pas de violet sur les habits).
 
 ## Étape 4 : le son (39,6 s)
-- Voix : flow ElevenLabs `umhRsZXi5PPNz4dumEQM`, une prise par perso, `eleven_v4`, `fr`. Mehdi ; Yanis = Zak ; Karim = `ma0VAF0g0SUBIfA6Hu3t` (voix proposée le 31/12, à valider). Temps des mots : `voix/mots.json`.
-- **À recevoir de Kilyan** : les trois MP3 (le site de fichiers d'ElevenLabs est bloqué ici, ne pas contourner). Les ranger dans `voix/mehdi.mp3`, `yanis.mp3`, `karim.mp3`, puis `python3 son_d.py SORTIE.wav`.
+- Voix : flow ElevenLabs `umhRsZXi5PPNz4dumEQM`, une prise par perso, `eleven_v4`, `fr`. Mehdi ; Yanis = Zak ; Karim = `ma0VAF0g0SUBIfA6Hu3t` (**voix validée par Kilyan le 2/01, 12 h 08**). Temps des mots : `voix/mots.json`.
+- Les trois voix reçues le 2/01 à 12 h 13 (`voix/les-trois-voix.mp3`, coupées en `mehdi.mp3`, `yanis.mp3`, `karim.mp3`). Son complet : `python3 son_d.py SORTIE.wav`. Audio complet envoyé, **EN ATTENTE de son « go »**.
 - Musique : `musique_d.py` -> `musique-dernier.mp3`, fabriquée par nous. Banc triste (piano), « sauf que » : le rythme arrive, montée, silence 23,35 à 24,05, but à 24,05 : tout explose, puis suspense.
 - Bruitages (`son_d.py`) : le numéro qui tombe, vine boom après « devant toi », notif et appui, course, frappe, filet, foule, compteur de 412 à 390, interrupteur du snack. Pas de snipe ni de « ahhh ».
+
+## Le col de Karim (2/01, 12 h 12)
+Le col du survêtement a un bug (peau visible entre les deux moitiés). **« Persos 3D » le corrige.** Ne pas calculer d'images fixes avant son nouveau col. Ensuite : refaire les deux couvertures et l'image de fin avec, puis seulement l'étape 5 sur son « go ».

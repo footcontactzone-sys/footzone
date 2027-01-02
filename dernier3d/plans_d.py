@@ -8,7 +8,7 @@ CHERCHE=dict(bi=.075,bo=.06,ba=.10,lu=.02,ll=.02,mw=.21,cl=.005,cr=.03,gx=.75,gz
 import garcons as GAR_
 def karim_():
     """Karim comme dans « 1 degré », avec un nez bien visible (règle du 1/01, 17 h 49)"""
-    L=[x for x in GAR_.config('karim').get('accessoires',[]) if x[0] not in('nez_relief','oreille_propre')]; return P_('karim',accessoires=L+[('nez_relief',-.385,1.08,.33,1.25,1.15,1.,1.15),('oreille_propre',)])
+    L=[x for x in GAR_.config('karim').get('accessoires',[]) if x[0] not in('nez_relief','oreille_propre')]; return P_('karim',accessoires=L+[('nez_relief',-.385,1.08,.33,1.25,1.15,1.,1.15),('oreille_propre',)])          # le col du survêtement : corrigé par « Persos 3D » (2/01, 12 h 12), attendre sa version
 def assis_(P,e,x): met('karim',P,e,x,YB_-.15,prep=lambda p,P:(MP.ajoute(p,'genou',(-1,1)),P)[1])
 def c_visage():
     """couverture 1 : gros plan de Karim, seul sur le banc, qui regarde son numéro"""
