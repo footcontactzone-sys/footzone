@@ -4,7 +4,7 @@ import sys,os; D,S=sys.argv[1:3]; QUI=sys.argv[3] if len(sys.argv)>3 else 'vbf';
 import froid2d as FR; from froid2d import *; from moteur import *; import fins as FI
 ROUGE=(255,72,60)
 GENS=dict(c_visage=pres([('f_moussa',-2.55,16.3,.0),('f_hugo',2.45,16.6,.2)]),c_banc=pres([('f_hugo',-4.75,31.6,.5),('f_mehdi',4.55,31.8,.2)]),c_fin=pres([('f_hugo',6.6,31.,.2)]))
-FL=dict(c_visage=4.2,c_banc=2.4,c_fin=3.2); SO=dict(c_visage=.70,c_banc=.74,c_fin=.86)
+FL=dict(c_visage=4.2,c_banc=2.4,c_fin=8.); SO=dict(c_visage=.70,c_banc=.74,c_fin=.86)
 def image(n):
     """la scène : les gens derrière, le fond un peu flou et plus sombre, une lueur autour du sujet"""
     s=Image_(D,n,GENS[n],{}); f=s.foule(s.f).astype(np.float32); HE=s.heros.copy()

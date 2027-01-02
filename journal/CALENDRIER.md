@@ -17,7 +17,7 @@ Une vidéo = une seule conversation et un seul dossier. « Footzone 2 » ne publ
 | Vidéo | Dossier | Conversation |
 |---|---|---|
 | « 1 degré, city blindé » (sam 9/01, 18 h) | `../blinde7/` | **Footzone 2** |
-| « Le dernier du classement » (pilote, sans date, texte validé, couvertures en attente du « go ») | `../dernier3d/` | **Footzone 2** |
+| « Le dernier du classement » (pilote, sans date, texte et couvertures validés, son en attente du « go ») | `../dernier3d/` | **Footzone 2** |
 
 ## 24/12, 13 h : Réveillon en 3D, VERSION 2 (ni wallah ni zarma)
 PUBLIÉE à 13 h sur Instagram et Facebook (ne pas republier). TikTok : Kilyan. Vidéo et textes : `../reveillon3d/LEGENDES.md`. Commit de `media` : `528f08200e280baa0af3557e811ee831a3403d31`.

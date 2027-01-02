@@ -1,7 +1,7 @@
 # « Le dernier du classement » (Footzone 2)
-Idée de Kilyan, 1/01/2027, 23 h 12. **Texte VALIDÉ le 2/01 à 9 h 30** (avec « de la ville », sans la phrase sur les points de Yanis, 40 s maximum). **Étape 3 envoyée le 2/01 : deux couvertures, titre, image de fin (`couvertures/`), EN ATTENTE de son « go ».** Aucune voix ni 3D animée avant. Un seul épisode pilote.
+Idée de Kilyan, 1/01/2027, 23 h 12. **Texte VALIDÉ le 2/01 à 9 h 30** (avec « de la ville », sans la phrase sur les points de Yanis, 40 s maximum). **Étape 3 VALIDÉE le 2/01 à 12 h 01** : « Le dernier de la ville » = première image de la vidéo ; « Le banc est devant lui » = couverture Instagram, TikTok et YouTube ; image de fin avec le gérant plus flou (fait). **Étape 4 (voix, musique, sons) envoyée le 2/01, EN ATTENTE de son « go ».** Aucune 3D avant. Un seul épisode pilote.
 
-Titre YouTube proposé : « Même le banc est mieux classé que lui ».
+Titre YouTube VALIDÉ : « Même le banc est mieux classé que lui ».
 
 ## Règles de la série
 - Chaque joueur a son rang au-dessus de la tête (effet de la vidéo : l'appli ne fait pas ça). Persos et rangs inventés : mention « exemple » visible pendant toute la vidéo.
@@ -61,3 +61,9 @@ Le classement de la France entière, contre des centaines de milliers de joueurs
 
 ## Refaire les couvertures et l'image de fin
 `plans_d.py` (scènes `c_visage`, `c_banc`, `c_fin`), `calc_d.sh 405 0 plan…` (aperçu rapide), `calc_d.sh 1080 6 plan…` (calcul), puis `blinde7/style7.py` sur les fichiers, puis `couv_d.py DOSSIER_STYLE SORTIE [v|b|f]`. Karim : sourcils fins, nez `nez_relief`, lumière froide (pas de violet sur les habits).
+
+## Étape 4 : le son (39,6 s)
+- Voix : flow ElevenLabs `umhRsZXi5PPNz4dumEQM`, une prise par perso, `eleven_v4`, `fr`. Mehdi ; Yanis = Zak ; Karim = `ma0VAF0g0SUBIfA6Hu3t` (voix proposée le 31/12, à valider). Temps des mots : `voix/mots.json`.
+- **À recevoir de Kilyan** : les trois MP3 (le site de fichiers d'ElevenLabs est bloqué ici, ne pas contourner). Les ranger dans `voix/mehdi.mp3`, `yanis.mp3`, `karim.mp3`, puis `python3 son_d.py SORTIE.wav`.
+- Musique : `musique_d.py` -> `musique-dernier.mp3`, fabriquée par nous. Banc triste (piano), « sauf que » : le rythme arrive, montée, silence 23,35 à 24,05, but à 24,05 : tout explose, puis suspense.
+- Bruitages (`son_d.py`) : le numéro qui tombe, vine boom après « devant toi », notif et appui, course, frappe, filet, foule, compteur de 412 à 390, interrupteur du snack. Pas de snipe ni de « ahhh ».

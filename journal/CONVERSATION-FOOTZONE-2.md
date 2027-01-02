@@ -28,7 +28,7 @@ C'est un résumé, pas la copie mot à mot. Dépôt public : ni clé, ni email, 
 
 Légendes des réseaux et commentaires à épingler : écrits dans `blinde7/LEGENDES.md`, à valider.
 
-**Deuxième vidéo : « Le dernier du classement »** (`dernier3d/SCRIPT.md`). Texte du pilote validé le 2/01 à 9 h 30. Étape 3 envoyée le 2/01 : deux couvertures, titre, image de fin (`dernier3d/couvertures/`), **attend son « go »**. Aucune voix ni 3D animée avant.
+**Deuxième vidéo : « Le dernier du classement »** (`dernier3d/SCRIPT.md`). Texte du pilote validé le 2/01 à 9 h 30. Étape 3 validée le 2/01 à 12 h 01. Étape 4 (voix, musique, sons) envoyée, **attend son « go »** et les trois MP3 des voix (`dernier3d/SCRIPT.md`). Aucune 3D avant.
 
 ### Le film (29,6 s), plan par plan
 | Début | Plan | Ce qu'on voit | Voix |
@@ -51,7 +51,7 @@ Texte exact des voix : `voix/TEXTES.md` et `blinde7/voix/mots.json`. Après 30,8
 1. Attendre l'avis de Kilyan sur la vidéo complète. Nez de Yanis corrigé sur ses deux plans le 2/01 (`YNEZ` dans `plans_b7a.py`), vidéo renvoyée et remise sur `media`.
 2. Corriger ses remarques plan par plan, sans refaire le reste. Remettre la vidéo sur `media`.
 3. Faire valider les légendes (`blinde7/LEGENDES.md`).
-4. « Le dernier du classement » : sur son « go », étape 4 (voix, musique, sons), rien de plus.
+4. « Le dernier du classement » : sur son « go », étape 5 (une image fixe par plan), rien de plus.
 - **Samedi 9/01, 8 h 30** : vérifier la météo de Lyon à 18 h. Si ce n'est pas 1 degré : changer le premier mot (voix et gros titre, voir `SCRIPT.md`). S'il fait plus de 5 degrés, on décale.
 - Ensuite seulement : « go » de Kilyan, puis « Footzone » publie.
 - Pour une nouvelle vidéo : les 6 étapes de `references/METHODE-EGO.md`, avec son « go » à chaque étape. **Aucune 3D animée avant une image fixe validée de chaque plan.** Proposer 2 premières images.
