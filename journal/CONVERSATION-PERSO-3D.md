@@ -1,4 +1,4 @@
-# Conversation « Persos 3D FootZone » : résumé pour reprendre (1/01/2027, 22 h 15)
+# Conversation « Persos 3D FootZone » : résumé pour reprendre (mis à jour le 2/01/2027, 9 h 30)
 **À dire dans la nouvelle conversation :** « Lis journal/A-LIRE-EN-PREMIER.md, journal/REGLES.md, 3d/BASE-OFFICIELLE.md puis journal/CONVERSATION-PERSO-3D.md, branche studio du dépôt footcontactzone-sys/footzone, et reprends le rôle "Persos 3D". »
 
 C'est un résumé, pas la copie mot à mot. Dépôt public : aucune clé, aucun email, aucun chiffre privé, aucun nom de proche.
@@ -32,7 +32,7 @@ Demande complète de Kilyan :
 ### Publié
 - Rien depuis cette conversation. Les publications sont suivies dans `CALENDRIER.md` et `CONVERSATION-AVIS-3D.md`.
 ### En attente
-- **Le go de Kilyan sur les deux images de la volée** (point 2).
+- **Son avis sur les 7 actions et sur le scénario « Il a visé la voiture »** (point 7). L'essai de la volée est terminé.
 - Les deux essais vidéo `bouche_essai_attaquant.mp4` et `bouche_essai_gardien.mp4` gardent l'ancien visage : **il ne veut pas les recalculer**. Le mouvement se juge dans « 1 degré ».
 - Autres joueurs en gros plan : seuls Yanis et Sofiane ont été contrôlés par moi. Une image fixe de chaque autre joueur avant de l'animer.
 - Jamais validés clairement : les planches du groupe 3 et l'image des 17 persos. **Pas de décors « lot 2 » sans son accord.** Fatou, Linh et Chloé : gardées de côté, ne pas les supprimer.
