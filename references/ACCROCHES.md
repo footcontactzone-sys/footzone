@@ -10,6 +10,8 @@ La 1re phrase de Mehdi ET le gros titre de la 1re image doivent parler à quelqu
 4. Elle pique : drôle, exagérée ou un peu choquante ?
 5. L'image montre la même chose que la phrase, avec du mouvement dès 0:00 ?
 
+6. Format « Le dernier du classement » (2/01) : on explique tout de suite que c'est une appli qui classe les meilleurs joueurs de city, et que ça s'appelle le classement FootZone ?
+
 Un seul non : on réécrit. FootZone arrive juste après, avant 8 s.
 
 ## Validées par Kilyan

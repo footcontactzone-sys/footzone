@@ -4,6 +4,7 @@ Idée de Kilyan, 1/01/2027, 23 h 12. **Texte VALIDÉ le 2/01 à 9 h 30** (avec �
 Titre YouTube VALIDÉ : « Même le banc est mieux classé que lui ».
 
 ## Règles de la série
+- **Règle de Kilyan (2/01, 12 h 17), pour tous les épisodes : dès le début, expliquer que c'est une appli qui classe les meilleurs joueurs de city, et que ça s'appelle le classement FootZone.** Des gens ne connaissent pas. Au collage en vidéo longue, on ne garde l'explication qu'une fois, au début.
 - Chaque joueur a son rang au-dessus de la tête (effet de la vidéo : l'appli ne fait pas ça). Persos et rangs inventés : mention « exemple » visible pendant toute la vidéo.
 - Aucun nom, perso ni scène de Blue Lock ou d'un autre dessin animé.
 - Mehdi en voix off : bouches fermées. Un seul silence de 0,7 s, juste avant le but.
@@ -26,7 +27,7 @@ Gros titre : LE DERNIER DE LA VILLE
 - YANIS : T'as eu de la chance.
 - KARIM : Non. T'as levé la tête.
 - MEHDI : Match joué, victoire, but. Huit points.
-- MEHDI : Trois cent quatre-vingt-dixième.  Et le premier, personne l'a jamais vu.
+- MEHDI : Trois cent quatre-vingt-dixième. Et le premier, personne l'a jamais vu.
   (Dans le fond, flou, le gérant du snack essuie son comptoir et éteint sa lumière.)
 - MEHDI : Footzone point app, c'est gratuit.
 
@@ -63,7 +64,7 @@ Le classement de la France entière, contre des centaines de milliers de joueurs
 ## Refaire les couvertures et l'image de fin
 `plans_d.py` (scènes `c_visage`, `c_banc`, `c_fin`), `calc_d.sh 405 0 plan…` (aperçu rapide), `calc_d.sh 1080 6 plan…` (calcul), puis `blinde7/style7.py` sur les fichiers, puis `couv_d.py DOSSIER_STYLE SORTIE [v|b|f]`. Karim : sourcils fins, nez `nez_relief`, lumière froide (pas de violet sur les habits).
 
-## Étape 4 : le son (39,6 s)
+## Étape 4 : le son (39,4 s)
 - Voix : flow ElevenLabs `umhRsZXi5PPNz4dumEQM`, une prise par perso, `eleven_v4`, `fr`. Mehdi ; Yanis = Zak ; Karim = `ma0VAF0g0SUBIfA6Hu3t` (**voix validée par Kilyan le 2/01, 12 h 08**). Temps des mots : `voix/mots.json`.
 - Les trois voix reçues le 2/01 à 12 h 13 (`voix/les-trois-voix.mp3`, coupées en `mehdi.mp3`, `yanis.mp3`, `karim.mp3`). Son complet : `python3 son_d.py SORTIE.wav`. Audio complet envoyé, **EN ATTENTE de son « go »**.
 - Musique : `musique_d.py` -> `musique-dernier.mp3`, fabriquée par nous. Banc triste (piano), « sauf que » : le rythme arrive, montée, silence 23,35 à 24,05, but à 24,05 : tout explose, puis suspense.
@@ -73,4 +74,4 @@ Le classement de la France entière, contre des centaines de milliers de joueurs
 Le col du survêtement a un bug (peau visible entre les deux moitiés). **« Persos 3D » le corrige.** Ne pas calculer d'images fixes avant son nouveau col. Ensuite : refaire les deux couvertures et l'image de fin avec, puis seulement l'étape 5 sur son « go ».
 
 ## Nouveau début (2/01, 12 h 17)
-Nouvelle prise de Mehdi, session `fhLSi05v3hbuhfjES3Qx` du même flow. Attend le MP3 de Kilyan : le ranger dans `voix/debut.mp3`, puis `python3 son_d.py SORTIE.wav`. Tout est déjà recalé : 39,4 s, silence 25,35, but 25,95. « Il en reste trois cent quatre-vingt-neuf » enlevé pour rester sous 40 s. `voix/audio-complet.mp3` est l'ancienne version.
+Nouvelle prise de Mehdi, session `fhLSi05v3hbuhfjES3Qx` du même flow. MP3 reçu le 2/01 à 12 h 26 (`voix/debut.mp3`). Tout est déjà recalé : 39,4 s, silence 25,35, but 25,95. « Il en reste trois cent quatre-vingt-neuf » enlevé pour rester sous 40 s. Audio complet : `voix/audio-complet.mp3`, envoyé, **attend son « go »**.

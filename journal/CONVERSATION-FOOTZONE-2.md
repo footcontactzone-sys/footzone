@@ -28,7 +28,7 @@ C'est un résumé, pas la copie mot à mot. Dépôt public : ni clé, ni email, 
 
 Légendes des réseaux et commentaires à épingler : écrits dans `blinde7/LEGENDES.md`, à valider.
 
-**Deuxième vidéo : « Le dernier du classement »** (`dernier3d/SCRIPT.md`). Texte du pilote validé le 2/01 à 9 h 30. Étape 3 validée le 2/01 à 12 h 01. Étape 4 : audio complet envoyé le 2/01 (39,6 s), **attend son « go »**. Col de Karim : « Persos 3D » le corrige, attendre sa version, puis refaire les deux couvertures et l'image de fin. Aucune image fixe avant.
+**Deuxième vidéo : « Le dernier du classement »** (`dernier3d/SCRIPT.md`). Texte du pilote validé le 2/01 à 9 h 30. Étape 3 validée le 2/01 à 12 h 01. Étape 4 : audio complet avec le nouveau début envoyé le 2/01 (39,4 s), **attend son « go »**. Col de Karim : « Persos 3D » le corrige, attendre sa version, puis refaire les deux couvertures et l'image de fin. Aucune image fixe avant.
 
 ### Le film (29,6 s), plan par plan
 | Début | Plan | Ce qu'on voit | Voix |
