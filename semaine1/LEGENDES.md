@@ -121,6 +121,11 @@ Il tombe tout seul, il demande un penalty, la vidéo et un avocat.
 
 #ligue1 #arbitre #foot #city #footzone
 
+**YouTube Shorts**
+Titre : Il tombe tout seul et il demande un penalty 😭
+Description : La Ligue 1 reprend aujourd'hui, mais le vrai scandale d'arbitrage il est dans ton city. Après le match, tu mets le score, les autres joueurs confirment. Affaire classée. C'est gratuit : https://footzone.app
+#Shorts #foot #city #arbitre #ligue1
+
 **À épingler** : Tag celui qui dit « y'avait faute » même quand il est tout seul 😭
 **Story** : Y'avait faute ? (sondage : Oui / Il est tombé tout seul)
 

@@ -6,6 +6,7 @@ import bras, commun
 import persos as B
 from scipy.spatial import cKDTree
 SOURCILS=dict(moussa=dict(larg=.044),karim=dict(larg=.040),enzo=dict(larg=.034))
+NEZ=dict(arbitre=(-.385,1.10,.33,1.15,1.2,1.,1.2),enzo=(-.385,1.02,.33,1.1,1.2,1.,1.2),karim=(-.385,1.10,.33,1.1,1.2,1.,1.2),moussa=(-.385,1.25,.33,1.15,1.3,1.,1.2))          # nez visible (1/01, 17 h 49) : hauteur du bout, largeur, longueur de l'ombre, force, reflet, côté, narines
 def propre(s):
     if getattr(s,'habit_propre',0): return
     s.habit_propre=1
@@ -13,6 +14,8 @@ def propre(s):
         import sourcils; s.face.sourcil_doux=1; b0=s.pose
         def poils(P_,peau=True): b0(P_,peau); sourcils.poser(s,B,**SOURCILS[s.c['cle']])
         s.pose=poils
+    if s.c.get('cle') in NEZ and not any(x[0]=='nez_relief' for x in s.c.get('accessoires',())):
+        import accessoires; accessoires.TOUS['nez_relief'](s,*NEZ[s.c['cle']]); s.c['accessoires']=list(s.c.get('accessoires',()))+[('nez_relief',)]
     try: q=commun.objet(s,'top')
     except StopIteration: return
     if s.c.get('type')!='maillot': return
